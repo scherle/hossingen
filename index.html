@@ -64,6 +64,13 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .linkbtn{background:none;border:0;color:var(--green);font:700 15px Nunito,sans-serif;min-height:44px;padding:0;margin-top:6px;cursor:pointer;text-decoration:underline}
 #snd.off{opacity:.45;text-decoration:line-through}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px Nunito,sans-serif;background:var(--deep)}
+#mhud{position:fixed;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;color:#fff;font-weight:800;pointer-events:none}
+#mhud .chip{background:#12301fcc;border-radius:99px;padding:6px 12px;font-size:16px;white-space:nowrap}
+#mthrows{display:flex;gap:5px;align-items:center}#mthrows i{width:13px;height:13px;border-radius:50%;border:2px solid #fff9;display:block}
+#mthrows i.g{background:#4caf50;border-color:#fff}#mthrows i.w{background:var(--gold);border-color:#fff}#mthrows i.x{background:#d2332f;border-color:#fff}
+#mquit{margin-left:auto;pointer-events:auto;border:0;background:#12301fcc;color:#fff;font:800 18px Nunito,sans-serif;border-radius:99px;width:44px;height:44px}
+#mhint{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-weight:800;font-size:16px;text-shadow:0 2px 3px #000b;background:#12301fb3;padding:8px 14px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.map{width:100%;height:auto;display:block;margin:4px 0 8px}.map .pin{cursor:pointer}
 </style>
 </head>
 <body>
@@ -81,6 +88,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <button id="jump" hidden aria-label="Springen">Hopp!</button>
 <div id="hint" hidden>Links wischen zum Laufen</div>
 <div id="pop"></div>
+<div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
+<div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -743,6 +752,7 @@ const HOWTO = `<ul>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
   <li><b>Schuhmacher</b> (auf dem Schuhmacherfelsen, links): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
+  <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greut.</li>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
   <li><b>Schimmelreiter</b> (oben auf der Wiese): Komm ihm nicht unter die Hufe. Warte, bis er vorbei ist, oder spring im richtigen Moment drüber.</li>
 </ul>`;
@@ -761,7 +771,8 @@ function menu() {
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
     <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>`,
-    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()}]
+    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
+     {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
@@ -801,7 +812,7 @@ function levelDone() {
       <p>Am Ende saß Marcilus, der Kübele Hannes, vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Hannes!“ Er trank ihn in einem Zug.</p>
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
-      [{t: '▶ Nochmal spielen', f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+      [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
     newGame();
   }
   snap();
@@ -815,7 +826,7 @@ function gameOver() {
 function pause() {
   if (mode !== 'play') return; mode = 'pause';
   overlay(`<h2>Pause</h2><p>Abschnitt ${st.level + 1}: ${LEVELS[st.level].name}<br>Gerettet: ${st.score}</p>`,
-    [{t: 'Weiterspielen', f: () => { hideOv(); mode = 'play'; showPlayUI(true); }}, {t: 'Abschnitt neu starten', alt: 1, f: startLevel}]);
+    [{t: 'Weiterspielen', f: () => { hideOv(); mode = 'play'; showPlayUI(true); }}, {t: 'Abschnitt neu starten', alt: 1, f: startLevel}, {t: '🗺 Zur Landkarte', alt: 1, f: showMap}]);
 }
 $('pause').onclick = pause;
 $('snd').onclick = () => { initAudio(); setSound(!soundOn); };
@@ -1351,6 +1362,7 @@ let last = performance.now(), menuT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (mini.on) { if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } renderer.render(mini.sc, mini.cam); return; }
   if (mode === 'play') { update(dt); frameCam(dt); }
   else if (mode === 'menu') { // ruhiger Kameraflug
     menuT += dt * .05;
@@ -1362,6 +1374,297 @@ function loop(now) {
   bubbleSizes();
   renderer.render(scene, camera);
 }
+
+/* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
+const GAMES = [
+  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 76, y: 104, ready: true},
+  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und seinen Bruder', x: 160, y: 120},
+  {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 200, y: 82},
+  {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 318, y: 40},
+  {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 322, y: 118},
+  {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 122, y: 146},
+  {id: 'feuer', icon: '🔥', name: 'Sonnenwendfeuer auf dem Oberbuch', x: 42, y: 36},
+  {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 270, y: 150},
+  {id: 'stock', icon: '⚔️', name: 'Stockkampf gegen die schwarzen Kämpferle', x: 252, y: 54},
+  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 236, y: 108},
+  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 214, y: 184},
+  {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 170, y: 60},
+  {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 96, y: 62},
+  {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 132, y: 30},
+  {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 286, y: 88},
+  {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 50, y: 150},
+  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Kübele Hannes gegen den Hossinger Läufer', x: 330, y: 172}
+];
+function mapSvg() {
+  const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
+    ${g.ready ? '<circle r="15" fill="none" stroke="#f2c14e" stroke-width="3"><animate attributeName="r" values="15;23;15" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite"/></circle>' : ''}
+    <circle r="15" fill="${g.ready ? '#fff8e0' : '#e9e2cf'}" stroke="${g.ready ? '#d2332f' : '#9c927a'}" stroke-width="2.5"/>
+    <text y="6" text-anchor="middle" font-size="16" ${g.ready ? '' : 'opacity=".55"'}>${g.icon}</text></g>`).join('');
+  const houses = [[150, 96], [176, 100], [186, 128], [140, 128], [210, 132], [226, 82], [118, 92], [196, 152], [244, 136], [150, 154]]
+    .map(([x, y]) => `<rect x="${x - 6}" y="${y - 4}" width="12" height="9" fill="#f3efe4" stroke="#8b7b5c"/><path d="M${x - 8} ${y - 4}L${x} ${y - 11}L${x + 8} ${y - 4}Z" fill="#c8553d"/>`).join('');
+  return `<svg class="map" viewBox="0 0 360 470" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="356" height="466" rx="14" fill="#efe2bd" stroke="#1f4a32" stroke-width="3"/>
+    <path d="M8 8H352V300C300 292 240 288 180 290 120 288 60 292 8 300Z" fill="#cfe0a4"/>
+    <path d="M8 300C60 292 120 288 180 290 240 288 300 292 352 300V462H8Z" fill="#9fbf7a"/>
+    <path d="M110 300C120 360 120 420 128 462H232C240 420 240 360 250 300Z" fill="#b9cf8e"/>
+    <path d="M286 30L340 70L300 70Z" fill="#f4f7fb" stroke="#9aa8b8"/><text x="318" y="66" font-size="10" text-anchor="middle" fill="#55626e">Skihang</text>
+    <circle cx="42" cy="36" r="24" fill="#7fa35a" opacity=".7"/><text x="42" y="70" font-size="10" text-anchor="middle" fill="#2c4a1e">Oberbuch</text>
+    <rect x="50" y="90" width="52" height="30" rx="3" fill="#6fae4c" stroke="#fff" stroke-width="1.5"/><text x="76" y="132" font-size="10" text-anchor="middle" fill="#2c4a1e" font-weight="800">Greut</text>
+    <path d="M308 104h28v18h-28z" fill="#9a958a"/><path d="M308 104v-8h6v8m8 0v-8h6v8m8 0v-8" fill="#9a958a" stroke="#9a958a"/>
+    <ellipse cx="185" cy="118" rx="108" ry="62" fill="#e8dcb4" opacity=".75"/>
+    ${houses}
+    <rect x="186" y="58" width="12" height="22" fill="#f3efe4" stroke="#8b7b5c"/><path d="M184 58L192 38L200 58Z" fill="#6d7680"/>
+    <path d="M180 458C170 420 196 392 180 360S168 320 176 300 184 250 180 220 182 196 180 186" fill="none" stroke="#8a6a3e" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 7"/>
+    <path d="M212 462C204 420 210 380 200 340S200 306 196 300M176 296C160 270 150 240 146 200" fill="none" stroke="#4f8fc0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M110 300H250" stroke="#8d8577" stroke-width="10"/><path d="M168 296v8m6-8v8m6-8v8m6-8v8" stroke="#5b3a20" stroke-width="2"/>
+    <text x="260" y="304" font-size="10" fill="#3d3a33">Hossinger Leiter</text>
+    <circle cx="140" cy="356" r="7" fill="#3a3530"/><text x="132" y="359" font-size="10" text-anchor="end" fill="#3d3a33">Muisloch</text>
+    <path d="M136 412l8-16 8 16z" fill="#8d8577"/><text x="132" y="410" font-size="10" text-anchor="end" fill="#3d3a33">Schuhmacher</text>
+    <path d="M206 262h18l-9-8z" fill="#6b4a2b"/><text x="230" y="264" font-size="10" fill="#3d3a33">Schutzhütte</text>
+    <text x="232" y="240" font-size="10" fill="#3d3a33">Wiese</text>
+    <path d="M138 220h22v12h-22z" fill="#a8c47a" stroke="#6b4a2b"/><text x="132" y="230" font-size="10" text-anchor="end" fill="#3d3a33">Brial</text>
+    <text x="186" y="380" font-size="11" fill="#2c4a1e" font-style="italic">Brunnental</text>
+    <g class="pin ready" data-g="main" transform="translate(180 448)" role="button" aria-label="Hauptspiel: von Lautlingen zum Adler">
+      <circle r="15" fill="#d2332f" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" fill="#fff">▶</text></g>
+    <text x="202" y="452" font-size="11" font-weight="800" fill="#3d3a33">Lautlingen</text>
+    <g transform="translate(180 186)"><circle r="11" fill="#f2c14e" stroke="#7a5a12" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">🦅</text></g>
+    <text x="168" y="206" font-size="10" font-weight="800" text-anchor="end" fill="#3d3a33">Adler · Dorfeingang</text>
+    ${pins}</svg>`;
+}
+function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
+function showMap() {
+  mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = true;
+  const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
+  overlay(`<h2>Landkarte von Hossingen</h2>
+    <p class="small">Tipp auf einen Ort. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele im Dorf, die du schon spielen kannst.</p>
+    ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
+    <!--btns-->
+    <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
+    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()},
+     {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
+     {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
+    initAudio(); const id = el.dataset.g, g = GAMES.find(x => x.id === id);
+    if (id === 'main') { tone(660, .08, 'triangle'); startLevel(); }
+    else if (g.ready) { tone(660, .08, 'triangle'); intro7m(); }
+    else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
+  });
+}
+
+/* ---------- Minispiel: 7m-Schießen auf dem Greut ---------- */
+const mini = {on: false, sc: null, cam: null, upd: null};
+const SEVEN = 8; // Würfe pro Serie
+let m7 = null;
+function makeHannes() {
+  const h = person({body: 0xe2ad86, legs: 0x5f84bd, hair: 0x5a4030}), g = h.g, denim = M(0x5f84bd), felt = M(0x878d94);
+  const bib = mesh(new THREE.BoxGeometry(.58, .4, .35), denim); bib.position.y = .83; g.add(bib);
+  for (const sx of [-.15, .15]) { const s = mesh(new THREE.BoxGeometry(.06, .4, .34), denim); s.position.set(sx, 1.12, 0); g.add(s); }
+  const brim = mesh(new THREE.CylinderGeometry(.42, .44, .03, 14), felt); brim.position.y = 1.67; g.add(brim);
+  const crown = mesh(new THREE.ConeGeometry(.24, .62, 10), felt); crown.position.set(0, 2.0, .04); crown.rotation.set(.18, 0, .12); g.add(crown);
+  const hairB = mesh(new THREE.BoxGeometry(.42, .5, .14), M(0x5a4030)); hairB.position.set(0, 1.33, .15); g.add(hairB);
+  return h;
+}
+function build7m() {
+  const sc = new THREE.Scene(), sky = 0x9cc0e2; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 45, 140);
+  const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
+  sc.add(new THREE.HemisphereLight(0xe4f0ff, 0x4a6b2e, .8));
+  const sl = new THREE.DirectionalLight(0xfff1d6, 1); sl.position.set(-8, 18, 14); sl.castShadow = true; sl.shadow.mapSize.set(1024, 1024);
+  Object.assign(sl.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60}); sl.target.position.set(0, 0, 3); sc.add(sl, sl.target);
+  // Spielfeld mit Linien
+  const fc = document.createElement('canvas'); fc.width = fc.height = 1024; const c = fc.getContext('2d'), k = 25.6, px = x => (x + 20) * k, pz = z => (z + 8) * k;
+  for (let i = 0; i < 20; i++) { c.fillStyle = i % 2 ? '#5f9b40' : '#68a648'; c.fillRect(0, i * 51.2, 1024, 51.2); }
+  c.strokeStyle = '#fff'; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(px(-20), pz(0)); c.lineTo(px(20), pz(0)); c.stroke();
+  const area = r => { c.beginPath(); c.arc(px(-1.5), pz(0), r * k, Math.PI, Math.PI / 2, true); c.lineTo(px(1.5), pz(r)); c.arc(px(1.5), pz(0), r * k, Math.PI / 2, 0, true); c.stroke(); };
+  area(6); c.setLineDash([22, 22]); area(9); c.setLineDash([]);
+  c.beginPath(); c.moveTo(px(-.5), pz(7)); c.lineTo(px(.5), pz(7)); c.moveTo(px(-.075), pz(4)); c.lineTo(px(.075), pz(4)); c.stroke();
+  const ft = new THREE.CanvasTexture(fc); ft.encoding = THREE.sRGBEncoding; ft.anisotropy = 4;
+  const field = mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({map: ft, roughness: 1}), false); field.rotation.x = -Math.PI / 2; field.position.set(0, 0, 12); sc.add(field);
+  const meadow = mesh(new THREE.PlaneGeometry(300, 300), M(0x739e4c), false); meadow.rotation.x = -Math.PI / 2; meadow.position.y = -.02; sc.add(meadow);
+  // Tor, rot-weiß gestreift
+  const red = M(0xd2332f, {flatShading: false}), white = M(0xf4f4f0, {flatShading: false});
+  for (const sx of [-1.54, 1.54]) for (let i = 0; i < 10; i++) { const s = mesh(new THREE.BoxGeometry(.08, .2, .08), i % 2 ? white : red); s.position.set(sx, .1 + i * .2, 0); sc.add(s); }
+  for (let i = 0; i < 16; i++) { const s = mesh(new THREE.BoxGeometry(.2, .08, .08), i % 2 ? white : red); s.position.set(-1.5 + i * .2, 2.04, 0); sc.add(s); }
+  const nc = document.createElement('canvas'); nc.width = nc.height = 32; const n = nc.getContext('2d'); n.strokeStyle = '#ffffffcc'; n.lineWidth = 2; n.strokeRect(1, 1, 30, 30);
+  const netT = new THREE.CanvasTexture(nc); netT.wrapS = netT.wrapT = THREE.RepeatWrapping;
+  const netM = (rx, ry) => { const t = netT.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshBasicMaterial({map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false}); };
+  const net = new THREE.Group(); sc.add(net);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.05), netM(15, 10)); back.position.set(0, 1.02, -1); net.add(back);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(3, 1), netM(15, 5)); top.rotation.x = Math.PI / 2; top.position.set(0, 2.05, -.5); net.add(top);
+  for (const sx of [-1.5, 1.5]) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05), netM(5, 10)); sd.rotation.y = Math.PI / 2; sd.position.set(sx, 1.02, -.5); net.add(sd); }
+  // Ballfangnetz, Zuschauer, Bäume, Dorf
+  const pole = M(0x777777);
+  for (const sx of [-5, 0, 5]) { const p = mesh(new THREE.CylinderGeometry(.05, .05, 5, 6), pole); p.position.set(sx, 2.5, -3.5); sc.add(p); }
+  const fence = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), netM(24, 12)); fence.material.opacity = .35; fence.position.set(0, 2.5, -3.5); sc.add(fence);
+  const fans = [];
+  for (const [x, z, col] of [[-4.2, -5, 0xd2332f], [-2.8, -5.4, 0x2f6fb5], [-1.2, -5.1, 0xf2c14e], [1.6, -5.3, 0x3f8f4a], [3.1, -5, 0xd2332f], [4.6, -5.5, 0x7a4fa0]]) {
+    const f = person({body: col, legs: 0x333344, hat: Math.random() < .4 ? 0x5a4632 : null}); f.g.position.set(x, 0, z); f.g.rotation.y = Math.PI; sc.add(f.g); fans.push(f);
+  }
+  const trunk = M(0x6b4a2b), leaf = M(0x2f6b34);
+  for (let i = 0; i < 26; i++) {
+    const a = i / 26 * Math.PI * 2, r = 22 + (i % 3) * 6, x = Math.sin(a) * r, z = 4 - Math.cos(a) * r;
+    if (z > 12) continue; const t = new THREE.Group();
+    const s = mesh(new THREE.CylinderGeometry(.15, .2, 1.4, 6), trunk); s.position.y = .7; t.add(s);
+    const cr = mesh(new THREE.ConeGeometry(1.4, 3.6, 7), leaf); cr.position.y = 2.8; t.add(cr); t.position.set(x, 0, z); t.scale.setScalar(1 + (i % 4) * .2); sc.add(t);
+  }
+  for (const [x, z, w] of [[-14, -34, 6], [-6, -38, 5], [4, -36, 7], [13, -33, 5], [21, -38, 6]]) {
+    const h = new THREE.Group(), body = mesh(new THREE.BoxGeometry(w, 4, 5), M(0xf1ece0)); body.position.y = 2; h.add(body);
+    const rf = mesh(new THREE.ConeGeometry(w * .8, 2.6, 4), M(0xc0533a)); rf.position.y = 5.3; rf.rotation.y = Math.PI / 4; rf.scale.z = .75; h.add(rf); h.position.set(x, 0, z); sc.add(h);
+  }
+  const tower = mesh(new THREE.BoxGeometry(2.4, 10, 2.4), M(0xf1ece0)); tower.position.set(-9, 5, -42); sc.add(tower);
+  const spire = mesh(new THREE.ConeGeometry(1.8, 6, 4), M(0x6d7680)); spire.position.set(-9, 13, -42); spire.rotation.y = Math.PI / 4; sc.add(spire);
+  const signC = textCanvas(['Greut'], {bg: '#1f4a32', fg: '#fff', size: 56, radius: 10}), sgt = new THREE.CanvasTexture(signC); sgt.encoding = THREE.sRGBEncoding;
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2 * signC.height / signC.width), new THREE.MeshBasicMaterial({map: sgt})); sg.position.set(-2.5, 3.05, -3.45); sc.add(sg);
+  // Torwart und Hannes
+  const kp = person({body: 0xf2c14e, legs: 0x222831, hair: 0x2a1d12, s: 1.12}), kw = new THREE.Group(); kp.g.rotation.y = Math.PI; kw.add(kp.g); kw.position.set(0, 0, .55); sc.add(kw);
+  const gl = M(0x2f2f2f); for (const a of [kp.armL, kp.armR]) { const gv = mesh(new THREE.BoxGeometry(.2, .14, .2), gl); gv.position.y = -.58; a.add(gv); }
+  const han = makeHannes(); han.g.position.set(-.5, 0, 7.25); sc.add(han.g);
+  const ballC = document.createElement('canvas'); ballC.width = 128; ballC.height = 64; const bc = ballC.getContext('2d');
+  for (let i = 0; i < 8; i++) { bc.fillStyle = i % 2 ? '#f2c14e' : '#1f5fae'; bc.fillRect(i * 16, 0, 16, 64); }
+  const bt = new THREE.CanvasTexture(ballC); bt.encoding = THREE.sRGBEncoding;
+  const ball = mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshStandardMaterial({map: bt, roughness: .6})); sc.add(ball);
+  const aim = new THREE.Mesh(new THREE.RingGeometry(.14, .24, 24), new THREE.MeshBasicMaterial({color: 0xffd23a, transparent: true, opacity: .95, depthTest: false})); aim.renderOrder = 30;
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), new THREE.MeshBasicMaterial({color: 0xd2332f, depthTest: false})); dot.renderOrder = 31; aim.add(dot);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(.24, .28, 24), new THREE.MeshBasicMaterial({color: 0x222222, transparent: true, opacity: .6, depthTest: false})); rim.renderOrder = 30; aim.add(rim); aim.visible = false; sc.add(aim);
+  return {sc, cam, net, back, fans, kw, kp, han, ball, aim};
+}
+const GOAL7 = ['Drin isch er!', 'Bombe!', 'Des isch a Dinger!', 'Tor! Ganz Hossinga jubelt!', 'Hälenga drin!'];
+const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Hannes!', 'Do hosch ihn agschossa!'];
+const MISS7 = ['Drüber!', 'Danaba!', 'Do isch d’Kirch, ned s’Tor!'];
+const g7 = {};
+function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * .8; }
+function intro7m() {
+  overlay(`<h2>7m-Schießen auf dem Greut</h2>
+    <p>Der Torwart vom Greut hält alles, sagen die Hossinger. Zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
+    <ul><li><b>Wischen:</b> Finger auf den Bildschirm legen und nach oben ins Tor wischen. Wo du loslässt, fliegt der Ball hin. Der goldene Ring zeigt dir die Stelle.</li>
+    <li><b>Schnell wischen</b> gibt einen harten Wurf. Langsame Würfe hält der Torwart fast immer.</li>
+    <li><b>Punkte:</b> Tor 1 Punkt, in den Winkel 2 Punkte. Der Torwart wird mit jedem Wurf besser.</li></ul><!--btns-->`,
+    [{t: '▶ Anpfiff', f: start7m}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function start7m() {
+  if (!m7) m7 = build7m();
+  Object.assign(g7, {n: 0, goals: 0, pts: 0, res: [], phase: 'wait', t: 0, drag: null});
+  mini.on = true; mini.sc = m7.sc; mini.cam = m7.cam; mini.upd = upd7m; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mhint').hidden = false; next7m(); hud7m();
+}
+function hud7m() {
+  $('mthrows').innerHTML = Array.from({length: SEVEN}, (_, i) => `<i class="${g7.res[i] || ''}"></i>`).join('');
+  $('mscore').textContent = `Punkte: ${g7.pts}`;
+}
+function next7m() {
+  const b = m7;
+  Object.assign(g7, {phase: 'wait', t: 0, kH: new THREE.Vector2(0, 1.2), kG: null, kStart: 0, drag: null, out: null});
+  b.kw.position.set(0, 0, .55); b.kw.rotation.z = 0; b.back.position.z = -1; b.aim.visible = false;
+  b.han.armR.rotation.x = 0; b.han.armR.rotation.z = 0;
+  tone(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160);
+}
+const _ray = new THREE.Raycaster(), _nd = new THREE.Vector2(), _hv = new THREE.Vector3();
+function aimAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect(); _nd.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+  _ray.setFromCamera(_nd, m7.cam); const o = _ray.ray.origin, d = _ray.ray.direction;
+  if (d.z >= -.01) return null; const t = -o.z / d.z; return new THREE.Vector3(o.x + d.x * t, Math.max(.1, o.y + d.y * t), 0);
+}
+function throw7m(T, speed) {
+  const b = m7, i = g7.n, R = new THREE.Vector3(-.12, 2.05, 6.9), dist = R.distanceTo(T), tf = dist / speed;
+  b.ball.position.copy(R);
+  g7.v = new THREE.Vector3((T.x - R.x) / tf, (T.y - R.y + 4.9 * tf * tf) / tf, (T.z - R.z) / tf);
+  g7.T = T; g7.speed = speed; g7.phase = 'fly'; g7.t = 0;
+  // Torwart: rät manchmal früh eine Ecke, sonst reagiert er auf den Wurf
+  g7.react = .15 - .01 * i; g7.vk = 4.6 + .18 * i;
+  if (Math.random() < .18 + .03 * i) { g7.kG = new THREE.Vector2(pick([-1.2, 1.2]), pick([.45, 1.5])); g7.kStart = 0; }
+  else { g7.kG = new THREE.Vector2(Math.max(-1.55, Math.min(1.55, T.x + gauss() * (.3 - .02 * i))), Math.max(.3, Math.min(2.05, T.y + gauss() * (.25 - .015 * i)))); g7.kStart = g7.react; }
+  tone(200, .08, 'triangle', 120, .08);
+}
+function end7m(kind, msg) {
+  const b = m7; g7.phase = 'after'; g7.t = 0; g7.out = kind;
+  if (kind === 'goal') {
+    const winkel = Math.abs(g7.hit.x) > 1.1 && (g7.hit.y > 1.55 || g7.hit.y < .42), p = winkel ? 2 : 1;
+    g7.goals++; g7.pts += p; g7.res.push(winkel ? 'w' : 'g');
+    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7)); tone(180, .25, 'triangle', 90, .1);
+    [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .14, 'triangle'), 120 + j * 90));
+  } else {
+    g7.res.push('x'); pop(msg); tone(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
+  }
+  g7.n++; hud7m();
+}
+function upd7m(dt) {
+  const b = m7, cam = b.cam; g7.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 46 : 40; cam.updateProjectionMatrix();
+  const portrait = cam.aspect < .85;
+  cam.position.set(.6, portrait ? 2.9 : 2.7, portrait ? 12.6 : 12); cam.lookAt(0, portrait ? .75 : .95, 0);
+  // Torwart
+  const kw = b.kw, kp = b.kp, H = g7.kH;
+  if (g7.phase === 'wait' || g7.phase === 'aim') { H.set(Math.sin(g7.t * 2.2) * .35, 1.2); }
+  else if (g7.phase === 'fly' && g7.t > g7.kStart && g7.kG) { const dx = g7.kG.x - H.x, dy = g7.kG.y - H.y, d = Math.hypot(dx, dy), s = Math.min(d, g7.vk * dt); if (d > 1e-3) { H.x += dx / d * s; H.y += dy / d * s; } }
+  const off = H.x * .55; kw.position.x += (off - kw.position.x) * Math.min(1, dt * 20);
+  kw.position.y = Math.max(0, H.y - 1.55) * .9; kw.rotation.z = -Math.max(-1.25, Math.min(1.25, (H.x - kw.position.x) * 1.4 * (H.y < .8 ? 1.2 : 1)));
+  const up = Math.max(.6, Math.min(2.6, 1 + H.y * .7));
+  kp.armL.rotation.z = up; kp.armR.rotation.z = -up; // Arme hoch, bei hohen Bällen ganz
+  kp.legL.rotation.x = kp.legR.rotation.x = 0;
+  if (g7.phase === 'wait' || g7.phase === 'aim') { kp.legL.rotation.z = .25 + Math.sin(g7.t * 4.4) * .08; kp.legR.rotation.z = -kp.legL.rotation.z; }
+  // Hannes und Ball
+  const arm = b.han.armR;
+  if (g7.phase === 'aim') arm.rotation.x += (-2.4 - arm.rotation.x) * Math.min(1, dt * 14);
+  else if (g7.phase === 'fly' || g7.phase === 'after') arm.rotation.x += (-4.3 - arm.rotation.x) * Math.min(1, dt * 18);
+  else arm.rotation.x += (-.3 - arm.rotation.x) * Math.min(1, dt * 8);
+  if (g7.phase === 'wait' || g7.phase === 'aim') { b.han.g.updateMatrixWorld(true); arm.children[1].getWorldPosition(_hv); b.ball.position.copy(_hv); b.ball.position.y += .05; }
+  if (g7.phase === 'fly') {
+    const p = b.ball.position, z0 = p.z; g7.v.y -= 9.8 * dt; p.addScaledVector(g7.v, dt); b.ball.rotation.x -= dt * 14;
+    if (z0 > .55 && p.z <= .55) { // am Torwart vorbei?
+      const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), R = corner ? .28 : .42;
+      if (Math.hypot(ex - H.x, ey - H.y) < R || (Math.abs(ex - kw.position.x) < .28 && ey < 1.75 && ey > .1 && kw.rotation.z === 0)) {
+        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 14 ? 'Des war a Lupfer, koi Wurf!' : pick(SAVE7)); tone(110, .12, 'square', 60, .1); return;
+      }
+    }
+    if (z0 > 0 && p.z <= 0) {
+      const ax = Math.abs(p.x); g7.hit = p.clone();
+      if (ax < 1.49 && p.y < 1.99) { g7.v.multiplyScalar(.25); g7.v.z = -2.2; end7m('goal'); }
+      else if ((ax < 1.62 && p.y < 2.1)) { g7.v.z = Math.abs(g7.v.z) * .35; g7.v.x *= -.6; p.z = .02; end7m('post', p.y > 1.98 ? 'Latt!' : 'Pfosta!'); }
+      else end7m('miss', pick(MISS7));
+    }
+  } else if (g7.phase === 'after') {
+    const p = b.ball.position; g7.v.y -= 9.8 * dt; p.addScaledVector(g7.v, dt);
+    if (p.y < .1) { p.y = .1; g7.v.y = Math.abs(g7.v.y) * .45; g7.v.x *= .8; g7.v.z *= .8; }
+    if (g7.out === 'goal') { if (p.z < -.9) { p.z = -.9; g7.v.z = 0; } b.back.position.z = -1 - Math.max(0, .25 - g7.t * .3); }
+    b.fans.forEach((f, j) => { const jump = g7.out === 'goal' ? Math.max(0, Math.sin(g7.t * 9 + j)) * .35 : 0; f.g.position.y = jump; f.armL.rotation.x = f.armR.rotation.x = g7.out === 'goal' ? Math.PI : 0; });
+    if (g7.t > 1.7) {
+      b.fans.forEach(f => { f.g.position.y = 0; f.armL.rotation.x = f.armR.rotation.x = 0; });
+      if (g7.n >= SEVEN) done7m(); else next7m();
+    }
+  }
+}
+function done7m() {
+  mode = 'minidone'; g7.phase = 'done'; $('mhud').hidden = $('mhint').hidden = true;
+  const key = 'hossingen-7m'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s: g7.pts, a: g7.goals, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || y.a - x.a || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = g7.pts >= 10 ? 3 : g7.pts >= 6 ? 2 : 1;
+  const say = g7.goals >= 7 ? '„Den Lautlinger nehmet mir in d’Mannschaft!“, ruft der Trainer.' : g7.goals >= 4 ? '„Ned schlecht für en Lautlinger“, brummt der Torwart.' : '„Ha, do hot ja mei Oma meh Dampf“, lacht der Torwart.';
+  overlay(`<h2>Abpfiff!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${esc(playerName || 'Hannes')}</b>, du hast <b>${g7.goals} von ${SEVEN}</b> Siebenmetern verwandelt und <b>${g7.pts} Punkte</b> geholt${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
+    <h3>Beste 7m-Schützen auf diesem Handy</h3>${top.length ? '<ol class="board">' + top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a)} Tore</em><strong>${esc(x.s)}</strong></li>`).join('') + '</ol>' : ''}`,
+    [{t: '▶ Nochmal werfen', f: start7m}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+addEventListener('pointerdown', e => {
+  if (mode !== 'mini' || g7.phase !== 'wait' || e.target.closest('button')) return;
+  initAudio(); g7.phase = 'aim'; g7.drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, s: [[performance.now(), e.clientX, e.clientY]]};
+  $('mhint').hidden = true; const p = aimAt(e.clientX, e.clientY); m7.aim.visible = !!p && p.y < 3; if (p) m7.aim.position.copy(p).setZ(.02);
+});
+addEventListener('pointermove', e => {
+  const d = g7.drag; if (mode !== 'mini' || !d || e.pointerId !== d.id) return;
+  d.s.push([performance.now(), e.clientX, e.clientY]); if (d.s.length > 12) d.s.shift();
+  const p = aimAt(e.clientX, e.clientY); m7.aim.visible = !!p && p.y < 3.2; if (p) m7.aim.position.copy(p).setZ(.02);
+});
+const up7 = e => {
+  const d = g7.drag; if (mode !== 'mini' || !d || e.pointerId !== d.id) return;
+  g7.drag = null; m7.aim.visible = false; const now = performance.now();
+  const s0 = d.s.find(s => now - s[0] < 140) || d.s[0], dt = Math.max(16, now - s0[0]) / 1000, vy = (s0[2] - e.clientY) / innerHeight / dt;
+  const p = aimAt(e.clientX, e.clientY);
+  if (!p || d.y0 - e.clientY < innerHeight * .06) { g7.phase = 'wait'; pop('Nach oben wischen, Hannes!'); return; }
+  throw7m(p, Math.max(11, Math.min(23, 11 + vy * 3.2)));
+};
+addEventListener('pointerup', up7); addEventListener('pointercancel', e => { if (g7.drag && e.pointerId === g7.drag.id) { g7.drag = null; g7.phase = 'wait'; m7.aim.visible = false; } });
+$('mquit').onclick = () => { initAudio(); showMap(); };
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
