@@ -15,5 +15,7 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Stadtratssitzung** – Dr Bürgermeister quietscht, die Räte rufen dazwischen. Rote antippen, grüne reden lassen.
 - **Ski Am Friedhof** – Slalom durch 18 Tore, gelenkt wird mit Handy-Neigung oder Finger.
 - **Skischanze** – Absprung, Gleichgewicht im Wind, Telemark-Landung. Drei Sprünge.
+- **Burtales-Bua** – An der Burgruine ducken, zuschlagen und den rollenden Kopf vor dem Ritter fangen.
+- **Schuhmacher** – 5 Nägel im Takt ins Loch, ein versteckter Ersatznagel als Joker.
 
 Weitere Dorfspiele folgen.
