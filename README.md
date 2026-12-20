@@ -22,5 +22,8 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Schimmelreiter** – Mit dem Schimmel zur Burg Vogelfels reiten, Blumen fürs Mädle sammeln, über Zäune springen.
 - **Weckle backen** – Beim Dibblbäck Teig kneten, gleich große Weckle abstechen und goldbraun aus dem Ofen holen.
 - **Hammellauf** – Im Kreis laufen, bis die Kerze die Schnur durchbrennt. Wer auf dem Brett steht, kriegt den Hammel, gegenüber gibt es Wein.
+- **Brunnenpumpen** – Am Dorfbrunnen Eimer, Gießkannen und Kübele genau bis zur Marke füllen.
+- **Maibaum stellen** – Im Takt „Hau ruck!“ mit den Schwalben aufrichten und gegen den Wind halten.
+- **Kegeln im Adler** – Sechs Würfe in die Vollen, Wischen zum Werfen, alle Neune gibt Extrapunkte.
 
 Weitere Dorfspiele folgen.

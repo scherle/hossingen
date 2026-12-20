@@ -1430,48 +1430,48 @@ function loop(now) {
 
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
-  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 125, y: 452, ready: true},
-  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 299, y: 451, ready: true},
-  {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 342, y: 426, ready: true},
+  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 129, y: 434, ready: true},
+  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 298, y: 451, ready: true},
+  {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 342, y: 427, ready: true},
   {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 435, y: 376, ready: true},
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 269, y: 606, ready: true},
   {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 482, y: 227, ready: true},
   {id: 'feuer', icon: '🔥', name: 'Sonnenwendfeuer auf dem Oberbuch', x: 595, y: 387, ready: true},
   {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 526, y: 203, ready: true},
   {id: 'stock', icon: '⚔️', name: 'Stockkampf gegen die schwarzen Kämpferle am Heimberg', x: 297, y: 151, ready: true},
-  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 200, y: 447, ready: true},
-  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 372, y: 300},
-  {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 336, y: 370},
+  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 200, y: 450, ready: true},
+  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 372, y: 300, ready: true},
+  {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 336, y: 370, ready: true},
   {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 353, y: 245},
   {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252},
   {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 408, y: 334},
   {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 505, y: 302},
   {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 465, y: 273, ready: true},
-  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 165, y: 482, ready: true},
+  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 157, y: 475, ready: true},
   {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 288, y: 652},
-  {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen am Dorfbrunnen', x: 352, y: 367},
+  {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen am Dorfbrunnen', x: 352, y: 367, ready: true},
   {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 320, y: 373},
-  {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 314, y: 585},
+  {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 315, y: 587},
   {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 305, y: 393},
-  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 296, y: 296},
+  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 297, y: 296},
   {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79},
-  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 228, y: 488},
-  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 249, y: 534},
-  {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 299, y: 536},
-  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 121, y: 402, ready: true},
-  {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 263, y: 395},
+  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 232, y: 488},
+  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537},
+  {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542},
+  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 330, y: 502, ready: true},
+  {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 264, y: 394},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 376, y: 63},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 303, y: 247},
-  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 250, y: 443, ready: true}
+  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 249, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
-const MAPW = 669, MAPH = 678, MAPV = {x: 87, y: 129, w: 429, h: 560};
+const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
 <rect x="2" y="2" width="665" height="674" rx="14" fill="#d9e6b0" stroke="#1f4a32" stroke-width="3"/>
 <g clip-path="url(#mclip)" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -1527,9 +1527,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -3605,6 +3605,318 @@ function doneHammel() {
 }
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hammel') return; if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = true; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = true; });
 addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = false; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = false; });
+
+/* ---------- Gemeinsames Ende für die neuen Dorfspiele ---------- */
+function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
+  mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
+  let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  overlay(`<h2>${h2}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
+    <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
+    [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function nameSprite(txt, h = .3) {
+  const c = textCanvas([txt], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false})); s.scale.set(h * c.width / c.height, h, 1); s.renderOrder = 18; return s;
+}
+
+/* ---------- Minispiel: Brunnenpumpen am Dorfbrunnen ---------- */
+// Die Hossinger stehen mit Eimer, Gießkanne und Kübele an. Pumpen, bis das Wasser an der Marke steht, dann „Gnua!“. Wasser läuft nach!
+const BR_N = 8, BR_GEF = [
+  {t: 'Eimer', r: .32, h: .55, c: 0x9aa4ae}, {t: 'Gießkanne', r: .26, h: .45, c: 0x4e8a4a}, {t: 'Kübele', r: .4, h: .4, c: 0x8a6a44},
+  {t: 'Milchkanne', r: .22, h: .7, c: 0xc8ccd0}, {t: 'Waschzuber', r: .55, h: .32, c: 0xa07a50}];
+let mbr = null; const gbr = {};
+function buildBrunnen() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8cde8); sc.fog = new THREE.Fog(0xa8cde8, 25, 60);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x7a6a50, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(4, 9, 6); sc.add(sun);
+  const pf = mesh(new THREE.PlaneGeometry(40, 40), M(0xb8ab92), false); pf.rotation.x = -Math.PI / 2; sc.add(pf);
+  for (let i = 0; i < 40; i++) { const st = mesh(new THREE.BoxGeometry(.9, .04, .9), M(i % 2 ? 0xa89a80 : 0xc4b89e), false); st.position.set(-9 + (i % 10) * 2, .02, -6 + Math.floor(i / 10) * 2.2); sc.add(st); }
+  // Brunnentrog mit Säule und Schwengel
+  const trog = mesh(new THREE.BoxGeometry(3, .8, 1.3), M(0x8d8a80)); trog.position.set(-1.2, .4, -1.2); sc.add(trog);
+  const wasser = mesh(new THREE.BoxGeometry(2.7, .05, 1), M(0x4f8fc0)); wasser.position.set(-1.2, .78, -1.2); sc.add(wasser);
+  const saeule = mesh(new THREE.BoxGeometry(.5, 2.2, .5), M(0x7a776e)); saeule.position.set(-.1, 1.1, -1.5); sc.add(saeule);
+  const rohr = mesh(new THREE.CylinderGeometry(.06, .06, .6, 8), M(0x555a60)); rohr.rotation.x = Math.PI / 2; rohr.position.set(-.1, 1.55, -1.05); sc.add(rohr);
+  const schw = new THREE.Group(); schw.position.set(.2, 2.05, -1.5); sc.add(schw);
+  const arm = mesh(new THREE.BoxGeometry(1.6, .08, .08), M(0x555a60)); arm.position.x = .8; schw.add(arm);
+  const griff = mesh(new THREE.CylinderGeometry(.06, .06, .3, 8), M(0x6a4a2a)); griff.position.set(1.6, 0, 0); griff.rotation.x = Math.PI / 2; schw.add(griff);
+  const strahl = mesh(new THREE.CylinderGeometry(.05, .07, 1, 8), new THREE.MeshLambertMaterial({color: 0x7ab8e8, transparent: true, opacity: .8})); strahl.visible = false; sc.add(strahl);
+  const tropf = []; for (let i = 0; i < 16; i++) { const d = mesh(new THREE.SphereGeometry(.04, 5, 4), M(0x9ad0f0), false); d.visible = false; sc.add(d); tropf.push({m: d, v: new THREE.Vector3(), t: 9}); }
+  // Gefäß unter dem Rohr
+  const gef = new THREE.Group(); gef.position.set(-.1, 0, -.75); sc.add(gef);
+  const huelle = mesh(new THREE.CylinderGeometry(1, .85, 1, 16, 1, true), new THREE.MeshLambertMaterial({color: 0x9aa4ae, side: THREE.DoubleSide})); gef.add(huelle);
+  const boden = mesh(new THREE.CircleGeometry(.85, 16), M(0x6a6e74)); boden.rotation.x = -Math.PI / 2; boden.position.y = .01; gef.add(boden);
+  const fuell = mesh(new THREE.CylinderGeometry(.97, .85, 1, 16), new THREE.MeshLambertMaterial({color: 0x4f8fc0, transparent: true, opacity: .85})); gef.add(fuell);
+  const marke = mesh(new THREE.TorusGeometry(1.02, .035, 6, 24), new THREE.MeshBasicMaterial({color: 0xd2332f})); marke.rotation.x = Math.PI / 2; gef.add(marke);
+  // Marcilus am Schwengel, Kunde daneben
+  const han = makeHannes(); han.g.position.set(2.15, 0, -1.2); han.g.rotation.y = Math.PI / 2; sc.add(han.g);
+  const kunde = person({body: 0x7a3b6e, legs: 0x3b3b44}); kunde.g.position.set(-1.1, 0, .2); kunde.g.rotation.y = -2.4; sc.add(kunde.g);
+  // Dorfplatz-Kulisse: Heimatmuseum, Maibaum
+  const haus = mesh(new THREE.BoxGeometry(5, 3.5, 3), M(0xeae0c8)); haus.position.set(-5, 1.75, -6); sc.add(haus);
+  const dach = mesh(new THREE.ConeGeometry(3.8, 2, 4), M(0xa8452e)); dach.position.set(-5, 4.5, -6); dach.rotation.y = Math.PI / 4; dach.scale.z = .7; sc.add(dach);
+  const mb = mesh(new THREE.CylinderGeometry(.12, .18, 12, 8), M(0xe8d8b0)); mb.position.set(4, 6, -6); sc.add(mb); tanneGruen(sc, 4, -6, .6).position.y = 11;
+  const schlange = []; for (let i = 0; i < 4; i++) { const p = person({body: [0x2e7d5b, 0xc06a2a, 0x3a6ea5, 0xa03a6a][i], legs: 0x3b2f25}); p.g.position.set(-2.6 - i * .9, 0, 1.2 + i * .5); p.g.rotation.y = -2.2; sc.add(p.g); schlange.push(p); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 100), schw, strahl, tropf, gef, huelle, fuell, marke, han, kunde, tag: null};
+}
+function introBrunnen() {
+  overlay(`<h2>Brunnenpumpen am Dorfbrunnen</h2>
+    <p>Die Leitung ist kaputt. Ganz Hossingen steht am Dorfbrunnen an, und Marcilus muss pumpen.</p>
+    <ul><li>Tipp auf <b>💪 Pump!</b>. Jeder Schub bringt Wasser, und es läuft immer ein bisschen nach.</li>
+    <li>Tipp auf <b>✋ Gnua!</b>, wenn das Wasser an der <b style="color:#c0392b">roten Marke</b> steht. Je genauer, desto mehr Punkte.</li>
+    <li>Läuft es über, gibt es nasse Füße und keine Punkte. ${BR_N} Leute stehen an.</li></ul><!--btns-->`,
+    [{t: '⛲ Ans Pumpen', f: startBrunnen}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startBrunnen() {
+  if (!mbr) mbr = buildBrunnen();
+  Object.assign(gbr, {n: 0, pts: 0, res: [], t: 0, phase: 'neu'});
+  mini.on = true; mini.id = 'brunnen'; mini.sc = mbr.sc; mini.cam = mbr.cam; mini.upd = updBrunnen; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Pumpen bis zur roten Marke, dann „Gnua!“';
+  abtnHandler = pumpBrunnen; const k = $('abtn'); k.hidden = false; k.textContent = '💪 Pump!';
+  const box = $('mpick'); box.innerHTML = '<button>✋ Gnua!</button>'; box.hidden = false; box.querySelector('button').onpointerdown = e => { e.preventDefault(); gnuaBrunnen(); };
+  brunnenKunde();
+}
+function brunnenKunde() {
+  const b = mbr, g = gbr.n < BR_GEF.length ? BR_GEF[gbr.n] : pick(BR_GEF);
+  gbr.g = g; gbr.lvl = 0; gbr.flow = 0; gbr.ziel = .55 + Math.random() * .3; gbr.phase = 'pump'; gbr.t = 0; gbr.name = hossName();
+  b.gef.scale.set(g.r * 1.6, g.h * 1.6, g.r * 1.6); b.huelle.material.color.set(g.c); b.marke.position.y = gbr.ziel; b.marke.scale.setScalar(1);
+  if (b.tag) b.sc.remove(b.tag); b.tag = nameSprite(gbr.name); b.tag.position.set(-1.1, 2.3, .2); b.sc.add(b.tag);
+  hudBrunnen(); pop(`${gbr.name}: „Mei ${g.t}, bitte!“`);
+}
+function hudBrunnen() { $('mthrows').textContent = `${Math.min(gbr.n + 1, BR_N)}/${BR_N} · ${gbr.g ? gbr.g.t : ''}`; $('mscore').textContent = `${gbr.pts} P`; }
+function pumpBrunnen() { if (mode !== 'mini' || mini.id !== 'brunnen' || gbr.phase !== 'pump') return; initAudio(); gbr.flow += .09 + Math.random() * .04; gbr.schub = .25; tone(180 + Math.random() * 40, .06, 'triangle', 120, .04); }
+function gnuaBrunnen() {
+  if (mode !== 'mini' || mini.id !== 'brunnen' || gbr.phase !== 'pump') return; initAudio();
+  gbr.phase = 'nach'; gbr.t = 0;
+}
+function brunnenWertung() {
+  const d = Math.abs(gbr.lvl - gbr.ziel), over = gbr.lvl >= 1, p = over ? 0 : Math.max(0, Math.round(40 * (1 - d / .25)));
+  gbr.pts += p; gbr.res.push(p); gbr.phase = 'weg'; gbr.t = 0;
+  pop(over ? `Überglaufa! ${gbr.name} hot nasse Füß.` : d < .03 ? `Aufs Haar! +${p}` : d < .1 ? `Passt scho. +${p}` : gbr.lvl < gbr.ziel ? `Des isch ja halb leer! +${p}` : `Z’ voll, des schwappt! +${p}`);
+  tone(over ? 150 : d < .05 ? 1100 : 700, .1, over ? 'sawtooth' : 'triangle', null, .05); hudBrunnen();
+}
+function updBrunnen(dt) {
+  const b = mbr, cam = b.cam; gbr.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix(); cam.position.set(1.9, 3.5, 4.8); cam.lookAt(.3, .8, -.9);
+  gbr.schub = Math.max(0, (gbr.schub || 0) - dt);
+  b.schw.rotation.z = gbr.schub > 0 ? -.45 * Math.sin(gbr.schub / .25 * Math.PI) : .15; b.han.armR.rotation.x = b.han.armL.rotation.x = 2.2 + b.schw.rotation.z;
+  if (gbr.phase === 'pump' || gbr.phase === 'nach') {
+    const out = Math.min(gbr.flow, dt * .55); gbr.flow -= out; gbr.lvl += out / (gbr.g.r * gbr.g.r * 6 + .4) * 1.2;
+    if (gbr.phase === 'pump' && gbr.t > 14) { pop('Z’lang! Dr Nächschte!'); gbr.phase = 'nach'; gbr.t = 0; }
+    if (gbr.lvl >= 1) { gbr.lvl = 1; brunnenWertung(); }
+    else if (gbr.phase === 'nach' && gbr.flow <= .001) brunnenWertung();
+  } else if (gbr.phase === 'weg' && gbr.t > 1.4) { gbr.n++; if (gbr.n >= BR_N) { doneBrunnen(); return; } brunnenKunde(); }
+  const fl = gbr.flow > .002; b.strahl.visible = fl; if (fl) { const top = 1.5, bot = b.gef.scale.y * Math.max(.02, gbr.lvl); b.strahl.scale.y = top - bot; b.strahl.position.set(-.1, (top + bot) / 2, -.75); }
+  b.fuell.scale.y = Math.max(.001, gbr.lvl); b.fuell.position.y = gbr.lvl / 2;
+  for (const d of b.tropf) { d.t += dt; if (d.t > .6 && (fl || gbr.lvl >= 1) && Math.random() < .3) { d.t = 0; d.m.position.set(-.1, gbr.lvl >= 1 ? b.gef.scale.y : .3, -.75); d.v.set((Math.random() - .5) * 2, 1 + Math.random(), (Math.random() - .5) * 2 + .5); }
+    d.m.visible = d.t < .6; if (d.m.visible) { d.v.y -= 9 * dt; d.m.position.addScaledVector(d.v, dt); } }
+  b.kunde.armR.rotation.x = gbr.phase === 'weg' ? 2.6 : .3;
+}
+function doneBrunnen() {
+  gbr.phase = 'done';
+  const s = gbr.pts, gut = gbr.res.filter(p => p >= 30).length, stars = s >= 240 ? 3 : s >= 150 ? 2 : 1;
+  miniEnde({key: 'hossingen-brunnen', s, a: `${gut}× aufs Haar`, stars, icon: '⛲', again: startBrunnen, titel: 'Die besten Brunnenpumper auf diesem Handy',
+    h2: stars === 3 ? 'Dr Brunnameischter!' : stars === 2 ? 'Alle hond Wasser' : 'Nasse Füß im ganza Dorf',
+    text: `${esc(hossName())}: „${stars === 3 ? 'So schö voll war mei Eimer no nie!' : stars === 2 ? 'Langt für d’Woch.' : 'Do hol i’s glei selber!'}“`});
+}
+
+/* ---------- Minispiel: Maibaum stellen ---------- */
+// Mit Schwalben (Stangen) wird der Maibaum im Takt „Hau ruck!“ aufgestellt. Der Wind drückt ihn zur Seite: gegenhalten mit Kippen oder Finger.
+let mmb = null; const gmb = {};
+function buildMaibaum() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9cc8ec); sc.fog = new THREE.Fog(0x9cc8ec, 35, 90);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a7a4a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-5, 12, 8); sc.add(sun);
+  const pf = mesh(new THREE.PlaneGeometry(80, 80), M(0xb8ab92), false); pf.rotation.x = -Math.PI / 2; sc.add(pf);
+  // Kulisse: Heimatmuseum, Dorfbrunnen, Häuser, Wald
+  const haus = (x, z, w, c) => { const h = mesh(new THREE.BoxGeometry(w, 3.6, 3.4), M(c)); h.position.set(x, 1.8, z); sc.add(h); const d = mesh(new THREE.ConeGeometry(w * .78, 2.2, 4), M(0xa8452e)); d.position.set(x, 4.7, z); d.rotation.y = Math.PI / 4; d.scale.z = .75; sc.add(d); };
+  haus(-8, -9, 5, 0xeae0c8); haus(-1, -12, 4.5, 0xf2ead6); haus(7, -10, 5, 0xe6d6b8);
+  const br = mesh(new THREE.BoxGeometry(2.4, .7, 1.1), M(0x8d8a80)); br.position.set(6, .35, -3); sc.add(br);
+  for (let i = 0; i < 18; i++) tanneGruen(sc, -22 + i * 2.6, -20 - (i % 3) * 2, 1.1 + (i % 4) * .2);
+  // Maibaum am Fuß drehbar: Gruppe dreht um x (aufrichten) und z (Wind)
+  const fuss = new THREE.Group(); fuss.position.set(0, 0, -2); sc.add(fuss);
+  const kipp = new THREE.Group(); fuss.add(kipp);
+  const stamm = mesh(new THREE.CylinderGeometry(.13, .24, 14, 10), M(0xf0e2c0)); stamm.position.y = 7; kipp.add(stamm);
+  for (let i = 0; i < 9; i++) { const ri = mesh(new THREE.TorusGeometry(.2 - i * .008, .04, 5, 12), M(i % 2 ? 0x2f6fb5 : 0xffffff)); ri.rotation.x = Math.PI / 2; ri.position.y = 2 + i * 1.2; kipp.add(ri); }
+  const kr = mesh(new THREE.TorusGeometry(.9, .14, 6, 18), M(0x3f7a33)); kr.rotation.x = Math.PI / 2; kr.position.y = 11.4; kipp.add(kr);
+  for (let i = 0; i < 8; i++) { const ba = mesh(new THREE.BoxGeometry(.06, 2.2, .02), M([0xd2332f, 0xf2c14e, 0x2f6fb5, 0xffffff][i % 4])); const a = i / 8 * Math.PI * 2; ba.position.set(Math.cos(a) * .9, 10.3, Math.sin(a) * .9); kipp.add(ba); }
+  const top = tanneGruen(kipp, 0, 0, .55); top.position.y = 13.2;
+  // Burschen mit Schwalben
+  const leute = []; for (let i = 0; i < 4; i++) { const p = i === 0 ? makeHannes() : person({body: [0x7a3b2e, 0x2e5a3a, 0x3a4a7a][i - 1], legs: 0x3b3b44, hat: 0x2a2a2a}); sc.add(p.g);
+    const st = mesh(new THREE.CylinderGeometry(.05, .05, 4.5, 6), M(0x8a6a44)); sc.add(st); leute.push({p, st, side: i % 2 ? 1 : -1, row: Math.floor(i / 2)}); }
+  const ring = mesh(new THREE.RingGeometry(.9, 1.05, 32), new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, side: THREE.DoubleSide})); ring.rotation.x = -Math.PI / 2; ring.position.set(0, .05, -2); sc.add(ring);
+  const zuschauer = []; for (let i = 0; i < 6; i++) { const p = person({body: [0xa03a6a, 0xd4a838, 0x4a7a2a, 0x6a4c93, 0xc06a2a, 0x3a6ea5][i], legs: 0x3b2f25}); p.g.position.set(-7 + i * 2.8, 0, 5.5 + (i % 2)); p.g.rotation.y = Math.PI; sc.add(p.g); zuschauer.push(p); }
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), fuss, kipp, leute, ring, zuschauer};
+}
+function introMaibaum() {
+  overlay(`<h2>Maibaum stellen</h2>
+    <p>Am Dorfplatz soll der Maibaum stehen, bevor die Lautlinger ihn klauen. Ohne Kran, nur mit Schwalben und Muskelkraft.</p>
+    <ul><li>Tipp auf <b>💪 Hau ruck!</b>, wenn der goldene Ring am Fuß ganz klein ist. Im Takt geht der Baum ein Stück hoch, daneben rutscht er zurück.</li>
+    <li>Der Wind drückt den Baum zur Seite. <b>Kipp das Handy</b> oder <b>zieh den Finger</b> dagegen. Kippt er zu weit, fällt er um.</li>
+    <li>Je schneller er senkrecht steht, desto mehr Punkte.</li></ul><!--btns-->`,
+    [{t: '🌲 Hau ruck!', f: () => { askTilt(); startMaibaum(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startMaibaum() {
+  if (!mmb) mmb = buildMaibaum();
+  Object.assign(gmb, {phase: 'zieh', t: 0, ang: .2, lean: 0, vl: 0, wind: 0, windZiel: 0, beat: .9, b0: 1, last: -1, pts: 0, gut: 0, fehl: 0, ori0: null, fall: 0, push: 0});
+  skiIn.x = null; mmb.kipp.rotation.set(0, 0, 0); mmb.fuss.rotation.set(0, 0, 0);
+  mini.on = true; mini.id = 'maibaum'; mini.sc = mmb.sc; mini.cam = mmb.cam; mini.upd = updMaibaum; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Im Takt „Hau ruck!“, Wind mit Kippen ausgleichen';
+  abtnHandler = tapMaibaum; const k = $('abtn'); k.hidden = false; k.textContent = '💪 Hau ruck!'; hudMaibaum(); pop(`${hossName()}: „Auf geht’s, Buaba!“`);
+}
+function hudMaibaum() { $('mthrows').textContent = `🌲 ${Math.round(gmb.ang / (Math.PI / 2) * 90)}°`; $('mscore').textContent = `${gmb.pts} P`; }
+function tapMaibaum() {
+  if (mode !== 'mini' || mini.id !== 'maibaum' || gmb.phase !== 'zieh') return; initAudio();
+  const x = (gmb.t - gmb.b0) / gmb.beat, n = Math.round(x), off = Math.abs(x - n) * gmb.beat;
+  if (n <= gmb.last) { pop('Net hudla! Oimol pro Takt.'); return; } gmb.last = n;
+  if (off < .16) { const q = 1 - off / .16; gmb.ang += .07 + q * .05; gmb.pts += Math.round(5 + q * 10); gmb.gut++; gmb.push = .3; tone(220 + q * 220, .1, 'square', 160, .06); if (q > .7) pop(pick(['Hau ruck!', 'Und hopp!', 'Nomol!'])); }
+  else { gmb.ang = Math.max(.12, gmb.ang - .05); gmb.fehl++; tone(120, .15, 'sawtooth', 90, .05); pop('Aus em Takt! Er rutscht.'); }
+  if (gmb.ang >= Math.PI / 2 - .01) { gmb.ang = Math.PI / 2; gmb.phase = 'steht'; gmb.t2 = 0; const bonus = Math.max(0, Math.round(150 - gmb.t * 3)); gmb.pts += 100 + bonus; pop(`Dr Maibaum steht! +${100 + bonus}`); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .2, 'triangle'), j * 130)); $('abtn').hidden = true; }
+  hudMaibaum();
+}
+function updMaibaum(dt) {
+  const b = mmb, cam = b.cam; gmb.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 52; cam.updateProjectionMatrix();
+  const hoch = gmb.ang / (Math.PI / 2);
+  cam.position.set(5.5, 3 + hoch * 3, 9 - hoch * 1); cam.lookAt(0, 2 + hoch * 5, -3);
+  if (gmb.phase === 'zieh') {
+    // Wind: Böen werden mit der Höhe stärker
+    if (Math.random() < dt * .7) gmb.windZiel = (Math.random() - .5) * (.6 + hoch * 1.2);
+    gmb.wind += (gmb.windZiel - gmb.wind) * Math.min(1, dt * 1.5);
+    const [s] = skiSteer(gmb);
+    gmb.vl += (gmb.wind * .9 + gmb.lean * (.6 + hoch) - s * 1.6) * dt; gmb.vl *= Math.pow(.35, dt); gmb.lean += gmb.vl * dt;
+    if (Math.abs(gmb.lean) > .32) { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = Math.sign(gmb.lean); pop('Ooh! Er fällt!'); tone(90, .6, 'sawtooth', 50, .1); $('abtn').hidden = true; }
+    if (gmb.t > 75 && gmb.phase === 'zieh') { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = 1; pop('Dene Buaba goht d’Kraft aus!'); }
+    // Takt-Ring und Tick
+    const x = (gmb.t - gmb.b0) / gmb.beat, fr = x - Math.floor(x); b.ring.visible = x > -.5; b.ring.scale.setScalar(.35 + (1 - fr) * 1.5); b.ring.material.opacity = .35 + fr * .6;
+    const n = Math.floor(x); if (n !== gmb.tick && x >= 0) { gmb.tick = n; tone(n % 2 ? 1300 : 1700, .03, 'square', null, .03); }
+    // Böe anzeigen
+    $('mhint').textContent = Math.abs(gmb.lean) > .18 ? (gmb.lean > 0 ? '⬅ Gegenhalten! Er kippt nach rechts' : 'Er kippt nach links! Gegenhalten ➡') : 'Im Takt „Hau ruck!“, Wind mit Kippen ausgleichen';
+  } else if (gmb.phase === 'fall') {
+    gmb.fall += dt; gmb.lean += gmb.fdir * dt * (.5 + gmb.fall * 2.5); gmb.ang = Math.max(0, gmb.ang - dt * gmb.fall * 1.5); b.ring.visible = false;
+    if (gmb.fall > 2) doneMaibaum(false);
+  } else if (gmb.phase === 'steht') {
+    gmb.t2 += dt; gmb.lean *= Math.pow(.05, dt); b.ring.visible = false; b.zuschauer.forEach((z, i) => { z.g.position.y = Math.abs(Math.sin(gmb.t * 7 + i)) * .3; z.armL.rotation.x = z.armR.rotation.x = 2.8; });
+    if (gmb.t2 > 3) doneMaibaum(true);
+  }
+  gmb.push = Math.max(0, gmb.push - dt);
+  // Baum: kippt um x (liegt vom Betrachter weg Richtung −z), Wind um z
+  b.kipp.rotation.x = -(Math.PI / 2 - gmb.ang); b.fuss.rotation.z = -gmb.lean;
+  // Burschen stemmen die Schwalben gegen den Stamm
+  b.leute.forEach((l, i) => { const h = 2.5 + l.row * 2 + hoch * 1.5, s = l.side * (.25 + l.row * .2);
+    const tx = s, ty = Math.sin(gmb.ang) * h, tz = -2 - Math.cos(gmb.ang) * h;
+    const px = l.side * (1.4 + l.row * .8), pz = tz - 4.2 + gmb.push * .4; l.p.g.position.set(px, 0, pz + l.row * -.6); l.p.g.rotation.y = Math.atan2(px - tx, pz - tz);
+    const m = new THREE.Vector3(px * .9, 1.35, pz), e = new THREE.Vector3(tx, Math.max(1.4, ty), tz); l.st.position.copy(m).add(e).multiplyScalar(.5); l.st.lookAt(e); l.st.rotateX(Math.PI / 2); l.st.scale.y = m.distanceTo(e) / 4.5;
+    l.p.armL.rotation.x = l.p.armR.rotation.x = 2 + gmb.push * 2; const st = Math.sin(gmb.t * 3 + i) * .2; l.p.legL.rotation.x = .4 + st; l.p.legR.rotation.x = -.3 - st; });
+}
+function doneMaibaum(ok) {
+  gmb.phase = 'done'; const s = gmb.pts, stars = ok && gmb.t < 40 ? 3 : ok ? 2 : 1;
+  miniEnde({key: 'hossingen-maibaum', s, a: ok ? `steht nach ${Math.round(gmb.t)} s` : 'umgfalla', stars, icon: '🌲', again: () => { askTilt(); startMaibaum(); }, titel: 'Die besten Maibaumsteller auf diesem Handy',
+    h2: ok ? 'Dr Maibaum steht!' : 'Dr Maibaum liegt im Dreck',
+    text: ok ? `${esc(hossName())}: „${stars === 3 ? 'So grad isch der no nie gstanda!' : 'Steht a bissle schepps, aber er steht.'}“<br>Jetzt Wache halten, sonst holen ihn die Lautlinger!` : `${esc(hossName())}: „Grad no neba mei Gartezau! Nomol, Buaba!“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'maibaum' || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'maibaum' && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'maibaum') return; if (e.code === 'Space' && !e.repeat) { e.preventDefault(); tapMaibaum(); } if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') skiIn.keyL = 0; if (e.code === 'ArrowRight') skiIn.keyR = 0; });
+
+/* ---------- Minispiel: Kegeln im Adler ---------- */
+// Kegelbahn im Keller vom Adler: neun Kegel in der Raute, sechs Würfe „in die Vollen“. Wischen = werfen.
+const KE_WURF = 6, KE_W = 1.3, KE_PZ = -9, KE_RB = .1, KE_RP = .065;
+let mke = null; const gke = {};
+function buildKegeln() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a1e14); sc.fog = new THREE.Fog(0x2a1e14, 14, 30);
+  sc.add(new THREE.HemisphereLight(0xffe8c8, 0x3a2a1a, .7));
+  for (const z of [-1, -5, -9]) { const l = new THREE.PointLight(0xffd8a0, .8, 9); l.position.set(0, 2.2, z); sc.add(l); const lm = mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe0a0})); lm.position.set(0, 2.3, z); sc.add(lm); }
+  const bahn = mesh(new THREE.BoxGeometry(KE_W, .1, 13), M(0xd8b47a)); bahn.position.set(0, -.05, -4.5); sc.add(bahn);
+  for (const sx of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(.22, .06, 13), M(0x4a3a2a)); r.position.set(sx * (KE_W / 2 + .11), -.08, -4.5); sc.add(r);
+    const w = mesh(new THREE.BoxGeometry(.1, 2.6, 15), M(0x7a5430)); w.position.set(sx * 1.6, 1.2, -4.5); sc.add(w); }
+  const back = mesh(new THREE.BoxGeometry(3.4, 2.6, .2), M(0x3a2a1c)); back.position.set(0, 1.2, KE_PZ - 1.3); sc.add(back);
+  const boden = mesh(new THREE.PlaneGeometry(4, 16), M(0x5a4430), false); boden.rotation.x = -Math.PI / 2; boden.position.set(0, -.11, -4.5); sc.add(boden);
+  const tafel = mesh(new THREE.BoxGeometry(1.4, .7, .05), M(0x1e2a22)); tafel.position.set(0, 1.9, KE_PZ - 1.15); sc.add(tafel);
+  const tt = textCanvas(['Kegelclub', 'Gut Holz!'], {bg: '#1e2a22', fg: '#f3ede0', size: 40, pad: 14, radius: 6}), tx = new THREE.CanvasTexture(tt); tx.encoding = THREE.sRGBEncoding;
+  const ts = mesh(new THREE.PlaneGeometry(1.3, 1.3 * tt.height / tt.width), new THREE.MeshBasicMaterial({map: tx}), false); ts.position.set(0, 1.9, KE_PZ - 1.12); sc.add(ts);
+  // Kegel
+  const kgeo = new THREE.LatheGeometry([[0, 0], [.06, 0], [.065, .08], [.055, .2], [.035, .28], [.03, .32], [.045, .38], [.04, .43], [0, .45]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
+  const kegel = []; const raute = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2], [-1, 3], [1, 3], [0, 4]];
+  for (const [i, j] of raute) { const g = new THREE.Group(); const k = mesh(kgeo, M(0xf4efe4)); g.add(k); const band = mesh(new THREE.CylinderGeometry(.037, .037, .03, 10), M(0xc0392b)); band.position.y = .33; g.add(band); sc.add(g);
+    kegel.push({g, hx: i * .2, hz: KE_PZ - j * .2, center: i === 0 && j === 2}); }
+  const kugel = mesh(new THREE.SphereGeometry(KE_RB, 16, 12), M(0x2a2a3a)); sc.add(kugel);
+  const pfeil = mesh(new THREE.ConeGeometry(.08, .3, 8), new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: .8})); pfeil.rotation.x = -Math.PI / 2; sc.add(pfeil);
+  const zu = []; for (let i = 0; i < 3; i++) { const p = person({body: [0x4a3a6a, 0x6a2a2a, 0x2a4a3a][i], legs: 0x2a2a2a}); p.g.position.set(-1.1 + i * 1.1 * (i === 1 ? 0 : 1), 0, 2.4); if (i === 1) p.g.position.x = 1.15; p.g.rotation.y = Math.PI + (i - 1) * .3; sc.add(p.g); zu.push(p); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .05, 60), kegel, kugel, pfeil, zu};
+}
+function introKegeln() {
+  overlay(`<h2>Kegeln im Adler</h2>
+    <p>Freitagabend, Kegelbahn im Adler. Neun Kegel stehen in der Raute.</p>
+    <ul><li><b>Wisch mit dem Finger nach oben</b>, um die Kugel zu werfen. Wo du anfängst, startet die Kugel. Schräg wischen = schräg laufen, schnell wischen = fester Wurf.</li>
+    <li>${KE_WURF} Würfe „in die Vollen“, jedes Mal stehen alle neun Kegel wieder.</li>
+    <li>Alle Neune gibt 5 Extrapunkte. Der „Kranz“ (alle außer dem König in der Mitte) gibt 3.</li></ul><!--btns-->`,
+    [{t: '🎳 Gut Holz!', f: startKegeln}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startKegeln() {
+  if (!mke) mke = buildKegeln();
+  Object.assign(gke, {n: 0, pts: 0, res: [], neun: 0});
+  mini.on = true; mini.id = 'kegeln'; mini.sc = mke.sc; mini.cam = mke.cam; mini.upd = updKegeln; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false;
+  kegelAufstellen(); pop(`${hossName()}: „Gut Holz!“`);
+}
+function kegelAufstellen() {
+  gke.phase = 'ziel'; gke.t = 0; gke.bx = 0; gke.bz = .4; gke.vx = 0; gke.vz = 0; gke.rinne = false; gke.sw = null;
+  mke.kegel.forEach(k => { k.x = k.hx; k.z = k.hz; k.vx = k.vz = 0; k.down = false; k.ft = 0; k.g.position.set(k.x, 0, k.z); k.g.rotation.set(0, 0, 0); k.g.visible = true; });
+  mke.kugel.position.set(0, KE_RB, .4); mke.pfeil.visible = true; $('mhint').textContent = 'Nach oben wischen zum Werfen'; hudKegeln();
+}
+function hudKegeln() { $('mthrows').textContent = `Wurf ${Math.min(gke.n + 1, KE_WURF)}/${KE_WURF}`; $('mscore').textContent = `${gke.pts} Holz`; }
+function wurfKegeln(x0, y0, x1, y1, ms) {
+  if (gke.phase !== 'ziel') return; const dy = y0 - y1, dx = x1 - x0; if (dy < 40) { if (dy > 5) pop('Fester wischa!'); return; }
+  const v = Math.min(1, Math.hypot(dx, dy) / Math.max(60, ms) / 2.2), sp = 4.5 + v * 5, a = Math.atan2(dx, dy);
+  gke.bx = Math.max(-.5, Math.min(.5, (x0 / innerWidth - .5) * 1.2)); gke.vz = -sp * Math.cos(a); gke.vx = sp * Math.sin(a) * .35;
+  gke.phase = 'roll'; gke.t = 0; mke.pfeil.visible = false; $('mhint').textContent = 'Rollt …'; tone(90, .5, 'triangle', 70, .05);
+}
+function updKegeln(dt) {
+  const b = mke, cam = b.cam; gke.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 48; cam.updateProjectionMatrix();
+  if (gke.phase === 'ziel') { const sx = gke.sw ? Math.max(-.5, Math.min(.5, (gke.sw.x / innerWidth - .5) * 1.2)) : 0; b.kugel.position.set(sx, KE_RB, .4); b.pfeil.position.set(sx, .05, -.1); b.pfeil.material.opacity = .5 + Math.sin(gke.t * 5) * .3; }
+  if (gke.phase === 'roll' || gke.phase === 'aus') {
+    const N = 4, h = dt / N;
+    for (let s = 0; s < N; s++) {
+      if (gke.phase === 'roll') { gke.bx += gke.vx * h; gke.bz += gke.vz * h; gke.vz *= Math.pow(.97, h);
+        if (!gke.rinne && Math.abs(gke.bx) > KE_W / 2 - .02) { gke.rinne = true; gke.vx = 0; gke.bx = Math.sign(gke.bx) * (KE_W / 2 + .1); pop('In d’Rinne! Pudel!'); tone(140, .3, 'sawtooth', 90, .04); }
+        if (!gke.rinne) for (const k of b.kegel) { const dx = k.x - gke.bx, dz = k.z - gke.bz, d = Math.hypot(dx, dz); if (d < KE_RB + KE_RP && d > 0) { const nx = dx / d, nz = dz / d, vn = gke.vx * nx + gke.vz * nz;
+          if (vn > 0) { k.vx += nx * vn * 1.15; k.vz += nz * vn * 1.15; gke.vx -= nx * vn * .3; gke.vz -= nz * vn * .3; tone(500 + Math.random() * 300, .05, 'square', 300, .05); } } }
+        if (gke.bz < KE_PZ - 1.1) { gke.phase = 'aus'; gke.t = 0; } }
+      for (const k of b.kegel) { if (!k.vx && !k.vz) continue; k.x += k.vx * h; k.z += k.vz * h; const f = Math.pow(k.down ? .08 : .3, h); k.vx *= f; k.vz *= f;
+        if (Math.hypot(k.vx, k.vz) > .6 && !k.down) { k.down = true; k.fdir = Math.atan2(k.vx, k.vz); }
+        if (Math.abs(k.x) > KE_W / 2 + .1) { k.x = Math.sign(k.x) * (KE_W / 2 + .1); k.vx *= -.3; }
+        if (Math.hypot(k.vx, k.vz) < .02) k.vx = k.vz = 0; }
+      for (let i = 0; i < b.kegel.length; i++) for (let j = i + 1; j < b.kegel.length; j++) { const p = b.kegel[i], q = b.kegel[j], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), r = KE_RP * 2 + (p.down || q.down ? .05 : 0);
+        if (d < r && d > 0) { const nx = dx / d, nz = dz / d, rv = (p.vx - q.vx) * nx + (p.vz - q.vz) * nz; if (rv > 0) { const imp = rv * .7; p.vx -= nx * imp; p.vz -= nz * imp; q.vx += nx * imp; q.vz += nz * imp; if (imp > .3) tone(700 + Math.random() * 400, .03, 'square', 400, .03); } } }
+    }
+    b.kugel.position.set(gke.bx, gke.rinne ? KE_RB - .08 : KE_RB, gke.bz); b.kugel.rotation.x -= gke.vz * dt / KE_RB;
+    if (gke.phase === 'aus' && (gke.t > 2.2 || (gke.t > .8 && b.kegel.every(k => !k.vx && !k.vz)))) kegelWertung();
+    if (gke.phase === 'roll' && gke.t > 6) kegelWertung();
+  } else if (gke.phase === 'zeig' && gke.t > 1.8) { gke.n++; if (gke.n >= KE_WURF) { doneKegeln(); return; } kegelAufstellen(); }
+  for (const k of b.kegel) { if (k.down) k.ft = Math.min(1, k.ft + dt * 5); k.g.position.set(k.x, k.ft * .05, k.z); k.g.rotation.set(Math.cos(k.fdir || 0) * k.ft * 1.5, 0, -Math.sin(k.fdir || 0) * k.ft * 1.5); }
+  const cz = gke.phase === 'ziel' ? 1.7 : Math.max(KE_PZ + 3.4, Math.min(1.7, gke.bz + 1.7));
+  cam.position.set(0, gke.phase === 'ziel' ? 1.35 : .95, cz + (gke.phase === 'ziel' ? .9 : 0)); cam.lookAt(0, .1, Math.min(cz - 4, KE_PZ));
+  b.zu.forEach((z, i) => { z.armR.rotation.x = gke.phase === 'zeig' && gke.last >= 8 ? 2.8 : .2; z.g.position.y = gke.phase === 'zeig' && gke.last === 9 ? Math.abs(Math.sin(gke.t * 8 + i)) * .25 : 0; });
+}
+function kegelWertung() {
+  const um = mke.kegel.filter(k => k.down || Math.hypot(k.x - k.hx, k.z - k.hz) > .1), n = um.length, koenig = mke.kegel.find(k => k.center), kranz = n === 8 && !um.includes(koenig);
+  let p = n; if (n === 9) { p += 5; gke.neun++; } else if (kranz) p += 3;
+  gke.pts += p; gke.res.push(n); gke.last = n; gke.phase = 'zeig'; gke.t = 0;
+  pop(n === 9 ? 'Alle Neune! +14' : kranz ? `Dr Kranz! +${p}` : n === 0 ? 'A Pudel! Nix.' : n >= 6 ? `${n} Holz, sauber!` : `${n} Holz`);
+  if (n === 9) [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .18, 'triangle'), j * 110)); hudKegeln();
+}
+function doneKegeln() {
+  gke.phase = 'done';
+  const s = gke.pts, stars = s >= 55 ? 3 : s >= 38 ? 2 : 1;
+  miniEnde({key: 'hossingen-kegeln', s, a: `${gke.neun}× alle Neune`, stars, icon: '🎳', again: startKegeln, titel: 'Die besten Kegler auf diesem Handy',
+    h2: gke.neun ? 'Alle Neune im Adler!' : stars >= 2 ? 'Gut Holz!' : 'Pudelkönig',
+    text: `${esc(hossName())}: „${stars === 3 ? 'Du kommsch in d’Mannschaft!' : stars === 2 ? 'Do gibt’s a Rundbier!' : 'Die Rinne kennsch jetzt guat.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kegeln' || e.target.closest('button')) return; initAudio(); gke.sw = {x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId}; });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'kegeln' && gke.sw && gke.sw.id === e.pointerId) gke.sw.cx = e.clientX; });
+addEventListener('pointerup', e => { if (mode !== 'mini' || mini.id !== 'kegeln' || !gke.sw || gke.sw.id !== e.pointerId) return; const s = gke.sw; gke.sw = null; wurfKegeln(s.x, s.y, e.clientX, e.clientY, performance.now() - s.t); });
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
