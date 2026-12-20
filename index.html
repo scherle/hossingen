@@ -79,6 +79,9 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #rmid{position:absolute;left:50%;bottom:170px;transform:translateX(-50%)}
 #mrun #rmid button{flex:0 0 auto;width:118px;height:84px;border-radius:24px;background:var(--gold);color:var(--ink);font-size:19px;box-shadow:0 5px 0 #a57a12;animation:rcp .5s ease-in-out infinite alternate}
 @keyframes rcp{to{transform:scale(1.08)}}
+#mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
+#mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
+#mpick button:last-child:nth-child(odd){grid-column:span 2}
 #kbtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
@@ -104,6 +107,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <div id="pop"></div>
 <div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
 <div id="mrun" hidden><button id="rl"><span id="beat"></span>Lauf</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="rjd"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div></div>
+<div id="mpick" hidden></div>
 <button id="kbtn" hidden>🥃 Hau weg!</button>
 <div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
@@ -309,6 +313,10 @@ function house(x, z, w, dpt, h, wall, roof, ry = 0) {
     .forEach(([x, z], i) => house(x, z, 4 + rnd() * 2, 4 + rnd() * 2, 2.6 + rnd() * 1.2, walls[(i + 2) % 5], roofs[(i + 1) % 4], (rnd() - .5) * .6));
 }
 
+// Typische Hossinger Namen für Figuren in den Spielen
+const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck']};
+const hossName = () => Math.random() < .45 ? pick(HOSS.spitz) : Math.random() < .5 ? `${pick(HOSS.vor)} ${pick(HOSS.nach)}` : pick(HOSS.vor);
+
 /* Texte als Sprite oder Tafel */
 function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22, border = null, radius = 22, alpha = 1} = {}) {
   const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -478,7 +486,7 @@ const vogt = new THREE.Group();
   const griller = person({body: 0x7a3030, legs: 0x3b3f55, hair: 0x6b4a2a}); griller.g.position.set(fx + .9, fy, fz - .7); faceTo(griller.g, fx, fz); scene.add(griller.g);
   griller.armR.rotation.x = 1.2; const sp = mesh(new THREE.CylinderGeometry(.02, .02, 1.1, 4), wood, false); sp.position.set(0, -.6, -.2); sp.rotation.x = 1.1; griller.armR.add(sp);
   const wu = mesh(new THREE.CylinderGeometry(.06, .06, .3, 6), M(0xa0442a), false); wu.position.y = .5; sp.add(wu);
-  const gb = bubble('A Rote vom Grill, Hannes?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
+  const gb = bubble('Cheesy: A Rote vom Grill, Hannes?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
   sign(['Schutzhütte'], 4.8, -82.5, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
 
   // Wiese mit Blumen und Streuobst
@@ -533,7 +541,7 @@ const vogt = new THREE.Group();
   const kt = mesh(new THREE.ConeGeometry(.5, .9, 8), M(0x4f6f9a)); kt.position.y = .55; gw.g.add(kt);
   const hoe = new THREE.Group(); hoe.add(mesh(new THREE.CylinderGeometry(.03, .03, 1.6, 5), wood, false)); const blade = mesh(new THREE.BoxGeometry(.25, .04, .18), M(0x666666), false); blade.position.set(0, -.8, .08); hoe.add(blade); hoe.position.y = -.5; gw.armR.add(hoe); gw.armR.rotation.x = .7;
   gw.g.position.set(gx, gy, gz); faceTo(gw.g, 0, gz + 3); scene.add(gw.g);
-  const wb = bubble('Finger weg vo meine Grombira!', {bg: '#e6f4e0'}); wb.position.y = 2.3; gw.g.add(wb);
+  const wb = bubble('Kappo: Finger weg vo meine Grombira!', {bg: '#e6f4e0'}); wb.position.y = 2.3; gw.g.add(wb);
   sign(['Brial'], -5, -111, {bg: '#3d5a28', fg: '#f3ede0', size: 48, radius: 10}, 3);
 }
 
@@ -903,13 +911,13 @@ function burst(x, y, z) {
 }
 const SHIRTS = [0xc94f3d, 0x3f8f5c, 0xe0a83a, 0x7b5ea7, 0x3a7ca5, 0xd96f9b, 0x8a6a3a];
 function rescue(b) {
-  st.score++; updHud(); pop(`${pick(['Gerettet!', 'Befreit!', 'Frei!', 'Vergelt’s Gott!'])} +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
+  st.score++; updHud(); pop(`${pick(['Gerettet', 'Befreit', 'Frei'])}: ${hossName()}! +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
   tone(523, .09, 'triangle'); setTimeout(() => tone(784, .14, 'triangle'), 80); setTimeout(() => tone(1046, .18, 'triangle'), 170);
   const by0 = b.g.position.y - BR; burst(b.x, b.g.position.y, b.z); scene.remove(b.g);
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
   p.g.position.set(b.x, by0, b.z); scene.add(p.g);
   const side = b.x < 0 ? -1 : 1, tx = side * (4.4 + Math.random() * .6); let tz = b.z + rr(-2, 3); tz = b.z > CZ ? Math.max(tz, CZ + 1.5) : Math.min(tz, CZ - 1.5);
-  const bb = bubble(pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
+  const bb = bubble(hossName() + ': ' + pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
   saved.push({p, b: bb, tx, tz, vy: 6, y: by0, t: 0, phase: Math.random() * 6});
   if (saved.length > 40) { const s = saved.shift(); scene.remove(s.p.g, s.b); }
 }
@@ -1442,15 +1450,13 @@ const GAMES = [
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 34, y: 196},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 96, y: 22},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 292, y: 198},
-  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 214, y: 154}
+  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 214, y: 154, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Stockkampf', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Schmuggler', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
   museum: 'Heimatmuseum', raubritter: 'Schlössle', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Bergsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
-// Typische Hossinger Namen für Figuren in den Spielen
-const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck']};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus};
 let mapView = null, mapMoved = 0;
 function mapSvg() {
   const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" data-x="${g.x}" data-y="${g.y}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
@@ -1513,14 +1519,14 @@ function mapZoom(svg) {
 }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
-  mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = true;
+  mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = true;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Mit zwei Fingern zoomen, mit einem verschieben. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele, die du schon spielen kannst.</p>
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()},
+    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map'));
@@ -1782,7 +1788,7 @@ const OBST = {
   sau: {k: 'J', fail: 'D’Wildsau hot di umgrennt!'}, fuchs: {k: 'J', fail: 'Über de Fuchs gstolpert!'},
   logHi: {k: 'D', fail: 'Bauz! Mit em Kopf an de Stamm!'}, bats: {k: 'D', fail: 'Fledermäus im Gsicht!'},
   zaun: {k: 'D', fail: 'Au! Dr Weidezaun hot Strom!'}, reh: {k: 'D', fail: 'Des Reh isch dir übern Kopf gsprunga!'},
-  wand: {k: 'D', fail: 'Dr Wanderer hot di mit em Stecka verwischt!'}
+  wand: {k: 'D', fail: 'Dr Gustl hot di mit seim Wanderstecka verwischt!'}
 };
 const OBST_AT = [[153, 'logLo'], [147, 'fladen'], [141, 'bats'], [134, 'sau'], [127, 'logHi'], [120, 'zaun'], [113, 'reh'], [107, 'fuchs'], [100, 'wand'],
   [51, 'logLo'], [45, 'fladen'], [39, 'reh'], [33, 'logHi'], [26, 'sau'], [20, 'bats'], [14, 'zaun'], [8, 'fuchs']];
@@ -2164,7 +2170,7 @@ function updKrone(dt) {
   b.wirt.armR.rotation.x = gk.phase === 'wait' && gk.callI > 0 && gk.t - gk.calls[gk.callI - 1].at < .5 ? -2.6 : -.2;
   if (gk.phase === 'wait') {
     const c = gk.calls[gk.callI];
-    if (c && gk.t >= c.at) { gk.callI++; $('pop').textContent = `Wirt: „${c.txt}“`; $('pop').style.opacity = 1; popT = c.fake ? 1.4 : 1.6; tone(c.fake ? 300 : 620, .14, 'square', c.fake ? 260 : 820, .07); }
+    if (c && gk.t >= c.at) { gk.callI++; $('pop').textContent = `Wirt Match: „${c.txt}“`; $('pop').style.opacity = 1; popT = c.fake ? 1.4 : 1.6; tone(c.fake ? 300 : 620, .14, 'square', c.fake ? 260 : 820, .07); }
     if (gk.t > gk.real + gk.oppReact) { // der Gegner war gschwinder
       oG.position.y = 1.4; oG.rotation.x = -1.2; oG.userData.liq.visible = false;
       endRoundKrone(false, `${gk.oppName} war gschwinder und hot scho trunka. Prost, ha!`);
@@ -2221,6 +2227,128 @@ addEventListener('keydown', e => {
   if (gk.phase === 'steady') { if (e.code === 'ArrowUp') { e.preventDefault(); gk.keyUp = true; } if (e.code === 'ArrowLeft') gk.keyX -= .25; if (e.code === 'ArrowRight') gk.keyX += .25; }
 });
 addEventListener('keyup', e => { if (e.code === 'ArrowUp' && mini.id === 'krone') gk.keyUp = false; });
+
+
+/* ---------- Minispiel: Wo isch d'Maus? mit Hugo ---------- */
+// Hugo versteckt die Maus in der Jacke oder unterm Arm und schiebt sie hin und her. Wo isch se am End?
+const MAUS_RUNDEN = 8;
+const MSPOTS = [{id: 'jl', t: 'Jacke links', p: [.17, 1.0, -.2]}, {id: 'jr', t: 'Jacke rechts', p: [-.17, 1.0, -.2]}, {id: 'al', t: 'Arm links', p: [.42, 1.12, 0]}, {id: 'ar', t: 'Arm rechts', p: [-.42, 1.12, 0]}, {id: 'hut', t: 'Hut', p: [0, 1.86, 0]}];
+let mm = null; const gm = {};
+function buildMaus() {
+  const sc = new THREE.Scene(), sky = 0xa9c6e0; sc.background = new THREE.Color(sky);
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 100);
+  sc.add(new THREE.HemisphereLight(0xe4f0ff, 0x5a6b3e, .8));
+  const sl = new THREE.DirectionalLight(0xfff1d6, .7); sl.position.set(3, 6, 5); sc.add(sl);
+  const gr = mesh(new THREE.PlaneGeometry(40, 40), M(0xbdb39c), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
+  for (const [x, z, w, c] of [[-4, -5, 4, 0xf1ece0], [1.5, -6, 5, 0xe8d8b8], [6, -5, 4, 0xf3efe4]]) {
+    const h = mesh(new THREE.BoxGeometry(w, 3.6, 3), M(c)); h.position.set(x, 1.8, z); sc.add(h);
+    const r = mesh(new THREE.ConeGeometry(w * .78, 2.2, 4), M(0xc0533a)); r.position.set(x, 4.7, z); r.rotation.y = Math.PI / 4; r.scale.z = .7; sc.add(r); }
+  // Brunnen auf dem Dorfplatz
+  const br = mesh(new THREE.CylinderGeometry(1.1, 1.2, .7, 12), M(0x9a958a)); br.position.set(-2.6, .35, -2.2); sc.add(br);
+  const bw = mesh(new THREE.CylinderGeometry(.95, .95, .05, 12), M(0x4f8fc0), false); bw.position.set(-2.6, .68, -2.2); sc.add(bw);
+  // Hugo mit Jacke und Hut
+  const hugo = person({body: 0x6b4a2b, legs: 0x3b3b44, hair: 0x5a3a1e}); const g = hugo.g;
+  for (const sx of [-1, 1]) { const flap = mesh(new THREE.BoxGeometry(.2, .62, .04), M(0x5a3c22)); flap.position.set(sx * .15, .94, -.18); flap.rotation.y = sx * .15; g.add(flap); }
+  const shirt = mesh(new THREE.BoxGeometry(.1, .6, .03), M(0xf1ece0)); shirt.position.set(0, .95, -.17); g.add(shirt);
+  const hb = mesh(new THREE.CylinderGeometry(.34, .34, .03, 14), M(0x3d5a28)); hb.position.y = 1.7; g.add(hb);
+  const hc = mesh(new THREE.CylinderGeometry(.2, .23, .26, 12), M(0x3d5a28)); hc.position.y = 1.83; g.add(hc);
+  const feather = mesh(new THREE.BoxGeometry(.03, .28, .06), M(0xd2332f)); feather.position.set(.2, 1.92, .05); feather.rotation.z = -.4; g.add(feather);
+  g.rotation.y = Math.PI; g.scale.setScalar(1.5); sc.add(g);
+  const nc = textCanvas(['Hugo'], {bg: '#fff', fg: '#222', size: 40, pad: 14, radius: 14, alpha: .9}), nt = new THREE.CanvasTexture(nc); nt.encoding = THREE.sRGBEncoding;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: nt, transparent: true})); tag.scale.set(.5 * nc.width / nc.height, .5, 1); tag.position.set(0, 3.45, 0); sc.add(tag);
+  // Maus und eine Socke als Täuschung
+  const mkMaus = (col, ears) => { const m = new THREE.Group(); const b = mesh(new THREE.SphereGeometry(.09, 8, 6), M(col)); b.scale.set(1, .8, 1.4); m.add(b);
+    if (ears) { for (const sx of [-.05, .05]) { const e = mesh(new THREE.CircleGeometry(.035, 8), M(0xe8a0a8), false); e.position.set(sx, .07, .08); m.add(e); }
+      const tail = mesh(new THREE.CylinderGeometry(.008, .008, .2, 4), M(0xe8a0a8)); tail.rotation.x = Math.PI / 2; tail.position.set(0, 0, -.2); m.add(tail);
+      const nose = mesh(new THREE.SphereGeometry(.015, 5, 4), M(0x222222)); nose.position.set(0, 0, .13); m.add(nose); }
+    m.visible = false; sc.add(m); return m; };
+  const maus = mkMaus(0x9a9a9a, true), socke = mkMaus(0x8a8a8a, false);
+  return {sc, cam, hugo, maus, socke};
+}
+function introMaus() {
+  overlay(`<h2>Wo isch d’Maus?</h2>
+    <p>Hugo hat eine Maus und versteckt sie: in der Jacke links oder rechts, unter dem linken oder rechten Arm und später auch unterm Hut. Dann schiebt er sie hin und her, immer schneller.</p>
+    <ul><li>Pass gut auf, wohin die Maus wandert. Nur wenn du die Maus in seiner Hand siehst, zieht sie wirklich um.</li>
+    <li>Greift Hugo mit leerer Hand irgendwohin, will er dich nur reinlegen. Ab Runde 5 hat er auch noch eine graue Socke dabei, die aussieht wie eine Maus, aber ohne Ohren.</li>
+    <li>Am Ende tippst du, wo die Maus steckt. ${MAUS_RUNDEN} Runden.</li></ul><!--btns-->`,
+    [{t: '🐭 Los, Hugo!', f: startMaus}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startMaus() {
+  if (!mm) mm = buildMaus();
+  Object.assign(gm, {round: 0, pts: 0, res: []});
+  mini.on = true; mini.id = 'maus'; mini.sc = mm.sc; mini.cam = mm.cam; mini.upd = updMaus; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = true;
+  nextMaus();
+}
+function hudMaus() {
+  $('mthrows').innerHTML = Array.from({length: MAUS_RUNDEN}, (_, i) => i < gm.res.length ? (gm.res[i] ? '🐭' : '✗') : '○').join(' ');
+  $('mscore').textContent = `Gfunda: ${gm.pts}`;
+}
+function nextMaus() {
+  if (gm.round >= MAUS_RUNDEN) { doneMaus(); return; }
+  const r = gm.round, spots = MSPOTS.slice(0, r >= 3 ? 5 : 4).map(s => s.id), n = 3 + r, dur = Math.max(.32, .8 - r * .065);
+  let at = spots[Math.floor(Math.random() * spots.length)]; const start = at, moves = [];
+  for (let i = 0; i < n; i++) {
+    const kind = i > 0 && Math.random() < (r >= 1 ? .3 : 0) ? 'leer' : r >= 4 && i > 0 && Math.random() < .3 ? 'socke' : 'maus';
+    const from = kind === 'maus' ? at : pick(spots), to = pick(spots.filter(s => s !== from));
+    moves.push({kind, from, to}); if (kind === 'maus') at = to;
+  }
+  Object.assign(gm, {phase: 'show', t: 0, spots, moves, mi: 0, dur, start, at, pick: null});
+  hudMaus(); pop(`Runde ${gm.round + 1}: Hugo hot d’Maus …`); tone(880, .06, 'square', 1200, .05);
+  $('mpick').hidden = true;
+}
+const _mA = new THREE.Vector3(), _mB = new THREE.Vector3();
+function spotWorld(id, v) { const s = MSPOTS.find(x => x.id === id); v.set(...s.p); return mm.hugo.g.localToWorld(v); }
+function updMaus(dt) {
+  const b = mm, cam = b.cam, H = b.hugo; gm.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 46 : 36; cam.updateProjectionMatrix();
+  cam.position.set(0, 2.2, 6.2); cam.lookAt(0, 1.7, 0); H.g.updateMatrixWorld(true);
+  H.armL.rotation.x = H.armR.rotation.x = 0; H.armL.rotation.z = H.armR.rotation.z = 0;
+  b.socke.visible = false;
+  if (gm.phase === 'show') { // Maus zeigen, dann verstecken
+    b.maus.visible = gm.t < 1.2; spotWorld(gm.start, _mA); b.maus.position.set(0, 2.3, .6).lerp(_mA, Math.max(0, Math.min(1, (gm.t - .7) / .5))); b.maus.rotation.y = Math.sin(gm.t * 6) * .4;
+    if (gm.t > 1.2 && gm.t - dt <= 1.2) tone(1400, .05, 'sine', 1800, .05);
+    if (gm.t > 1.6) { gm.phase = 'move'; gm.t = 0; pop(''); }
+  } else if (gm.phase === 'move') {
+    const m = gm.moves[gm.mi], k = Math.min(1, gm.t / gm.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    spotWorld(m.from, _mA); spotWorld(m.to, _mB);
+    const p = _hv.copy(_mA).lerp(_mB, e); p.z += Math.sin(k * Math.PI) * .45; p.y += Math.sin(k * Math.PI) * .25;
+    const obj = m.kind === 'maus' ? b.maus : m.kind === 'socke' ? b.socke : null;
+    b.maus.visible = false; if (obj) { obj.visible = k > .08 && k < .92; obj.position.copy(p); obj.rotation.y = Math.atan2(_mB.x - _mA.x, .3); }
+    // die Hand greift mit
+    const arm = p.x > 0 ? H.armL : H.armR; arm.rotation.x = -1.1 - Math.sin(k * Math.PI) * .5; arm.rotation.z = (p.x > 0 ? -1 : 1) * .5 * Math.sin(k * Math.PI);
+    if (gm.t >= gm.dur + .08) { gm.mi++; gm.t = 0; tone(200 + Math.random() * 80, .04, 'triangle', null, .03);
+      if (gm.mi >= gm.moves.length) { gm.phase = 'pick'; gm.t = 0; showPickMaus(); } }
+  } else if (gm.phase === 'reveal') {
+    spotWorld(gm.at, _mA); b.maus.visible = true; b.maus.position.copy(_mA).add(_hv.set(0, Math.min(.35, gm.t * 1.2), .3)); b.maus.rotation.y = Math.sin(gm.t * 10) * .5;
+    if (gm.t > 2.2) { gm.round++; nextMaus(); }
+  }
+  H.g.rotation.z = gm.phase === 'move' ? Math.sin(gm.t * 20) * .02 : 0;
+}
+function showPickMaus() {
+  pop('Hugo: „Wo isch d’Maus?“'); tone(660, .1, 'triangle');
+  const box = $('mpick'); box.innerHTML = gm.spots.map(id => `<button data-s="${id}">${MSPOTS.find(s => s.id === id).t}</button>`).join(''); box.hidden = false;
+  box.querySelectorAll('button').forEach(bt => bt.onclick = () => pickMaus(bt.dataset.s));
+}
+function pickMaus(id) {
+  if (gm.phase !== 'pick') return; initAudio(); $('mpick').hidden = true;
+  const ok = id === gm.at; gm.res.push(ok); if (ok) gm.pts++; gm.phase = 'reveal'; gm.t = 0; hudMaus();
+  const where = MSPOTS.find(s => s.id === gm.at).t;
+  if (ok) { pop(pick(['Gfunda! Do hockt se.', 'Richtig! Hugo isch baff.', 'Hosch guat aufpasst!'])); [1046, 1318, 1568].forEach((f, j) => setTimeout(() => tone(f, .08, 'sine'), j * 70)); }
+  else { pop(`Noi! D’Maus war ${where === 'Hut' ? 'unterm Hut' : where.startsWith('Arm') ? 'unterm ' + where : 'in der ' + where}.\nHugo lacht sich schepp.`); tone(160, .25, 'sawtooth', 90, .07); }
+}
+function doneMaus() {
+  mode = 'minidone'; gm.phase = 'done'; $('mhud').hidden = $('mpick').hidden = true;
+  const s = gm.pts, key = 'hossingen-maus'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = s >= 7 ? 3 : s >= 5 ? 2 : 1;
+  overlay(`<h2>Hugo gibt auf</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p>Du hast die Maus <b>${s} von ${MAUS_RUNDEN}</b> Mal gefunden${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>${s >= 7 ? 'Hugo: „Du hosch Auga wie a Habicht!“' : s >= 5 ? 'Hugo: „Ned schlecht, aber i krieg di no!“' : 'Hugo: „Die Maus isch gschwinder als du!“'}</p><!--btns-->
+    <h3>Die besten Mausfinder auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em></em><strong>${esc(x.s)} 🐭</strong></li>`).join('')}</ol>`,
+    [{t: '🐭 Nochmal', f: startMaus}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
 
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
