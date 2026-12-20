@@ -30,7 +30,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
 #hint{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
-#pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15}
+#sage{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translate(-50%,-8px);width:min(94vw,520px);background:#f6ecd2f2;color:var(--ink);border:3px solid #8a6a3a;border-radius:14px;padding:10px 14px;font:600 16px/1.4 Nunito,sans-serif;box-shadow:0 6px 18px #0007;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;z-index:5}
+#sage.on{opacity:1;transform:translate(-50%,0)}#sage b{display:block;font:800 17px Nunito,sans-serif;color:var(--green);margin-bottom:2px}
+body.sage #pop{top:44%}
+#pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
 #ov.hide{display:none}
 .card{width:min(560px,100%);background:var(--paper);border-radius:18px;padding:26px 24px 22px;box-shadow:0 0 0 6px #e8d49e,0 0 0 9px var(--green),0 20px 40px #0008;max-height:calc(100% - 10px);overflow:auto;touch-action:pan-y}
@@ -81,6 +84,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <button id="jump" hidden aria-label="Springen">Hopp!</button>
 <div id="hint" hidden>Links wischen zum Laufen</div>
 <div id="pop"></div>
+<div id="sage" aria-live="polite"><b id="sageT"></b><span id="sageX"></span></div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -369,29 +373,29 @@ const vogt = new THREE.Group();
   og.position.set(VX, topY, TOPZ - 4); og.rotation.y = .9; scene.add(og);
   sign(['Hossingen'], -5.4, TOPZ + 3, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
 }
-// Oben nach der Leiter: Schutzhütte, Wiese, Gartenkolonie Brial
+// Oben nach der Leiter: Schutzhütte, Wiese, Brial
 {
   const faceTo = (g, tx, tz) => { g.rotation.y = Math.atan2(g.position.x - tx, g.position.z - tz); };
   const wood = M(0x6b4a2b), dark = M(0x4a3220), roofM = M(0x5a3a26);
   // Schutzhütte mit Grillplatz
-  const hx = -8, hz = -79, hy = terrainH(hx, hz) - .05, hut = new THREE.Group();
+  const hx = 8.4, hz = -79, hy = terrainH(hx, hz) - .05, hut = new THREE.Group();
   const floor = mesh(new THREE.BoxGeometry(3.4, .2, 4.6), dark); floor.position.y = .1; hut.add(floor);
   const back = mesh(new THREE.BoxGeometry(.18, 2.4, 4.6), wood); back.position.set(-1.6, 1.3, 0); hut.add(back);
   for (const sz of [-1, 1]) { const sd = mesh(new THREE.BoxGeometry(3.4, 2.4, .18), wood); sd.position.set(0, 1.3, sz * 2.2); hut.add(sd); const po = mesh(new THREE.BoxGeometry(.2, 2.6, .2), dark); po.position.set(1.6, 1.3, sz * 2.2); hut.add(po); }
   for (const sx of [-1, 1]) { const rf = mesh(new THREE.BoxGeometry(2.3, .14, 5.2), roofM); rf.position.set(sx * .95, 3.05, 0); rf.rotation.z = -sx * .62; hut.add(rf); }
   const tb = mesh(new THREE.BoxGeometry(.8, .08, 2.4), wood); tb.position.set(-.3, .85, 0); hut.add(tb);
   const bn = mesh(new THREE.BoxGeometry(.4, .08, 2.4), wood); bn.position.set(-1.1, .5, 0); hut.add(bn);
-  hut.position.set(hx, hy, hz); scene.add(hut);
+  hut.position.set(hx, hy, hz); hut.rotation.y = Math.PI; scene.add(hut);
   // Feuerstelle
-  const fx = -5.8, fz = -76.2, fy = terrainH(fx, fz);
+  const fx = 6.1, fz = -76.2, fy = terrainH(fx, fz);
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, st = mesh(new THREE.DodecahedronGeometry(.2, 0), M(0x7d786e), false); st.position.set(fx + Math.cos(a) * .55, fy + .1, fz + Math.sin(a) * .55); scene.add(st); }
   const ember = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 6), new THREE.MeshBasicMaterial({color: 0xff8a2a})); ember.position.set(fx, fy + .3, fz); scene.add(ember);
   const fl = new THREE.PointLight(0xff9a40, 1.5, 10, 2); fl.position.set(fx, fy + 1.1, fz); fl.userData.base = 1.5; fl.userData.fl = ember; scene.add(fl); torches.push(fl);
-  const griller = person({body: 0x7a3030, legs: 0x3b3f55, hair: 0x6b4a2a}); griller.g.position.set(fx - .9, fy, fz - .7); faceTo(griller.g, fx, fz); scene.add(griller.g);
+  const griller = person({body: 0x7a3030, legs: 0x3b3f55, hair: 0x6b4a2a}); griller.g.position.set(fx + .9, fy, fz - .7); faceTo(griller.g, fx, fz); scene.add(griller.g);
   griller.armR.rotation.x = 1.2; const sp = mesh(new THREE.CylinderGeometry(.02, .02, 1.1, 4), wood, false); sp.position.set(0, -.6, -.2); sp.rotation.x = 1.1; griller.armR.add(sp);
   const wu = mesh(new THREE.CylinderGeometry(.06, .06, .3, 6), M(0xa0442a), false); wu.position.y = .5; sp.add(wu);
   const gb = bubble('A Rote vom Grill, Hannes?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
-  sign(['Schutzhütte'], -4.9, -82.5, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
+  sign(['Schutzhütte'], 4.8, -82.5, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
 
   // Wiese mit Blumen und Streuobst
   const d = new THREE.Object3D(), cc = new THREE.Color(), FL = 420;
@@ -409,9 +413,9 @@ const vogt = new THREE.Group();
     const cr = mesh(new THREE.IcosahedronGeometry(1.25, 0), M(0x3f6b2a)); cr.position.set(x, y + 2.3, z); cr.scale.y = .85; scene.add(cr);
     for (let i = 0; i < 6; i++) { const ap = new THREE.Mesh(new THREE.SphereGeometry(.09, 5, 4), M(0xc4352a)); const a = rnd() * 6.3; ap.position.set(x + Math.cos(a) * 1.05, y + 2 + rnd() * .6, z + Math.sin(a) * 1.05); scene.add(ap); }
   }
-  sign(['Wiese'], 4.6, -86, {bg: '#3d5a28', fg: '#f3ede0', size: 44}, 1.8);
+  sign(['Wiese'], -4.8, -87, {bg: '#3d5a28', fg: '#f3ede0', size: 44}, 1.8);
 
-  // Gartenkolonie Brial
+  // Brial (Gärten)
   const fenceM = M(0xd9cfb8), bedM = M(0x4a3524), cropM = M(0x4f8a34), hutCols = [0x6a8f6e, 0xb8432f, 0x4f6f9a, 0xd9a520, 0x8a6a9a];
   let pi = 0;
   for (const sd of [-1, 1]) for (let col = 0; col < 2; col++) for (let row = 0; row < 4; row++) {
@@ -446,7 +450,7 @@ const vogt = new THREE.Group();
   const hoe = new THREE.Group(); hoe.add(mesh(new THREE.CylinderGeometry(.03, .03, 1.6, 5), wood, false)); const blade = mesh(new THREE.BoxGeometry(.25, .04, .18), M(0x666666), false); blade.position.set(0, -.8, .08); hoe.add(blade); hoe.position.y = -.5; gw.armR.add(hoe); gw.armR.rotation.x = .7;
   gw.g.position.set(gx, gy, gz); faceTo(gw.g, 0, gz + 3); scene.add(gw.g);
   const wb = bubble('Finger weg vo meine Grombira!', {bg: '#e6f4e0'}); wb.position.y = 2.3; gw.g.add(wb);
-  sign(['Gartenkolonie', 'Brial'], -5, -111, {bg: '#3d5a28', fg: '#f3ede0', size: 48, radius: 10}, 3);
+  sign(['Brial'], -5, -111, {bg: '#3d5a28', fg: '#f3ede0', size: 48, radius: 10}, 3);
 }
 
 // Schimmelreiter auf der Wiese, dazu das Burgfräulein
@@ -490,6 +494,37 @@ function updateRider(dt) {
   }
 }
 
+// Sagen-Tafeln am Wegrand: im Vorbeigehen wird die Sage oben eingeblendet
+const SAGEN = [
+  {x: -4.7, z: -14, t: 'Sage vom Kübele Hannes', s: 'Der Kübele Hannes aus Lautlingen soll wirklich gelebt haben. Beim Wettlauf um die Grenze zwischen Lautlingen und Hossingen hat er den Hossinger Läufer überlistet. Am Kübelhansfels bei der Leiter soll er später sein Leben verloren haben.'},
+  {x: 4.6, z: -33.5, t: 'Sage vom Schuhmacherfelsen', s: 'Ein Schuhmacher aus Hossingen wurde einst angeklagt, und ihm drohte der Tod. Statt eines Richters sollte ein Gottesurteil entscheiden. Wie es ausging, weiß bis heute keiner so genau.'},
+  {x: 4.6, z: -45, t: 'Der Schmuggler im Muisloch', s: 'In der Höhle unter dem Muisloch versteckte sich einst ein Schmuggler vor der Polizei. Verraten hat ihn ausgerechnet seine eigene Frau, ganz aus Versehen. Damals wurde Korn über die Grenzen von Württemberg, Baden und Hohenzollern geschmuggelt.'},
+  {x: 4.7, z: -62.6, t: 'Die Hossinger Leiter', s: 'Früher mussten die Hossinger über Holzleitern ins Tal steigen, wenn sie nach Laufen oder Lautlingen wollten. Daher hat die Hossinger Leiter ihren Namen.'},
+  {x: -4.8, z: -92, t: 'Sage vom Schimmelreiter', s: 'Beim Weichenwang trifft sich der Schimmelreiter heimlich mit seiner Liebsten. Man erzählt, sie sei die Tochter des Burgherrn von Hossingen oder von Tierberg gewesen.'},
+  {x: 4.6, z: -106, t: 'Die verschwundene Stadt Wangen', s: 'Zwischen Hossingen und Meßstetten soll einst eine Stadt namens Wangen gestanden haben. Heute ist von ihr keine Spur mehr zu finden.'},
+  {x: -4.8, z: -130, t: 'Sage vom Burtales-Bua', s: 'Auf der Burg Hossingen, im Dialekt Burtel genannt, soll der Burtales-Bua umgehen. Wenn Kinder nicht brav sind, droht man ihnen mit dem Burggeist.'}
+];
+let sageOn = -1;
+{
+  const wood = M(0x5a3f26);
+  for (const sg of SAGEN) {
+    const g = new THREE.Group(), y = groundY(sg.z);
+    for (const dx of [-.55, .55]) { const po = mesh(new THREE.BoxGeometry(.1, 1.5, .1), wood); po.position.set(dx, .75, 0); g.add(po); }
+    const c = textCanvas(['Sage', sg.t.replace(/^Sage vom |^Sage von der |^Die |^Der /, '')], {bg: '#f3e6c4', fg: '#3a2614', size: 34, border: '#5a3f26', radius: 6}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const w = 1.6, bd = new THREE.Mesh(new THREE.PlaneGeometry(w, w * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); bd.position.y = 1.45; g.add(bd);
+    const roof = mesh(new THREE.BoxGeometry(1.9, .08, .35), wood); roof.position.y = 1.45 + w * c.height / c.width / 2 + .06; g.add(roof);
+    g.position.set(sg.x, y, sg.z); g.rotation.y = sg.x < 0 ? .45 : -.45; scene.add(g);
+  }
+}
+function updateSagen() {
+  let k = -1;
+  if (mode === 'play') for (let i = 0; i < SAGEN.length; i++) if (P.z < SAGEN[i].z + 5 && P.z > SAGEN[i].z - 4) { k = i; break; }
+  if (k === sageOn) return;
+  sageOn = k;
+  if (k >= 0) { $('sageT').textContent = SAGEN[k].t; $('sageX').textContent = SAGEN[k].s; }
+  $('sage').classList.toggle('on', k >= 0); document.body.classList.toggle('sage', k >= 0);
+}
+
 // Gasthaus Adler mit dem Hossinger
 const GOALZ = TOPZ - 10.6;
 let schnaps;
@@ -526,6 +561,7 @@ let schnaps;
   schnaps.userData.hb = hb;
 }
 sign(['Traufgang', 'Hossinger Leiter'], 4.5, CZ + 7.5, {bg: '#e2571c', fg: '#fff', size: 44, radius: 8}, 3.2);
+sign(['↑ Brunnental'], -3.9, 0, {bg: '#e2571c', fg: '#fff', size: 60, radius: 8}, 3);
 sign(['Lautlingen'], 4.3, -1, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
 
 /* Wolken */
@@ -549,10 +585,10 @@ const barrels = [], fx = [], saved = [];
 function spawnBarrel(lv) {
   const special = Math.random() < lv.bounce;
   const roll = barrelMesh(special), g = new THREE.Group(); g.add(roll);
-  const b = null; // keine Texte über den Fässern
+  const b = null, crime = pick(CRIMES); // keine Texte über den Fässern, der Grund kommt bei der Rettung
   const x = rr(-3.6, 3.6), z = TOPZ - 1.5;
   g.position.set(x, groundY(z) + BR, z); scene.add(g);
-  barrels.push({g, roll, b, x, z, x0: x, yb: groundY(z) + BR, vy: 0, fall: false, special, v: lv.speed * rr(.9, 1.12), t: Math.random() * 6, drift: lv.drift * (Math.random() < .5 ? -1 : 1), hop: 0});
+  barrels.push({g, roll, b, crime, x, z, x0: x, yb: groundY(z) + BR, vy: 0, fall: false, special, v: lv.speed * rr(.9, 1.12), t: Math.random() * 6, drift: lv.drift * (Math.random() < .5 ? -1 : 1), hop: 0});
   stats.spawned++;
   vogt.arm.rotation.x = -2.4; vogtArmT = .35;
 }
@@ -683,7 +719,7 @@ function boardHtml(hi = -1) {
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durch die Gartenkolonie Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
+  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
   <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
   <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</p>`;
 const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Kübele Hannes', 'Spitzname von Marcilus'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
@@ -811,7 +847,7 @@ function burst(x, y, z) {
 }
 const SHIRTS = [0xc94f3d, 0x3f8f5c, 0xe0a83a, 0x7b5ea7, 0x3a7ca5, 0xd96f9b, 0x8a6a3a];
 function rescue(b) {
-  st.score++; updHud(); pop(pick(['Gerettet! +1', 'Dankschee! +1', 'Frei! +1', 'Vergelt’s Gott! +1', 'Ein Schmalzkopf weniger im Fass! +1']));
+  st.score++; updHud(); pop(`${pick(['Gerettet!', 'Befreit!', 'Frei!', 'Vergelt’s Gott!'])} +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
   tone(523, .09, 'triangle'); setTimeout(() => tone(784, .14, 'triangle'), 80); setTimeout(() => tone(1046, .18, 'triangle'), 170);
   const by0 = b.g.position.y - BR; burst(b.x, b.g.position.y, b.z); scene.remove(b.g);
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
@@ -1307,7 +1343,7 @@ function loop(now) {
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 140) c.position.x = -140; }
   ambience();
   if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; }
-  bubbleSizes();
+  bubbleSizes(); updateSagen();
   renderer.render(scene, camera);
 }
 
