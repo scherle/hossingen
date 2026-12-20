@@ -304,7 +304,7 @@ function bubble(text, opts) {
   s.renderOrder = 20; s.userData.bub = true; return s;
 }
 // Sprechblasen bleiben auch in der Ferne lesbar: Mindestgröße auf dem Bildschirm, ganz weit weg ausblenden
-const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3();
+const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const _items = [], _rg = document.createRange();
 function bubbleSizes() {
   scene.traverseVisible(o => {
     if (!o.userData.bub) return;
@@ -318,7 +318,27 @@ function bubbleSizes() {
     const top = o.userData.top, want = top ? .5 : _bp.x < 0 ? 1.1 : -.1, lo = 1 - (m - _bp.x) / w, hi = (_bp.x + m) / w;
     o.center.x = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); // links von der Figur, wenn sie links steht, sonst rechts
     o.center.y = top ? .5 : 1.15; // auf Kopfhöhe neben der Figur statt darüber
+    if (o.material.opacity > .05 && _bp.z < 1) _items.push({o, x: _bp.x, y: _bp.y, w, h: _bs.y / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360)), cy: o.center.y, d});
   });
+  // Nichts darf sich überlagern: Sprechblasen und Hinweise werden untereinander gestapelt
+  const placed = [], g = .012, pe = $('pop');
+  if (+pe.style.opacity > 0 && pe.textContent) {
+    _rg.selectNodeContents(pe); const r = _rg.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(); // nur die Fläche des Hinweistexts
+    placed.push({L: (r.left - 8 - c.left) / c.width * 2 - 1, R: (r.right + 8 - c.left) / c.width * 2 - 1, T: 1 - (r.top - 6 - c.top) / c.height * 2, B: 1 - (r.bottom + 6 - c.top) / c.height * 2});
+  }
+  _items.sort((a, b) => a.d - b.d);
+  for (const it of _items) {
+    const L = it.x - it.o.center.x * it.w, R = L + it.w;
+    let T = it.y + (1 - it.cy) * it.h;
+    for (let k = 0; k < 16; k++) {
+      const hit = placed.find(q => L < q.R + g && R > q.L - g && T > q.B - g && T - it.h < q.T + g);
+      if (!hit) break;
+      T = hit.B - g; // unter die andere Blase rutschen
+    }
+    placed.push({L, R, T, B: T - it.h});
+    it.o.center.y = 1 - (T - it.y) / it.h;
+  }
+  _items.length = 0;
 }
 function sign(lines, x, z, opts, w = 3) {
   const c = textCanvas(lines, opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
