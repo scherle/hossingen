@@ -72,13 +72,16 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mhint{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-weight:800;font-size:16px;text-shadow:0 2px 3px #000b;background:#12301fb3;padding:8px 14px;border-radius:12px;pointer-events:none;white-space:nowrap}
 #mrun{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 18px}
 #mrun button{flex:1;max-width:170px;height:96px;border-radius:22px;border:4px solid #fff;background:var(--red);color:#fff;font:800 22px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18;touch-action:none}
-#mrun button#rr{background:var(--green);box-shadow:0 6px 0 var(--deep)}
-#rmid{display:flex;flex-direction:column;gap:10px;margin-top:-150px}
+#mrun button#rl{position:relative;flex:1.2;height:150px;align-self:flex-end;border-radius:50%;max-width:160px}
+#rjd{flex:1;max-width:150px;display:flex;flex-direction:column;gap:12px}
+#mrun #rjd button{flex:0 0 auto;width:100%;height:70px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #a57a12}
+#mrun #rjd button#rd{background:#8fb7e0;box-shadow:0 5px 0 #4b6f95}
+#rmid{position:absolute;left:50%;bottom:170px;transform:translateX(-50%)}
 #mrun #rmid button{flex:0 0 auto;width:118px;height:84px;border-radius:24px;background:var(--gold);color:var(--ink);font-size:19px;box-shadow:0 5px 0 #a57a12;animation:rcp .5s ease-in-out infinite alternate}
 @keyframes rcp{to{transform:scale(1.08)}}
 #kbtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
-#beat{flex:0 0 70px;height:70px;align-self:center;border-radius:50%;border:5px solid var(--gold);background:#f2c14e55;box-shadow:0 0 18px #f2c14e}
+#beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
 .map{width:100%;height:auto;display:block;margin:4px 0 8px;touch-action:none;border-radius:14px}.map .pin{cursor:pointer}.map .lbl{pointer-events:none;paint-order:stroke;stroke:#fffbea;stroke-width:2.4px;stroke-linejoin:round}
 .mapwrap{position:relative}.mapzoom{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px}.mapzoom button{width:40px;height:40px;border-radius:12px;border:2px solid #1f4a32;background:#fffbea;color:#1f4a32;font:800 22px Nunito,sans-serif;box-shadow:0 2px 0 #1f4a32}
@@ -100,7 +103,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <div id="hint" hidden>Links wischen zum Laufen</div>
 <div id="pop"></div>
 <div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
-<div id="mrun" hidden><button id="rl">Links</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="beat" hidden></div><button id="rr">Rechts</button></div>
+<div id="mrun" hidden><button id="rl"><span id="beat"></span>Lauf</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="rjd"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div></div>
 <button id="kbtn" hidden>🥃 Hau weg!</button>
 <div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
@@ -1727,7 +1730,7 @@ function upd7m(dt) {
     const p = b.ball.position; g7.v.y -= 9.8 * dt; p.addScaledVector(g7.v, dt);
     if (p.y < .1) { p.y = .1; g7.v.y = Math.abs(g7.v.y) * .45; g7.v.x *= .8; g7.v.z *= .8; }
     if (g7.out === 'goal') { if (p.z < -.9) { p.z = -.9; g7.v.z = 0; } b.back.position.z = -1 - Math.max(0, .25 - g7.t * .3); }
-    b.fans.forEach((f, j) => { const jump = g7.out === 'goal' || j === fanNow ? Math.max(0, Math.sin(g7.t * 9 + j)) * .35 : 0; f.tag.scale.setScalar(1); f.tag.material.color.setHex(j === fanNow ? 0xffe27a : 0xffffff); f.g.position.y = jump; f.armL.rotation.x = f.armR.rotation.x = g7.out === 'goal' ? Math.PI : 0; });
+    b.fans.forEach((f, j) => { const jump = g7.out === 'goal' || j === fanNow ? Math.max(0, Math.sin(g7.t * 9 + j)) * .35 : 0; f.tag.material.color.setHex(j === fanNow ? 0xffe27a : 0xffffff); f.g.position.y = jump; f.armL.rotation.x = f.armR.rotation.x = g7.out === 'goal' ? Math.PI : 0; });
     if (g7.t > 1.7) {
       b.fans.forEach(f => { f.g.position.y = 0; f.armL.rotation.x = f.armR.rotation.x = 0; });
       if (g7.n >= SEVEN) done7m(); else next7m();
@@ -1895,10 +1898,10 @@ function introGrenz() {
   overlay(`<h2>Grenzwettlauf</h2>
     <p>Wo die Grenze zwischen Hossingen und Lautlingen verläuft, entscheidet ein Wettlauf: Du startest oben in Hossingen, der Kübele Hannes unten in Lautlingen. Wo ihr euch trefft, kommt der Grenzstein hin.</p>
     <p>Der Hannes ist aber ein Schlitzohr: Unterwegs bleibt er stehen und schaufelt sich Lautlinger Erde in die Schuhe. Dann kann er schwören: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“ Erwischst du ihn dabei, muss er die Erde ausleeren und verliert Zeit.</p>
-    <ul><li><b>Laufen:</b> Tippe abwechselnd <b>Links</b> und <b>Rechts</b>. Zweimal dieselbe Seite bringt dich ins Stolpern. Am Computer: Pfeiltasten links und rechts.</li>
-    <li><b>Springen:</b> nach oben wischen, über Baumstämme, Kuhfladen, Wildsau und Fuchs. Am Computer: Pfeil hoch.</li>
-    <li><b>Ducken:</b> links und rechts <b>gleichzeitig</b> tippen, unter hohen Stämmen, Fledermäusen, dem Weidezaun, dem Reh und dem Stecken vom Wanderer durch. Am Computer: Pfeil runter.</li>
-    <li><b>Hossinger Leiter und Stege:</b> Hier tippst du links und rechts <b>im Takt</b> des goldenen Kreises. Zu hastig, und du rutschst ab.</li>
+    <ul><li><b>Laufen:</b> Tippe den roten <b>Lauf</b>-Knopf links <b>im Takt</b>, immer wenn der goldene Kreis aufleuchtet. Aus dem Takt wirst du langsamer. Am Computer: Pfeil links oder rechts.</li>
+    <li><b>Springen:</b> Knopf <b>Hopp!</b> rechts oben, über Baumstämme, Kuhfladen, Wildsau und Fuchs. Am Computer: Pfeil hoch.</li>
+    <li><b>Ducken:</b> Knopf <b>Duck!</b> rechts unten, unter hohen Stämmen, Fledermäusen, dem Weidezaun, dem Reh und dem Stecken vom Wanderer durch. Am Computer: Pfeil runter.</li>
+    <li><b>Hossinger Leiter und Stege:</b> Auch hier im Takt tippen, sonst rutschst du ab.</li>
     <li><b>Erwischt!</b> Sobald der Hannes schaufelt, erscheint der Knopf <b>👀 Erwischt!</b>. Schnell drauftippen!</li>
     <li><b>Punkte:</b> jeder Meter Weg, der zu Hossingen gehört.</li></ul><!--btns-->`,
     [{t: '▶ Auf die Plätze', f: startGrenz}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -1911,7 +1914,7 @@ function startGrenz() {
   mg.stone.visible = false; mg.pile.visible = false; mg.shovel.visible = false; mg.tag.visible = false;
   mg.me.g.rotation.set(0, 0, 0); mg.me.g.scale.y = 1; mg.han.g.rotation.set(0, 0, 0); mg.han.armR.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'grenz'; mini.sc = mg.sc; mini.cam = mg.cam; mini.upd = updGrenz; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mhint').hidden = true; $('mrun').hidden = false; $('rc').hidden = true; $('beat').hidden = true;
+  hideOv(); $('mhud').hidden = false; $('mhint').hidden = true; $('mrun').hidden = false; $('rc').hidden = true; gg.lastK = -9;
   hudGrenz();
 }
 function hudGrenz() {
@@ -1933,18 +1936,17 @@ function stepGrenz(side) {
   if (gg.phase !== 'run' || gg.splash > 0 || gg.slip > 0) return;
   if (side === 'J') { if (gg.sec === 'lauf' && gg.jy <= 0 && gg.duck <= 0) { gg.jv = 5.4; tone(440, .1, 'triangle', 700, .06); } return; }
   if (side === 'D') { if (gg.sec === 'lauf' && gg.jy <= 0) { gg.duck = .7; tone(300, .1, 'triangle', 180, .06); } return; }
-  // links und rechts gleichzeitig: ducken
-  if (side === 'L') gg.tapL = gg.t; else gg.tapR = gg.t;
-  if (gg.sec === 'lauf' && Math.abs(gg.tapL - gg.tapR) < .07) { gg.tapL = gg.tapR = -9; stepGrenz('D'); return; }
-  if (gg.sec !== 'lauf') { // im Takt tippen
-    const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT, off = Math.min(ph, BEAT - ph);
-    if (off < .13 && side !== gg.last) { gg.wob = 0; gg.glide += gg.sec === 'steg' ? 1.05 : .62; tone(side === 'L' ? 330 : 392, .05, 'triangle', null, .05); }
-    else { gg.wob++; pop(gg.wob >= 2 ? '' : 'Obacht! Im Takt!'); tone(200, .06, 'square', null, .04); if (gg.wob >= 2) slipGrenz(); }
-    gg.last = side; return;
+  // Lauf-Knopf im Takt tippen
+  const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT, off = Math.min(ph, BEAT - ph), k = Math.round((gg.t - gg.beat0) / BEAT);
+  if (gg.sec === 'lauf') {
+    if (off < .14 && k !== gg.lastK) { gg.lastK = k; gg.hv = Math.min(9, gg.hv + 2.5); tone(262, .05, 'triangle', null, .05); }
+    else { gg.hv *= .6; tone(150, .1, 'sawtooth', 90, .06); if (Math.random() < .5) pop(pick(['Aus em Takt!', 'Gstolpert!', 'Im Takt, Bua!'])); }
+    return;
   }
-  if (side === gg.last) { gg.hv *= .55; tone(150, .1, 'sawtooth', 90, .06); pop('Gstolpert!'); }
-  else gg.hv = Math.min(10, gg.hv + 1.1);
-  gg.last = side; tone(side === 'L' ? 220 : 260, .04, 'square', null, .03);
+  {
+    if (off < .14 && k !== gg.lastK) { gg.lastK = k; gg.wob = 0; gg.glide += gg.sec === 'steg' ? 1.05 : .62; tone(330, .05, 'triangle', null, .05); }
+    else { gg.wob++; pop(gg.wob >= 2 ? '' : 'Obacht! Im Takt!'); tone(200, .06, 'square', null, .04); if (gg.wob >= 2) slipGrenz(); }
+  }
 }
 const _gp = new THREE.Vector3(), _gq = new THREE.Vector3();
 function updGrenz(dt) {
@@ -1955,13 +1957,13 @@ function updGrenz(dt) {
   }
   if (gg.phase === 'run') {
     const sec = gSec(gg.s - .05);
-    if (sec !== gg.sec) { gg.sec = sec; gg.hv = sec === 'lauf' ? 3 : 0; gg.wob = 0; gg.glide = 0; gg.beat0 = gg.t + BEAT * .5; $('beat').hidden = sec === 'lauf';
+    if (sec !== gg.sec) { gg.sec = sec; gg.hv = sec === 'lauf' ? 3 : 0; gg.wob = 0; gg.glide = 0; gg.beat0 = gg.t + BEAT * .5;
       if (sec === 'steg') pop('Steg! Jetzt im Takt tippen!'); if (sec === 'leiter') pop('D’Hossinger Leiter! Im Takt nab!'); hudGrenz(); }
     if (gg.splash > 0) gg.splash -= dt;
     else if (gg.slip > 0) gg.slip -= dt;
     else if (sec === 'lauf') { gg.hv = Math.max(0, gg.hv - gg.hv * .86 * dt); gg.s -= gg.hv * dt; }
     else { const mv = Math.min(gg.glide, dt * 6); gg.glide -= mv; gg.s -= mv; }
-    if (sec !== 'lauf') { // Takt anzeigen
+    { // Takt anzeigen
       const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT; $('beat').style.transform = `scale(${1 + .45 * Math.pow(1 - ph / BEAT, 4)})`;
       const k = Math.floor((gg.t - gg.beat0) / BEAT); if (k !== gg.tick) { gg.tick = k; tone(1500, .03, 'sine', null, .03); }
     }
@@ -2033,7 +2035,7 @@ function updGrenz(dt) {
   if (gg.phase === 'oath' && gg.t > 6.6) { gg.phase = 'end'; doneGrenz(); }
 }
 function doneGrenz() {
-  mode = 'minidone'; $('mhud').hidden = $('mrun').hidden = $('beat').hidden = true;
+  mode = 'minidone'; $('mhud').hidden = $('mrun').hidden = true;
   const border = Math.max(0, gg.meet - gg.bonus), m = Math.round(GL - border), key = 'hossingen-grenz2'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
   const e = {n: playerName || 'Unbekannt', s: m, c: gg.caught, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
@@ -2045,15 +2047,10 @@ function doneGrenz() {
     <h3>Die besten Grenzläufer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.c)}× erwischt</em><strong>${esc(x.s)} m</strong></li>`).join('')}</ol>`,
     [{t: '▶ Nochmal laufen', f: startGrenz}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
-for (const [id, side] of [['rl', 'L'], ['rr', 'R']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); $(id).classList.add('on'); stepGrenz(side); });
+for (const [id, side] of [['rl', 'L'], ['rj', 'J'], ['rd', 'D']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); $(id).classList.add('on'); stepGrenz(side); });
 $('rc').addEventListener('pointerdown', e => { e.preventDefault(); catchGrenz(); });
-for (const id of ['rl', 'rr', 'rc']) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(ev, () => $(id).classList.remove('on'));
-// nach oben wischen: springen (auch wenn der Finger auf einem Knopf startet)
-const gSw = {};
-addEventListener('pointerdown', e => { if (mode === 'mini' && mini.id === 'grenz') gSw[e.pointerId] = [e.clientY, performance.now(), false]; }, true);
-addEventListener('pointermove', e => { const w = gSw[e.pointerId]; if (!w || w[2] || mode !== 'mini' || mini.id !== 'grenz') return; if (w[0] - e.clientY > innerHeight * .06 && performance.now() - w[1] < 600) { w[2] = true; stepGrenz('J'); } });
-for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { delete gSw[e.pointerId]; });
-addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' && !e.repeat) { if (e.code === 'ArrowLeft') stepGrenz('L'); if (e.code === 'ArrowRight') stepGrenz('R'); if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); stepGrenz('J'); } if (e.code === 'ArrowDown') { e.preventDefault(); stepGrenz('D'); } if (e.code === 'Enter') catchGrenz(); } });
+for (const id of ['rl', 'rj', 'rd', 'rc']) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(ev, () => $(id).classList.remove('on'));
+addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' && !e.repeat) { if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') stepGrenz('L'); if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); stepGrenz('J'); } if (e.code === 'ArrowDown') { e.preventDefault(); stepGrenz('D'); } if (e.code === 'Enter') catchGrenz(); } });
 
 
 /* ---------- Minispiel: Schnaps-Wettrinken in der Krone ---------- */
