@@ -304,7 +304,7 @@ function bubble(text, opts) {
   s.renderOrder = 20; s.userData.bub = true; return s;
 }
 // Sprechblasen bleiben auch in der Ferne lesbar: Mindestgröße auf dem Bildschirm, ganz weit weg ausblenden
-const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const _bv = new THREE.Vector3(), _items = [], _rg = document.createRange();
+const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const signPlanes = [], _sc = new THREE.Vector3(), _bv = new THREE.Vector3(), _items = [], _rg = document.createRange();
 function bubbleSizes() {
   camera.updateMatrixWorld();
   scene.traverseVisible(o => {
@@ -328,6 +328,14 @@ function bubbleSizes() {
     _rg.selectNodeContents(pe); const r = _rg.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(); // nur die Fläche des Hinweistexts
     placed.push({L: (r.left - 8 - c.left) / c.width * 2 - 1, R: (r.right + 8 - c.left) / c.width * 2 - 1, T: 1 - (r.top - 6 - c.top) / c.height * 2, B: 1 - (r.bottom + 6 - c.top) / c.height * 2});
   }
+  // Schilder zählen als belegte Fläche, damit keine Sprechblase ein Schild verdeckt
+  for (const sp of signPlanes) {
+    sp.getWorldPosition(_sc); if (_sc.distanceTo(camera.position) > 45) continue;
+    const pw = sp.geometry.parameters.width / 2, ph = sp.geometry.parameters.height / 2;
+    let L = 9, R = -9, T = -9, B = 9, ok = true;
+    for (const [a, c] of [[-pw, -ph], [pw, -ph], [-pw, ph], [pw, ph]]) { _sc.set(a, c, 0); sp.localToWorld(_sc).project(camera); if (_sc.z > 1) ok = false; L = Math.min(L, _sc.x); R = Math.max(R, _sc.x); T = Math.max(T, _sc.y); B = Math.min(B, _sc.y); }
+    if (ok && R > -1 && L < 1 && T > -1 && B < 1) placed.push({L, R, T, B});
+  }
   _items.sort((a, b) => a.d - b.d);
   for (const it of _items) {
     const L = it.x - it.o.center.x * it.w, R = L + it.w;
@@ -343,8 +351,8 @@ function bubbleSizes() {
 function sign(lines, x, z, opts, w = 3) {
   const c = textCanvas(lines, opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   const g = new THREE.Group(), y = groundY(z);
-  const post = mesh(new THREE.CylinderGeometry(.07, .07, 2.2, 6), M(0x777777)); post.position.y = 1.1; g.add(post);
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); pl.position.y = 2.2; g.add(pl);
+  const post = mesh(new THREE.CylinderGeometry(.07, .07, 2.2, 6), M(0x777777)); post.position.set(0, 1.1, -.1); g.add(post); // Pfahl hinter der Tafel
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); pl.position.y = 2.2; g.add(pl); signPlanes.push(pl);
   g.position.set(x, y, z); g.rotation.y = x < 0 ? .3 : -.3; scene.add(g);
 }
 
@@ -535,7 +543,7 @@ let schnaps;
   for (const [wx, wy] of [[-3.1, 1.5], [3.1, 1.5], [-2.1, 3.4], [0, 3.4], [2.1, 3.4]]) { const w = new THREE.Mesh(new THREE.BoxGeometry(1, .9, .06), lit); w.position.set(wx, wy, D / 2 + .08); g.add(w); }
   const door = mesh(new THREE.BoxGeometry(1.3, 2.1, .08), M(0x5b3a20)); door.position.set(0, 1.05, D / 2 + .08); g.add(door);
   const c = textCanvas(['Gasthaus Adler'], {bg: '#2a1a10', fg: '#f2c14e', size: 58, border: '#f2c14e', radius: 12}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})); sg.position.set(0, 2.55, D / 2 + .12); g.add(sg);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})); sg.position.set(0, 2.55, D / 2 + .12); g.add(sg); signPlanes.push(sg);
   // Adler über der Tür
   const gold = new THREE.MeshStandardMaterial({color: 0xd9a520, metalness: .6, roughness: .35, flatShading: true});
   const eb = mesh(new THREE.SphereGeometry(.28, 8, 6), gold); eb.scale.set(1, 1.3, .6); eb.position.set(0, H - .45, D / 2 + .25); g.add(eb);
@@ -961,7 +969,7 @@ function burtales(z, hp) {
 function hpBar(e) {
   if (e.bar) e.g.remove(e.bar);
   e.bar = bubble('Burtales-Bua ' + '♥'.repeat(e.hp) + '♡'.repeat(e.max - e.hp), {bg: '#1a1416', fg: '#ff6a4a'});
-  e.bar.position.y = 2.25; e.bar.scale.multiplyScalar(1 / 1.3); e.bar.userData.top = true; e.g.add(e.bar);
+  e.bar.position.y = 3.1; e.bar.scale.multiplyScalar(1 / 1.3); e.bar.userData.top = true; e.g.add(e.bar);
 }
 const FOES = [
   {f: [-28, -96], b: 3},
@@ -1085,7 +1093,8 @@ const npcs = [];
   const cave = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16, 0, Math.PI), new THREE.MeshBasicMaterial({color: 0x07070a}));
   cave.rotation.y = CA; { const [x, z] = W(0, 0); cave.position.set(x, my - .05, z); } scene.add(cave);
   for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime), [x, z] = W(-.05, Math.cos(a) * 1.8); r.position.set(x, my + Math.sin(a) * 1.8, z); scene.add(r); }
-  sign(['Muisloch'], -4.7, mz - 1.6, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
+  { const c = textCanvas(['Muisloch'], {bg: '#5a3f26', fg: '#f3ede0', size: 56, border: '#2e2014', radius: 8}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})), [x, z] = W(.95, 0); pl.position.set(x, my + 3.05, z); pl.rotation.y = CA; scene.add(pl); signPlanes.push(pl); }
   sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 3.2);
   // Schuhmacherfelsen: eigener Kalkfels links am Weg
   const sz0 = SHZ, top = groundY(sz0) + 4.2, lx = -5.9, ledgeY = top;
