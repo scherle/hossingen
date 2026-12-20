@@ -546,13 +546,13 @@ function boardHtml(hi = -1) {
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
   <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
-  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher in Lautlingen und ein Krug Most, versteckt am Muisloch.</p>`;
+  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Aus dem Muisloch flattern Fledermäuse. Helfen können nur der Schuhmacher, der auf dem Felsen darüber sitzt und Nägel in einen Schuh schlägt, und ein Krug Most, versteckt am Muisloch.</p>`;
 const HOWTO = `<ul>
   <li><b>Laufen:</b> Finger links auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
   <li><b>Hopp!</b> springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
-  <li><b>Schuhmacher</b> (Lautlingen, rechts): Stiefel, mit denen du höher springst. <b>Most</b> (am Muisloch, links): ein Herz extra.</li>
+  <li><b>Schuhmacher</b> (auf dem Felsen überm Muisloch): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Most</b> (am Muisloch, links): ein Herz extra.</li>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
 </ul>`;
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
@@ -797,7 +797,7 @@ function resetFoes() {
   for (const b of balls) scene.remove(b.m); balls.length = 0;
   const cfg = FOES[st.level];
   cfg.f.forEach((z, i) => fighter(rr(-3, 3), z, rr(2.5, 4), 1.8 + st.level * .6));
-  npcs.forEach(n => n.done = false);
+  npcs.forEach(n => n.done = false); for (const n of nails) scene.remove(n.m); nails.length = 0; nailT = 3;
   burtales(-104, cfg.b); bossSeen = false; $('fire').classList.remove('pulse');
 }
 let bossSeen = false, fireCD = 0;
@@ -894,21 +894,12 @@ function updateFoes(dt) {
   });
 }
 
-/* ---------- Schuhmacher, Most am Muisloch, Gräbelesberg ---------- */
+/* ---------- Muisloch mit Fledermäusen, Schuhmacher auf dem Felsen, Most, Gräbelesberg ---------- */
+const bats = [], nails = [];
+let nailT = 3, shoeHand = null, shoeBub = null;
 const npcs = [];
 {
   const wood = M(0x6b4a2b);
-  // Schuhmacher in Lautlingen
-  const sz = -9, sx = 4.3, sy = groundY(sz);
-  const s = person({body: 0x6b4a2b, legs: 0x3b2f25, hair: 0x9a9a9a, hat: 0x2c2c2c});
-  const apron = mesh(new THREE.BoxGeometry(.52, .72, .05), M(0x8a5a32)); apron.position.set(0, .86, -.18); s.g.add(apron);
-  const hammer = new THREE.Group(); hammer.add(mesh(new THREE.CylinderGeometry(.03, .03, .45, 5), wood));
-  const hh = mesh(new THREE.BoxGeometry(.18, .08, .08), M(0x555555)); hh.position.y = .22; hammer.add(hh); hammer.position.y = -.6; s.armR.add(hammer);
-  s.g.position.set(sx, sy, sz); faceTo(s.g, 0, sz + 4); scene.add(s.g);
-  const bench = mesh(new THREE.BoxGeometry(.7, .7, 1.3), wood); bench.position.set(sx + .9, sy + .35, sz); scene.add(bench);
-  for (const dz of [-.25, .25]) { const b1 = mesh(new THREE.BoxGeometry(.16, .32, .18), M(0x1d1712)); b1.position.set(sx + .9, sy + .86, sz + dz); scene.add(b1); const b2 = mesh(new THREE.BoxGeometry(.16, .1, .34), M(0x1d1712)); b2.position.set(sx + .9, sy + .75, sz + dz - .08); scene.add(b2); }
-  const sb = bubble('Schuhmacher: Neue Stiefel, Bua?', {bg: '#fff8d6'}); sb.position.set(sx, sy + 2.25, sz); scene.add(sb);
-  npcs.push({k: 'shoe', p: s, x: sx, z: sz, b: sb, done: false});
   // Muisloch links
   const mz = -48, mx = -5.7, my = terrainH(mx, mz);
   const cave = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16, 0, Math.PI), new THREE.MeshBasicMaterial({color: 0x07070a}));
@@ -917,6 +908,40 @@ const npcs = [];
   for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime); r.position.set(mx - .1, my + Math.sin(a) * 1.8, mz + Math.cos(a) * 1.8); scene.add(r); }
   sign(['Muisloch'], -4.6, mz + 3, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2);
   sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2.4);
+  // Felsvorsprung über dem Muisloch mit dem Schuhmacher
+  const ledgeY = my + 2.9, lx = mx + 1.05;
+  const slab = mesh(new THREE.BoxGeometry(1.7, .5, 2.4), lime); slab.position.set(lx, ledgeY - .25, mz); scene.add(slab);
+  for (let i = 0; i < 4; i++) { const r = mesh(new THREE.DodecahedronGeometry(.55 + rnd() * .3, 0), lime); r.position.set(lx - .8, ledgeY - .2 + rnd() * .4, mz - 1 + i * .7); scene.add(r); }
+  const s = person({body: 0x6b4a2b, legs: 0x3b2f25, hair: 0x9a9a9a, hat: 0x2c2c2c});
+  const apron = mesh(new THREE.BoxGeometry(.52, .72, .05), M(0x8a5a32)); apron.position.set(0, .86, -.18); s.g.add(apron);
+  s.legL.rotation.x = s.legR.rotation.x = 1.45; s.legL.rotation.z = .12; s.legR.rotation.z = -.12;
+  const hammer = new THREE.Group(); hammer.add(mesh(new THREE.CylinderGeometry(.03, .03, .45, 5), wood));
+  const hh = mesh(new THREE.BoxGeometry(.18, .08, .08), M(0x555555)); hh.position.y = .22; hammer.add(hh); hammer.position.y = -.6; hammer.rotation.x = -1.2; s.armR.add(hammer);
+  s.armL.rotation.x = 1.1; s.armL.rotation.z = -.35;
+  const shoe = new THREE.Group(), lea = M(0x1d1712);
+  const sole = mesh(new THREE.BoxGeometry(.16, .06, .36), lea); shoe.add(sole);
+  const shaft = mesh(new THREE.BoxGeometry(.15, .3, .16), lea); shaft.position.set(0, .17, .09); shoe.add(shaft);
+  shoe.position.set(0, -.6, -.05); shoe.rotation.x = -1.1; s.armL.add(shoe); shoeHand = shoe;
+  s.g.scale.setScalar(1.2); s.g.position.set(lx + .2, ledgeY - .62, mz); s.g.rotation.y = -Math.PI / 2 - .35; scene.add(s.g);
+  shoeBub = bubble('Schuhmacher: Obacht, Nägel!', {bg: '#fff8d6'}); shoeBub.position.set(lx + .2, ledgeY + 2.1, mz); scene.add(shoeBub);
+  // Stiefel, die er herunterwirft
+  const boots = new THREE.Group(), bz = mz + 6, bx = -3.2, by = groundY(bz);
+  for (const dz of [-.18, .18]) { const b1 = mesh(new THREE.BoxGeometry(.16, .32, .18), lea); b1.position.set(0, .16, dz); boots.add(b1); const b2 = mesh(new THREE.BoxGeometry(.34, .1, .16), lea); b2.position.set(-.08, .05, dz); boots.add(b2); }
+  boots.position.set(bx, by, bz); scene.add(boots);
+  const sb = bubble('Stiefel vom Schuhmacher!', {bg: '#fff8d6'}); sb.position.set(bx, by + 1.3, bz); scene.add(sb);
+  npcs.push({k: 'shoe', p: s, x: bx, z: bz, b: sb, done: false, boots});
+  // Fledermäuse
+  const batM = new THREE.MeshStandardMaterial({color: 0x15121a, side: THREE.DoubleSide, flatShading: true}), eyeM = new THREE.MeshBasicMaterial({color: 0xff3b2f});
+  const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.12, .55, .05, 0, 0, 0, .14, .55, .05, 0, .38, 0, .2, 0, 0, .14], 3)); wingG.computeVertexNormals();
+  for (let i = 0; i < 8; i++) {
+    const g = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(.1, 6, 5), batM); body.scale.z = 1.6; g.add(body);
+    for (const sx of [-.04, .04]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.02, 4, 3), eyeM); e.position.set(sx, .03, -.15); g.add(e); }
+    const wl = new THREE.Group(), wr = new THREE.Group();
+    const ml = new THREE.Mesh(wingG, batM); wl.add(ml); const mr = new THREE.Mesh(wingG, batM); mr.scale.x = -1; wr.add(mr);
+    g.add(wl, wr); scene.add(g);
+    bats.push({g, wl, wr, s: i / 8 + rnd() * .1, sp: .11 + rnd() * .07, ph: rnd() * 6, side: rnd() < .5 ? -1 : 1});
+  }
+  bats.cave = {x: mx + .1, y: my + .7, z: mz};
   // Mostkrug am Muisloch
   const m = {g: new THREE.Group(), armR: new THREE.Object3D()}, clay = M(0x9a6a3a);
   const jug = mesh(new THREE.SphereGeometry(.3, 10, 8), clay); jug.scale.y = 1.25; jug.position.y = .38; m.g.add(jug);
@@ -929,14 +954,47 @@ const npcs = [];
   npcs.push({k: 'most', p: m, x: -4.2, z: mz, b: mb, done: false, t: 0, l: ml});
 }
 function updateNpcs(dt) {
+  const c = bats.cave, near = Math.abs(P.z - c.z) < 45;
+  for (const b of bats) {
+    b.g.visible = near; if (!near) continue;
+    b.s = (b.s + dt * b.sp) % 1; b.ph += dt;
+    const e = Math.sin(Math.PI * b.s), a = b.s * Math.PI * 2 * b.side;
+    const nx = c.x + e * (3.2 + Math.sin(b.ph * 1.3) * 1.2), ny = c.y + e * (2.6 + Math.sin(b.ph * 2.1) * .9), nz = c.z + e * 5 * Math.sin(a) + Math.sin(b.ph * 3) * .3 * e;
+    const d = new THREE.Vector3(nx, ny, nz); b.g.lookAt(b.g.position.clone().multiplyScalar(2).sub(d)); b.g.position.copy(d);
+    const f = Math.sin(b.ph * 24) * .9; b.wl.rotation.z = f; b.wr.rotation.z = -f;
+    b.g.scale.setScalar(.3 + .7 * Math.min(1, e * 3));
+  }
+  if (near && Math.random() < dt * .25) tone(2600 + Math.random() * 900, .04, 'sine', 3400, .02);
+  // Nägel vom Schuhmacher
+  shoeBub.visible = Math.abs(P.z - c.z) < 24;
+  nailT -= dt;
+  if (nailT <= 0 && Math.abs(P.z - c.z) < 16) {
+    nailT = rr(2.2, 4.5);
+    const m = new THREE.Group(), iron = new THREE.MeshBasicMaterial({color: 0xd8dde3});
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(.025, .012, .32, 5), iron); m.add(sh);
+    const hd = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .03, 8), iron); hd.position.y = .16; m.add(hd);
+    const w = new THREE.Vector3(); shoeHand.getWorldPosition(w); m.position.copy(w); scene.add(m);
+    nails.push({m, vx: rr(1.6, 2.8), vy: rr(1.5, 3), vz: rr(-1.2, 1.2), stuck: 0});
+    if (Math.random() < .5) { tone(1400, .05, 'square', 900, .03); }
+  }
+  for (let i = nails.length - 1; i >= 0; i--) {
+    const n = nails[i], m = n.m;
+    if (n.stuck) { n.stuck += dt; if (n.stuck > 3.5) { scene.remove(m); nails.splice(i, 1); } continue; }
+    n.vy -= 18 * dt; m.position.x += n.vx * dt; m.position.y += n.vy * dt; m.position.z += n.vz * dt; m.rotation.z += dt * 12; m.rotation.x += dt * 7;
+    if (P.inv <= 0 && P.lives > 0 && Math.hypot(P.x - m.position.x, P.z - m.position.z) < .5 && m.position.y > P.y && m.position.y < P.y + 1.9) {
+      scene.remove(m); nails.splice(i, 1); hit(); pop(`Autsch, a Nagel! „Du ${pick(SCHIMPF)}!“`); continue;
+    }
+    const gy = groundY(m.position.z);
+    if (m.position.y <= gy + .1) { m.position.y = gy + .1; m.rotation.set(Math.PI, 0, .3); n.stuck = .01; tone(1900, .04, 'triangle', 1500, .04); }
+  }
   for (const n of npcs) {
     n.t = (n.t || 0) + dt;
     n.b.visible = !n.done && Math.abs(P.z - n.z) < 26;
-    if (n.k === 'shoe') n.p.armR.rotation.x = .3 + Math.abs(Math.sin(n.t * 5)) * .8;
+    if (n.k === 'shoe') { n.p.armR.rotation.x = 1.6 - Math.abs(Math.sin(n.t * 5)) * 1.2; n.boots.visible = !n.done; }
     else { n.p.g.visible = n.l.visible = !n.done; n.p.g.rotation.y = n.t * 1.2; }
     if (n.done || P.lives <= 0 || Math.hypot(P.x - n.x, P.z - n.z) > 1.9) continue;
     n.done = true;
-    if (n.k === 'shoe') { P.boots = true; pop('Der Schuhmacher schenkt dir Stiefel: Du springst höher!'); popT = 2.6; }
+    if (n.k === 'shoe') { P.boots = true; pop('Der Schuhmacher hat dir Stiefel runtergeworfen: Du springst höher!'); popT = 2.6; }
     else { P.lives = Math.min(4, P.lives + 1); updHud(); pop('Ein Krug Most: ein Herz extra! „Gegen de Burtales hilft nur Feuer, du Gscheidle.“'); popT = 3.2; }
     tone(523, .1, 'triangle'); setTimeout(() => tone(659, .1, 'triangle'), 90); setTimeout(() => tone(988, .2, 'triangle'), 180);
   }
