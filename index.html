@@ -315,7 +315,8 @@ function house(x, z, w, dpt, h, wall, roof, ry = 0) {
 
 // Typische Hossinger Namen für Figuren in den Spielen
 const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck']};
-const hossName = () => Math.random() < .45 ? pick(HOSS.spitz) : Math.random() < .5 ? `${pick(HOSS.vor)} ${pick(HOSS.nach)}` : pick(HOSS.vor);
+// Nie Vor- und Nachname kombinieren: Nachnamen nur als „Eppler Bua“ oder „Bodmer Mädle“
+const hossName = () => { const r = Math.random(); return r < .4 ? pick(HOSS.spitz) : r < .7 ? pick(HOSS.vor) : `${pick(HOSS.nach)} ${pick(['Bua', 'Mädle'])}`; };
 
 /* Texte als Sprite oder Tafel */
 function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22, border = null, radius = 22, alpha = 1} = {}) {
