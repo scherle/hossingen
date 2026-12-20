@@ -752,7 +752,7 @@ const HOWTO = `<ul>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
   <li><b>Schuhmacher</b> (auf dem Schuhmacherfelsen, links): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
-  <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greut.</li>
+  <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greuth.</li>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
   <li><b>Schimmelreiter</b> (oben auf der Wiese): Komm ihm nicht unter die Hufe. Warte, bis er vorbei ist, oder spring im richtigen Moment drüber.</li>
 </ul>`;
@@ -1377,7 +1377,7 @@ function loop(now) {
 
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
-  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 76, y: 104, ready: true},
+  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greuth', x: 76, y: 104, ready: true},
   {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und seinen Bruder', x: 160, y: 120},
   {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 200, y: 82},
   {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 318, y: 40},
@@ -1409,7 +1409,7 @@ function mapSvg() {
     <path d="M110 300C120 360 120 420 128 462H232C240 420 240 360 250 300Z" fill="#b9cf8e"/>
     <path d="M286 30L340 70L300 70Z" fill="#f4f7fb" stroke="#9aa8b8"/><text x="318" y="66" font-size="10" text-anchor="middle" fill="#55626e">Skihang</text>
     <circle cx="42" cy="36" r="24" fill="#7fa35a" opacity=".7"/><text x="42" y="70" font-size="10" text-anchor="middle" fill="#2c4a1e">Oberbuch</text>
-    <rect x="50" y="90" width="52" height="30" rx="3" fill="#6fae4c" stroke="#fff" stroke-width="1.5"/><text x="76" y="132" font-size="10" text-anchor="middle" fill="#2c4a1e" font-weight="800">Greut</text>
+    <rect x="50" y="90" width="52" height="30" rx="3" fill="#6fae4c" stroke="#fff" stroke-width="1.5"/><text x="76" y="132" font-size="10" text-anchor="middle" fill="#2c4a1e" font-weight="800">Greuth</text>
     <path d="M308 104h28v18h-28z" fill="#9a958a"/><path d="M308 104v-8h6v8m8 0v-8h6v8m8 0v-8" fill="#9a958a" stroke="#9a958a"/>
     <ellipse cx="185" cy="118" rx="108" ry="62" fill="#e8dcb4" opacity=".75"/>
     ${houses}
@@ -1437,10 +1437,10 @@ function showMap() {
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele im Dorf, die du schon spielen kannst.</p>
-    ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
+    ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greuth geworfen.'}</p>
     <!--btns-->
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()},
+    [{t: '🤾 7m-Schießen auf dem Greuth', f: () => intro7m()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
@@ -1451,7 +1451,7 @@ function showMap() {
   });
 }
 
-/* ---------- Minispiel: 7m-Schießen auf dem Greut ---------- */
+/* ---------- Minispiel: 7m-Schießen auf dem Greuth ---------- */
 const mini = {on: false, sc: null, cam: null, upd: null};
 const SEVEN = 8; // Würfe pro Serie
 let m7 = null;
@@ -1513,7 +1513,7 @@ function build7m() {
   }
   const tower = mesh(new THREE.BoxGeometry(2.4, 10, 2.4), M(0xf1ece0)); tower.position.set(-9, 5, -42); sc.add(tower);
   const spire = mesh(new THREE.ConeGeometry(1.8, 6, 4), M(0x6d7680)); spire.position.set(-9, 13, -42); spire.rotation.y = Math.PI / 4; sc.add(spire);
-  const signC = textCanvas(['Greut'], {bg: '#1f4a32', fg: '#fff', size: 56, radius: 10}), sgt = new THREE.CanvasTexture(signC); sgt.encoding = THREE.sRGBEncoding;
+  const signC = textCanvas(['Greuth'], {bg: '#1f4a32', fg: '#fff', size: 56, radius: 10}), sgt = new THREE.CanvasTexture(signC); sgt.encoding = THREE.sRGBEncoding;
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2 * signC.height / signC.width), new THREE.MeshBasicMaterial({map: sgt})); sg.position.set(-2.5, 3.05, -3.45); sc.add(sg);
   // Torwart und Hannes
   const kp = person({body: 0xf2c14e, legs: 0x222831, hair: 0x2a1d12, s: 1.12}), kw = new THREE.Group(); kp.g.rotation.y = Math.PI; kw.add(kp.g); kw.position.set(0, 0, .55); sc.add(kw);
@@ -1534,8 +1534,8 @@ const MISS7 = ['Drüber!', 'Danaba!', 'Do isch d’Kirch, ned s’Tor!'];
 const g7 = {};
 function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * .8; }
 function intro7m() {
-  overlay(`<h2>7m-Schießen auf dem Greut</h2>
-    <p>Der Torwart vom Greut hält alles, sagen die Hossinger. Zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
+  overlay(`<h2>7m-Schießen auf dem Greuth</h2>
+    <p>Der Torwart vom Greuth hält alles, sagen die Hossinger. Zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
     <ul><li><b>Wischen:</b> Finger auf den Bildschirm legen und nach oben ins Tor wischen. Wo du loslässt, fliegt der Ball hin. Der goldene Ring zeigt dir die Stelle.</li>
     <li><b>Schnell wischen</b> gibt einen harten Wurf. Langsame Würfe hält der Torwart fast immer.</li>
     <li><b>Punkte:</b> Tor 1 Punkt, in den Winkel 2 Punkte. Der Torwart wird mit jedem Wurf besser.</li></ul><!--btns-->`,
