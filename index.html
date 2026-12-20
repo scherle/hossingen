@@ -285,19 +285,21 @@ function house(x, z, w, dpt, h, wall, roof, ry = 0) {
 }
 
 /* Texte als Sprite oder Tafel */
-function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22, border = null, radius = 22} = {}) {
+function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22, border = null, radius = 22, alpha = 1} = {}) {
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `800 ${size}px Nunito, sans-serif`;
   const w = Math.ceil(Math.max(...lines.map(l => x.measureText(l).width))) + pad * 2, h = lines.length * size * 1.2 + pad * 1.4;
   c.width = w; c.height = h;
-  x.fillStyle = bg; x.beginPath(); x.moveTo(radius, 0); x.arcTo(w, 0, w, h, radius); x.arcTo(w, h, 0, h, radius); x.arcTo(0, h, 0, 0, radius); x.arcTo(0, 0, w, 0, radius); x.fill();
+  x.globalAlpha = alpha; x.fillStyle = bg; x.beginPath(); x.moveTo(radius, 0); x.arcTo(w, 0, w, h, radius); x.arcTo(w, h, 0, h, radius); x.arcTo(0, h, 0, 0, radius); x.arcTo(0, 0, w, 0, radius); x.fill();
   if (border) { x.strokeStyle = border; x.lineWidth = 8; x.stroke(); }
+  x.globalAlpha = 1;
   x.font = `800 ${size}px Nunito, sans-serif`; x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (alpha < 1) { x.strokeStyle = bg; x.lineWidth = size * .18; x.lineJoin = 'round'; lines.forEach((l, i) => x.strokeText(l, w / 2, pad * .7 + size * .6 + i * size * 1.2)); } // Kontur, damit die Schrift auf halbdurchsichtigem Grund lesbar bleibt
   lines.forEach((l, i) => x.fillText(l, w / 2, pad * .7 + size * .6 + i * size * 1.2));
   return c;
 }
 function bubble(text, opts) {
-  const c = textCanvas([text], opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  const c = textCanvas([text], Object.assign({alpha: .5}, opts)), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthWrite: false, depthTest: false, transparent: true})); const hh = .7; s.scale.set(c.width / c.height * hh, hh, 1);
   s.renderOrder = 20; s.userData.bub = true; return s;
 }
