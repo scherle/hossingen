@@ -12,5 +12,6 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Grenzwettlauf:** Du bist der Hossinger und läufst runter, der Kübele Hannes kommt von Lautlingen rauf. Erwisch ihn beim Erde-Schaufeln. Dazu Baumstämme, Kuhfladen, Wildsau, Fuchs, Fledermäuse, Weidezaun, Reh, Wanderer, Stege und die Hossinger Leiter.
 - **Schnaps-Wettrinken in der Krone:** Der Wirt ruft „Hau weg des Glump!“, wer zuerst tippt, darf trinken. Dann das Gläsle ruhig zum Mund führen, gegen Gome und seinen Bruder.
 - **Wo isch d’Maus?** – Hugo versteckt d’Maus in dr Jacke oder unterm Arm. Gut hinschaua!
+- **Stadtratssitzung** – Dr Bürgermeister quietscht, die Räte rufen dazwischen. Rote antippen, grüne reden lassen.
 
 Weitere Dorfspiele folgen.
