@@ -13,5 +13,7 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Schnaps-Wettrinken in der Krone:** Der Wirt ruft „Hau weg des Glump!“, wer zuerst tippt, darf trinken. Dann das Gläsle ruhig zum Mund führen, gegen Gome und seinen Bruder.
 - **Wo isch d’Maus?** – Hugo versteckt d’Maus in dr Jacke oder unterm Arm. Gut hinschaua!
 - **Stadtratssitzung** – Dr Bürgermeister quietscht, die Räte rufen dazwischen. Rote antippen, grüne reden lassen.
+- **Ski Am Friedhof** – Slalom durch 18 Tore, gelenkt wird mit Handy-Neigung oder Finger.
+- **Skischanze** – Absprung, Gleichgewicht im Wind, Telemark-Landung. Drei Sprünge.
 
 Weitere Dorfspiele folgen.

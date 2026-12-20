@@ -82,8 +82,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
-#kbtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
-#kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
+#kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
+#kbtn.on,#abtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
 .map{width:100%;height:auto;display:block;margin:4px 0 8px;touch-action:none;border-radius:14px}.map .pin{cursor:pointer}.map .lbl{pointer-events:none;paint-order:stroke;stroke:#fffbea;stroke-width:2.4px;stroke-linejoin:round}
@@ -109,6 +109,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <div id="mrun" hidden><button id="rl"><span id="beat"></span>Lauf</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="rjd"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div></div>
 <div id="mpick" hidden></div>
 <button id="kbtn" hidden>🥃 Hau weg!</button>
+<button id="abtn" hidden></button>
 <div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
@@ -1421,7 +1422,7 @@ const GAMES = [
   {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 133, y: 439, ready: true},
   {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 263, y: 334, ready: true},
   {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 337, y: 438, ready: true},
-  {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 434, y: 374},
+  {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 434, y: 374, ready: true},
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 269, y: 606},
   {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 481, y: 223},
   {id: 'feuer', icon: '🔥', name: 'Sonnenwendfeuer auf dem Oberbuch', x: 595, y: 387},
@@ -1435,7 +1436,7 @@ const GAMES = [
   {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 403, y: 440},
   {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 506, y: 303},
   {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 468, y: 271, ready: true},
-  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 441, y: 313},
+  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 441, y: 313, ready: true},
   {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 288, y: 652},
   {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen auf dem Dorfplatz', x: 287, y: 430},
   {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 363, y: 363},
@@ -1457,7 +1458,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Bergsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 99, y: 135, w: 416, h: 543};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1515,7 +1516,7 @@ function mapZoom(svg) {
 }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
-  mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = true;
+  mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen.</p>
@@ -1523,7 +1524,7 @@ function showMap() {
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()}, {t: '🏛️ Stadtratssitzung', f: () => introRat()},
+    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()}, {t: '🏛️ Stadtratssitzung', f: () => introRat()}, {t: '⛷️ Ski Am Friedhof', f: () => introSki()}, {t: '🎿 Skischanze', f: () => introSchanze()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map'));
@@ -2512,6 +2513,226 @@ function doneRat(ok) {
     [{t: '🏛️ Nochmal', f: startRat}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'rat' || e.target.closest('button')) return; tapRat(e.clientX, e.clientY); });
+
+
+/* ---------- Minispiel: Ski-Abfahrt Am Friedhof und Skischanze ---------- */
+// Gemeinsam: Hang aus Schnee, Tannen, ein Hossinger Skifahrer. Lenken per Neigung, sonst mit dem Finger oder den Pfeiltasten.
+const SKI_SL = .28, SKI_GATES = 18, SKI_GAP = 10;
+let ms = null, mj = null; const gs = {}, gj = {};
+const skiIn = {x: null, keyL: 0, keyR: 0, keyU: 0, keyD: 0}; // Finger-x, Tasten
+function skiTanne(par, x, z, s = 1) {
+  const t = new THREE.Group(); const tr = mesh(new THREE.CylinderGeometry(.12, .16, .6, 5), M(0x5a3a1e)); tr.position.y = .3; t.add(tr);
+  for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(.95 - i * .25, 1.1, 7), M(i % 2 ? 0x2f5a34 : 0x284d2d)); c.position.y = .9 + i * .62; t.add(c);
+    const sn = mesh(new THREE.ConeGeometry(.5 - i * .12, .35, 7), M(0xf4f7fb), false); sn.position.y = 1.32 + i * .62; t.add(sn); }
+  t.position.set(x, 0, z); t.scale.setScalar(s); par.add(t); return t;
+}
+function skiFahrer() {
+  const p = person({body: 0xc0392b, legs: 0x2b2f3a, hair: 0x5a3a1e, hat: 0x1f4a32}); const g = p.g;
+  for (const sx of [-.13, .13]) { const sk = mesh(new THREE.BoxGeometry(.1, .04, 1.7), M(0xf2c14e)); sk.position.set(sx, .02, -.15); g.add(sk); }
+  for (const ar of [p.armL, p.armR]) { const st = mesh(new THREE.CylinderGeometry(.015, .015, 1.1, 4), M(0x333333), false); st.position.set(0, -.6, .1); ar.add(st); }
+  return p;
+}
+function skiWelt(len) { // Hang als Gruppe, nach vorn (−z) geneigt
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 40, 110);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b8, .9)); const sl = new THREE.DirectionalLight(0xfff6e6, .55); sl.position.set(-4, 10, 6); sc.add(sl);
+  const w = new THREE.Group(); w.rotation.x = -Math.atan(SKI_SL); sc.add(w);
+  const gr = mesh(new THREE.PlaneGeometry(80, len + 80), M(0xf4f7fb), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -len / 2 + 10; w.add(gr);
+  const cam = new THREE.PerspectiveCamera(60, 1, .1, 200); w.add(cam);
+  return {sc, w, cam};
+}
+/* --- Ski-Abfahrt --- */
+function buildSki() {
+  const L = SKI_GATES * SKI_GAP + 30, {sc, w, cam} = skiWelt(L), gates = [], trees = [];
+  for (let i = 0; i < SKI_GATES; i++) {
+    const z = -14 - i * SKI_GAP, gx = (i % 2 ? 1 : -1) * (1.6 + Math.random() * 2.2), col = i % 2 ? 0x2f6fb5 : 0xd2332f;
+    for (const sx of [-1.5, 1.5]) { const po = mesh(new THREE.CylinderGeometry(.04, .04, 1.6, 5), M(col)); po.position.set(gx + sx, .8, z); w.add(po);
+      const fl = mesh(new THREE.BoxGeometry(.5, .4, .02), M(col), false); fl.position.set(gx + sx + (sx < 0 ? .25 : -.25), 1.35, z); w.add(fl); }
+    gates.push({z, x: gx, done: false});
+  }
+  for (let z = 6; z > -L; z -= 2.6) for (const sx of [-1, 1]) trees.push(skiTanne(w, sx * (10 + Math.random() * 6), z + Math.random(), .9 + Math.random() * .5));
+  for (let i = 0; i < 10; i++) { const z = -20 - Math.random() * (L - 40), g = gates.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a); const x = g.x > 0 ? -5 - Math.random() * 3 : 5 + Math.random() * 3; trees.push(skiTanne(w, x, z, .8)); }
+  // Netze am Rand, Ziel, Friedhof unten am Hang
+  for (const sx of [-1, 1]) { const n = mesh(new THREE.BoxGeometry(.05, .8, L), M(0xff8a2a), false); n.position.set(sx * 8.6, .4, -L / 2 + 6); n.material.transparent = true; n.material.opacity = .5; w.add(n); }
+  const zz = -14 - SKI_GATES * SKI_GAP;
+  for (const sx of [-4, 4]) { const p = mesh(new THREE.BoxGeometry(.25, 3, .25), M(0xd2332f)); p.position.set(sx, 1.5, zz); w.add(p); }
+  const ban = mesh(new THREE.PlaneGeometry(8, 1), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['ZIEL · Skiverein Hossingen'], {bg: '#d2332f', fg: '#fff', size: 60, pad: 30, radius: 0}))}), false); ban.position.set(0, 3, zz); w.add(ban);
+  const mauer = mesh(new THREE.BoxGeometry(10, 1, .4), M(0x9a958a)); mauer.position.set(13, .5, zz - 4); w.add(mauer);
+  for (let i = 0; i < 5; i++) { const k = new THREE.Group(); k.add(mesh(new THREE.BoxGeometry(.12, .9, .12), M(0x5a4a3a))); const q = mesh(new THREE.BoxGeometry(.5, .12, .12), M(0x5a4a3a)); q.position.y = .2; k.add(q); k.position.set(9.5 + i * 1.6, .9, zz - 6); w.add(k); }
+  const kap = mesh(new THREE.BoxGeometry(2, 2, 2), M(0xf3efe4)); kap.position.set(16, 1, zz - 8); w.add(kap); const kd = mesh(new THREE.ConeGeometry(1.7, 1.4, 4), M(0x8a3a2a)); kd.position.set(16, 2.7, zz - 8); kd.rotation.y = Math.PI / 4; w.add(kd);
+  const shc = textCanvas(['Am Friedhof'], {bg: '#1f4a32', fg: '#fff', size: 44, radius: 10}), sch = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * shc.height / shc.width), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(shc)})); sch.position.set(8, 2, zz - 3); w.add(sch);
+  // Zuschauer vom Skiverein mit Namen
+  const fans = []; for (let i = 0; i < 4; i++) { const f = person({body: [0x2f6fb5, 0x5a6b3e, 0x8a6a2e, 0x6b3d6b][i], legs: 0x3b3b44}); f.g.position.set(-6 - i * 1.1, 0, zz + 2 + (i % 2)); f.g.rotation.y = -Math.PI / 2; w.add(f.g); fans.push(f); }
+  const me = skiFahrer(); w.add(me.g);
+  return {sc, w, cam, gates, trees, me, fans, zz};
+}
+function introSki() {
+  overlay(`<h2>Ski-Abfahrt Am Friedhof</h2>
+    <p>Dr Skiverein Hossingen hat ${SKI_GATES} Tore gesteckt. Fahr durch jedes Tor, unten am Friedhof ist das Ziel.</p>
+    <ul><li><b>Handy kippen:</b> links und rechts lenken, nach vorn kippen gibt Tempo, zu dir her bremst.</li>
+    <li>Ohne Neigung: Finger aufs Bild und nach links oder rechts ziehen (am Computer die Pfeiltasten).</li>
+    <li>Ein verpasstes Tor kostet 3 Sekunden. Die Tannen tun weh!</li></ul><!--btns-->`,
+    [{t: '⛷️ Los geht’s', f: () => { askTilt(); startSki(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startSki() {
+  if (ms) { ms.sc.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } ms = buildSki();
+  Object.assign(gs, {phase: 'count', t: 0, x: 0, z: 2, vx: 0, v: 0, pen: 0, miss: 0, time: 0, crash: 0, gi: 0, ori0: null});
+  skiIn.x = null; mini.on = true; mini.id = 'ski'; mini.sc = ms.sc; mini.cam = ms.cam; mini.upd = updSki; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Handy kippen oder Finger ziehen'; hudSki();
+}
+function hudSki() { $('mthrows').textContent = `Tor ${Math.min(gs.gi + 1, SKI_GATES)}/${SKI_GATES}${gs.miss ? ` · ✗${gs.miss}` : ''}`; $('mscore').textContent = `${(gs.time + gs.pen).toFixed(1)} s`; }
+// Lenkung −1…1 und Tempo −1…1 aus Neigung, Finger oder Tasten
+function skiSteer(st) {
+  let s = 0, f = 0;
+  if (tiltLive()) { if (!st.ori0) st.ori0 = {b: ori.b, g: ori.g}; s = (ori.g - st.ori0.g) / 22; f = (st.ori0.b - ori.b) / 22; }
+  if (skiIn.x !== null) s = (skiIn.x - innerWidth / 2) / (innerWidth * .28);
+  if (skiIn.keyL || skiIn.keyR) s = skiIn.keyR - skiIn.keyL; if (skiIn.keyU || skiIn.keyD) f = skiIn.keyU - skiIn.keyD;
+  return [Math.max(-1, Math.min(1, s)), Math.max(-1, Math.min(1, f))];
+}
+function updSki(dt) {
+  const b = ms, me = b.me; gs.t += dt;
+  b.cam.aspect = camera.aspect; b.cam.fov = camera.aspect < .85 ? 68 : 55; b.cam.updateProjectionMatrix();
+  if (gs.phase === 'count') {
+    const n = 3 - Math.floor(gs.t); if (n !== gs.lastN) { gs.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Hopp!'); tone(1320, .25, 'square', null, .06); gs.phase = 'run'; gs.v = 6; } }
+  } else if (gs.phase === 'run') {
+    gs.time += dt; const [s, f] = skiSteer(gs);
+    const vmax = 13 + f * 6; gs.v += (vmax - gs.v) * Math.min(1, dt * (gs.crash > 0 ? .3 : .9)); gs.v -= Math.abs(s) * dt * 2.2;
+    gs.crash = Math.max(0, gs.crash - dt);
+    gs.vx += (s * 10 - gs.vx) * Math.min(1, dt * 4); gs.x = Math.max(-8.1, Math.min(8.1, gs.x + gs.vx * dt)); gs.z -= gs.v * dt;
+    // Tore
+    const g = b.gates[gs.gi];
+    if (g && gs.z < g.z) { gs.gi++;
+      if (Math.abs(gs.x - g.x) < 1.5) { tone(880, .06, 'triangle', 1100, .04); } else { gs.miss++; gs.pen += 3; pop('Tor verpasst! +3 s'); tone(160, .2, 'sawtooth', 100, .06); } hudSki(); }
+    // Tannen
+    if (gs.crash <= 0) for (const t of b.trees) { const dx = t.position.x - gs.x, dz = t.position.z - gs.z; if (Math.abs(dz) < .7 && Math.abs(dx) < .75 * t.scale.x) { gs.crash = 1.2; gs.v = 2; gs.vx = -Math.sign(dx) * 4; pop(pick(['Bam! In d’Tann!', 'Autsch, Tannazapfa!', 'Hanoi, d’Tann!'])); tone(90, .3, 'sawtooth', 50, .1); break; } }
+    if (gs.z < b.zz - 1) { gs.phase = 'ziel'; gs.t = 0; doneSki(); }
+    me.g.rotation.z = -gs.vx * .04; me.g.rotation.y = -gs.vx * .06; me.g.rotation.x = gs.crash > 0 ? Math.sin(gs.t * 20) * .3 : -.2 - f * .15;
+    me.legL.rotation.x = me.legR.rotation.x = .3; me.armL.rotation.x = me.armR.rotation.x = .5 + Math.sin(gs.t * 3) * .1;
+    if (Math.floor(gs.t * 10) !== gs.ht) { gs.ht = Math.floor(gs.t * 10); hudSki(); }
+  } else if (gs.phase === 'ziel') { gs.v *= Math.pow(.2, dt); gs.z -= gs.v * dt; b.fans.forEach((f, i) => f.g.position.y = Math.abs(Math.sin(gs.t * 8 + i)) * .3); }
+  me.g.position.set(gs.x, 0, gs.z);
+  b.cam.position.set(gs.x * .6, 3.4, gs.z + 6.4); b.w.updateMatrixWorld(); b.cam.lookAt(b.w.localToWorld(_hv.set(gs.x * .8, .4, gs.z - 6))); // lookAt will Weltkoordinaten
+}
+function doneSki() {
+  mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = true;
+  const t = +(gs.time + gs.pen).toFixed(2), key = 'hossingen-ski'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s: t, d: Date.now(), a: gs.miss ? `${gs.miss} Tor${gs.miss > 1 ? 'e' : ''} verpasst` : 'alle Tore'}; board.push(e); board.sort((x, y) => x.s - y.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = gs.miss === 0 && t < 19 ? 3 : gs.miss <= 2 ? 2 : 1, fan = pick(HOSS.spitz);
+  overlay(`<h2>Im Ziel!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p>Deine Zeit: <b>${t.toFixed(2)} s</b>${gs.pen ? ` (mit ${gs.pen} s Strafe)` : ''}${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>${fan}: „${stars === 3 ? 'Du fährsch jo wie dr Wind!' : stars === 2 ? 'Ned schlecht, aber d’Tore send zum Durchfahra do!' : 'Bisch du bsoffa, oder was?'}“</p><!--btns-->
+    <h3>Schnellste Abfahrer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s.toFixed(2))} s</strong></li>`).join('')}</ol>`,
+    [{t: '⛷️ Nochmal', f: () => { askTilt(); startSki(); }}, {t: '🎿 Zur Skischanze', alt: 1, f: introSchanze}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+/* --- Skischanze --- */
+// Anlauf, im richtigen Moment abspringen, im Flug das Gleichgewicht halten, mit Telemark landen. Drei Sprünge.
+const SCH_JUMPS = 3, SCH_EDGE = -30;
+function buildSchanze() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 60, 160);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b8, .9)); const sl = new THREE.DirectionalLight(0xfff6e6, .55); sl.position.set(-6, 12, 6); sc.add(sl);
+  const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
+  // Anlaufspur: von z=0 (y=22) bis Tisch z=−30 (y=6), dann Aufsprunghang
+  const snow = M(0xf4f7fb), wood = M(0x8a6a44);
+  const inrun = mesh(new THREE.BoxGeometry(2.4, .3, Math.hypot(30, 16)), M(0xe6eef6)); inrun.position.set(0, 14, -15); inrun.rotation.x = Math.atan2(16, 30); sc.add(inrun);
+  for (const sx of [-1.3, 1.3]) { const r = mesh(new THREE.BoxGeometry(.12, .5, Math.hypot(30, 16)), wood); r.position.set(sx, 14.3, -15); r.rotation.x = inrun.rotation.x; sc.add(r); }
+  for (let z = -2; z > -30; z -= 5) { const y = 22 - (-z) / 30 * 16; const st = mesh(new THREE.BoxGeometry(.3, y, .3), wood); st.position.set(-1.3, y / 2, z); sc.add(st); const st2 = st.clone(); st2.position.x = 1.3; sc.add(st2); }
+  const tisch = mesh(new THREE.BoxGeometry(2.4, 6, 1.5), wood); tisch.position.set(0, 3, SCH_EDGE - .2); sc.add(tisch);
+  // Aufsprunghang: Profil y(z)
+  const N = 60, geo = new THREE.PlaneGeometry(40, 120, 1, N); geo.rotateX(-Math.PI / 2); const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i) - 60 + SCH_EDGE; pos.setZ(i, z); pos.setY(i, schHang(z)); } geo.computeVertexNormals();
+  sc.add(mesh(geo, snow, false));
+  // Weitenmarken alle 10 m
+  for (let m = 20; m <= 90; m += 10) { const z = SCH_EDGE - m; const mk = mesh(new THREE.BoxGeometry(14, .03, .15), M(m === 70 ? 0xd2332f : 0x2f6fb5), false); mk.position.set(0, schHang(z) + .03, z); sc.add(mk);
+    const tx = ratLabel(`${m} m`); tx.position.set(-8, schHang(z) + .9, z); sc.add(tx); }
+  for (let i = 0; i < 40; i++) { const z = SCH_EDGE - 10 - Math.random() * 100, x = (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 10); const t = skiTanne(sc, x, z, 1 + Math.random() * .6); t.position.y = schHang(z); }
+  const me = skiFahrer(); sc.add(me.g);
+  const fans = []; for (let i = 0; i < 4; i++) { const f = person({body: [0x2f6fb5, 0x5a6b3e, 0x8a6a2e, 0x6b3d6b][i], legs: 0x3b3b44}); const z = SCH_EDGE - 95 - i * .8; f.g.position.set(6 + i, schHang(z), z); f.g.rotation.y = Math.PI * .8; sc.add(f.g); fans.push(f); }
+  return {sc, cam, me, fans};
+}
+function ratLabel(t) { const c = textCanvas([t], {bg: '#fff', fg: '#1f4a32', size: 40, pad: 10, radius: 10, alpha: .85}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true})); s.scale.set(.9 * c.width / c.height, .9, 1); return s; }
+function schHang(z) { const d = SCH_EDGE - z; if (d < 0) return 6; if (d < 100) return 3 - d * .42 + Math.max(0, d - 60) * .42 * (d - 60) / 80; return 3 - 100 * .42 + 40 * .42 * .5 - (d - 100) * .05; }
+function introSchanze() {
+  overlay(`<h2>Skispringen an der Skischanze</h2>
+    <p>Dr Skiverein hat d’Schanz präpariert. ${SCH_JUMPS} Sprünge, die Weiten werden zusammengezählt.</p>
+    <ul><li><b>Absprung:</b> Tipp auf „Hopp!“, genau wenn du an der Kante bist.</li>
+    <li><b>Flug:</b> Der Wind schiebt dich hin und her. Halt dich gerade, mit Handy kippen oder Finger ziehen.</li>
+    <li><b>Landung:</b> Tipp auf „Telemark!“ kurz bevor du aufsetzt. Zu früh oder gar nicht, dann liegst im Schnee.</li></ul><!--btns-->`,
+    [{t: '🎿 Auf d’Schanz', f: () => { askTilt(); startSchanze(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startSchanze() {
+  if (!mj) mj = buildSchanze();
+  Object.assign(gj, {n: 0, sum: 0, res: []}); mini.on = true; mini.id = 'schanze'; mini.sc = mj.sc; mini.cam = mj.cam; mini.upd = updSchanze; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; nextSchanze();
+}
+function nextSchanze() {
+  if (gj.n >= SCH_JUMPS) { doneSchanze(); return; }
+  Object.assign(gj, {phase: 'ready', t: 0, z: 0, y: 22, vz: 0, vy: 0, ang: 0, va: 0, q: 0, bal: 0, wind: (Math.random() - .5) * 2, tele: false, ori0: null});
+  skiIn.x = null; hudSchanze(); pop(`Sprung ${gj.n + 1}: ${pick(HOSS.spitz)} winkt ab!`); $('mhint').hidden = false; $('mhint').textContent = 'Bei der Kante „Hopp!“ tippen';
+  const k = $('abtn'); k.hidden = false; k.textContent = 'Hopp!';
+}
+function hudSchanze() { $('mthrows').textContent = `Sprung ${Math.min(gj.n + 1, SCH_JUMPS)}/${SCH_JUMPS}`; $('mscore').textContent = `${gj.sum.toFixed(1)} m`; }
+function tapSchanze() {
+  if (mode !== 'mini' || mini.id !== 'schanze') return; initAudio();
+  if (gj.phase === 'ready') { gj.phase = 'anlauf'; gj.t = 0; tone(440, .1, 'triangle'); return; }
+  if (gj.phase === 'anlauf') { const d = gj.z - SCH_EDGE; // >0 vor der Kante
+    if (d > 3.5) { pop('Z’ früh!'); gj.q = .3; } else { gj.q = Math.max(.25, 1 - Math.abs(d) / 3.5); pop(gj.q > .85 ? 'Perfekter Absprung!' : gj.q > .6 ? 'Guter Absprung' : 'Bissle z’ spät'); }
+    gj.phase = 'flug'; gj.t = 0; gj.vy = 2 + gj.q * 3; gj.vz = -gj.vz0 * (.6 + gj.q * .15); tone(660, .15, 'triangle', 990, .06); $('abtn').textContent = 'Telemark!'; $('mhint').textContent = 'Gerade halten: kippen oder Finger ziehen'; return; }
+  if (gj.phase === 'flug' && !gj.tele) { const h = gj.y - schHang(gj.z); gj.tele = h < 2.6 ? 'ok' : 'frueh'; tone(880, .08, 'triangle'); }
+}
+function updSchanze(dt) {
+  const b = mj, me = b.me; gj.t += dt;
+  b.cam.aspect = camera.aspect; b.cam.fov = camera.aspect < .85 ? 70 : 55; b.cam.updateProjectionMatrix();
+  if (gj.phase === 'ready') { gj.z = 0; gj.y = 22.2; }
+  else if (gj.phase === 'anlauf') {
+    gj.vz0 = Math.min(22, (gj.vz0 || 0) + dt * 8); if (gj.t < dt * 1.5) gj.vz0 = 2; gj.z -= gj.vz0 * dt; gj.y = 22 - (-gj.z) / 30 * 16 + .2;
+    if (gj.z < SCH_EDGE - 1.5) { gj.q = .15; pop('Verpasst! Ohne Hopp'); gj.phase = 'flug'; gj.t = 0; gj.vy = 1; gj.vz = -gj.vz0 * .6; $('abtn').textContent = 'Telemark!'; }
+  } else if (gj.phase === 'flug') {
+    const [s] = skiSteer(gj); gj.wind += (Math.random() - .5) * dt * 3; gj.wind = Math.max(-1.2, Math.min(1.2, gj.wind));
+    gj.va += (gj.wind * 1.6 - s * 2.4 - gj.ang * .6) * dt; gj.va *= Math.pow(.4, dt); gj.ang = Math.max(-1.2, Math.min(1.2, gj.ang + gj.va * dt * 3));
+    const lift = (1 - Math.min(1, Math.abs(gj.ang))) * (.55 + gj.q * .45); gj.bal += Math.abs(gj.ang) * dt;
+    gj.vy -= (9.8 - lift * 3.5) * dt; gj.z += gj.vz * dt; gj.y += gj.vy * dt;
+    const g = schHang(gj.z); if (gj.y <= g + .05) { gj.y = g; landSchanze(); }
+  } else if (gj.phase === 'land') { gj.vz *= Math.pow(.35, dt); gj.z += gj.vz * dt; gj.y = schHang(gj.z); if (gj.t > 2.4) { gj.n++; nextSchanze(); } }
+  me.g.position.set(0, gj.y, gj.z);
+  const fl = gj.phase === 'flug';
+  me.g.rotation.x = fl ? -.85 : gj.phase === 'land' && gj.sturz ? -1.3 : -.3; me.g.rotation.z = fl ? gj.ang * .6 : 0;
+  me.armL.rotation.x = me.armR.rotation.x = fl ? -.3 : .5; me.armL.rotation.z = fl ? -.2 : 0; me.armR.rotation.z = fl ? .2 : 0;
+  me.legL.rotation.x = gj.phase === 'land' && gj.tele === 'ok' ? .5 : 0; me.legR.rotation.x = gj.phase === 'land' && gj.tele === 'ok' ? -.4 : 0;
+  if (gj.phase === 'land') b.fans.forEach((f, i) => f.g.position.y = schHang(f.g.position.z) + (gj.sturz ? 0 : Math.abs(Math.sin(gj.t * 8 + i)) * .3));
+  const cz = gj.phase === 'ready' || gj.phase === 'anlauf' ? gj.z + 7 : gj.z + 9, cy = gj.y + (fl ? 3 : 3.5);
+  b.cam.position.set(fl || gj.phase === 'land' ? 6 : 3, cy, cz); b.cam.lookAt(0, gj.y - .8, gj.z - 3.5);
+}
+function landSchanze() {
+  const m = Math.max(0, SCH_EDGE - gj.z), wackel = gj.bal > 1.6 || Math.abs(gj.ang) > .7;
+  gj.sturz = gj.tele !== 'ok' || wackel; gj.phase = 'land'; gj.t = 0; $('abtn').hidden = true; $('mhint').hidden = true;
+  const w = +(gj.sturz ? m * .8 : m + (gj.tele === 'ok' ? 3 : 0)).toFixed(1); gj.sum += w; gj.res.push(w); hudSchanze();
+  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! ${gj.tele === 'frueh' ? 'Telemark z’ früh.' : gj.tele ? 'Z’ wacklig.' : 'Koi Telemark.'} Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
+  else { pop(`${m.toFixed(1)} m mit Telemark! +3`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); }
+}
+function doneSchanze() {
+  mode = 'minidone'; gj.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true;
+  const s = +gj.sum.toFixed(1), key = 'hossingen-schanze'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: gj.res.map(x => x + ' m').join(' · ')}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = s >= 180 ? 3 : s >= 130 ? 2 : 1;
+  overlay(`<h2>Schanzenrekord?</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p>Deine Sprünge: ${gj.res.map(x => `<b>${x} m</b>`).join(', ')}. Zusammen <b>${s} m</b>${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>${pick(HOSS.spitz)}: „${stars === 3 ? 'Du fliegsch jo bis noch Lautlinga!' : stars === 2 ? 'Des war a schöner Hupfer!' : 'Des war eher a Hopserle.'}“</p><!--btns-->
+    <h3>Die weitesten Springer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)} m</strong></li>`).join('')}</ol>`,
+    [{t: '🎿 Nochmal springen', f: () => { askTilt(); startSchanze(); }}, {t: '⛷️ Zur Abfahrt', alt: 1, f: introSki}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+// Eingaben für Ski und Schanze
+const skiOn = () => mode === 'mini' && (mini.id === 'ski' || mini.id === 'schanze');
+addEventListener('pointerdown', e => { if (!skiOn() || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
+addEventListener('pointermove', e => { if (skiOn() && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (skiIn.id === e.pointerId) skiIn.x = null; });
+addEventListener('keydown', e => { if (!skiOn()) return; const k = e.code; if (k === 'ArrowLeft') skiIn.keyL = 1; if (k === 'ArrowRight') skiIn.keyR = 1; if (k === 'ArrowUp') skiIn.keyU = 1; if (k === 'ArrowDown') skiIn.keyD = 1;
+  if ((k === 'Space' || k === 'Enter') && !e.repeat && mini.id === 'schanze') { e.preventDefault(); tapSchanze(); } });
+addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowLeft') skiIn.keyL = 0; if (k === 'ArrowRight') skiIn.keyR = 0; if (k === 'ArrowUp') skiIn.keyU = 0; if (k === 'ArrowDown') skiIn.keyD = 0; });
+$('abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('abtn').classList.add('on'); if (mini.id === 'schanze') tapSchanze(); else if (abtnHandler) abtnHandler(); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('abtn').addEventListener(ev, () => $('abtn').classList.remove('on'));
+let abtnHandler = null;
 
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
