@@ -74,8 +74,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mrun button{flex:1;max-width:170px;height:96px;border-radius:22px;border:4px solid #fff;background:var(--red);color:#fff;font:800 22px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18;touch-action:none}
 #mrun button#rr{background:var(--green);box-shadow:0 6px 0 var(--deep)}
 #rmid{display:flex;flex-direction:column;gap:10px;margin-top:-150px}
-#mrun #rmid button{flex:0 0 auto;width:80px;height:68px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:17px;box-shadow:0 5px 0 #a57a12}
-#mrun #rmid button#rd{background:#8fb7e0;box-shadow:0 5px 0 #4b6f95}
+#mrun #rmid button{flex:0 0 auto;width:118px;height:84px;border-radius:24px;background:var(--gold);color:var(--ink);font-size:19px;box-shadow:0 5px 0 #a57a12;animation:rcp .5s ease-in-out infinite alternate}
+@keyframes rcp{to{transform:scale(1.08)}}
 #beat{flex:0 0 70px;height:70px;align-self:center;border-radius:50%;border:5px solid var(--gold);background:#f2c14e55;box-shadow:0 0 18px #f2c14e}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
 .map{width:100%;height:auto;display:block;margin:4px 0 8px}.map .pin{cursor:pointer}
@@ -97,7 +97,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <div id="hint" hidden>Links wischen zum Laufen</div>
 <div id="pop"></div>
 <div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
-<div id="mrun" hidden><button id="rl">Links</button><div id="rmid"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div><div id="beat" hidden></div><button id="rr">Rechts</button></div>
+<div id="mrun" hidden><button id="rl">Links</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="beat" hidden></div><button id="rr">Rechts</button></div>
 <div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
@@ -1417,7 +1417,7 @@ const GAMES = [
   {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 132, y: 30},
   {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 286, y: 88},
   {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 50, y: 150},
-  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Kübele Hannes gegen dr Bergbock aus Hossingen', x: 330, y: 172, ready: true}
+  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 330, y: 172, ready: true}
 ];
 function mapSvg() {
   const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
@@ -1712,11 +1712,22 @@ const up7 = e => {
 addEventListener('pointerup', up7); addEventListener('pointercancel', e => { if (g7.drag && e.pointerId === g7.drag.id) { g7.drag = null; g7.phase = 'wait'; m7.aim.visible = false; } });
 $('mquit').onclick = () => { initAudio(); showMap(); };
 /* ---------- Minispiel: Grenzwettlauf ---------- */
-// Strecke als Weglänge s: Brunnental mit Baumstämmen, Stege übers Wasser, Hossinger Leiter, Hochfläche bis Hossingen
+// Strecke als Weglänge s ab Lautlingen: Brunnental, Stege übers Wasser, Hossinger Leiter, Hochfläche bis Hossingen.
+// Du bist der Hossinger und läufst von oben runter, der Kübele Hannes kommt von Lautlingen rauf.
 const GL = 160, ST_A = 56, ST_B = 76, LAD_A = 82, LAD_B = 94, CLIFF = 9, LADZ = -82.3;
 const gPos = (s, v = new THREE.Vector3()) => s <= LAD_A ? v.set(0, 0, -s) : s <= LAD_B ? v.set(0, (s - LAD_A) / (LAD_B - LAD_A) * CLIFF, LADZ) : v.set(0, CLIFF, LADZ - (s - LAD_B));
 const gSec = s => s >= ST_A && s <= ST_B ? 'steg' : s > LAD_A && s < LAD_B ? 'leiter' : 'lauf';
-const BEAT = .38;
+const BEAT = .38, SHOVEL = [9, 27, 43];
+// Hindernisse: J = drüberspringen, D = drunter durchducken
+const OBST = {
+  logLo: {k: 'J', fail: 'Bauz! Über de Stamm gflogen!'}, fladen: {k: 'J', fail: 'Pflatsch! Mitta in de Kuahfladen!'},
+  sau: {k: 'J', fail: 'D’Wildsau hot di umgrennt!'}, fuchs: {k: 'J', fail: 'Über de Fuchs gstolpert!'},
+  logHi: {k: 'D', fail: 'Bauz! Mit em Kopf an de Stamm!'}, bats: {k: 'D', fail: 'Fledermäus im Gsicht!'},
+  zaun: {k: 'D', fail: 'Au! Dr Weidezaun hot Strom!'}, reh: {k: 'D', fail: 'Des Reh isch dir übern Kopf gsprunga!'},
+  wand: {k: 'D', fail: 'Dr Wanderer hot di mit em Stecka verwischt!'}
+};
+const OBST_AT = [[153, 'logLo'], [147, 'fladen'], [141, 'bats'], [134, 'sau'], [127, 'logHi'], [120, 'zaun'], [113, 'reh'], [107, 'fuchs'], [100, 'wand'],
+  [51, 'logLo'], [45, 'fladen'], [39, 'reh'], [33, 'logHi'], [26, 'sau'], [20, 'bats'], [14, 'zaun'], [8, 'fuchs']];
 let mg = null; const gg = {};
 function buildGrenz() {
   const sc = new THREE.Scene(), sky = 0xa9c6e0; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 60, 170);
@@ -1762,64 +1773,114 @@ function buildGrenz() {
     const g = new THREE.Group(), pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); pl.position.y = 2.1; g.add(pl);
     const po = mesh(new THREE.CylinderGeometry(.06, .06, 2, 6), M(0x777777)); po.position.set(0, 1, -.06); g.add(po); g.position.set(x, y, z); g.rotation.y = ry; sc.add(g); };
   board('Lautlingen', -2.4, 0, 3, 0); board('Hossingen', 2.4, CLIFF, endZ - 3, Math.PI);
-  // Baumstämme: niedrige zum Drüberspringen, hohe zum Druntendurchducken
-  const logs = [], bark = M(0x6e4a2c), cut = M(0xc9a56b), rock = M(0x9a958a);
-  const flip = Math.random() < .5;
-  [14, 25, 36, 47, 104, 116, 128, 140, 151].forEach((s, i) => {
-    const high = (i % 2 === 0) !== flip, p = gPos(s), l = new THREE.Group(), y = high ? 1.25 : .22;
-    const c = mesh(new THREE.CylinderGeometry(.22, .25, 3.2, 8), bark); c.rotation.z = Math.PI / 2; c.position.y = y; l.add(c);
-    for (const sx of [-1.61, 1.61]) { const e = mesh(new THREE.CircleGeometry(.22, 8), cut, false); e.position.set(sx, y, 0); e.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2; l.add(e);
-      if (high) { const r = mesh(new THREE.DodecahedronGeometry(.55, 0), rock); r.position.set(sx * .9, .5, 0); r.scale.y = 1.6; l.add(r); } }
-    l.position.set(0, p.y, p.z); l.rotation.y = rr(-.1, .1); sc.add(l); logs.push({s, high});
-  });
-  const pile = mesh(new THREE.ConeGeometry(.9, .7, 9), M(0x5a3b22)); pile.position.set(1.6, .35, -.6); sc.add(pile);
+  // Kuh grast am Weg, bloß zum Anschauen
+  const cow = new THREE.Group(), cw = M(0xf4f1ea), cb = M(0x2a2420);
+  const cbody = mesh(new THREE.BoxGeometry(.9, .8, 1.8), cw); cbody.position.y = 1.05; cow.add(cbody);
+  for (const [x, z] of [[-.3, -.65], [.3, -.65], [-.3, .65], [.3, .65]]) { const l = mesh(new THREE.BoxGeometry(.18, .65, .18), cw); l.position.set(x, .33, z); cow.add(l); }
+  const chead = mesh(new THREE.BoxGeometry(.5, .5, .6), cw); chead.position.set(0, 1.1, -1.15); chead.rotation.x = .6; cow.add(chead);
+  for (const [x, y, z] of [[.25, 1.2, .2], [-.3, 1.1, -.4], [.1, 1.46, .5]]) { const sp = mesh(new THREE.BoxGeometry(.5, .3, .5), cb); sp.position.set(x, y, z); sp.scale.x = .95; cow.add(sp); }
+  const cp = gPos(138); cow.position.set(3.4, cp.y, cp.z); cow.rotation.y = .7; sc.add(cow);
+  // Hindernisse
+  const bark = M(0x6e4a2c), cut = M(0xc9a56b), rock = M(0x9a958a), dark = M(0x2a2420), brown = M(0x6a4a2a), fox = M(0xd2702c), white = M(0xf4f1ea), deer = M(0xa8743f);
+  const obs = [];
+  for (const [s, type] of OBST_AT) {
+    const g = new THREE.Group(), p = gPos(s), o = {s, type, k: OBST[type].k, g, side: Math.random() < .5 ? -1 : 1, done: false, hDone: false, parts: {}};
+    if (type === 'logLo' || type === 'logHi') {
+      const high = type === 'logHi', y = high ? 1.25 : .22;
+      const c = mesh(new THREE.CylinderGeometry(.22, .25, 3.2, 8), bark); c.rotation.z = Math.PI / 2; c.position.y = y; g.add(c);
+      for (const sx of [-1.61, 1.61]) { const e = mesh(new THREE.CircleGeometry(.22, 8), cut, false); e.position.set(sx, y, 0); e.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(e);
+        if (high) { const r = mesh(new THREE.DodecahedronGeometry(.55, 0), rock); r.position.set(sx * .9, .5, 0); r.scale.y = 1.6; g.add(r); } }
+      g.rotation.y = rr(-.1, .1);
+    } else if (type === 'fladen') {
+      for (const [r, y] of [[.42, .03], [.3, .09], [.17, .14]]) { const d = mesh(new THREE.CylinderGeometry(r, r + .05, .07, 10), M(0x4a3520), false); d.position.y = y; g.add(d); }
+    } else if (type === 'sau') {
+      const b = mesh(new THREE.BoxGeometry(1.1, .55, .5), dark); b.position.y = .45; g.add(b);
+      const h = mesh(new THREE.BoxGeometry(.35, .35, .35), dark); h.position.set(.68, .5, 0); g.add(h);
+      for (const sz of [-.12, .12]) { const t = mesh(new THREE.ConeGeometry(.04, .16, 4), white); t.position.set(.86, .45, sz); t.rotation.z = -Math.PI / 2; g.add(t); }
+      for (const [x, z] of [[-.35, -.15], [-.35, .15], [.35, -.15], [.35, .15]]) { const l = mesh(new THREE.BoxGeometry(.1, .25, .1), dark); l.position.set(x, .12, z); g.add(l); }
+    } else if (type === 'fuchs') {
+      const b = mesh(new THREE.BoxGeometry(.7, .28, .25), fox); b.position.y = .32; g.add(b);
+      const h = mesh(new THREE.ConeGeometry(.15, .35, 5), fox); h.position.set(.48, .36, 0); h.rotation.z = -Math.PI / 2; g.add(h);
+      const t = mesh(new THREE.ConeGeometry(.12, .55, 6), fox); t.position.set(-.6, .4, 0); t.rotation.z = Math.PI / 2 + .3; g.add(t);
+      const tt = mesh(new THREE.SphereGeometry(.07, 5, 4), white); tt.position.set(-.85, .48, 0); g.add(tt);
+    } else if (type === 'bats') {
+      for (let i = 0; i < 4; i++) { const b = new THREE.Group(), bd = mesh(new THREE.SphereGeometry(.1, 6, 5), dark); b.add(bd);
+        for (const sx of [-1, 1]) { const w = mesh(new THREE.BoxGeometry(.4, .02, .22), dark); w.position.x = sx * .24; b.add(w); }
+        b.position.set(rr(-.9, .9), 1.35 + rr(0, .3), rr(-.4, .4)); g.add(b); }
+    } else if (type === 'zaun') {
+      for (const sx of [-1.6, 1.6]) { const po = mesh(new THREE.CylinderGeometry(.05, .05, 1.5, 5), brown); po.position.set(sx, .75, 0); g.add(po); }
+      for (const y of [1.15, 1.35]) { const wr = mesh(new THREE.BoxGeometry(3.2, .03, .03), M(0xe8e04a), false); wr.position.y = y; g.add(wr); }
+      const tafel = mesh(new THREE.BoxGeometry(.3, .2, .02), M(0xf7d117), false); tafel.position.set(.8, 1.25, 0); g.add(tafel);
+    } else if (type === 'reh') {
+      const b = mesh(new THREE.BoxGeometry(1, .4, .35), deer); g.add(b);
+      const n = mesh(new THREE.BoxGeometry(.15, .45, .15), deer); n.position.set(.5, .25, 0); n.rotation.z = -.5; g.add(n);
+      const h = mesh(new THREE.BoxGeometry(.3, .2, .18), deer); h.position.set(.68, .45, 0); g.add(h);
+      for (const [x, r] of [[.35, -.9], [-.35, .9]]) for (const z of [-.1, .1]) { const l = mesh(new THREE.BoxGeometry(.07, .6, .07), deer); l.position.set(x + Math.sign(x) * .2, -.15, z); l.rotation.z = r; g.add(l); }
+      const sp = mesh(new THREE.BoxGeometry(.12, .18, .3), white); sp.position.set(-.52, .05, 0); g.add(sp);
+    } else if (type === 'wand') {
+      const w = person({body: 0xc0533a, legs: 0x3b3b44, hat: 0x3d5a28}); w.g.rotation.y = Math.PI / 2; w.g.position.x = 1.3; g.add(w.g); o.parts.w = w;
+      const st = mesh(new THREE.CylinderGeometry(.025, .025, 2.6, 5), M(0x9a9a9a)); st.rotation.z = Math.PI / 2; st.position.set(-.1, 1.3, 0); g.add(st); o.parts.st = st;
+    }
+    g.position.set(0, p.y, p.z); sc.add(g); obs.push(o);
+  }
+  // Der Hossinger (du) und der Kübele Hannes
+  const me = person({body: 0x2e7d4f, legs: 0x2b2b33, hair: 0x2a1d12, hat: 0x3a3a3a}); sc.add(me.g);
   const han = makeHannes(); sc.add(han.g);
-  const opp = person({body: 0x2e7d4f, legs: 0x2b2b33, hair: 0x2a1d12, hat: 0x3a3a3a}); sc.add(opp.g);
+  const pile = mesh(new THREE.ConeGeometry(.5, .4, 9), M(0x5a3b22)); pile.visible = false; sc.add(pile);
+  const shovel = new THREE.Group(); { const st = mesh(new THREE.CylinderGeometry(.03, .03, .9, 5), wood); st.position.y = -.45; shovel.add(st); const bl = mesh(new THREE.BoxGeometry(.22, .04, .28), M(0x777777)); bl.position.set(0, -.92, 0); shovel.add(bl); }
+  shovel.position.y = -.55; shovel.visible = false; han.armR.add(shovel);
+  const tc = textCanvas(['schaufelt Erde!'], {bg: '#5a3b22', fg: '#fff', size: 40, radius: 14}), tt = new THREE.CanvasTexture(tc); tt.encoding = THREE.sRGBEncoding;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: tt, depthTest: false, sizeAttenuation: false})); tag.scale.set(.065 * tc.width / tc.height, .065, 1); tag.position.y = 2.5; tag.renderOrder = 30; tag.visible = false; han.g.add(tag);
   const stone = mesh(new THREE.BoxGeometry(.5, 1, .35), M(0xc9c2b0)); stone.position.y = .5; stone.visible = false; stone.rotation.y = Math.PI / 2; sc.add(stone);
   const sc2 = textCanvas(['Grenze'], {bg: '#fff', fg: '#222', size: 40, radius: 8}), st2 = new THREE.CanvasTexture(sc2); st2.encoding = THREE.sRGBEncoding;
-  const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * sc2.height / sc2.width), new THREE.MeshBasicMaterial({map: st2})); tag.position.set(0, 1.3, .18); stone.add(tag);
-  return {sc, cam, sl, han, opp, stone, pile, logs};
+  const stag = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * sc2.height / sc2.width), new THREE.MeshBasicMaterial({map: st2})); stag.position.set(0, 1.3, .18); stone.add(stag);
+  return {sc, cam, sl, me, han, stone, pile, shovel, tag, obs};
 }
 function introGrenz() {
   overlay(`<h2>Grenzwettlauf</h2>
-    <p>Wo genau die Grenze zwischen Lautlingen und Hossingen verläuft, soll ein Wettlauf entscheiden: Der Kübele Hannes rennt in Lautlingen los, der Hossinger Läufer, <b>dr Bergbock</b>, in Hossingen. Wo sie sich treffen, kommt der Grenzstein hin.</p>
-    <p>Der Hannes ist aber ein Schlitzohr. Vor dem Start schaufelt er sich Lautlinger Erde in die Schuhe. Dann kann er oben schwören: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“</p>
-    <ul><li><b>Vor dem Start:</b> Tippe auf <b>Erde rein</b>. Je mehr Erde, desto glaubhafter dein Schwur. Aber volle Schuhe machen schwere Füße.</li>
-    <li><b>Rennen:</b> Tippe abwechselnd <b>Links</b> und <b>Rechts</b>, so schnell du kannst. Zweimal dieselbe Seite bringt dich ins Stolpern. Am Computer: Pfeiltasten links und rechts.</li>
-    <li><b>Baumstämme:</b> Über niedrige springst du mit <b>Hopp!</b>, unter hohen duckst du dich mit <b>Duck!</b> (Pfeil hoch und runter). Wer hängen bleibt, verliert Tempo, und die Erde fällt aus dem Schuh.</li>
-    <li><b>Stege und Hossinger Leiter:</b> Hier tippst du links und rechts <b>im Takt</b> des goldenen Kreises. Zu hastig, und du rutschst ab: auf dem Steg ins Wasser, an der Leiter ein paar Sprossen runter.</li>
-    <li><b>Punkte:</b> jeder Meter Lautlinger Boden.</li></ul><!--btns-->`,
+    <p>Wo die Grenze zwischen Hossingen und Lautlingen verläuft, entscheidet ein Wettlauf: Du startest oben in Hossingen, der Kübele Hannes unten in Lautlingen. Wo ihr euch trefft, kommt der Grenzstein hin.</p>
+    <p>Der Hannes ist aber ein Schlitzohr: Unterwegs bleibt er stehen und schaufelt sich Lautlinger Erde in die Schuhe. Dann kann er schwören: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“ Erwischst du ihn dabei, muss er die Erde ausleeren und verliert Zeit.</p>
+    <ul><li><b>Laufen:</b> Tippe abwechselnd <b>Links</b> und <b>Rechts</b>. Zweimal dieselbe Seite bringt dich ins Stolpern. Am Computer: Pfeiltasten links und rechts.</li>
+    <li><b>Springen:</b> nach oben wischen, über Baumstämme, Kuhfladen, Wildsau und Fuchs. Am Computer: Pfeil hoch.</li>
+    <li><b>Ducken:</b> links und rechts <b>gleichzeitig</b> tippen, unter hohen Stämmen, Fledermäusen, dem Weidezaun, dem Reh und dem Stecken vom Wanderer durch. Am Computer: Pfeil runter.</li>
+    <li><b>Hossinger Leiter und Stege:</b> Hier tippst du links und rechts <b>im Takt</b> des goldenen Kreises. Zu hastig, und du rutschst ab.</li>
+    <li><b>Erwischt!</b> Sobald der Hannes schaufelt, erscheint der Knopf <b>👀 Erwischt!</b>. Schnell drauftippen!</li>
+    <li><b>Punkte:</b> jeder Meter Weg, der zu Hossingen gehört.</li></ul><!--btns-->`,
     [{t: '▶ Auf die Plätze', f: startGrenz}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startGrenz() {
   if (!mg) mg = buildGrenz();
-  Object.assign(gg, {phase: 'dig', t: 0, scoops: 0, s: 0, os: GL, hv: 0, ov: 0, last: '', stride: 0, ostride: 0, meet: 0, pen: 0, jy: 0, jv: 0, duck: 0, logI: 0, oLogI: mg.logs.length - 1, ojy: 0, ojv: 0, oduck: 0,
-    spilled: 0, wob: 0, slip: 0, splash: 0, glide: 0, beat0: 0, sec: 'lauf', said: false, cnt: null});
-  mg.stone.visible = false; mg.han.g.rotation.set(0, 0, 0); mg.han.g.scale.y = 1;
+  Object.assign(gg, {phase: 'count', t: 0, s: GL, hs: 0, hv: 0, ov: 0, last: '', stride: 0, ostride: 0, meet: 0, bonus: 0, jy: 0, jv: 0, duck: 0, ojy: 0, ojv: 0, oduck: 0,
+    hScoops: 0, caught: 0, digI: 0, dig: 0, empty: 0, stumbles: 0, wob: 0, slip: 0, splash: 0, glide: 0, beat0: 0, sec: 'lauf', said: false, cnt: null, tapL: -9, tapR: -9, tick: 0});
+  for (const o of mg.obs) { o.done = false; o.hDone = false; }
+  mg.stone.visible = false; mg.pile.visible = false; mg.shovel.visible = false; mg.tag.visible = false;
+  mg.me.g.rotation.set(0, 0, 0); mg.me.g.scale.y = 1; mg.han.g.rotation.set(0, 0, 0); mg.han.armR.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'grenz'; mini.sc = mg.sc; mini.cam = mg.cam; mini.upd = updGrenz; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mhint').hidden = true; $('mrun').hidden = false; $('rmid').hidden = true; $('beat').hidden = true;
-  $('rl').textContent = 'Erde rein'; $('rr').textContent = 'Los!'; hudGrenz();
+  hideOv(); $('mhud').hidden = false; $('mhint').hidden = true; $('mrun').hidden = false; $('rc').hidden = true; $('beat').hidden = true;
+  hudGrenz();
 }
 function hudGrenz() {
-  $('mthrows').innerHTML = gg.phase === 'dig' ? `Erde: ${'●'.repeat(gg.scoops)}${'○'.repeat(Math.max(0, 6 - gg.scoops))}` : `${Math.round(gg.s)} m · Erde ${gg.scoops}`;
-  $('mscore').textContent = gg.phase === 'dig' ? (gg.scoops >= 4 ? 'Schwur sicher' : gg.scoops ? 'Schwur wackelig' : 'Kein Schwur') : gg.sec !== 'lauf' ? 'Im Takt!' : `${Math.round(gg.hv * 3.6)} km/h`;
+  $('mthrows').textContent = `${Math.round(GL - gg.s)} m gelaufen`;
+  $('mscore').textContent = gg.dig > 0 ? '👀 Er schaufelt!' : gg.sec !== 'lauf' ? 'Im Takt!' : `${Math.round(gg.hv * 3.6)} km/h`;
 }
 function slipGrenz() {
   gg.wob = 0; tone(160, .25, 'sawtooth', 70, .08);
-  if (gg.sec === 'steg') { gg.splash = 2.2; tone(300, .4, 'sine', 80, .1);
-    if (gg.scoops > 0) { gg.scoops--; gg.spilled++; pop('Platsch! D’Erde isch weggschwemmt!'); } else pop('Platsch! Nass bis auf d’Haut!'); }
-  else { gg.slip = .7; gg.s = Math.max(LAD_A + .1, gg.s - 2.2); pop(pick(['Abgrutscht!', 'Obacht, Sprosse verpasst!', 'Hoppla, d’Leiter nab!'])); }
+  if (gg.sec === 'steg') { gg.splash = 2.2; tone(300, .4, 'sine', 80, .1); pop('Platsch! Nass bis auf d’Haut!'); }
+  else { gg.slip = .7; gg.s = Math.min(LAD_B - .1, gg.s + 2.2); pop(pick(['Abgrutscht!', 'Obacht, Sprosse verpasst!', 'Hoppla, d’Leiter nauf statt nab!'])); }
+}
+function catchGrenz() {
+  if (mode !== 'mini' || mini.id !== 'grenz' || gg.phase !== 'run' || gg.dig <= 0) return;
+  initAudio(); gg.dig = 0; gg.caught++; gg.hScoops = 0; gg.empty = 3; $('rc').hidden = true; mg.tag.visible = false;
+  pop(pick(['Erwischt! Dr Hannes muss d’Erde ausleera!', 'Hab di, Hannes! Schuh aus, Erde raus!', 'Do schaut her, dr Hannes bscheißt!'])); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 80));
 }
 function stepGrenz(side) {
   if (mode !== 'mini' || mini.id !== 'grenz') return; initAudio();
-  if (gg.phase === 'dig') {
-    if (side === 'L') { if (gg.scoops < 6) { gg.scoops++; tone(90, .12, 'triangle', 60, .12); pop(['Schaufel!', 'No meh!', 'Voll isch er no ned!', 'Lautlinger Boda!', 'Des drückt scho', 'Jetzt langt’s aber!'][gg.scoops - 1]); hudGrenz(); } }
-    else if (side === 'R') { gg.phase = 'count'; gg.t = 0; $('rl').textContent = 'Links'; $('rr').textContent = 'Rechts'; $('rmid').hidden = false; hudGrenz(); }
-    return;
-  }
   if (gg.phase !== 'run' || gg.splash > 0 || gg.slip > 0) return;
   if (side === 'J') { if (gg.sec === 'lauf' && gg.jy <= 0 && gg.duck <= 0) { gg.jv = 5.4; tone(440, .1, 'triangle', 700, .06); } return; }
   if (side === 'D') { if (gg.sec === 'lauf' && gg.jy <= 0) { gg.duck = .7; tone(300, .1, 'triangle', 180, .06); } return; }
+  // links und rechts gleichzeitig: ducken
+  if (side === 'L') gg.tapL = gg.t; else gg.tapR = gg.t;
+  if (gg.sec === 'lauf' && Math.abs(gg.tapL - gg.tapR) < .07) { gg.tapL = gg.tapR = -9; stepGrenz('D'); return; }
   if (gg.sec !== 'lauf') { // im Takt tippen
     const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT, off = Math.min(ph, BEAT - ph);
     if (off < .13 && side !== gg.last) { gg.wob = 0; gg.glide += gg.sec === 'steg' ? 1.05 : .62; tone(side === 'L' ? 330 : 392, .05, 'triangle', null, .05); }
@@ -1827,97 +1888,117 @@ function stepGrenz(side) {
     gg.last = side; return;
   }
   if (side === gg.last) { gg.hv *= .55; tone(150, .1, 'sawtooth', 90, .06); pop('Gstolpert!'); }
-  else gg.hv = Math.min(10, gg.hv + 1.1 * (1 - .035 * gg.scoops));
+  else gg.hv = Math.min(10, gg.hv + 1.1);
   gg.last = side; tone(side === 'L' ? 220 : 260, .04, 'square', null, .03);
 }
 const _gp = new THREE.Vector3(), _gq = new THREE.Vector3();
 function updGrenz(dt) {
-  const b = mg, cam = b.cam, H = b.han, O = b.opp; gg.t += dt;
+  const b = mg, cam = b.cam, P1 = b.me, H = b.han; gg.t += dt;
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 52; cam.updateProjectionMatrix();
   if (gg.phase === 'count') {
     const n = 3 - Math.floor(gg.t); if (n !== gg.cnt) { gg.cnt = n; if (n > 0) { pop(String(n)); tone(660, .12, 'sine'); } else { pop('Los!'); tone(990, .3, 'sine'); gg.phase = 'run'; gg.t = 0; } }
   }
   if (gg.phase === 'run') {
-    const sec = gSec(gg.s + .05);
-    if (sec !== gg.sec) { gg.sec = sec; gg.hv = sec === 'lauf' ? 3 : 0; gg.wob = 0; gg.glide = 0; gg.beat0 = gg.t + BEAT * .5; $('beat').hidden = sec === 'lauf'; $('rmid').hidden = sec !== 'lauf';
-      if (sec === 'steg') pop('Steg! Jetzt im Takt tippen!'); if (sec === 'leiter') pop('D’Hossinger Leiter! Im Takt nauf!'); hudGrenz(); }
-    if (gg.splash > 0) { gg.splash -= dt; }
-    else if (gg.slip > 0) { gg.slip -= dt; }
-    else if (sec === 'lauf') { gg.hv = Math.max(0, gg.hv - gg.hv * .86 * dt); gg.s += gg.hv * dt; }
-    else { const mv = Math.min(gg.glide, dt * 6); gg.glide -= mv; gg.s += mv; }
+    const sec = gSec(gg.s - .05);
+    if (sec !== gg.sec) { gg.sec = sec; gg.hv = sec === 'lauf' ? 3 : 0; gg.wob = 0; gg.glide = 0; gg.beat0 = gg.t + BEAT * .5; $('beat').hidden = sec === 'lauf';
+      if (sec === 'steg') pop('Steg! Jetzt im Takt tippen!'); if (sec === 'leiter') pop('D’Hossinger Leiter! Im Takt nab!'); hudGrenz(); }
+    if (gg.splash > 0) gg.splash -= dt;
+    else if (gg.slip > 0) gg.slip -= dt;
+    else if (sec === 'lauf') { gg.hv = Math.max(0, gg.hv - gg.hv * .86 * dt); gg.s -= gg.hv * dt; }
+    else { const mv = Math.min(gg.glide, dt * 6); gg.glide -= mv; gg.s -= mv; }
     if (sec !== 'lauf') { // Takt anzeigen
       const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT; $('beat').style.transform = `scale(${1 + .45 * Math.pow(1 - ph / BEAT, 4)})`;
       const k = Math.floor((gg.t - gg.beat0) / BEAT); if (k !== gg.tick) { gg.tick = k; tone(1500, .03, 'sine', null, .03); }
     }
-    // Sprung, Ducken, Baumstämme
     if (gg.jy > 0 || gg.jv > 0) { gg.jv -= 16 * dt; gg.jy = Math.max(0, gg.jy + gg.jv * dt); if (gg.jy === 0) gg.jv = 0; }
     if (gg.duck > 0) gg.duck -= dt;
-    const L = b.logs[gg.logI];
-    if (L && gg.s > L.s - .3) {
-      gg.logI++;
-      const ok = L.high ? gg.duck > 0 && gg.jy < .3 : gg.jy > .4;
-      if (!ok) { gg.hv *= .3; tone(120, .2, 'sawtooth', 70, .08);
-        if (gg.scoops > 0) { gg.scoops--; gg.spilled++; pop(L.high ? 'Bauz! Mit em Kopf an de Stamm, d’Erde isch raus!' : pick(['Gstolpert! Erde verschüttet!', 'Au! D’Erde isch raus!'])); }
-        else pop(L.high ? 'Bauz! Mit em Kopf an de Stamm!' : 'Bauz! Über de Stamm gflogen!'); }
+    for (const o of b.obs) if (!o.done && gg.s < o.s + .3 && gg.s > o.s - 2) {
+      o.done = true;
+      const ok = o.k === 'D' ? gg.duck > 0 && gg.jy < .3 : gg.jy > .4;
+      if (!ok) { gg.hv *= .25; gg.stumbles++; tone(120, .2, 'sawtooth', 70, .08); pop(OBST[o.type].fail); }
     }
-    // Gegner: läuft von Hossingen runter, Leiter und Steg langsamer
-    const osec = gSec(gg.os - .05); gg.ov = osec === 'leiter' ? 1.6 : osec === 'steg' ? 2.9 : 7 + Math.sin(gg.t * 1.3) * .5; gg.os -= gg.ov * dt;
-    const OL = b.logs[gg.oLogI]; if (OL && gg.os < OL.s + 2) { gg.oLogI--; if (OL.high) gg.oduck = .8; else gg.ojv = 5.2; }
+    // Hannes: rennt von Lautlingen rauf und bleibt zum Schaufeln stehen
+    if (gg.empty > 0) { gg.empty -= dt; gg.ov = 0; }
+    else if (gg.dig > 0) { gg.dig -= dt; gg.ov = 0; if (gg.dig <= 0) { gg.hScoops++; $('rc').hidden = true; b.tag.visible = false; pop('Zu spät! Dr Hannes hot d’Schuh voll Lautlinger Erde.'); } }
+    else {
+      const osec = gSec(gg.hs + .05); gg.ov = osec === 'leiter' ? 1.6 : osec === 'steg' ? 2.9 : 6.6 + Math.sin(gg.t * 1.3) * .5; gg.hs += gg.ov * dt;
+      if (gg.digI < SHOVEL.length && gg.hs >= SHOVEL[gg.digI] && gg.s - gg.hs > 6) { gg.digI++; gg.dig = 2.3; $('rc').hidden = false; b.tag.visible = true; tone(880, .12, 'square', 660, .06); pop('Dr Hannes schaufelt Erde! Schnell: Erwischt!'); }
+    }
+    for (const o of b.obs) if (!o.hDone && (o.type === 'logLo' || o.type === 'logHi') && gg.hs > o.s - 2) { o.hDone = true; if (o.type === 'logHi') gg.oduck = .8; else gg.ojv = 5.2; }
     if (gg.ojy > 0 || gg.ojv > 0) { gg.ojv -= 16 * dt; gg.ojy = Math.max(0, gg.ojy + gg.ojv * dt); if (gg.ojy === 0) gg.ojv = 0; }
     if (gg.oduck > 0) gg.oduck -= dt;
-    if (gg.os - gg.s < 1.6) { gg.phase = 'meet'; gg.t = 0; gg.meet = gg.s; $('mrun').hidden = true; tone(523, .2, 'triangle'); }
+    if (gg.s - gg.hs < 1.6) { gg.phase = 'meet'; gg.t = 0; gg.meet = (gg.s + gg.hs) / 2; $('mrun').hidden = true; $('rc').hidden = true; b.tag.visible = false; tone(523, .2, 'triangle'); }
     hudGrenz();
   }
+  // bewegte Hindernisse: kommen genau dann über den Weg, wenn du da bist
+  for (const o of b.obs) {
+    const d = gg.s - o.s, near = Math.max(-3, Math.min(8, d));
+    if (o.type === 'sau' || o.type === 'fuchs') { o.g.position.x = o.side * Math.max(-6, Math.min(6, d * (o.type === 'sau' ? .6 : .8))); o.g.rotation.y = o.side > 0 ? 0 : Math.PI; o.g.children.forEach((c, i) => { if (i > 3) c.rotation.x = Math.sin(gg.t * 18 + i) * .5; }); }
+    else if (o.type === 'reh') { const x = o.side * Math.max(-5, Math.min(5, d * .55)); o.g.position.x = x; o.g.position.y = gPos(o.s, _gq).y + 1.45 - Math.min(1.2, x * x * .05); o.g.rotation.y = o.side > 0 ? 0 : Math.PI; }
+    else if (o.type === 'bats') o.g.children.forEach((c, i) => { c.position.x = Math.sin(gg.t * 2 + i * 1.7) * .9; c.children[1].rotation.z = Math.sin(gg.t * 25 + i) * .6; c.children[2].rotation.z = -c.children[1].rotation.z; });
+    else if (o.type === 'wand') { o.parts.st.rotation.y = Math.sin(gg.t * 1.5) * .15; o.parts.w.armL.rotation.x = -1.2; o.parts.w.armR.rotation.x = -1.2; }
+    o.g.visible = near > -3;
+  }
   // Figuren
-  const climbing = gg.sec === 'leiter' && gg.phase !== 'dig';
+  const climbing = gg.sec === 'leiter', hClimb = gSec(gg.hs) === 'leiter';
   gg.stride += (gg.sec === 'lauf' ? gg.hv : Math.min(3, gg.glide * 6)) * dt * 1.6; gg.ostride += (gg.phase === 'run' ? gg.ov : 0) * dt * 1.6;
-  for (const [p, s, v] of [[H, gg.stride, gg.sec === 'lauf' ? gg.hv : 4], [O, gg.ostride, gg.phase === 'run' ? gg.ov : 0]]) {
+  for (const [p, s, v] of [[P1, gg.stride, gg.phase !== 'run' ? 0 : gg.sec === 'lauf' ? gg.hv : 4], [H, gg.ostride, gg.phase === 'run' ? gg.ov : 0]]) {
     const a = Math.sin(s) * Math.min(1, v / 4) * .9; p.legL.rotation.x = a; p.legR.rotation.x = -a; p.armL.rotation.x = -a; p.armR.rotation.x = a;
   }
-  if (climbing) { H.armL.rotation.x = Math.PI + Math.sin(gg.stride) * .4; H.armR.rotation.x = Math.PI - Math.sin(gg.stride) * .4; }
-  gPos(gg.s, _gp); H.g.position.set(gg.phase === 'dig' ? .6 : gg.splash > 0 ? .95 : 0, _gp.y + (gg.sec === 'lauf' && gg.phase === 'run' ? Math.abs(Math.sin(gg.stride)) * .08 : 0) + gg.jy - (gg.splash > 0 ? Math.min(.9, (2.2 - gg.splash) * 3) : 0), _gp.z + (climbing ? .35 : 0));
-  H.g.scale.y = gg.duck > 0 ? .62 : 1;
-  gPos(gg.os, _gq); O.g.position.set(0, _gq.y + gg.ojy, _gq.z + (gSec(gg.os) === 'leiter' ? .35 : 0)); O.g.scale.y = gg.oduck > 0 ? .62 : 1;
-  if (gg.phase === 'dig') { H.g.rotation.y = -1.2; H.armR.rotation.x = -1 + Math.sin(gg.t * 6) * .3; }
-  else if (gg.phase === 'run' || gg.phase === 'count') { H.g.rotation.y = 0; O.g.rotation.y = gSec(gg.os) === 'leiter' ? 0 : Math.PI; }
-  // Kamera
+  if (climbing) { P1.armL.rotation.x = Math.PI + Math.sin(gg.stride) * .4; P1.armR.rotation.x = Math.PI - Math.sin(gg.stride) * .4; }
+  if (hClimb) { H.armL.rotation.x = Math.PI + Math.sin(gg.ostride) * .4; H.armR.rotation.x = Math.PI - Math.sin(gg.ostride) * .4; }
+  gPos(gg.s, _gp); P1.g.position.set(gg.splash > 0 ? -.95 : 0, _gp.y + (gg.sec === 'lauf' && gg.phase === 'run' ? Math.abs(Math.sin(gg.stride)) * .08 : 0) + gg.jy - (gg.splash > 0 ? Math.min(.9, (2.2 - gg.splash) * 3) : 0), _gp.z + (climbing ? .35 : 0));
+  P1.g.scale.y = gg.duck > 0 ? .62 : 1; P1.g.rotation.y = climbing ? 0 : Math.PI;
+  gPos(gg.hs, _gq); H.g.position.set(gg.dig > 0 || gg.empty > 0 ? .7 : 0, _gq.y + gg.ojy, _gq.z + (hClimb ? .35 : 0)); H.g.scale.y = gg.oduck > 0 ? .62 : 1;
+  H.g.rotation.y = gg.dig > 0 ? -1.2 : gg.empty > 0 ? .4 : 0;
+  b.shovel.visible = gg.dig > 0;
+  if (gg.dig > 0) { H.armR.rotation.x = -1 + Math.sin(gg.t * 7) * .5; H.armL.rotation.x = -.8; b.pile.visible = true; b.pile.position.set(1.4, _gq.y + .2, _gq.z - .3); }
+  else if (gg.empty > 0) { H.armR.rotation.x = -1.6; H.armL.rotation.x = Math.sin(gg.t * 9) * .6 - 1; H.g.rotation.z = Math.sin(gg.t * 4) * .15; }
+  else { H.g.rotation.z = 0; if (gg.phase === 'run') b.pile.visible = false; }
+  // Kamera: hinter dir, Blick talwärts Richtung Lautlingen
   if (gg.phase === 'meet' || gg.phase === 'oath' || gg.phase === 'end') {
-    const m = gPos((gg.s + gg.os) / 2, _gq); cam.position.lerp(_hv.set(7.5, m.y + 2.4, m.z + .4), Math.min(1, dt * 2)); cam.lookAt(0, m.y + 1.2, m.z);
-    if (!climbing) { H.g.rotation.y = -.5; O.g.rotation.y = Math.PI + .5; }
-  } else if (gg.phase === 'dig') { cam.position.set(3.2, 2.4, 3.6); cam.lookAt(.8, .9, -.6); }
-  else if (climbing) { cam.position.lerp(_hv.set(2.2, H.g.position.y + 1.5, LADZ + 6.5), Math.min(1, dt * 5)); cam.lookAt(0, H.g.position.y + 1.8, LADZ); }
-  else { cam.position.lerp(_hv.set(1.6, H.g.position.y - gg.jy + 3.2, H.g.position.z + 6.5), Math.min(1, dt * 6)); gPos(gg.s + 8, _gq); cam.lookAt(0, Math.min(_gq.y, H.g.position.y + 4) + 1.2, _gq.z); }
-  b.sl.position.set(cam.position.x - 8, cam.position.y + 20, cam.position.z + 6); b.sl.target.position.set(0, cam.position.y - 3, cam.position.z - 6);
+    const m = gPos((gg.s + gg.hs) / 2, _gq); cam.position.lerp(_hv.set(7.5, m.y + 2.4, m.z + .4), Math.min(1, dt * 2)); cam.lookAt(0, m.y + 1.2, m.z);
+    if (!climbing) { P1.g.rotation.y = Math.PI + .5; H.g.rotation.y = -.5; }
+  } else if (climbing) { cam.position.lerp(_hv.set(2.2, P1.g.position.y + 1.2, LADZ + 6.5), Math.min(1, dt * 5)); cam.lookAt(0, P1.g.position.y + .6, LADZ); }
+  else { cam.position.lerp(_hv.set(1.6, P1.g.position.y - gg.jy + 3.2, P1.g.position.z - 6.5), Math.min(1, dt * 6)); gPos(gg.s - 8, _gq); cam.lookAt(0, Math.max(_gq.y, P1.g.position.y - 4) + 1.2, _gq.z); }
+  b.sl.position.set(cam.position.x - 8, cam.position.y + 20, cam.position.z - 6); b.sl.target.position.set(0, cam.position.y - 3, cam.position.z + 6);
   // Treffen und Schwur
   if (gg.phase === 'meet' && gg.t > 1) {
-    gg.phase = 'oath'; gg.t = 0; const sure = Math.min(4, gg.scoops) / 4; gg.pen = Math.round(gg.meet * .25 * (1 - sure));
-    $('pop').textContent = '„So wahr i auf Lautlinger Boda steh, i han ned bschissa!“'; $('pop').style.opacity = 1; popT = 3;
+    gg.phase = 'oath'; gg.t = 0; const sure = Math.min(3, gg.hScoops) / 3; gg.bonus = Math.round(gg.meet * .25 * (1 - sure));
+    $('pop').textContent = 'Dr Hannes: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“'; $('pop').style.opacity = 1; popT = 3;
     H.armR.rotation.x = Math.PI; H.armR.rotation.z = 0;
   }
+  if (gg.phase === 'oath') { H.armR.rotation.x = Math.PI; }
   if (gg.phase === 'oath' && gg.t > 3.1 && !gg.said) {
-    gg.said = true; const pen = gg.pen;
-    $('pop').textContent = pen ? `Dr Bergbock: „Do isch doch koi Erde in deine Schuh! Des isch Hossinger Boda!“\nDie Grenze rückt ${pen} m zurück.` : 'Dr Bergbock brummt: „Er schwört’s bei Lautlinger Boda … no muss es wohl stemma.“';
-    $('pop').style.opacity = 1; popT = 3.2; tone(pen ? 180 : 784, .3, 'triangle', pen ? 110 : null, .08);
-    const sp = gPos(Math.max(0, gg.meet - pen), _gq); b.stone.position.set(-1.3, sp.y + .5, sp.z - .9); b.stone.visible = true;
+    gg.said = true; const bn = gg.bonus;
+    $('pop').textContent = bn ? `Du: „Hannes, deine Schuh sind leer! Du stehsch auf Hossinger Boda!“\nDer Schwur gilt nicht: Die Grenze rückt ${bn} m Richtung Lautlingen.` : 'Die Lautlinger Erde knirscht in seinen Schuhen … Der Schwur gilt, leider.';
+    $('pop').style.opacity = 1; popT = 3.2; tone(bn ? 784 : 180, .3, 'triangle', bn ? null : 110, .08);
+    const sp = gPos(Math.max(0, gg.meet - bn), _gq); b.stone.position.set(-1.3, sp.y + .5, sp.z - .9); b.stone.visible = true;
   }
   if (gg.phase === 'oath' && gg.t > 6.6) { gg.phase = 'end'; doneGrenz(); }
 }
 function doneGrenz() {
   mode = 'minidone'; $('mhud').hidden = $('mrun').hidden = $('beat').hidden = true;
-  const m = Math.max(0, Math.round(gg.meet - gg.pen)), key = 'hossingen-grenz'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s: m, a: gg.scoops, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const border = Math.max(0, gg.meet - gg.bonus), m = Math.round(GL - border), key = 'hossingen-grenz2'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s: m, c: gg.caught, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const half = GL / 2, stars = m >= half + 12 ? 3 : m >= half ? 2 : 1;
-  const where = gg.meet < ST_A ? 'unten im Brunnental' : gg.meet <= ST_B ? 'mitten auf dem Steg' : gg.meet < LAD_A ? 'am Fuß der Hossinger Leiter' : gg.meet < LAD_B ? 'mitten auf der Hossinger Leiter' : 'oben auf der Hochfläche';
-  const say = m >= half ? 'In Lautlingen läuten die Glocken: So viel Boden hat noch keiner rausgholt!' : 'Dr Bergbock lacht: „Du bisch ja gloffa wie a Schneck!“';
+  const where = border < ST_A ? 'unten im Brunnental' : border <= ST_B ? 'mitten auf dem Steg' : border < LAD_A ? 'am Fuß der Hossinger Leiter' : border < LAD_B ? 'mitten an der Hossinger Leiter' : 'oben auf der Hochfläche';
+  const say = m >= half + 12 ? 'In Hossingen läuten die Glocken: So viel Boden hat noch keiner rausgeholt!' : m >= half ? 'Im Adler gibt’s heut einen Hossinger aufs Haus!' : 'Dr Hannes grinst: „Lautlinger Boda bis nauf an d’Leiter!“';
   overlay(`<h2>Der Grenzstein steht</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <p>Ihr habt euch ${where} getroffen, nach <b>${Math.round(gg.meet)} m</b>${gg.spilled ? ` (unterwegs hast du ${gg.spilled}× Erde verloren)` : ''}${gg.pen ? `. Ohne genug Erde in den Schuhen hat dir keiner geglaubt: <b>${gg.pen} m</b> zurück` : ', und dein Schwur hat gehalten'}. Lautlingen bekommt <b>${m} m</b> vom Weg, die Mitte wären ${half} m${rank >= 0 ? `. Das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
-    <h3>Die besten Grenzläufer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a)}× Erde</em><strong>${esc(x.s)} m</strong></li>`).join('')}</ol>`,
+    <p>Der Grenzstein steht ${where}. Du hast den Hannes <b>${gg.caught}×</b> beim Schaufeln erwischt${gg.stumbles ? ` und bist ${gg.stumbles}× hängen geblieben` : ''}. ${gg.bonus ? `Weil seine Schuhe leer waren, galt sein Schwur nicht: <b>${gg.bonus} m</b> extra für Hossingen.` : 'Sein Schwur mit Erde in den Schuhen hat gehalten.'} Hossingen bekommt <b>${m} m</b> vom Weg, die Mitte wären ${half} m${rank >= 0 ? `. Das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
+    <h3>Die besten Grenzläufer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.c)}× erwischt</em><strong>${esc(x.s)} m</strong></li>`).join('')}</ol>`,
     [{t: '▶ Nochmal laufen', f: startGrenz}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
-for (const [id, side] of [['rl', 'L'], ['rr', 'R'], ['rj', 'J'], ['rd', 'D']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); $(id).classList.add('on'); stepGrenz(side); });
-for (const id of ['rl', 'rr', 'rj', 'rd']) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(ev, () => $(id).classList.remove('on'));
-addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' && !e.repeat) { if (e.code === 'ArrowLeft') stepGrenz('L'); if (e.code === 'ArrowRight') stepGrenz('R'); if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); stepGrenz('J'); } if (e.code === 'ArrowDown') { e.preventDefault(); stepGrenz('D'); } } });
+for (const [id, side] of [['rl', 'L'], ['rr', 'R']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); $(id).classList.add('on'); stepGrenz(side); });
+$('rc').addEventListener('pointerdown', e => { e.preventDefault(); catchGrenz(); });
+for (const id of ['rl', 'rr', 'rc']) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(ev, () => $(id).classList.remove('on'));
+// nach oben wischen: springen (auch wenn der Finger auf einem Knopf startet)
+const gSw = {};
+addEventListener('pointerdown', e => { if (mode === 'mini' && mini.id === 'grenz') gSw[e.pointerId] = [e.clientY, performance.now(), false]; }, true);
+addEventListener('pointermove', e => { const w = gSw[e.pointerId]; if (!w || w[2] || mode !== 'mini' || mini.id !== 'grenz') return; if (w[0] - e.clientY > innerHeight * .06 && performance.now() - w[1] < 600) { w[2] = true; stepGrenz('J'); } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { delete gSw[e.pointerId]; });
+addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' && !e.repeat) { if (e.code === 'ArrowLeft') stepGrenz('L'); if (e.code === 'ArrowRight') stepGrenz('R'); if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); stepGrenz('J'); } if (e.code === 'ArrowDown') { e.preventDefault(); stepGrenz('D'); } if (e.code === 'Enter') catchGrenz(); } });
 
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
