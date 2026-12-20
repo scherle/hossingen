@@ -101,9 +101,10 @@ const CRIMES = ['Hab am Sonntag gschafft!','Hab d’Kehrwoch vergessa!','Hab zu 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const base = z => z >= 0 ? 0 : z <= TOPZ ? L * S : -z * S;
 const groundY = z => base(z) + (z < CZ ? STEP : 0);
+const openUp = z => smooth(CZ - 2, CZ - 12, z); // nach der Leiter: offene Albhochfläche
 const terrainH = (x, z) => {
-  const ax = Math.abs(x), e = smooth(5.2, 18, ax);
-  const wall = smooth(-14, -28, z) * smooth(TOPZ - 16, TOPZ + 4, z) * smooth(5.3, 12, ax) * (13 + Math.sin(z * .21 + x) * 3); // Talwände
+  const ax = Math.abs(x), op = openUp(z), e = smooth(5.2, 18, ax) * (1 - .55 * op);
+  const wall = smooth(-14, -28, z) * smooth(TOPZ - 16, TOPZ + 4, z) * smooth(5.3, 12, ax) * (13 + Math.sin(z * .21 + x) * 3) * (1 - op); // Talwände
   return groundY(z) + wall + e * (Math.sin(x * .18) * Math.cos(z * .13) * 1.6 + Math.sin(x * .07 + z * .05) * 2.5 + 2.6) + Math.max(0, ax - 40) * .25;
 };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -149,8 +150,8 @@ const torches = [], foam = [];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), ax = Math.abs(x);
     p.setY(i, ax < 6 ? groundY(z + 2.3) - .35 : terrainH(x, z) - .04);
-    const n = Math.sin(x * .3 + z * .2) * .5 + .5, rock = ax > 5.3 && ax < 14 ? smooth(-13, -26, z) * smooth(TOPZ - 16, TOPZ + 4, z) : 0;
-    if (rnd() < rock * .85) { if (rnd() < .22) c.setHSL(.24, .35, .18 + n * .05); else c.setHSL(.11, .06, .4 + n * .1); } else c.setHSL(.25 + n * .04, .3, .15 + n * .06);
+    const n = Math.sin(x * .3 + z * .2) * .5 + .5, rock = ax > 5.3 && ax < 14 ? smooth(-13, -26, z) * smooth(TOPZ - 16, TOPZ + 4, z) * (1 - openUp(z)) : 0;
+    if (rnd() < rock * .85) { if (rnd() < .22) c.setHSL(.24, .35, .18 + n * .05); else c.setHSL(.11, .06, .4 + n * .1); } else c.setHSL(.25 + n * .04, .3 + openUp(z) * .08, .15 + n * .06 + openUp(z) * .05);
     cols.push(c.r, c.g, c.b);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
@@ -169,7 +170,7 @@ const torches = [], foam = [];
   for (let i = 0; i < 26; i++) { const x = -7.5 + i * .6; if (Math.abs(x - WX) < 1.2 || Math.abs(x - LX) < .8) continue; d.position.set(x, b0 + rnd() * STEP, CZ - .1 + rnd() * .3); d.scale.set(.5 + rnd() * .5, .5 + rnd() * .6, .35); d.rotation.set(rnd(), rnd() * 3, rnd()); d.updateMatrix(); cr.setMatrixAt(k++, d.matrix); }
   for (let i = 0; i < 18; i++) { const x = -7 + i * .8; if (Math.abs(x - WX) < 1.2 || Math.abs(x - LX) < .8) continue; d.position.set(x, b0 + STEP + .2, CZ - .4); d.rotation.set(0, rnd() * 3, 0); d.scale.set(.5 + rnd() * .4, .35, .5); d.updateMatrix(); cr.setMatrixAt(k++, d.matrix); }
   // Felsbrocken an den Talwänden und am Wegrand
-  while (k < 140) { const sd = rnd() < .5 ? -1 : 1, x = sd * (4.9 + rnd() * 5), z = -18 - rnd() * (L - 14); if (Math.abs(z - CZ + 2) < 4) continue; const sc = Math.abs(x) < 5.6 ? .35 + rnd() * .4 : .7 + rnd() * 1.2; d.position.set(x, terrainH(x, z) + sc * .2, z); d.scale.set(sc * 1.2, sc, sc); d.rotation.set(rnd(), rnd() * 3, rnd()); d.updateMatrix(); cr.setMatrixAt(k++, d.matrix); }
+  while (k < 140) { const sd = rnd() < .5 ? -1 : 1, x = sd * (4.9 + rnd() * 5), z = -18 - rnd() * (L - 14); if (Math.abs(z - CZ + 2) < 4 || (z < CZ - 6 && Math.abs(x) > 5.6)) continue; const sc = Math.abs(x) < 5.6 ? .35 + rnd() * .4 : .7 + rnd() * 1.2; d.position.set(x, terrainH(x, z) + sc * .2, z); d.scale.set(sc * 1.2, sc, sc); d.rotation.set(rnd(), rnd() * 3, rnd()); d.updateMatrix(); cr.setMatrixAt(k++, d.matrix); }
   cr.castShadow = cr.receiveShadow = true; scene.add(cr);
   // Wasserfall
   const wf = new THREE.Mesh(new THREE.PlaneGeometry(WW, STEP + .15), waterMat(1.6)); wf.position.set(WX, b0 + STEP / 2, CZ + .06); scene.add(wf);
@@ -195,7 +196,7 @@ const torches = [], foam = [];
     let n = 0, guard = 0;
     while (n < T2 && guard++ < 3000) {
       const sd = rnd() < .5 ? -1 : 1, x = sd * (6.2 + rnd() * 8), z = -16 - rnd() * (L - 22);
-      if ((sd < 0 && z > CZ - 7 && z < CZ + 9) || (sd > 0 && Math.abs(z + 38) < 8)) continue;
+      if ((sd < 0 && z > CZ - 7 && z < CZ + 9) || (sd > 0 && Math.abs(z + 38) < 8) || (z < CZ - 8 && Math.abs(x) < 12.5)) continue;
       const h = terrainH(x, z), sc = .7 + rnd() * .7;
       dd.rotation.set(0, rnd() * 3, 0); dd.scale.set(sc, sc, sc); dd.position.set(x, h + 1.5 * sc, z); dd.updateMatrix(); tr.setMatrixAt(n, dd.matrix);
       dd.scale.set(sc * 1.1, sc * .9, sc * 1.1); dd.position.set(x, h + 3.3 * sc, z); dd.updateMatrix(); cw.setMatrixAt(n, dd.matrix);
@@ -301,7 +302,7 @@ function bubbleSizes() {
     if (!o.userData.bs) o.userData.bs = o.scale.clone();
     o.getWorldPosition(_bw); const d = _bw.distanceTo(camera.position);
     o.scale.copy(o.userData.bs).multiplyScalar(Math.min(2.6, Math.max(1, d / 13)));
-    o.material.opacity = 1 - smooth(42, 58, d);
+    o.material.opacity = (1 - smooth(42, 58, d)) * (mode === 'play' ? 1 - smooth(P.z + .5, P.z + 2, _bw.z) : 1); // hinter dem Spieler ausblenden
     // am Bildrand nach innen schieben, damit nichts abgeschnitten wird
     o.getWorldScale(_bs); _bp.copy(_bw).project(camera);
     const w = _bs.x / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360) * camera.aspect), m = .97;
@@ -368,6 +369,86 @@ const vogt = new THREE.Group();
   og.position.set(VX, topY, TOPZ - 4); og.rotation.y = .9; scene.add(og);
   sign(['Hossingen'], -5.4, TOPZ + 3, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
 }
+// Oben nach der Leiter: Schutzhütte, Wiese, Gartenkolonie Brial
+{
+  const faceTo = (g, tx, tz) => { g.rotation.y = Math.atan2(g.position.x - tx, g.position.z - tz); };
+  const wood = M(0x6b4a2b), dark = M(0x4a3220), roofM = M(0x5a3a26);
+  // Schutzhütte mit Grillplatz
+  const hx = -8, hz = -79, hy = terrainH(hx, hz) - .05, hut = new THREE.Group();
+  const floor = mesh(new THREE.BoxGeometry(3.4, .2, 4.6), dark); floor.position.y = .1; hut.add(floor);
+  const back = mesh(new THREE.BoxGeometry(.18, 2.4, 4.6), wood); back.position.set(-1.6, 1.3, 0); hut.add(back);
+  for (const sz of [-1, 1]) { const sd = mesh(new THREE.BoxGeometry(3.4, 2.4, .18), wood); sd.position.set(0, 1.3, sz * 2.2); hut.add(sd); const po = mesh(new THREE.BoxGeometry(.2, 2.6, .2), dark); po.position.set(1.6, 1.3, sz * 2.2); hut.add(po); }
+  for (const sx of [-1, 1]) { const rf = mesh(new THREE.BoxGeometry(2.3, .14, 5.2), roofM); rf.position.set(sx * .95, 3.05, 0); rf.rotation.z = -sx * .62; hut.add(rf); }
+  const tb = mesh(new THREE.BoxGeometry(.8, .08, 2.4), wood); tb.position.set(-.3, .85, 0); hut.add(tb);
+  const bn = mesh(new THREE.BoxGeometry(.4, .08, 2.4), wood); bn.position.set(-1.1, .5, 0); hut.add(bn);
+  hut.position.set(hx, hy, hz); scene.add(hut);
+  // Feuerstelle
+  const fx = -5.8, fz = -76.2, fy = terrainH(fx, fz);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, st = mesh(new THREE.DodecahedronGeometry(.2, 0), M(0x7d786e), false); st.position.set(fx + Math.cos(a) * .55, fy + .1, fz + Math.sin(a) * .55); scene.add(st); }
+  const ember = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 6), new THREE.MeshBasicMaterial({color: 0xff8a2a})); ember.position.set(fx, fy + .3, fz); scene.add(ember);
+  const fl = new THREE.PointLight(0xff9a40, 1.5, 10, 2); fl.position.set(fx, fy + 1.1, fz); fl.userData.base = 1.5; fl.userData.fl = ember; scene.add(fl); torches.push(fl);
+  const griller = person({body: 0x7a3030, legs: 0x3b3f55, hair: 0x6b4a2a}); griller.g.position.set(fx - .9, fy, fz - .7); faceTo(griller.g, fx, fz); scene.add(griller.g);
+  griller.armR.rotation.x = 1.2; const sp = mesh(new THREE.CylinderGeometry(.02, .02, 1.1, 4), wood, false); sp.position.set(0, -.6, -.2); sp.rotation.x = 1.1; griller.armR.add(sp);
+  const wu = mesh(new THREE.CylinderGeometry(.06, .06, .3, 6), M(0xa0442a), false); wu.position.y = .5; sp.add(wu);
+  const gb = bubble('A Rote vom Grill, Hannes?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
+  sign(['Schutzhütte'], -4.9, -82.5, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
+
+  // Wiese mit Blumen und Streuobst
+  const d = new THREE.Object3D(), cc = new THREE.Color(), FL = 420;
+  const flw = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11, 0), new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .8}), FL);
+  let n = 0;
+  while (n < FL) {
+    const sd = rnd() < .5 ? -1 : 1, x = sd * (5.3 + rnd() * 14), z = -82 - rnd() * 27;
+    if (sd > 0 && x < 4.4) continue;
+    d.position.set(x, terrainH(x, z) + .12, z); d.scale.setScalar(.7 + rnd() * .8); d.updateMatrix(); flw.setMatrixAt(n, d.matrix);
+    const r = rnd(); cc.setHex(r < .35 ? 0xf2efe4 : r < .6 ? 0xf2cf3a : r < .8 ? 0xa98ad8 : 0xd8584a); flw.setColorAt(n++, cc);
+  }
+  scene.add(flw);
+  for (const [x, z] of [[-9, -88], [-13, -97], [-8.5, -104], [9, -90], [13.5, -95], [8.5, -102], [17, -86], [-17, -92]]) {
+    const y = terrainH(x, z), tr = mesh(new THREE.CylinderGeometry(.14, .2, 1.6, 6), M(0x5a4030)); tr.position.set(x, y + .8, z); scene.add(tr);
+    const cr = mesh(new THREE.IcosahedronGeometry(1.25, 0), M(0x3f6b2a)); cr.position.set(x, y + 2.3, z); cr.scale.y = .85; scene.add(cr);
+    for (let i = 0; i < 6; i++) { const ap = new THREE.Mesh(new THREE.SphereGeometry(.09, 5, 4), M(0xc4352a)); const a = rnd() * 6.3; ap.position.set(x + Math.cos(a) * 1.05, y + 2 + rnd() * .6, z + Math.sin(a) * 1.05); scene.add(ap); }
+  }
+  sign(['Wiese'], 4.6, -86, {bg: '#3d5a28', fg: '#f3ede0', size: 44}, 1.8);
+
+  // Gartenkolonie Brial
+  const fenceM = M(0xd9cfb8), bedM = M(0x4a3524), cropM = M(0x4f8a34), hutCols = [0x6a8f6e, 0xb8432f, 0x4f6f9a, 0xd9a520, 0x8a6a9a];
+  let pi = 0;
+  for (const sd of [-1, 1]) for (let col = 0; col < 2; col++) for (let row = 0; row < 4; row++) {
+    const cx = sd * (7.9 + col * 5.1), cz = -114.5 - row * 5.3, w = 4.4, dp = 4.6, y0 = terrainH(cx, cz);
+    // Zaun
+    for (const [px, pz, lx, lz] of [[0, -dp / 2, w, .06], [0, dp / 2, w, .06], [-w / 2, 0, .06, dp], [w / 2, 0, .06, dp]]) {
+      for (const hy of [.35, .7]) { const rl = mesh(new THREE.BoxGeometry(lx, .07, lz), fenceM, false); rl.position.set(cx + px, terrainH(cx + px, cz + pz) + hy, cz + pz); scene.add(rl); }
+    }
+    for (const [px, pz] of [[-w / 2, -dp / 2], [w / 2, -dp / 2], [-w / 2, dp / 2], [w / 2, dp / 2]]) { const po = mesh(new THREE.BoxGeometry(.1, .95, .1), fenceM, false); po.position.set(cx + px, terrainH(cx + px, cz + pz) + .47, cz + pz); scene.add(po); }
+    // Gartenhäusle in der hinteren Ecke, Beete davor
+    const gh = new THREE.Group(), hc = hutCols[pi % hutCols.length];
+    const hb = mesh(new THREE.BoxGeometry(1.5, 1.5, 1.4), M(hc)); hb.position.y = .75; gh.add(hb);
+    const hr = mesh(new THREE.ConeGeometry(1.25, .8, 4), M(0x5a3a26)); hr.rotation.y = Math.PI / 4; hr.position.y = 1.9; hr.scale.z = .95; gh.add(hr);
+    const dr = mesh(new THREE.BoxGeometry(.06, 1, .5), dark, false); dr.position.set(-sd * .76, .5, 0); gh.add(dr);
+    gh.position.set(cx + sd * 1.25, terrainH(cx + sd * 1.25, cz - 1.3) - .05, cz - 1.3); scene.add(gh);
+    for (let b = 0; b < 3; b++) {
+      const bx = cx - sd * 1.1, bz = cz - 1.5 + b * 1.25, by = terrainH(bx, bz);
+      const bed = mesh(new THREE.BoxGeometry(1.6, .16, .8), bedM, false); bed.position.set(bx, by + .08, bz); scene.add(bed);
+      const kind = (pi + b) % 3;
+      for (let k = 0; k < 4; k++) {
+        const kx = bx - .6 + k * .4;
+        if (kind === 0) { const kr = mesh(new THREE.IcosahedronGeometry(.17, 0), cropM, false); kr.position.set(kx, by + .3, bz); scene.add(kr); }
+        else if (kind === 1) { const st = mesh(new THREE.CylinderGeometry(.03, .03, 1.3, 4), cropM, false); st.position.set(kx, by + .8, bz); scene.add(st); const fh = mesh(new THREE.CylinderGeometry(.2, .2, .06, 10), M(0xf2c12e), false); fh.rotation.x = 1.2; fh.position.set(kx, by + 1.45, bz + .05); scene.add(fh); }
+        else { const kr = mesh(new THREE.ConeGeometry(.12, .35, 5), M(0x2f6a2a), false); kr.position.set(kx, by + .35, bz); scene.add(kr); const tm = mesh(new THREE.SphereGeometry(.07, 5, 4), M(0xd8382a), false); tm.position.set(kx + .07, by + .35, bz + .06); scene.add(tm); }
+      }
+    }
+    pi++;
+  }
+  // Gärtnerin im Brial
+  const gx = -6.6, gz = -121, gy = terrainH(gx, gz), gw = person({body: 0x4f6f9a, legs: 0x3a3550, hair: 0x9a9a9a});
+  const kt = mesh(new THREE.ConeGeometry(.5, .9, 8), M(0x4f6f9a)); kt.position.y = .55; gw.g.add(kt);
+  const hoe = new THREE.Group(); hoe.add(mesh(new THREE.CylinderGeometry(.03, .03, 1.6, 5), wood, false)); const blade = mesh(new THREE.BoxGeometry(.25, .04, .18), M(0x666666), false); blade.position.set(0, -.8, .08); hoe.add(blade); hoe.position.y = -.5; gw.armR.add(hoe); gw.armR.rotation.x = .7;
+  gw.g.position.set(gx, gy, gz); faceTo(gw.g, 0, gz + 3); scene.add(gw.g);
+  const wb = bubble('Finger weg vo meine Grombira!', {bg: '#e6f4e0'}); wb.position.y = 2.3; gw.g.add(wb);
+  sign(['Gartenkolonie', 'Brial'], -5, -111, {bg: '#3d5a28', fg: '#f3ede0', size: 48, radius: 10}, 3);
+}
+
 // Gasthaus Adler mit dem Hossinger
 const GOALZ = TOPZ - 10.6;
 let schnaps;
@@ -562,7 +643,7 @@ function boardHtml(hi = -1) {
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
+  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durch die Gartenkolonie Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
   <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Aus dem Muisloch flattern Fledermäuse. Helfen können nur der Schuhmacher, der auf dem Felsen darüber sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost, versteckt am Muisloch.</p>`;
 const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Kübele Hannes', 'Spitzname von Marcilus'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
