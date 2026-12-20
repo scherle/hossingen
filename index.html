@@ -30,9 +30,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
 #hint{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
-#sage{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translate(-50%,-8px);width:min(94vw,520px);background:#f6ecd2f2;color:var(--ink);border:3px solid #8a6a3a;border-radius:14px;padding:10px 14px;font:600 16px/1.4 Nunito,sans-serif;box-shadow:0 6px 18px #0007;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;z-index:5}
-#sage.on{opacity:1;transform:translate(-50%,0)}#sage b{display:block;font:800 17px Nunito,sans-serif;color:var(--green);margin-bottom:2px}
-body.sage #pop{top:44%}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
 #ov.hide{display:none}
@@ -84,7 +81,6 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 <button id="jump" hidden aria-label="Springen">Hopp!</button>
 <div id="hint" hidden>Links wischen zum Laufen</div>
 <div id="pop"></div>
-<div id="sage" aria-live="polite"><b id="sageT"></b><span id="sageX"></span></div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -501,37 +497,6 @@ function updateRider(dt) {
   if (mode === 'play' && P.inv <= 0 && P.lives > 0 && Math.abs(P.x - R.x) < 1.2 && Math.abs(P.z - R.RZ) < .9 && P.y < groundY(P.z) + 1.5) {
     hit(); pop(`Vom Schimmelreiter umgritta! „Du ${pick(SCHIMPF)}!“`);
   }
-}
-
-// Sagen-Tafeln am Wegrand: im Vorbeigehen wird die Sage oben eingeblendet
-const SAGEN = [
-  {x: -4.7, z: -14, t: 'Sage vom Kübele Hannes', s: 'Der Kübele Hannes aus Lautlingen soll wirklich gelebt haben. Beim Wettlauf um die Grenze zwischen Lautlingen und Hossingen hat er den Hossinger Läufer überlistet. Am Kübelhansfels bei der Leiter soll er später sein Leben verloren haben.'},
-  {x: 4.6, z: -33.5, t: 'Sage vom Schuhmacherfelsen', s: 'Ein Schuhmacher aus Hossingen wurde einst angeklagt, und ihm drohte der Tod. Statt eines Richters sollte ein Gottesurteil entscheiden. Wie es ausging, weiß bis heute keiner so genau.'},
-  {x: 4.6, z: -45, t: 'Der Schmuggler im Muisloch', s: 'In der Höhle unter dem Muisloch versteckte sich einst ein Schmuggler vor der Polizei. Verraten hat ihn ausgerechnet seine eigene Frau, ganz aus Versehen. Damals wurde Korn über die Grenzen von Württemberg, Baden und Hohenzollern geschmuggelt.'},
-  {x: 4.7, z: -62.6, t: 'Die Hossinger Leiter', s: 'Früher mussten die Hossinger über Holzleitern ins Tal steigen, wenn sie nach Laufen oder Lautlingen wollten. Daher hat die Hossinger Leiter ihren Namen.'},
-  {x: -4.8, z: -92, t: 'Sage vom Schimmelreiter', s: 'Beim Weichenwang trifft sich der Schimmelreiter heimlich mit seiner Liebsten. Man erzählt, sie sei die Tochter des Burgherrn von Hossingen oder von Tierberg gewesen.'},
-  {x: 4.6, z: -106, t: 'Die verschwundene Stadt Wangen', s: 'Zwischen Hossingen und Meßstetten soll einst eine Stadt namens Wangen gestanden haben. Heute ist von ihr keine Spur mehr zu finden.'},
-  {x: -4.8, z: -130, t: 'Sage vom Burtales-Bua', s: 'Auf der Burg Hossingen, im Dialekt Burtel genannt, soll der Burtales-Bua umgehen. Wenn Kinder nicht brav sind, droht man ihnen mit dem Burggeist.'}
-];
-let sageOn = -1;
-{
-  const wood = M(0x5a3f26);
-  for (const sg of SAGEN) {
-    const g = new THREE.Group(), y = groundY(sg.z);
-    for (const dx of [-.55, .55]) { const po = mesh(new THREE.BoxGeometry(.1, 1.5, .1), wood); po.position.set(dx, .75, 0); g.add(po); }
-    const c = textCanvas(['Sage', sg.t.replace(/^Sage vom |^Sage von der |^Die |^Der /, '')], {bg: '#f3e6c4', fg: '#3a2614', size: 34, border: '#5a3f26', radius: 6}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const w = 1.6, bd = new THREE.Mesh(new THREE.PlaneGeometry(w, w * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); bd.position.y = 1.45; g.add(bd);
-    const roof = mesh(new THREE.BoxGeometry(1.9, .08, .35), wood); roof.position.y = 1.45 + w * c.height / c.width / 2 + .06; g.add(roof);
-    g.position.set(sg.x, y, sg.z); g.rotation.y = sg.x < 0 ? .45 : -.45; scene.add(g);
-  }
-}
-function updateSagen() {
-  let k = -1;
-  if (mode === 'play') for (let i = 0; i < SAGEN.length; i++) if (P.z < SAGEN[i].z + 5 && P.z > SAGEN[i].z - 4) { k = i; break; }
-  if (k === sageOn) return;
-  sageOn = k;
-  if (k >= 0) { $('sageT').textContent = SAGEN[k].t; $('sageX').textContent = SAGEN[k].s; }
-  $('sage').classList.toggle('on', k >= 0); document.body.classList.toggle('sage', k >= 0);
 }
 
 // Gasthaus Adler mit dem Hossinger
@@ -1354,7 +1319,7 @@ function loop(now) {
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 140) c.position.x = -140; }
   ambience();
   if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; }
-  bubbleSizes(); updateSagen();
+  bubbleSizes();
   renderer.render(scene, camera);
 }
 
