@@ -96,6 +96,7 @@ if (!window.THREE) { $('load').textContent = 'Die 3D-Welt konnte nicht geladen w
 /* ---------- Welt-Konstanten ---------- */
 const L = 140, S = 0.22, TOPZ = -L, PATH = 4.3, BR = .55, BH = .8;
 const CZ = -66, STEP = 6, LX = -3.5, WX = 2.5, WW = 1.7, SB = CZ + 3.9; // Felsstufe, Leiter (Treppenfuß SB), Wasserfall
+const STEGZ = CZ - 7.5; // Steg, wo der Bach oben die Seite wechselt
 const LEVELS = [
   {name:'Nebel im Brunnental', bpm:160, sky:0x66717d, fogN:24, fogF:120, sun:0xc9d2de, si:.8, hemi:0xb8c4d4, hi:.55, lamp:.5, cloud:0x5d646f, int:1.9, speed:8.5, bounce:0, drift:0, double:0, storm:0, moon:0},
   {name:'Gewitter über der Hossinger Leiter', bpm:176, sky:0x404755, fogN:20, fogF:100, sun:0xaab4c8, si:.6, hemi:0x8d99ad, hi:.45, lamp:1, cloud:0x353a46, int:1.4, speed:10.5, bounce:.25, drift:0, double:.1, storm:1, moon:0},
@@ -103,6 +104,7 @@ const LEVELS = [
 ];
 const CRIMES = ['Hab am Sonntag gschafft!','Hab d’Kehrwoch vergessa!','Hab zu laut gsunga!','Hab en Apfel vom Boda ufghoba!','Hab Spätzle ohne Soß gessa!','Hab de Ortsvorsteher aglacht!','Hab Most verschüttet!','Hab im Gsangverei falsch gsunga!','Hab mei Kuh zu schee gfunda!','Hab de Gartezaun grün agstricha!','Hab beim Ortsvorsteher gniest!','Hab Maultascha am Freitag gessa!','Hab Buabaspitzle verbrennt!','Hab am Träublesmost gnascht!','Hab Gsälz an d’Kirchatür gschmiert!','Hab d’Grombira z’früh grabt!','Hab koi Muggaseggele gschafft!','Hab de Ortsvorsteher en Bruddler ghoißa!','Hab d’Brezel ohne Butter gessa!','Hab beim Häuslebaua ghudelt!'];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const creekX = z => z >= CZ ? WX : WX - 2 * WX * smooth(CZ - 3.5, CZ - 11.5, z); // unten rechts, oben links
 const base = z => z >= 0 ? 0 : z <= TOPZ ? L * S : -z * S;
 const groundY = z => base(z) + (z < CZ ? STEP : 0);
 const openUp = z => smooth(CZ - 2, CZ - 12, z); // nach der Leiter: offene Albhochfläche
@@ -135,8 +137,9 @@ const mesh = (g, m, cast = true) => { const x = new THREE.Mesh(g, m); x.castShad
 
 /* Gelände: Bachtal mit Felswänden */
 function strip(x, w, za, zb, hf, mat, segs) {
-  const g = new THREE.PlaneGeometry(w, za - zb, 2, segs); g.rotateX(-Math.PI / 2); g.translate(x, 0, (za + zb) / 2);
-  const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) pp.setY(i, hf(pp.getZ(i)));
+  const fx = typeof x === 'function';
+  const g = new THREE.PlaneGeometry(w, za - zb, 2, segs); g.rotateX(-Math.PI / 2); g.translate(fx ? 0 : x, 0, (za + zb) / 2);
+  const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) { pp.setY(i, hf(pp.getZ(i))); if (fx) pp.setX(i, pp.getX(i) + x(pp.getZ(i))); }
   g.computeVertexNormals(); const m = mesh(g, mat, false); scene.add(m); return m;
 }
 function waterTex(rep) {
@@ -165,7 +168,11 @@ const torches = [], foam = [];
   strip(0, 9.6, CZ, TOPZ - 50, z => base(z) + STEP + .03, pathM, 70);
   // Bach (unten, oben), danach Wasserfall als dritte Wassertextur
   strip(WX, WW, 25, CZ, z => base(z) + .07, waterMat((25 - CZ) / 5), 60);
-  strip(WX, WW, CZ, TOPZ + 1, z => base(z) + STEP + .07, waterMat((CZ - TOPZ) / 5), 40);
+  strip(creekX, WW, CZ, TOPZ + 1, z => base(z) + STEP + .07, waterMat((CZ - TOPZ) / 5), 90);
+  // Holzsteg über den Bach
+  { const sy = base(STEGZ) + STEP, sw = M(0x6b4a2b), sd = M(0x4a3220);
+    for (let i = 0; i < 9; i++) { const pl = mesh(new THREE.BoxGeometry(2.6, .1, .3), sw); pl.position.set(0, sy + .32 + Math.sin(i / 8 * Math.PI) * .12, STEGZ - 1.4 + i * .35); scene.add(pl); }
+    for (const sx of [-1.3, 1.3]) { for (const dz of [-1.4, 0, 1.4]) { const po = mesh(new THREE.BoxGeometry(.1, .9, .1), sd); po.position.set(sx, sy + .55, STEGZ + dz); scene.add(po); } const hr = mesh(new THREE.BoxGeometry(.08, .08, 3), sw); hr.position.set(sx, sy + 1, STEGZ); scene.add(hr); } }
   // Felsstufe quer durchs Tal
   const b0 = base(CZ), rockM = M(0x9f998c);
   const cliff = mesh(new THREE.BoxGeometry(15, STEP + 1, 5), rockM); cliff.position.set(0, b0 + (STEP - 1) / 2, CZ - 2.5); scene.add(cliff);
@@ -310,7 +317,9 @@ function bubbleSizes() {
     // am Bildrand nach innen schieben, damit nichts abgeschnitten wird
     o.getWorldScale(_bs); _bp.copy(_bw).project(camera);
     const w = _bs.x / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360) * camera.aspect), m = .97;
-    o.center.x = Math.min(3, Math.max(-2, Math.min(Math.max(.5, 1 - (m - _bp.x) / w), (_bp.x + m) / w)));
+    const top = o.userData.top, want = top ? .5 : _bp.x < 0 ? 1.1 : -.1, lo = 1 - (m - _bp.x) / w, hi = (_bp.x + m) / w;
+    o.center.x = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); // links von der Figur, wenn sie links steht, sonst rechts
+    o.center.y = top ? .5 : 1.15; // auf Kopfhöhe neben der Figur statt darüber
   });
 }
 function sign(lines, x, z, opts, w = 3) {
@@ -965,7 +974,7 @@ function burtales(z, hp) {
 function hpBar(e) {
   if (e.bar) e.g.remove(e.bar);
   e.bar = bubble('Burtales-Bua ' + '♥'.repeat(e.hp) + '♡'.repeat(e.max - e.hp), {bg: '#1a1416', fg: '#ff6a4a'});
-  e.bar.position.y = 2.25; e.bar.scale.multiplyScalar(1 / 1.3); e.g.add(e.bar);
+  e.bar.position.y = 2.25; e.bar.scale.multiplyScalar(1 / 1.3); e.bar.userData.top = true; e.g.add(e.bar);
 }
 const FOES = [
   {f: [-28, -96], b: 3},
@@ -1082,11 +1091,13 @@ const npcs = [];
 {
   const wood = M(0x6b4a2b);
   // Muisloch links
-  const mz = -48, mx = -5.7, my = terrainH(mx, mz);
-  const cave = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16, 0, Math.PI), new THREE.MeshBasicMaterial({color: 0x07070a}));
-  cave.rotation.y = Math.PI / 2; cave.position.set(mx, my - .05, mz); scene.add(cave);
+  const mz = -48, mx = -6.1, my = terrainH(mx, mz), PHI = .8, ux = Math.cos(PHI), uz = Math.sin(PHI), CA = Math.PI / 2 - PHI;
+  const W = (du, dv) => [mx + du * ux - dv * uz, mz + du * uz + dv * ux]; // du: aus der Höhle heraus, dv: an der Felswand entlang
   const lime = M(0xa8a294);
-  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime); r.position.set(mx - .1, my + Math.sin(a) * 1.8, mz + Math.cos(a) * 1.8); scene.add(r); }
+  const wall = mesh(new THREE.BoxGeometry(6, 4.8, 2.6), lime); { const [x, z] = W(-1.45, 0); wall.position.set(x, my + 1.3, z); } wall.rotation.y = CA; scene.add(wall);
+  const cave = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16, 0, Math.PI), new THREE.MeshBasicMaterial({color: 0x07070a}));
+  cave.rotation.y = CA; { const [x, z] = W(0, 0); cave.position.set(x, my - .05, z); } scene.add(cave);
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime), [x, z] = W(-.05, Math.cos(a) * 1.8); r.position.set(x, my + Math.sin(a) * 1.8, z); scene.add(r); }
   sign(['Muisloch'], -4.7, mz - 1.6, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
   sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 3.2);
   // Schuhmacherfelsen: eigener Kalkfels links am Weg
@@ -1124,22 +1135,22 @@ const npcs = [];
     g.add(wl, wr); scene.add(g);
     bats.push({g, wl, wr, s: i / 8 + rnd() * .1, sp: .11 + rnd() * .07, ph: rnd() * 6, side: rnd() < .5 ? -1 : 1});
   }
-  bats.cave = {x: mx + .1, y: my + .7, z: mz};
+  { const [x, z] = W(.1, 0); bats.cave = {x, y: my + .7, z}; }
   // Schmuggler im Muisloch mit Kornsäcken, davor seine Frau
   const sm = person({body: 0x2a2a30, legs: 0x22222a, hair: 0x2b1d12, hat: 0x1a1a1a});
-  sm.g.position.set(mx + .3, my - .05, mz - .5); sm.g.rotation.y = -Math.PI / 2; scene.add(sm.g);
+  { const [x, z] = W(.3, -.5); sm.g.position.set(x, my - .05, z); } sm.g.rotation.y = Math.atan2(-ux, -uz); scene.add(sm.g);
   sm.armL.rotation.x = .9; // hält einen Sack
   const sackM = M(0xc9b58a);
   const hs = mesh(new THREE.SphereGeometry(.22, 7, 6), sackM, false); hs.scale.y = 1.3; hs.position.set(0, -.6, -.1); sm.armL.add(hs);
-  for (const [dx, dz] of [[.2, .5], [.1, 1], [.45, .8]]) { const sk = mesh(new THREE.SphereGeometry(.3, 7, 6), sackM); sk.scale.set(1, 1.25, 1); sk.position.set(mx + dx, my + .3, mz + dz); scene.add(sk); const tie = mesh(new THREE.CylinderGeometry(.05, .09, .15, 6), M(0x8a6a3a), false); tie.position.set(mx + dx, my + .72, mz + dz); scene.add(tie); }
-  const smb = bubble('Schmuggler: Pssst!', {bg: '#1d1d24', fg: '#f3ede0'}); smb.position.y = 3.1; sm.g.add(smb);
+  for (const [dx, dz] of [[.2, .5], [.1, 1], [.45, .8]]) { const sk = mesh(new THREE.SphereGeometry(.3, 7, 6), sackM), [sx2, sz2] = W(dx, dz); sk.scale.set(1, 1.25, 1); sk.position.set(sx2, my + .3, sz2); scene.add(sk); const tie = mesh(new THREE.CylinderGeometry(.05, .09, .15, 6), M(0x8a6a3a), false); tie.position.set(sx2, my + .72, sz2); scene.add(tie); }
+  const smb = bubble('Pssst!', {bg: '#1d1d24', fg: '#f3ede0'}); smb.position.y = 2.6; sm.g.add(smb);
   const wf = person({body: 0x7a3a4a, legs: 0x3a2a30, hair: 0x6b4a2a});
   const skirt = mesh(new THREE.ConeGeometry(.5, .95, 8), M(0x5a2a3a)); skirt.position.y = .5; wf.g.add(skirt);
   const tuch = mesh(new THREE.ConeGeometry(.27, .32, 8), M(0xd9cfb8)); tuch.position.y = 1.72; wf.g.add(tuch);
   const wapron = mesh(new THREE.BoxGeometry(.5, .7, .05), M(0xe8e0cc)); wapron.position.set(0, .78, -.2); wf.g.add(wapron);
   wf.g.position.set(-3.9, groundY(mz + 1.3), mz + 1.3); wf.g.rotation.y = -1.1; scene.add(wf.g);
-  const wfb = bubble('Mei Ma isch fei ned im Muisloch!', {bg: '#fff3f2'}); wfb.position.y = 1.95; wf.g.add(wfb);
-  smug = {sm, wf, mx, t: 0};
+  const wfb = bubble('Mei Ma isch fei ned do!', {bg: '#fff3f2'}); wfb.position.y = 1.7; wf.g.add(wfb);
+  smug = {sm, wf, W, t: 0};
   // Mostkrug am Muisloch
   const m = {g: new THREE.Group(), armR: new THREE.Object3D()}, clay = M(0x9a6a3a);
   const jug = mesh(new THREE.SphereGeometry(.3, 10, 8), clay); jug.scale.y = 1.25; jug.position.y = .38; m.g.add(jug);
@@ -1165,7 +1176,7 @@ function updateNpcs(dt) {
   if (near && Math.random() < dt * .25) tone(2600 + Math.random() * 900, .04, 'sine', 3400, .02);
   // Schmuggler lugt raus, die Frau zeigt verräterisch hinter sich
   smug.t += dt;
-  smug.sm.g.position.x = smug.mx + .25 + Math.max(0, Math.sin(smug.t * .7)) * .45;
+  { const [x, z] = smug.W(.25 + Math.max(0, Math.sin(smug.t * .7)) * .5, -.5); smug.sm.g.position.x = x; smug.sm.g.position.z = z; }
   smug.wf.armL.rotation.x = Math.abs(P.z - c.z) < 7 ? 2.4 : 0; smug.wf.armL.rotation.z = Math.abs(P.z - c.z) < 7 ? .5 : 0;
   updateRider(dt);
   // Nägel vom Schuhmacher
@@ -1213,7 +1224,7 @@ function update(dt) {
   if (k.ArrowLeft || k.KeyA) ix = -1; if (k.ArrowRight || k.KeyD) ix = 1;
   if (k.ArrowUp || k.KeyW) iy = -1; if (k.ArrowDown || k.KeyS) iy = 1;
   const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
-  const inWater = Math.abs(P.x - WX) < WW / 2 && P.y < groundY(P.z) + .2;
+  const inWater = Math.abs(P.x - creekX(P.z)) < WW / 2 && P.y < groundY(P.z) + .2 && !(Math.abs(P.z - STEGZ) < 1.6 && Math.abs(P.x) < 1.3);
   const sp = inWater ? 4.6 : 7.2;
   if (P.climb) {
     P.vx = P.vz = 0; P.cu += -iy * dt * .5; P.walk += dt * Math.abs(iy) * 9;
