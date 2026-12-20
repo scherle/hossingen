@@ -304,7 +304,7 @@ function bubble(text, opts) {
   s.renderOrder = 20; s.userData.bub = true; return s;
 }
 // Sprechblasen bleiben auch in der Ferne lesbar: Mindestgröße auf dem Bildschirm, ganz weit weg ausblenden
-const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const signPlanes = [], _sc = new THREE.Vector3(), _bv = new THREE.Vector3(), _items = [], _rg = document.createRange();
+const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const signPlanes = [], _sc = new THREE.Vector3(), _bv = new THREE.Vector3(), _items = [], _rg = document.createRange(); let _bid = 0;
 function bubbleSizes() {
   camera.updateMatrixWorld();
   scene.traverseVisible(o => {
@@ -317,10 +317,11 @@ function bubbleSizes() {
     o.getWorldScale(_bs); _bp.copy(_bw).project(camera);
     const dz = Math.max(.1, -_bv.copy(_bw).applyMatrix4(camera.matrixWorldInverse).z), th = Math.tan(camera.fov * Math.PI / 360); // Tiefe im Kamerabild, nicht Luftlinie
     const w = _bs.x / (dz * th * camera.aspect), m = .97;
-    const top = o.userData.top, want = top ? .5 : _bp.x < 0 ? 1.1 : -.1, lo = 1 - (m - _bp.x) / w, hi = (_bp.x + m) / w;
+    const top = o.userData.top, ud = o.userData; if (ud.side === undefined || Math.abs(_bp.x) > .12) ud.side = _bp.x < 0 ? 1 : 0; // Seite nur wechseln, wenn die Figur deutlich auf der anderen Bildhälfte steht
+    const want = top ? .5 : ud.side ? 1.1 : -.1, lo = 1 - (m - _bp.x) / w, hi = (_bp.x + m) / w;
     o.center.x = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); // links von der Figur, wenn sie links steht, sonst rechts
-    o.center.y = top ? .5 : 1.15; // auf Kopfhöhe neben der Figur statt darüber
-    if (o.material.opacity > .05 && _bp.z < 1) _items.push({o, x: _bp.x, y: _bp.y, w, h: _bs.y / (dz * th), cy: o.center.y, d});
+        if (o.material.opacity > .05 && _bp.z < 1) _items.push({o, x: _bp.x, y: _bp.y, w, h: _bs.y / (dz * th), cy: top ? .5 : 1.15, d});
+    else if (!top) o.center.y = 1.15;
   });
   // Nichts darf sich überlagern: Sprechblasen und Hinweise werden untereinander gestapelt
   const placed = [], g = .025, pe = $('pop');
@@ -336,15 +337,23 @@ function bubbleSizes() {
     for (const [a, c] of [[-pw, -ph], [pw, -ph], [-pw, ph], [pw, ph]]) { _sc.set(a, c, 0); sp.localToWorld(_sc).project(camera); if (_sc.z > 1) ok = false; L = Math.min(L, _sc.x); R = Math.max(R, _sc.x); T = Math.max(T, _sc.y); B = Math.min(B, _sc.y); }
     if (ok && R > -1 && L < 1 && T > -1 && B < 1) placed.push({L, R, T, B});
   }
-  _items.sort((a, b) => a.d - b.d);
+  for (const it of _items) if (it.o.userData.bid === undefined) it.o.userData.bid = _bid++;
+  _items.sort((a, b) => a.o.userData.bid - b.o.userData.bid); // feste Reihenfolge, sonst tauschen nah beieinander stehende Figuren ständig die Plätze
   for (const it of _items) {
     const L = it.x - it.o.center.x * it.w, R = L + it.w;
     const T0 = it.y + (1 - it.cy) * it.h, free = T => T - it.h > -.58 && T < .84 && !placed.some(q => L < q.R + g && R > q.L - g && T > q.B - g && T - it.h < q.T + g);
     // freien Platz suchen, der am nächsten an der Figur liegt: direkt, knapp unter oder knapp über einer anderen Blase
-    let T = T0, best = free(T0) ? 0 : Infinity;
+    // Stabil bleiben: der bisherige Platz wird behalten, solange er frei ist; erst wenn er belegt ist, wird neu gesucht
+    const ud = it.o.userData, prev = ud.off === undefined ? null : T0 + ud.off * it.h;
+    let T = T0, best = Infinity;
+    if (prev !== null && free(prev)) { T = prev; best = 0; ud.home = free(T0) ? (ud.home || 0) + 1 : 0; if (ud.home > 45) { T = T0; ud.home = 0; } } // nach ca. 1 s frei wieder an die Figur zurück
+    else if (free(T0)) best = 0;
     if (best) for (const q of placed) for (const c of [q.B - g, q.T + g + it.h]) { const dd = Math.abs(c - T0); if (dd < best && free(c)) { best = dd; T = c; } }
     placed.push({L, R, T, B: T - it.h});
-    it.o.center.y = 1 - (T - it.y) / it.h;
+    ud.off = (T - T0) / it.h;
+    const cy = 1 - (T - it.y) / it.h;
+    it.o.center.y = ud.cy === undefined || Math.abs(ud.cy - cy) > 3 ? cy : ud.cy + (cy - ud.cy) * .25; // weich gleiten statt springen
+    ud.cy = it.o.center.y;
   }
   _items.length = 0;
 }
