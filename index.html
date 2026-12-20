@@ -357,20 +357,35 @@ function bubbleSizes() {
   }
   for (const it of _items) if (it.o.userData.bid === undefined) it.o.userData.bid = _bid++;
   _items.sort((a, b) => a.o.userData.bid - b.o.userData.bid); // feste Reihenfolge, sonst tauschen nah beieinander stehende Figuren ständig die Plätze
+  // Zwei Durchgänge: Erst behalten alle Blasen ihren bisherigen Platz, wenn er frei ist. Nur verdrängte Blasen suchen danach neu.
+  // So kann keine Blase einer anderen den Platz wegnehmen, und nichts springt hin und her.
+  const fit = (it, T) => T - it.h > -.58 && T < .84 && !placed.some(q => it.L < q.R + g && it.R > q.L - g && T > q.B - g && T - it.h < q.T + g);
+  const put = (it, T) => { placed.push({L: it.L, R: it.R, T, B: T - it.h, it}); it.T = T; };
   for (const it of _items) {
-    const L = it.x - it.o.center.x * it.w, R = L + it.w;
-    const T0 = it.y + (1 - it.cy) * it.h, free = T => T - it.h > -.58 && T < .84 && !placed.some(q => L < q.R + g && R > q.L - g && T > q.B - g && T - it.h < q.T + g);
-    // freien Platz suchen, der am nächsten an der Figur liegt: direkt, knapp unter oder knapp über einer anderen Blase
-    // Stabil bleiben: der bisherige Platz wird behalten, solange er frei ist; erst wenn er belegt ist, wird neu gesucht
-    const ud = it.o.userData, prev = ud.off === undefined ? null : T0 + ud.off * it.h;
-    let T = T0, best = Infinity;
-    if (prev !== null && free(prev)) { T = prev; best = 0; ud.home = free(T0) ? (ud.home || 0) + 1 : 0; if (ud.home > 45) { T = T0; ud.home = 0; } } // nach ca. 1 s frei wieder an die Figur zurück
-    else if (free(T0)) best = 0;
-    if (best) for (const q of placed) for (const c of [q.B - g, q.T + g + it.h]) { const dd = Math.abs(c - T0); if (dd < best && free(c)) { best = dd; T = c; } }
-    placed.push({L, R, T, B: T - it.h});
-    ud.off = (T - T0) / it.h;
+    it.L = it.x - it.o.center.x * it.w; it.R = it.L + it.w; it.T0 = it.y + (1 - it.cy) * it.h; it.T = null;
+    const ud = it.o.userData; if (ud.off === undefined) continue;
+    const prev = it.T0 + ud.off * it.h;
+    if (fit(it, prev)) put(it, prev);
+  }
+  // Zurück an die Figur nur, wenn dort seit ca. 1 s keine andere Blase und kein Schild ist
+  for (const it of _items) {
+    const ud = it.o.userData; if (it.T === null || !ud.off) { ud.home = 0; continue; }
+    const me = placed.findIndex(q => q.it === it), mine = placed.splice(me, 1)[0];
+    if (fit(it, it.T0)) { ud.home = (ud.home || 0) + 1; if (ud.home > 45) { ud.home = 0; mine.T = it.T = it.T0; mine.B = it.T0 - it.h; } } else ud.home = 0;
+    placed.push(mine);
+  }
+  for (const it of _items) {
+    if (it.T !== null) continue;
+    const ud = it.o.userData, ref = ud.off === undefined ? it.T0 : it.T0 + ud.off * it.h; // verdrängt: möglichst nah am bisherigen Platz bleiben
+    let T = it.T0, best = ud.off === undefined && fit(it, it.T0) ? 0 : Infinity;
+    if (best) for (const c of [it.T0, ...placed.flatMap(q => [q.B - g, q.T + g + it.h])]) { const dd = Math.abs(c - ref) + Math.abs(c - it.T0) * .3; if (dd < best && fit(it, c)) { best = dd; T = c; } }
+    put(it, T);
+  }
+  for (const it of _items) {
+    const ud = it.o.userData, T = it.T;
+    ud.off = (T - it.T0) / it.h;
     const cy = 1 - (T - it.y) / it.h;
-    it.o.center.y = ud.cy === undefined || Math.abs(ud.cy - cy) > 3 ? cy : ud.cy + (cy - ud.cy) * .25; // weich gleiten statt springen
+    it.o.center.y = ud.cy === undefined ? cy : ud.cy + (cy - ud.cy) * .25; // weich gleiten statt springen
     ud.cy = it.o.center.y;
   }
   _items.length = 0;
@@ -1123,7 +1138,7 @@ const npcs = [];
   cave.rotation.y = CA; { const [x, z] = W(0, 0); cave.position.set(x, my - .05, z); } scene.add(cave);
   for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime), [x, z] = W(-.05, Math.cos(a) * 1.8); r.position.set(x, my + Math.sin(a) * 1.8, z); scene.add(r); }
   { const c = textCanvas(['Muisloch'], {bg: '#5a3f26', fg: '#f3ede0', size: 56, border: '#2e2014', radius: 8}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})), [x, z] = W(.95, 0); pl.position.set(x, my + 3.05, z); pl.rotation.y = CA; scene.add(pl); signPlanes.push(pl); }
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})), [x, z] = W(.95, 0); pl.position.set(x, my + 3.05, z); pl.rotation.y = .35; pl.material.depthTest = false; pl.renderOrder = 15; scene.add(pl); signPlanes.push(pl); }
   sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 3.2);
   // Schuhmacherfelsen: eigener Kalkfels links am Weg
   const sz0 = SHZ, top = groundY(sz0) + 4.2, lx = -5.9, ledgeY = top;
@@ -1184,7 +1199,7 @@ const npcs = [];
   const stone = mesh(new THREE.DodecahedronGeometry(.6, 0), lime); stone.scale.y = .5; stone.position.set(-4.2, groundY(mz - 3.5) + .15, mz - 3.5); scene.add(stone);
   const ml = new THREE.PointLight(0xffd88a, 1, 5, 2); ml.position.set(-4.2, groundY(mz - 3.5) + 1.4, mz - 3.5); scene.add(ml);
   m.g.position.set(-4.2, groundY(mz - 3.5) + .4, mz - 3.5); scene.add(m.g);
-  const mb = bubble('Träublesmost!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz - 3.5) + 2, mz - 3.5); scene.add(mb);
+  const mb = bubble('Träublesmost!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz - 3.5) + 3.6, mz - 3.5); scene.add(mb);
   npcs.push({k: 'most', p: m, x: -4.2, z: mz - 3.5, b: mb, done: false, t: 0, l: ml});
 }
 function updateNpcs(dt) {
@@ -1506,9 +1521,15 @@ function build7m() {
   for (const sx of [-5, 0, 5]) { const p = mesh(new THREE.CylinderGeometry(.05, .05, 5, 6), pole); p.position.set(sx, 2.5, -3.5); sc.add(p); }
   const fence = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), netM(24, 12)); fence.material.opacity = .35; fence.position.set(0, 2.5, -3.5); sc.add(fence);
   const fans = [];
-  for (const [x, z, col] of [[-4.2, -5, 0xd2332f], [-2.8, -5.4, 0x2f6fb5], [-1.2, -5.1, 0xf2c14e], [1.6, -5.3, 0x3f8f4a], [3.1, -5, 0xd2332f], [4.6, -5.5, 0x7a4fa0]]) {
-    const f = person({body: col, legs: 0x333344, hat: Math.random() < .4 ? 0x5a4632 : null}); f.g.position.set(x, 0, z); f.g.rotation.y = Math.PI; sc.add(f.g); fans.push(f);
-  }
+  // Zuschauerinnen mit Namensschild
+  const fcol = [0xd2332f, 0x2f6fb5, 0xf2c14e, 0x3f8f4a, 0xe07a9a, 0x7a4fa0, 0x2fa3a0, 0xd2332f, 0xf08a2c];
+  FANS.forEach((nm, i) => {
+    const x = -3.05 + i * .78, z = -5 - (i % 2) * .6;
+    const f = person({body: fcol[i], legs: 0x333344, hair: [0x5a3a1e, 0xc9a44a, 0x2a1d12, 0x8a4a2a][i % 4]}); f.g.position.set(x, 0, z); f.g.rotation.y = Math.PI; sc.add(f.g);
+    const c = textCanvas([nm], {bg: '#ffffff', fg: '#222', size: 40, pad: 14, radius: 14, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true})); const th = .42; tag.scale.set(c.width / c.height * th, th, 1); tag.position.set(x, 1.95 + (i % 2) * .34, z); sc.add(tag);
+    f.nm = nm; f.tag = tag; fans.push(f);
+  });
   const trunk = M(0x6b4a2b), leaf = M(0x2f6b34);
   for (let i = 0; i < 26; i++) {
     const a = i / 26 * Math.PI * 2, r = 22 + (i % 3) * 6, x = Math.sin(a) * r, z = 4 - Math.cos(a) * r;
@@ -1541,7 +1562,8 @@ const GOAL7 = ['Drin isch er!', 'Bombe!', 'Des isch a Dinger!', 'Tor! Ganz Hossi
 const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', 'Astrid', 'Claudia'];
 const FANGOAL = ['Jaaa, Hannes!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
 const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Hannes, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
-const fanSay = l => `\n${pick(FANS)}: „${pick(l)}“`;
+let fanNow = -1;
+const fanSay = l => { fanNow = Math.floor(Math.random() * FANS.length); return `\n${FANS[fanNow]}: „${pick(l)}“`; };
 const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Hannes!', 'Do hosch ihn agschossa!'];
 // Junior: stark mit den Füßen, kommt mit dem Bein bis in die Ecke. Heiko: blitzschnell, mit der Hand sofort am Boden.
 const KEEPERS = {junior: {n: 'Junior', t: 'Junior dr Fuaßlupfer', col: 0x2f8fd8, guess: .08, react: .01, err: .05, vk: -.1, side: .15, low: 0, top: 0},
@@ -1590,9 +1612,9 @@ function throw7m(T, speed) {
   g7.v = new THREE.Vector3((T.x - R.x) / tf, (T.y - R.y + 4.9 * tf * tf) / tf, (T.z - R.z) / tf);
   g7.T = T; g7.speed = speed; g7.phase = 'fly'; g7.t = 0;
   // Torwart: rät manchmal früh eine Ecke, sonst reagiert er auf den Wurf
-  const K = KEEPERS[keeper]; g7.react = .15 - .01 * i + K.react; g7.vk = 4.6 + .18 * i + K.vk;
-  if (Math.random() < .18 + .03 * i + K.guess) { g7.kG = new THREE.Vector2(pick([-1.2, 1.2]), pick([.45, 1.5])); g7.kStart = 0; }
-  else { g7.kG = new THREE.Vector2(Math.max(-1.55, Math.min(1.55, T.x + gauss() * (.3 - .02 * i + K.err))), Math.max(.3, Math.min(2.05, T.y + gauss() * (.25 - .015 * i + K.err)))); g7.kStart = g7.react; }
+  const K = KEEPERS[keeper]; g7.react = .24 - .01 * i + K.react; g7.vk = 3.4 + .15 * i + K.vk;
+  if (Math.random() < .12 + .02 * i + K.guess) { g7.kG = new THREE.Vector2(pick([-1.2, 1.2]), pick([.45, 1.5])); g7.kStart = 0; }
+  else { g7.kG = new THREE.Vector2(Math.max(-1.55, Math.min(1.55, T.x + gauss() * (.45 - .02 * i + K.err))), Math.max(.3, Math.min(2.05, T.y + gauss() * (.36 - .015 * i + K.err)))); g7.kStart = g7.react; }
   tone(200, .08, 'triangle', 120, .08);
 }
 function end7m(kind, msg) {
@@ -1622,9 +1644,10 @@ function upd7m(dt) {
   kp.armL.rotation.z = up; kp.armR.rotation.z = -up; // Arme hoch, bei hohen Bällen ganz
   kp.legL.rotation.x = kp.legR.rotation.x = 0; kp.legL.rotation.z = kp.legR.rotation.z = 0;
   const kd = H.x - kw.position.x, act = g7.phase === 'fly' || g7.phase === 'after';
-  if (act && keeper === 'junior' && Math.abs(kd) > .3) (kd > 0 ? kp.legL : kp.legR).rotation.z = -Math.sign(kd) * Math.min(1.6, .6 + H.y * .6); // Junior: Bein in die Ecke
+  if (act && keeper === 'junior' && Math.abs(H.x) > .12) { const leg = H.x > 0 ? kp.legL : kp.legR, k = Math.min(1, (g7.t - g7.kStart) * 5); leg.rotation.z = -Math.sign(H.x) * k * Math.min(1.75, .7 + Math.abs(H.x) * .5 + H.y * .45); leg.rotation.x = -.25 * k; } // Junior: Bein bis in die Ecke
   if (act && keeper === 'heiko' && H.y < .8) { kp.armL.rotation.z = .35; kp.armR.rotation.z = -.35; } // Heiko: Hände an den Boden
   if (g7.phase === 'wait' || g7.phase === 'aim') { kp.legL.rotation.z = .25 + Math.sin(g7.t * 4.4) * .08; kp.legR.rotation.z = -kp.legL.rotation.z; }
+  if ((g7.phase === 'wait' || g7.phase === 'aim') && keeper === 'junior') { const st = Math.sin(g7.t * 7); kp.legL.rotation.x = Math.max(0, st) * -.6; kp.legR.rotation.x = Math.max(0, -st) * -.6; kw.position.y = Math.abs(st) * .06; } // Junior tippelt auf der Linie
   // Hannes und Ball
   const arm = b.han.armR;
   if (g7.phase === 'aim') arm.rotation.x += (-2.4 - arm.rotation.x) * Math.min(1, dt * 14);
@@ -1634,9 +1657,9 @@ function upd7m(dt) {
   if (g7.phase === 'fly') {
     const p = b.ball.position, z0 = p.z; g7.v.y -= 9.8 * dt; p.addScaledVector(g7.v, dt); b.ball.rotation.x -= dt * 14;
     if (z0 > .55 && p.z <= .55) { // am Torwart vorbei?
-      const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), K = KEEPERS[keeper], R = (corner ? .28 : .42) + (Math.abs(ex) > 1 ? K.side : 0) + (ey < .7 ? K.low : 0) + (ey > 1.6 ? K.top : 0);
+      const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), K = KEEPERS[keeper], R = (corner ? .22 : .36) + (Math.abs(ex) > 1 ? K.side : 0) + (ey < .7 ? K.low : 0) + (ey > 1.6 ? K.top : 0);
       if (Math.hypot(ex - H.x, ey - H.y) < R || (Math.abs(ex - kw.position.x) < .28 && ey < 1.75 && ey > .1 && kw.rotation.z === 0)) {
-        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 14 ? 'Des war a Lupfer, koi Wurf!' : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
+        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 13 ? pick(['Des war a Lupfer, koi Wurf!', 'Z’lahm, Hannes! Fester wischa!']) : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
       }
     }
     if (z0 > 0 && p.z <= 0) {
@@ -1649,7 +1672,7 @@ function upd7m(dt) {
     const p = b.ball.position; g7.v.y -= 9.8 * dt; p.addScaledVector(g7.v, dt);
     if (p.y < .1) { p.y = .1; g7.v.y = Math.abs(g7.v.y) * .45; g7.v.x *= .8; g7.v.z *= .8; }
     if (g7.out === 'goal') { if (p.z < -.9) { p.z = -.9; g7.v.z = 0; } b.back.position.z = -1 - Math.max(0, .25 - g7.t * .3); }
-    b.fans.forEach((f, j) => { const jump = g7.out === 'goal' ? Math.max(0, Math.sin(g7.t * 9 + j)) * .35 : 0; f.g.position.y = jump; f.armL.rotation.x = f.armR.rotation.x = g7.out === 'goal' ? Math.PI : 0; });
+    b.fans.forEach((f, j) => { const jump = g7.out === 'goal' || j === fanNow ? Math.max(0, Math.sin(g7.t * 9 + j)) * .35 : 0; f.tag.scale.setScalar(1); f.tag.material.color.setHex(j === fanNow ? 0xffe27a : 0xffffff); f.g.position.y = jump; f.armL.rotation.x = f.armR.rotation.x = g7.out === 'goal' ? Math.PI : 0; });
     if (g7.t > 1.7) {
       b.fans.forEach(f => { f.g.position.y = 0; f.armL.rotation.x = f.armR.rotation.x = 0; });
       if (g7.n >= SEVEN) done7m(); else next7m();
@@ -1684,7 +1707,7 @@ const up7 = e => {
   const s0 = d.s.find(s => now - s[0] < 140) || d.s[0], dt = Math.max(16, now - s0[0]) / 1000, vy = (s0[2] - e.clientY) / innerHeight / dt;
   const p = aimAt(e.clientX, e.clientY);
   if (!p || d.y0 - e.clientY < innerHeight * .06) { g7.phase = 'wait'; pop('Nach oben wischen, Hannes!'); return; }
-  throw7m(p, Math.max(11, Math.min(23, 11 + vy * 3.2)));
+  throw7m(p, Math.max(14, Math.min(24, 14 + vy * 3.5)));
 };
 addEventListener('pointerup', up7); addEventListener('pointercancel', e => { if (g7.drag && e.pointerId === g7.drag.id) { g7.drag = null; g7.phase = 'wait'; m7.aim.visible = false; } });
 $('mquit').onclick = () => { initAudio(); showMap(); };
