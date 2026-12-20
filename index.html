@@ -46,18 +46,19 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8b1b18}
 .stars{font-size:40px;text-align:center;color:var(--gold);text-shadow:0 2px 0 #a57a12;letter-spacing:6px;margin:4px 0 10px}
-.small{font-size:14px;opacity:.75}
-.lead{font-size:16px;text-align:center;margin:0 0 14px}
-.lbl{display:block;font-weight:800;font-size:14px;margin:0 0 6px}
+.small{font-size:15px;opacity:.85}
+.wb{margin:0 0 8px;font-size:16px}.wb dt{font-weight:800;color:var(--green);margin-top:8px}.wb dd{margin:0}
+.lead{font-size:17px;text-align:center;margin:0 0 14px}
+.lbl{display:block;font-weight:800;font-size:15px;margin:0 0 6px}
 #pname{width:100%;font:700 17px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid #c9b88a;background:#fffaf0;color:var(--ink);-webkit-user-select:text;user-select:text}
 #pname:focus{outline:3px solid var(--gold);outline-offset:1px}
-.err{color:var(--red);font-weight:800;font-size:14px;margin:6px 0 0}
+.err{color:var(--red);font-weight:800;font-size:15px;margin:6px 0 0}
 .card .btns{margin:14px 0 18px}
 .card h3{font:800 18px Nunito,sans-serif;color:var(--green);margin:6px 0 8px}
 .board{list-style:none;padding:0;margin:0 0 14px}
-.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.6em;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;font-size:15px}
+.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.6em;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;font-size:16px}
 .board li:nth-child(odd){background:#0000000d}.board li.me{background:#f2c14e88}
-.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board em{font-size:13px;opacity:.7;font-style:normal}.board strong{text-align:right;color:var(--green);font-size:17px}
+.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board em{font-size:14px;opacity:.85;font-style:normal}.board strong{text-align:right;color:var(--green);font-size:17px}
 details{border-top:1px solid #0002;padding:2px 0}
 summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .linkbtn{background:none;border:0;color:var(--green);font:700 15px Nunito,sans-serif;min-height:44px;padding:0;margin-top:6px;cursor:pointer;text-decoration:underline}
@@ -96,7 +97,7 @@ const LEVELS = [
   {name:'Gewitter über der Hossinger Leiter', bpm:176, sky:0x404755, fogN:20, fogF:100, sun:0xaab4c8, si:.6, hemi:0x8d99ad, hi:.45, lamp:1, cloud:0x353a46, int:1.4, speed:10.5, bounce:.25, drift:0, double:.1, storm:1, moon:0},
   {name:'Mondnacht überm Gräbelesberg', bpm:138, sky:0x161927, fogN:16, fogF:85, sun:0x8ea6dd, si:.55, hemi:0x4a5878, hi:.38, lamp:1.6, cloud:0x23273a, int:1.05, speed:12.5, bounce:.35, drift:.6, double:.25, storm:0, moon:1}
 ];
-const CRIMES = ['Hab am Sonntag gschafft!','Hab d’Kehrwoch vergessa!','Hab zu laut gsunga!','Hab en Apfel vom Boda ufghoba!','Hab Spätzle ohne Soß gessa!','Hab de Ortsvorsteher aglacht!','Hab Most verschüttet!','Hab im Gsangverei falsch gsunga!','Hab mei Kuh zu schee gfunda!','Hab de Gartezaun grün agstricha!','Hab beim Ortsvorsteher gniest!','Hab Maultascha am Freitag gessa!'];
+const CRIMES = ['Hab am Sonntag gschafft!','Hab d’Kehrwoch vergessa!','Hab zu laut gsunga!','Hab en Apfel vom Boda ufghoba!','Hab Spätzle ohne Soß gessa!','Hab de Ortsvorsteher aglacht!','Hab Most verschüttet!','Hab im Gsangverei falsch gsunga!','Hab mei Kuh zu schee gfunda!','Hab de Gartezaun grün agstricha!','Hab beim Ortsvorsteher gniest!','Hab Maultascha am Freitag gessa!','Hab Buabaspitzle verbrennt!','Hab am Träublesmost gnascht!','Hab Gsälz an d’Kirchatür gschmiert!','Hab d’Grombira z’früh grabt!','Hab koi Muggaseggele gschafft!','Hab de Ortsvorsteher en Bruddler ghoißa!','Hab d’Brezel ohne Butter gessa!','Hab beim Häuslebaua ghudelt!'];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const base = z => z >= 0 ? 0 : z <= TOPZ ? L * S : -z * S;
 const groundY = z => base(z) + (z < CZ ? STEP : 0);
@@ -140,7 +141,7 @@ function waterTex(rep) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, rep); t.encoding = THREE.sRGBEncoding; return t;
 }
 const waterTexs = [];
-const waterMat = rep => { const t = waterTex(rep); waterTexs.push(t); return new THREE.MeshStandardMaterial({map: t, roughness: .25, metalness: .1, transparent: true, opacity: .92, emissive: 0x0b1a24}); };
+const waterMat = rep => { const t = waterTex(rep); waterTexs.push(t); return new THREE.MeshStandardMaterial({map: t, roughness: .25, metalness: .1, emissive: 0x0b1a24}); };
 const torches = [], foam = [];
 {
   const g = new THREE.PlaneGeometry(260, 340, 150, 160); g.rotateX(-Math.PI / 2); g.translate(0, 0, -L / 2 + 10);
@@ -288,15 +289,31 @@ function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22,
   return c;
 }
 function bubble(text, opts) {
-  const c = textCanvas([text], opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthWrite: false})); const hh = .62; s.scale.set(c.width / c.height * hh, hh, 1); return s;
+  const c = textCanvas([text], opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthWrite: false, depthTest: false, transparent: true})); const hh = .7; s.scale.set(c.width / c.height * hh, hh, 1);
+  s.renderOrder = 20; s.userData.bub = true; return s;
+}
+// Sprechblasen bleiben auch in der Ferne lesbar: Mindestgröße auf dem Bildschirm, ganz weit weg ausblenden
+const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3();
+function bubbleSizes() {
+  scene.traverseVisible(o => {
+    if (!o.userData.bub) return;
+    if (!o.userData.bs) o.userData.bs = o.scale.clone();
+    o.getWorldPosition(_bw); const d = _bw.distanceTo(camera.position);
+    o.scale.copy(o.userData.bs).multiplyScalar(Math.min(2.6, Math.max(1, d / 13)));
+    o.material.opacity = 1 - smooth(42, 58, d);
+    // am Bildrand nach innen schieben, damit nichts abgeschnitten wird
+    o.getWorldScale(_bs); _bp.copy(_bw).project(camera);
+    const w = _bs.x / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360) * camera.aspect), m = .97;
+    o.center.x = Math.min(1, Math.max(0, Math.min(Math.max(.5, 1 - (m - _bp.x) / w), (_bp.x + m) / w)));
+  });
 }
 function sign(lines, x, z, opts, w = 3) {
   const c = textCanvas(lines, opts), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   const g = new THREE.Group(), y = groundY(z);
   const post = mesh(new THREE.CylinderGeometry(.07, .07, 2.2, 6), M(0x777777)); post.position.y = 1.1; g.add(post);
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * c.height / c.width), new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide})); pl.position.y = 2.2; g.add(pl);
-  g.position.set(x, y, z); g.rotation.y = -.3; scene.add(g);
+  g.position.set(x, y, z); g.rotation.y = x < 0 ? .3 : -.3; scene.add(g);
 }
 
 /* ---------- Figuren ---------- */
@@ -386,8 +403,8 @@ let schnaps;
   const hb = bubble('Der Hossinger wartet!', {bg: '#ffd21f', fg: '#2a1a10'}); hb.position.set(0, ty + 2, GOALZ - .4); scene.add(hb);
   schnaps.userData.hb = hb;
 }
-sign(['Traufgang', 'Hossinger Leiter'], 4.5, CZ + 7.5, {bg: '#e2571c', fg: '#fff', size: 36, radius: 8}, 2.4);
-sign(['Lautlingen'], 5.6, -1, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
+sign(['Traufgang', 'Hossinger Leiter'], 4.5, CZ + 7.5, {bg: '#e2571c', fg: '#fff', size: 44, radius: 8}, 3.2);
+sign(['Lautlingen'], 4.3, -1, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
 
 /* Wolken */
 const clouds = [], cloudMat = new THREE.MeshLambertMaterial({color: 0x5d646f});
@@ -529,7 +546,7 @@ function save() { try { localStorage.setItem('hossingen-best', st.best); } catch
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const SCHIMPF = ['Grasdaggl', 'Gscheidle', 'Seggl', 'Halbdaggl', 'Lellabebbel', 'Bachel', 'Hirnbeidl', 'Dackel', 'Rotzleffel', 'Granadaseggl', 'Dubbel', 'Schofseckl'];
+const SCHIMPF = ['Grasdaggl', 'Gscheidle', 'Seggl', 'Halbdaggl', 'Lellabebbel', 'Bachel', 'Hirnbeidl', 'Dackel', 'Rotzleffel', 'Granadaseggl', 'Dubbel', 'Schofseckl', 'Bruddler', 'Schussl', 'Simpl', 'Hosaseggl', 'Lackl', 'Daggl'];
 let playerName = '';
 try { playerName = localStorage.getItem('hossingen-name') || ''; } catch (e) {}
 function getBoard() { try { return JSON.parse(localStorage.getItem('hossingen-board')) || []; } catch (e) { return []; } }
@@ -546,13 +563,15 @@ function boardHtml(hi = -1) {
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
   <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
-  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Aus dem Muisloch flattern Fledermäuse. Helfen können nur der Schuhmacher, der auf dem Felsen darüber sitzt und Nägel in einen Schuh schlägt, und ein Krug Most, versteckt am Muisloch.</p>`;
+  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Aus dem Muisloch flattern Fledermäuse. Helfen können nur der Schuhmacher, der auf dem Felsen darüber sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost, versteckt am Muisloch.</p>`;
+const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Kübele Hannes', 'Spitzname von Marcilus'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
+const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
   <li><b>Laufen:</b> Finger links auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
   <li><b>Hopp!</b> springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
-  <li><b>Schuhmacher</b> (auf dem Felsen überm Muisloch): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Most</b> (am Muisloch, links): ein Herz extra.</li>
+  <li><b>Schuhmacher</b> (auf dem Felsen überm Muisloch): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
 </ul>`;
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
@@ -568,6 +587,7 @@ function menu() {
     <h3>Bestenliste auf diesem Handy</h3>${boardHtml()}
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
+    <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
     <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
@@ -607,7 +627,7 @@ function levelDone() {
       <h3>Bestenliste auf diesem Handy</h3>${boardHtml(rank)}
       <details><summary>Wie die Geschichte ausgeht</summary>
       <p>Am Ende saß Marcilus, der Kübele Hannes, vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Hannes!“ Er trank ihn in einem Zug.</p>
-      <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Most, Zwiebelkuchen und noch einer Runde Hossinger.</p>
+      <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '▶ Nochmal spielen', f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
     newGame();
@@ -674,7 +694,7 @@ function rescue(b) {
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
   p.g.position.set(b.x, by0, b.z); scene.add(p.g);
   const side = b.x < 0 ? -1 : 1, tx = side * (4.4 + Math.random() * .6); let tz = b.z + rr(-2, 3); tz = b.z > CZ ? Math.max(tz, CZ + 1.5) : Math.min(tz, CZ - 1.5);
-  const bb = bubble(pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!']), {bg: '#fff8d6'}); scene.add(bb);
+  const bb = bubble(pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
   saved.push({p, b: bb, tx, tz, vy: 6, y: by0, t: 0, phase: Math.random() * 6});
   if (saved.length > 40) { const s = saved.shift(); scene.remove(s.p.g, s.b); }
 }
@@ -688,7 +708,7 @@ function hit(b) {
 /* ---------- Dorfleute, Tiere, Gegner ---------- */
 const decor = [], foes = [], balls = [];
 const faceTo = (g, tx, tz) => { g.rotation.y = Math.atan2(g.position.x - tx, g.position.z - tz); };
-function farmer(x, z, tx, tz, female) {
+function farmer(x, z, tx, tz, female, say) {
   const f = person({body: female ? 0x7a4b3a : 0x55663a, legs: female ? 0x3a3550 : 0x3b2f25, hair: female ? 0x8a5a2a : 0x4a3020});
   const hm = M(0xd9b45a);
   const h1 = mesh(new THREE.CylinderGeometry(.5, .5, .04, 12), hm); h1.position.y = 1.7; f.g.add(h1);
@@ -699,6 +719,7 @@ function farmer(x, z, tx, tz, female) {
   const cr = mesh(new THREE.BoxGeometry(.24, .03, .03), iron); cr.position.y = .93; fork.add(cr);
   fork.position.y = -.56; f.armR.add(fork);
   f.g.position.set(x, terrainH(x, z), z); faceTo(f.g, tx, tz); scene.add(f.g);
+  if (say) { const sb = bubble(say, {bg: '#f3ede0'}); sb.position.y = 2.35; f.g.add(sb); }
   decor.push({k: 'farmer', f, ph: Math.random() * 6});
 }
 function goat(x, z) {
@@ -727,9 +748,9 @@ function cow(x, z) {
 }
 {
   // Lautlingen (Start) und Hossingen (Ziel)
-  [[-5.8, -4, 1], [6, -6, 0], [-6.2, -12, 0], [5.8, -13, 1]].forEach(([x, z, fe]) => farmer(x, z, 0, z + 4, fe));
-  [[-5, TOPZ - 10, 1], [5.4, TOPZ - 8, 0], [-6, TOPZ - 17, 0], [6.4, TOPZ - 17, 1], [-1.5, TOPZ - 23, 0]].forEach(([x, z, fe]) => farmer(x, z, 0, TOPZ + 4, fe));
-  [[4.7, -30, 0], [-4.7, -84, 1]].forEach(([x, z, fe]) => farmer(x, z, 0, z + 6, fe));
+  [[-5.8, -4, 1, 'Grüß Gott, Hannes!'], [6, -6, 0, 'Schaffa, Häusle baua!'], [-6.2, -12, 0, 'Hanoi, scho wieder Fässer!'], [5.8, -13, 1]].forEach(([x, z, fe, t]) => farmer(x, z, 0, z + 4, fe, t));
+  [[-5, TOPZ - 10, 1, 'Im Adler gibt’s Buabaspitzle!'], [5.4, TOPZ - 8, 0, 'Gugg, der Kübele Hannes!'], [-6, TOPZ - 17, 0, 'Bloß ned hudla, Bua!'], [6.4, TOPZ - 17, 1], [-1.5, TOPZ - 23, 0]].forEach(([x, z, fe, t]) => farmer(x, z, 0, TOPZ + 4, fe, t));
+  [[4.7, -30, 0, 'Obacht vorm Burtales!'], [-4.7, -84, 1, 'Do nauf goht’s, Bua!']].forEach(([x, z, fe, t]) => farmer(x, z, 0, z + 6, fe, t));
   [[-7, -1], [8, -3], [-16, -14], [16, -12], [7.5, 2], [-7.5, 5], [-8, TOPZ - 9], [9, TOPZ - 11], [-14, TOPZ - 38]].forEach(([x, z]) => cow(x, z));
   for (let i = 0; i < 12; i++) { const s = rnd() < .5 ? -1 : 1, x = s * (6.2 + rnd() * 3.5), z = -28 - rnd() * (L - 40); if (Math.abs(z - CZ) < 5) continue; goat(x, z); }
 }
@@ -753,7 +774,7 @@ function walkStick() {
 function fighter(x0, z, range, speed) {
   const f = hooded({jeans: Math.random() < .3, stripes: Math.random() < .4});
   const sk = walkStick(); sk.position.y = -.56; f.armR.add(sk);
-  const ib = bubble(`${pick(['Hau ab', 'Bleib stehn', 'Na wart', 'Kehr um'])}, du ${pick(SCHIMPF)}!`, {bg: '#141414', fg: '#fff'}); ib.position.y = 2.15; f.g.add(ib);
+  const ib = bubble(`${pick(['Hau ab', 'Bleib stehn', 'Na wart', 'Kehr um', 'Gang hoim', 'Verzupf di', 'Obacht'])}, du ${pick(SCHIMPF)}!`, {bg: '#141414', fg: '#fff'}); ib.position.y = 2.15; f.g.add(ib);
   f.g.scale.setScalar(1.08); scene.add(f.g);
   foes.push({k: 'f', ib, f, g: f.g, x: x0, z, x0, range, speed, dir: 1, hp: 1, t: Math.random() * 6, die: 0, alive: true});
 }
@@ -906,8 +927,8 @@ const npcs = [];
   cave.rotation.y = Math.PI / 2; cave.position.set(mx, my - .05, mz); scene.add(cave);
   const lime = M(0xa8a294);
   for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime); r.position.set(mx - .1, my + Math.sin(a) * 1.8, mz + Math.cos(a) * 1.8); scene.add(r); }
-  sign(['Muisloch'], -4.6, mz + 3, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2);
-  sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2.4);
+  sign(['Muisloch'], -4.6, mz + 3, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
+  sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 3.2);
   // Felsvorsprung über dem Muisloch mit dem Schuhmacher
   const ledgeY = my + 2.9, lx = mx + 1.05;
   const slab = mesh(new THREE.BoxGeometry(1.7, .5, 2.4), lime); slab.position.set(lx, ledgeY - .25, mz); scene.add(slab);
@@ -950,7 +971,7 @@ const npcs = [];
   const stone = mesh(new THREE.DodecahedronGeometry(.6, 0), lime); stone.scale.y = .5; stone.position.set(-4.2, groundY(mz) + .15, mz); scene.add(stone);
   const ml = new THREE.PointLight(0xffd88a, 1, 5, 2); ml.position.set(-4.2, groundY(mz) + 1.4, mz); scene.add(ml);
   m.g.position.set(-4.2, groundY(mz) + .4, mz); scene.add(m.g);
-  const mb = bubble('Most vom Muisloch!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz) + 2, mz); scene.add(mb);
+  const mb = bubble('Träublesmost!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz) + 2, mz); scene.add(mb);
   npcs.push({k: 'most', p: m, x: -4.2, z: mz, b: mb, done: false, t: 0, l: ml});
 }
 function updateNpcs(dt) {
@@ -989,13 +1010,13 @@ function updateNpcs(dt) {
   }
   for (const n of npcs) {
     n.t = (n.t || 0) + dt;
-    n.b.visible = !n.done && Math.abs(P.z - n.z) < 26;
+    n.b.visible = !n.done && Math.abs(P.z - n.z) < 15;
     if (n.k === 'shoe') { n.p.armR.rotation.x = 1.6 - Math.abs(Math.sin(n.t * 5)) * 1.2; n.boots.visible = !n.done; }
     else { n.p.g.visible = n.l.visible = !n.done; n.p.g.rotation.y = n.t * 1.2; }
     if (n.done || P.lives <= 0 || Math.hypot(P.x - n.x, P.z - n.z) > 1.9) continue;
     n.done = true;
     if (n.k === 'shoe') { P.boots = true; pop('Der Schuhmacher hat dir Stiefel runtergeworfen: Du springst höher!'); popT = 2.6; }
-    else { P.lives = Math.min(4, P.lives + 1); updHud(); pop('Ein Krug Most: ein Herz extra! „Gegen de Burtales hilft nur Feuer, du Gscheidle.“'); popT = 3.2; }
+    else { P.lives = Math.min(4, P.lives + 1); updHud(); pop('Träublesmost: ein Herz extra! „Gegen de Burtales hilft nur Feuer, du Gscheidle.“'); popT = 3.2; }
     tone(523, .1, 'triangle'); setTimeout(() => tone(659, .1, 'triangle'), 90); setTimeout(() => tone(988, .2, 'triangle'), 180);
   }
 }
@@ -1141,6 +1162,7 @@ function loop(now) {
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 140) c.position.x = -140; }
   ambience();
   if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; }
+  bubbleSizes();
   renderer.render(scene, camera);
 }
 
