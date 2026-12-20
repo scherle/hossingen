@@ -761,7 +761,7 @@ const HOWTO = `<ul>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
   <li><b>Schuhmacher</b> (auf dem Schuhmacherfelsen, links): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
-  <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greuth.</li>
+  <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greut.</li>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
   <li><b>Schimmelreiter</b> (oben auf der Wiese): Komm ihm nicht unter die Hufe. Warte, bis er vorbei ist, oder spring im richtigen Moment drüber.</li>
 </ul>`;
@@ -1386,7 +1386,7 @@ function loop(now) {
 
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
-  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greuth', x: 76, y: 104, ready: true},
+  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 76, y: 104, ready: true},
   {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und seinen Bruder', x: 160, y: 120},
   {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 200, y: 82},
   {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 318, y: 40},
@@ -1418,7 +1418,7 @@ function mapSvg() {
     <path d="M110 300C120 360 120 420 128 462H232C240 420 240 360 250 300Z" fill="#b9cf8e"/>
     <path d="M286 30L340 70L300 70Z" fill="#f4f7fb" stroke="#9aa8b8"/><text x="318" y="66" font-size="10" text-anchor="middle" fill="#55626e">Skihang</text>
     <circle cx="42" cy="36" r="24" fill="#7fa35a" opacity=".7"/><text x="42" y="70" font-size="10" text-anchor="middle" fill="#2c4a1e">Oberbuch</text>
-    <rect x="50" y="90" width="52" height="30" rx="3" fill="#6fae4c" stroke="#fff" stroke-width="1.5"/><text x="76" y="132" font-size="10" text-anchor="middle" fill="#2c4a1e" font-weight="800">Greuth</text>
+    <rect x="50" y="90" width="52" height="30" rx="3" fill="#6fae4c" stroke="#fff" stroke-width="1.5"/><text x="76" y="132" font-size="10" text-anchor="middle" fill="#2c4a1e" font-weight="800">Greut</text>
     <path d="M308 104h28v18h-28z" fill="#9a958a"/><path d="M308 104v-8h6v8m8 0v-8h6v8m8 0v-8" fill="#9a958a" stroke="#9a958a"/>
     <ellipse cx="185" cy="118" rx="108" ry="62" fill="#e8dcb4" opacity=".75"/>
     ${houses}
@@ -1446,10 +1446,10 @@ function showMap() {
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele im Dorf, die du schon spielen kannst.</p>
-    ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greuth geworfen.'}</p>
+    ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greuth', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()},
+    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
@@ -1460,7 +1460,7 @@ function showMap() {
   });
 }
 
-/* ---------- Minispiel: 7m-Schießen auf dem Greuth ---------- */
+/* ---------- Minispiel: 7m-Schießen auf dem Greut ---------- */
 const mini = {on: false, id: '', sc: null, cam: null, upd: null};
 const SEVEN = 8; // Würfe pro Serie
 let m7 = null;
@@ -1522,7 +1522,7 @@ function build7m() {
   }
   const tower = mesh(new THREE.BoxGeometry(2.4, 10, 2.4), M(0xf1ece0)); tower.position.set(-9, 5, -42); sc.add(tower);
   const spire = mesh(new THREE.ConeGeometry(1.8, 6, 4), M(0x6d7680)); spire.position.set(-9, 13, -42); spire.rotation.y = Math.PI / 4; sc.add(spire);
-  const signC = textCanvas(['Greuth'], {bg: '#1f4a32', fg: '#fff', size: 56, radius: 10}), sgt = new THREE.CanvasTexture(signC); sgt.encoding = THREE.sRGBEncoding;
+  const signC = textCanvas(['Greut'], {bg: '#1f4a32', fg: '#fff', size: 56, radius: 10}), sgt = new THREE.CanvasTexture(signC); sgt.encoding = THREE.sRGBEncoding;
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2 * signC.height / signC.width), new THREE.MeshBasicMaterial({map: sgt})); sg.position.set(-2.5, 3.05, -3.45); sc.add(sg);
   // Torwart und Hannes
   const kp = person({body: 0xf2c14e, legs: 0x222831, hair: 0x2a1d12, s: 1.12}), kw = new THREE.Group(); kp.g.rotation.y = Math.PI; kw.add(kp.g); kw.position.set(0, 0, .55); sc.add(kw);
@@ -1538,23 +1538,27 @@ function build7m() {
   return {sc, cam, net, back, fans, kw, kp, han, ball, aim};
 }
 const GOAL7 = ['Drin isch er!', 'Bombe!', 'Des isch a Dinger!', 'Tor! Ganz Hossinga jubelt!', 'Hälenga drin!'];
+const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', 'Astrid', 'Claudia'];
+const FANGOAL = ['Jaaa, Hannes!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
+const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Hannes, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
+const fanSay = l => `\n${pick(FANS)}: „${pick(l)}“`;
 const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Hannes!', 'Do hosch ihn agschossa!'];
 // Junior: stark mit den Füßen, kommt mit dem Bein bis in die Ecke. Heiko: blitzschnell, mit der Hand sofort am Boden.
 const KEEPERS = {junior: {n: 'Junior', t: 'Junior dr Fuaßlupfer', col: 0x2f8fd8, guess: .08, react: .01, err: .05, vk: -.1, side: .15, low: 0, top: 0},
-  heiko: {n: 'Heiko', t: 'Heiko Gschwindbratza', col: 0xf2c14e, guess: -.08, react: -.03, err: -.04, vk: .6, side: 0, low: .15, top: -.05}};
+  heiko: {n: 'Heiko', t: 'Heiko dr Bodaschlupfer', col: 0xf2c14e, guess: -.08, react: -.03, err: -.04, vk: .6, side: 0, low: .15, top: -.05}};
 let keeper = 'heiko';
 const MISS7 = ['Drüber!', 'Danaba!', 'Do isch d’Kirch, ned s’Tor!'];
 const g7 = {};
 function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * .8; }
 function intro7m() {
-  overlay(`<h2>7m-Schießen auf dem Greuth</h2>
-    <p>Die Torwarte vom Greuth halten alles, sagen die Hossinger. Such dir einen aus und zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
+  overlay(`<h2>7m-Schießen auf dem Greut</h2>
+    <p>Die Torwarte vom Greut halten alles, sagen die Hossinger. Such dir einen aus und zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
     <ul><li><b>Junior dr Fuaßlupfer</b> (blaues Trikot) ist stark mit den Füßen: Sein Bein kommt bis hoch in die Ecke. Dafür reagiert er etwas später, und wer ihn in der Mitte erwischt, trifft.</li>
-    <li><b>Heiko Gschwindbratza</b> (gelbes Trikot) ist stark mit den Händen und blitzschnell, flache Bälle kratzt er vom Boden. Oben in den Winkeln ist er verwundbar.</li></ul>
+    <li><b>Heiko dr Bodaschlupfer</b> (gelbes Trikot) ist stark mit den Händen und blitzschnell, flache Bälle kratzt er vom Boden. Oben in den Winkeln ist er verwundbar.</li></ul>
     <ul><li><b>Wischen:</b> Finger auf den Bildschirm legen und nach oben ins Tor wischen. Wo du loslässt, fliegt der Ball hin. Der goldene Ring zeigt dir die Stelle.</li>
     <li><b>Schnell wischen</b> gibt einen harten Wurf. Langsame Würfe hält der Torwart fast immer.</li>
     <li><b>Punkte:</b> Tor 1 Punkt, in den Winkel 2 Punkte. Der Torwart wird mit jedem Wurf besser.</li></ul><!--btns-->`,
-    [{t: '🧤 Gegen Junior dr Fuaßlupfer', f: () => { keeper = 'junior'; start7m(); }}, {t: '🧤 Gegen Heiko Gschwindbratza', f: () => { keeper = 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: '🧤 Gegen Junior dr Fuaßlupfer', f: () => { keeper = 'junior'; start7m(); }}, {t: '🧤 Gegen Heiko dr Bodaschlupfer', f: () => { keeper = 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function start7m() {
   if (!m7) m7 = build7m();
@@ -1596,7 +1600,7 @@ function end7m(kind, msg) {
   if (kind === 'goal') {
     const winkel = Math.abs(g7.hit.x) > 1.1 && (g7.hit.y > 1.55 || g7.hit.y < .42), p = winkel ? 2 : 1;
     g7.goals++; g7.pts += p; g7.res.push(winkel ? 'w' : 'g');
-    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : ['Do war sogar dr Heiko z’langsam!']))); tone(180, .25, 'triangle', 90, .1);
+    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : ['Do war sogar dr Heiko z’langsam!'])) + fanSay(FANGOAL)); tone(180, .25, 'triangle', 90, .1);
     [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .14, 'triangle'), 120 + j * 90));
   } else {
     g7.res.push('x'); pop(msg); tone(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
@@ -1632,7 +1636,7 @@ function upd7m(dt) {
     if (z0 > .55 && p.z <= .55) { // am Torwart vorbei?
       const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), K = KEEPERS[keeper], R = (corner ? .28 : .42) + (Math.abs(ex) > 1 ? K.side : 0) + (ey < .7 ? K.low : 0) + (ey > 1.6 ? K.top : 0);
       if (Math.hypot(ex - H.x, ey - H.y) < R || (Math.abs(ex - kw.position.x) < .28 && ey < 1.75 && ey > .1 && kw.rotation.z === 0)) {
-        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 14 ? 'Des war a Lupfer, koi Wurf!' : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Haxa bis in d’Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko Gschwindbratza hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!']))); tone(110, .12, 'square', 60, .1); return;
+        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 14 ? 'Des war a Lupfer, koi Wurf!' : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
       }
     }
     if (z0 > 0 && p.z <= 0) {
@@ -1662,7 +1666,7 @@ function done7m() {
   overlay(`<h2>Abpfiff!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${esc(playerName || 'Hannes')}</b>, du hast <b>${g7.goals} von ${SEVEN}</b> Siebenmetern gegen ${KEEPERS[keeper].t} verwandelt und <b>${g7.pts} Punkte</b> geholt${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Beste 7m-Schützen auf diesem Handy</h3>${top.length ? '<ol class="board">' + top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a)} Tore${x.k ? ' · ' + esc(x.k) : ''}</em><strong>${esc(x.s)}</strong></li>`).join('') + '</ol>' : ''}`,
-    [{t: `▶ Nochmal gegen ${KEEPERS[keeper].n}`, f: start7m}, {t: `🧤 Gegen ${keeper === 'heiko' ? 'Junior dr Fuaßlupfer' : 'Heiko Gschwindbratza'}`, alt: 1, f: () => { keeper = keeper === 'heiko' ? 'junior' : 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: `▶ Nochmal gegen ${KEEPERS[keeper].n}`, f: start7m}, {t: `🧤 Gegen ${keeper === 'heiko' ? 'Junior dr Fuaßlupfer' : 'Heiko dr Bodaschlupfer'}`, alt: 1, f: () => { keeper = keeper === 'heiko' ? 'junior' : 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 addEventListener('pointerdown', e => {
   if (mode !== 'mini' || mini.id !== '7m' || g7.phase !== 'wait' || e.target.closest('button')) return;
