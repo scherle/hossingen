@@ -6,4 +6,9 @@ Spielen: https://scherle.github.io/hossingen
 
 ## Landkarte und Spiele im Dorf
 
-Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause oder nach dem Ziel) geht es zu den Spielen in Hossingen. Spielbar: **7m-Schießen auf dem Greuth**, acht Siebenmeter gegen einen Torwart, der mit jedem Wurf besser wird. Weitere Dorfspiele folgen.
+Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause oder nach dem Ziel) geht es zu den Spielen in Hossingen. Spielbar:
+
+- **7m-Schießen auf dem Greuth:** acht Siebenmeter gegen Junior dr Fuaßlupfer oder Heiko Gschwindbratza.
+- **Grenzwettlauf:** Der Kübele Hannes gegen dr Bergbock aus Hossingen, mit Erde in den Schuhen, Baumstämmen, Stegen und der Hossinger Leiter.
+
+Weitere Dorfspiele folgen.
