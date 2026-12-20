@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Es war einmal in Hossingen</title>
-<meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher, Schuhmacher und Marcilus: Man steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf nach Hossingen, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
+<meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher und Schuhmacher: Man spielt Marcilus, den Kübele Hannes, und steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf zum Gasthaus Adler in Hossingen, wo ein gelber Schnaps wartet, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -316,7 +316,7 @@ function person({body = 0x2f6fb5, legs = 0x3b2f25, skin = 0xf1c7a0, hat = null, 
   g.scale.setScalar(s); return r;
 }
 const hero = person({body: 0xe2ad86, legs: 0x5f84bd, hair: 0x5a4030});
-{ // Kübele Hannes: Latzhose, nackter Oberkörper, grauer Spitzhut, lange Haare, Bart
+{ // Marcilus, der Kübele Hannes: Latzhose, nackter Oberkörper, grauer Spitzhut, lange Haare, Bart
   const denim = M(0x5f84bd), g = hero.g;
   const bib = mesh(new THREE.BoxGeometry(.58, .4, .35), denim); bib.position.y = .83; g.add(bib);
   const latz = mesh(new THREE.BoxGeometry(.3, .22, .05), denim); latz.position.set(0, 1.12, -.17); g.add(latz);
@@ -333,9 +333,9 @@ scene.add(hero.g);
 // Vogt oben auf dem Berg
 const vogt = new THREE.Group();
 {
-  const topY = groundY(TOPZ);
-  const plat = mesh(new THREE.BoxGeometry(6, 1.2, 4), M(0x7a5532)); plat.position.set(0, topY + .6, TOPZ - 4); scene.add(plat);
-  const chair = mesh(new THREE.BoxGeometry(1.4, 2.6, .3), M(0x5b3a20)); chair.position.set(0, topY + 2.4, TOPZ - 5.4); scene.add(chair);
+  const VX = -7.6, topY = Math.max(groundY(TOPZ), terrainH(VX, TOPZ - 4)), og = new THREE.Group();
+  const plat = mesh(new THREE.BoxGeometry(5, 1.2, 4), M(0x7a5532)); plat.position.set(0, .6, 0); og.add(plat);
+  const chair = mesh(new THREE.BoxGeometry(1.4, 2.6, .3), M(0x5b3a20)); chair.position.set(0, 2.4, -1.4); og.add(chair);
   const robe = mesh(new THREE.CylinderGeometry(.3, .75, 1.5, 8), M(0x1d1d24)); robe.position.y = .75; vogt.add(robe);
   const head = mesh(new THREE.SphereGeometry(.28, 10, 8), M(0xf0c09a)); head.position.y = 1.75; vogt.add(head);
   const nose = mesh(new THREE.ConeGeometry(.07, .22, 5), M(0xe09f7c)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.72, .3); vogt.add(nose);
@@ -344,11 +344,47 @@ const vogt = new THREE.Group();
   const hat2 = mesh(new THREE.CylinderGeometry(.5, .5, .05, 12), M(0x111111)); hat2.position.y = 1.95; vogt.add(hat2);
   const band = mesh(new THREE.CylinderGeometry(.305, .305, .1, 10), M(0xf2c14e)); band.position.y = 2.0; vogt.add(band);
   vogt.arm = new THREE.Group(); const am = mesh(new THREE.BoxGeometry(.18, .7, .18), M(0x1d1d24)); am.position.y = -.33; vogt.arm.add(am); vogt.arm.position.set(.45, 1.35, 0); vogt.add(vogt.arm);
-  vogt.position.set(0, topY + 1.2, TOPZ - 4); vogt.scale.setScalar(1.5); scene.add(vogt);
+  vogt.position.set(0, 1.2, 0); vogt.scale.setScalar(1.5); og.add(vogt);
   const vb = bubble('Ab ins Fass, ihr Schmalzkepf!', {bg: '#1d1d24', fg: '#f2c14e'}); vb.position.set(0, 4.2, 0); vb.scale.multiplyScalar(1.3 / 1.5); vogt.add(vb);
   // Fassstapel
-  for (const [x, y, z] of [[-2.2, .55, 0], [-3.4, .55, 0], [-2.8, 1.5, 0], [2.4, .55, .3], [3.5, .55, -.4]]) { const b = barrelMesh(false); b.position.set(x, topY + 1.2 + y, TOPZ - 4.5 + z); scene.add(b); }
+  for (const [x, y, z] of [[-1.5, .55, -.6], [1.6, .55, -.8], [-1.5, .55, .8]]) { const b = barrelMesh(false); b.position.set(x, 1.2 + y, z); og.add(b); }
+  og.position.set(VX, topY, TOPZ - 4); og.rotation.y = .9; scene.add(og);
   sign(['Hossingen'], -5.4, TOPZ + 3, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
+}
+// Gasthaus Adler mit dem Hossinger
+const GOALZ = TOPZ - 10.6;
+let schnaps;
+{
+  const ax = 0, az = TOPZ - 16, ay = groundY(az) - .05, g = new THREE.Group();
+  const W = 8.4, D = 6, H = 4.6, beam = M(0x3a2618);
+  const body = mesh(new THREE.BoxGeometry(W, H, D), M(0xf2e8d2)); body.position.y = H / 2; g.add(body);
+  for (const bx of [-W / 2, -W / 4, 0, W / 4, W / 2]) { const b = mesh(new THREE.BoxGeometry(.18, H, .1), beam); b.position.set(bx, H / 2, D / 2 + .04); g.add(b); }
+  for (const by of [.1, H / 2, H - .1]) { const b = mesh(new THREE.BoxGeometry(W, .18, .1), beam); b.position.set(0, by, D / 2 + .05); g.add(b); }
+  const roof = mesh(new THREE.ConeGeometry(W * .8, 3.4, 4), M(0x8f3b2c)); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, D / W + .1); roof.position.y = H + 1.7; g.add(roof);
+  const lit = new THREE.MeshBasicMaterial({color: 0xffc35a});
+  for (const [wx, wy] of [[-3.1, 1.5], [3.1, 1.5], [-2.1, 3.4], [0, 3.4], [2.1, 3.4]]) { const w = new THREE.Mesh(new THREE.BoxGeometry(1, .9, .06), lit); w.position.set(wx, wy, D / 2 + .08); g.add(w); }
+  const door = mesh(new THREE.BoxGeometry(1.3, 2.1, .08), M(0x5b3a20)); door.position.set(0, 1.05, D / 2 + .08); g.add(door);
+  const c = textCanvas(['Gasthaus Adler'], {bg: '#2a1a10', fg: '#f2c14e', size: 58, border: '#f2c14e', radius: 12}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})); sg.position.set(0, 2.55, D / 2 + .12); g.add(sg);
+  // Adler über der Tür
+  const gold = new THREE.MeshStandardMaterial({color: 0xd9a520, metalness: .6, roughness: .35, flatShading: true});
+  const eb = mesh(new THREE.SphereGeometry(.28, 8, 6), gold); eb.scale.set(1, 1.3, .6); eb.position.set(0, H - .45, D / 2 + .25); g.add(eb);
+  for (const s of [-1, 1]) { const wg = mesh(new THREE.ConeGeometry(.22, 1.1, 4), gold); wg.rotation.z = s * 1.2; wg.position.set(s * .55, H - .3, D / 2 + .25); g.add(wg); }
+  const lamp = new THREE.PointLight(0xffb347, 1.4, 14, 2); lamp.position.set(0, 3, D / 2 + 1.5); g.add(lamp);
+  g.position.set(ax, ay, az); scene.add(g);
+  // Tisch mit dem Hossinger
+  const wood = M(0x6b4a2b), ty = groundY(GOALZ);
+  const top = mesh(new THREE.BoxGeometry(1.8, .12, 1.1), wood); top.position.set(0, ty + .9, GOALZ - .6); scene.add(top);
+  for (const lx of [-.75, .75]) for (const lz of [-.4, .4]) { const l = mesh(new THREE.BoxGeometry(.1, .9, .1), wood); l.position.set(lx, ty + .45, GOALZ - .6 + lz); scene.add(l); }
+  for (const s of [-1, 1]) { const bn = mesh(new THREE.BoxGeometry(1.8, .1, .35), wood); bn.position.set(0, ty + .5, GOALZ - .6 + s * .95); scene.add(bn); }
+  schnaps = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(.13, .09, .32, 10), new THREE.MeshStandardMaterial({color: 0xe8f4ff, transparent: true, opacity: .35, roughness: .1}));
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(.115, .085, .24, 10), new THREE.MeshBasicMaterial({color: 0xffd21f}));
+  glass.position.y = .16; liq.position.y = .13; schnaps.add(glass, liq);
+  schnaps.position.set(0, ty + .96, GOALZ - .4); scene.add(schnaps);
+  const gl = new THREE.PointLight(0xffd21f, 1.6, 6, 2); gl.position.set(0, ty + 1.6, GOALZ - .2); scene.add(gl);
+  const hb = bubble('Der Hossinger wartet!', {bg: '#ffd21f', fg: '#2a1a10'}); hb.position.set(0, ty + 2, GOALZ - .4); scene.add(hb);
+  schnaps.userData.hb = hb;
 }
 sign(['Traufgang', 'Hossinger Leiter'], 4.5, CZ + 7.5, {bg: '#e2571c', fg: '#fff', size: 36, radius: 8}, 2.4);
 sign(['Lautlingen'], 5.6, -1, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
@@ -509,23 +545,24 @@ function boardHtml(hi = -1) {
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss der Kübele Hannes aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und den Ortsvorsteher zur Rede zu stellen.</p>
-  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher in Lautlingen und Marcilus, der Einsiedler vom Muisloch.</p>`;
+  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
+  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales um, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher in Lautlingen und ein Krug Most, versteckt am Muisloch.</p>`;
 const HOWTO = `<ul>
   <li><b>Laufen:</b> Finger links auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
   <li><b>Hopp!</b> springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
-  <li><b>Schuhmacher</b> (Lautlingen, rechts): Stiefel, mit denen du höher springst. <b>Marcilus</b> (am Muisloch, links): ein Herz extra.</li>
+  <li><b>Schuhmacher</b> (Lautlingen, rechts): Stiefel, mit denen du höher springst. <b>Most</b> (am Muisloch, links): ein Herz extra.</li>
+  <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
 </ul>`;
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
 function menu() {
   mode = 'menu';
   const cont = st.level > 0;
   overlay(`<h1>Es war einmal in Hossingen</h1>
-    <p class="lead">Hilf dem Kübele Hannes durchs Brunnental hinauf nach Hossingen und befrei die Schmalzkepf aus den Fässern.</p>
+    <p class="lead">Hilf Marcilus, dem Kübele Hannes, durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzkepf aus den Fässern.</p>
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
-    <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Kübele Hannes">
+    <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
     <!--btns-->
     <h3>Bestenliste auf diesem Handy</h3>${boardHtml()}
@@ -550,8 +587,8 @@ function startLevel() {
   try { if (!document.fullscreenElement && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
 }
 const levelTexts = [
-  'Kaum war der Kübele Hannes am Ortsrand von Hossingen, verschwand der Ortsvorsteher im Nebel und schickte ihn mit einem Zauber zurück nach Lautlingen. „Dich krieg i no, du Grasdaggl!“, rief er. Über dem Brunnental zogen schwarze Wolken auf.',
-  'Wieder entwischte der Ortsvorsteher, und wieder fand sich Hannes unten in Lautlingen. Die Nacht brach herein, nur der Mond und ein paar Fackeln leuchteten, und die Fässer rollten schneller als je zuvor.'
+  'Marcilus hatte das Gläsle Hossinger schon an den Lippen, da schnippte der Ortsvorsteher mit den Fingern und zauberte ihn zurück nach Lautlingen. „Dich krieg i no, du Grasdaggl!“, rief er. Über dem Brunnental zogen schwarze Wolken auf.',
+  'Wieder war das Gläsle leer, bevor Marcilus trinken konnte: Der Ortsvorsteher hatte den Hossinger selbst gekippt und Hannes zurück nach Lautlingen gezaubert. Die Nacht brach herein, nur der Mond und ein paar Fackeln leuchteten, und die Fässer rollten schneller als je zuvor.'
 ];
 function levelDone() {
   mode = 'done'; stats.totalSpawned += stats.spawned;
@@ -565,11 +602,12 @@ function levelDone() {
     if (st.score > st.best) { st.best = st.score; save(); }
     const rank = addScore(4);
     overlay(`<h1>Ende gut, alles gut</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-      <p><b>${esc(playerName)}</b>, du hast <b>${st.score}</b> Schmalzkepf gerettet${rank >= 0 ? ` und bist auf <b>Platz ${rank + 1}</b> der Bestenliste` : ''}.</p>
+      <p><b>${esc(playerName)}</b>, du hast <b>${st.score}</b> Schmalzkepf gerettet und im Adler deinen Hossinger getrunken${rank >= 0 ? ` und bist auf <b>Platz ${rank + 1}</b> der Bestenliste` : ''}.</p>
       <!--btns-->
       <h3>Bestenliste auf diesem Handy</h3>${boardHtml(rank)}
       <details><summary>Wie die Geschichte ausgeht</summary>
-      <p>Am Ende stand der Kübele Hannes oben in Hossingen vor dem Ortsvorsteher, hinter ihm ${st.score} befreite Schmalzkepf. „Du hast Unschuldige verurteilt“, sagte Hannes ruhig. Da wurde der Ortsvorsteher ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten ein Fest mit Most und Zwiebelkuchen.</p>
+      <p>Am Ende saß Marcilus, der Kübele Hannes, vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Hannes!“ Er trank ihn in einem Zug.</p>
+      <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Most, Zwiebelkuchen und noch einer Runde Hossinger.</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '▶ Nochmal spielen', f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
     newGame();
@@ -636,7 +674,7 @@ function rescue(b) {
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
   p.g.position.set(b.x, by0, b.z); scene.add(p.g);
   const side = b.x < 0 ? -1 : 1, tx = side * (4.4 + Math.random() * .6); let tz = b.z + rr(-2, 3); tz = b.z > CZ ? Math.max(tz, CZ + 1.5) : Math.min(tz, CZ - 1.5);
-  const bb = bubble('Dankschee, Hannes!', {bg: '#fff8d6'}); scene.add(bb);
+  const bb = bubble(pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!']), {bg: '#fff8d6'}); scene.add(bb);
   saved.push({p, b: bb, tx, tz, vy: 6, y: by0, t: 0, phase: Math.random() * 6});
   if (saved.length > 40) { const s = saved.shift(); scene.remove(s.p.g, s.b); }
 }
@@ -690,7 +728,7 @@ function cow(x, z) {
 {
   // Lautlingen (Start) und Hossingen (Ziel)
   [[-5.8, -4, 1], [6, -6, 0], [-6.2, -12, 0], [5.8, -13, 1]].forEach(([x, z, fe]) => farmer(x, z, 0, z + 4, fe));
-  [[-5.4, TOPZ - 7, 1], [5.4, TOPZ - 8, 0], [-6, TOPZ - 15, 0], [6.4, TOPZ - 16, 1], [-1.5, TOPZ - 20, 0]].forEach(([x, z, fe]) => farmer(x, z, 0, TOPZ + 4, fe));
+  [[-5, TOPZ - 10, 1], [5.4, TOPZ - 8, 0], [-6, TOPZ - 17, 0], [6.4, TOPZ - 17, 1], [-1.5, TOPZ - 23, 0]].forEach(([x, z, fe]) => farmer(x, z, 0, TOPZ + 4, fe));
   [[4.7, -30, 0], [-4.7, -84, 1]].forEach(([x, z, fe]) => farmer(x, z, 0, z + 6, fe));
   [[-7, -1], [8, -3], [-16, -14], [16, -12], [7.5, 2], [-7.5, 5], [-8, TOPZ - 9], [9, TOPZ - 11], [-14, TOPZ - 38]].forEach(([x, z]) => cow(x, z));
   for (let i = 0; i < 12; i++) { const s = rnd() < .5 ? -1 : 1, x = s * (6.2 + rnd() * 3.5), z = -28 - rnd() * (L - 40); if (Math.abs(z - CZ) < 5) continue; goat(x, z); }
@@ -832,8 +870,8 @@ function updateFoes(dt) {
 }
 
 {
-  const top = groundY(TOPZ) + 1.2;
-  const r = hooded({stripes: true}); r.g.position.set(-2.4, top, TOPZ - 3); scene.add(r.g);
+  const top = Math.max(groundY(TOPZ), terrainH(-5.4, TOPZ - 1.5));
+  const r = hooded({stripes: true}); r.g.position.set(-5.4, top, TOPZ - 1.5); scene.add(r.g);
   r.armL.rotation.x = r.armR.rotation.x = 1.25;
   const c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d');
   x.fillStyle = '#f3ede0'; x.beginPath(); x.moveTo(8, 10); for (let i = 0; i <= 8; i++) x.lineTo(8 + i * 14, 6 + Math.random() * 10); for (let i = 0; i <= 6; i++) x.lineTo(120 - Math.random() * 8, 10 + i * 13); for (let i = 8; i >= 0; i--) x.lineTo(8 + i * 14, 88 - Math.random() * 12); x.closePath(); x.fill();
@@ -841,7 +879,7 @@ function updateFoes(dt) {
   const scroll = new THREE.Mesh(new THREE.PlaneGeometry(.62, .46), new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(c), transparent: true, side: THREE.DoubleSide, roughness: 1}));
   scroll.position.set(0, 1.12, -.6); scroll.rotation.x = -.5; scroll.rotation.y = Math.PI; r.g.add(scroll);
   const ub = bubble('Urteil: Ins Fass!', {bg: '#1d1d24', fg: '#f3ede0'}); ub.position.set(0, 2.3, 0); r.g.add(ub);
-  r.g.rotation.y = Math.PI;
+  r.g.rotation.y = Math.PI - .9;
   // Aussichtsfelsen mit zwei sitzenden Kapuzenleuten
   const fx0 = 6.2, fz = -38, base0 = terrainH(9.5, fz), lime = M(0xa8a294), hT = 5.5;
   const pil = mesh(new THREE.BoxGeometry(4, hT + 2, 4.5), lime); pil.position.set(fx0 + 1.6, groundY(fz) - 1 + (hT + 2) / 2, fz); scene.add(pil);
@@ -856,7 +894,7 @@ function updateFoes(dt) {
   });
 }
 
-/* ---------- Schuhmacher, Marcilus, Muisloch, Gräbelesberg ---------- */
+/* ---------- Schuhmacher, Most am Muisloch, Gräbelesberg ---------- */
 const npcs = [];
 {
   const wood = M(0x6b4a2b);
@@ -879,27 +917,27 @@ const npcs = [];
   for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, r = mesh(new THREE.DodecahedronGeometry(.5 + rnd() * .3, 0), lime); r.position.set(mx - .1, my + Math.sin(a) * 1.8, mz + Math.cos(a) * 1.8); scene.add(r); }
   sign(['Muisloch'], -4.6, mz + 3, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2);
   sign(['Gräbelesberg →'], 4.6, -50, {bg: '#5a3f26', fg: '#f3ede0', size: 40}, 2.4);
-  // Marcilus, der Einsiedler vom Muisloch
-  const m = person({body: 0x34502f, legs: 0x34502f, hair: 0xe8e8e8, skin: 0xeac4a0});
-  const robe = mesh(new THREE.BoxGeometry(.64, .62, .4), M(0x34502f)); robe.position.y = .5; m.g.add(robe);
-  const beard = mesh(new THREE.BoxGeometry(.26, .5, .1), M(0xeeeeee)); beard.position.set(0, 1.18, -.19); m.g.add(beard);
-  const hat = mesh(new THREE.ConeGeometry(.3, .75, 8), M(0x223a20)); hat.position.y = 1.95; hat.rotation.z = .15; m.g.add(hat);
-  const brim = mesh(new THREE.CylinderGeometry(.42, .42, .03, 12), M(0x223a20)); brim.position.y = 1.65; m.g.add(brim);
-  const staff = walkStick(); staff.position.y = -.56; m.armR.add(staff);
-  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 1), new THREE.MeshBasicMaterial({color: 0x9fe8ff})); orb.position.set(-.08, 1.6, 0); staff.add(orb);
-  m.g.position.set(-4.2, groundY(mz), mz); faceTo(m.g, 0, mz + 4); scene.add(m.g);
-  const mb = bubble('Marcilus: Komm her, Bua!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz) + 2.5, mz); scene.add(mb);
-  npcs.push({k: 'marc', p: m, x: -4.2, z: mz, b: mb, done: false, t: 0});
+  // Mostkrug am Muisloch
+  const m = {g: new THREE.Group(), armR: new THREE.Object3D()}, clay = M(0x9a6a3a);
+  const jug = mesh(new THREE.SphereGeometry(.3, 10, 8), clay); jug.scale.y = 1.25; jug.position.y = .38; m.g.add(jug);
+  const neck = mesh(new THREE.CylinderGeometry(.1, .14, .22, 8), clay); neck.position.y = .8; m.g.add(neck);
+  const hdl = mesh(new THREE.TorusGeometry(.15, .04, 6, 10, Math.PI), clay); hdl.rotation.z = -Math.PI / 2; hdl.position.set(.3, .5, 0); m.g.add(hdl);
+  const stone = mesh(new THREE.DodecahedronGeometry(.6, 0), lime); stone.scale.y = .5; stone.position.set(-4.2, groundY(mz) + .15, mz); scene.add(stone);
+  const ml = new THREE.PointLight(0xffd88a, 1, 5, 2); ml.position.set(-4.2, groundY(mz) + 1.4, mz); scene.add(ml);
+  m.g.position.set(-4.2, groundY(mz) + .4, mz); scene.add(m.g);
+  const mb = bubble('Most vom Muisloch!', {bg: '#e6f4e0'}); mb.position.set(-4.2, groundY(mz) + 2, mz); scene.add(mb);
+  npcs.push({k: 'most', p: m, x: -4.2, z: mz, b: mb, done: false, t: 0, l: ml});
 }
 function updateNpcs(dt) {
   for (const n of npcs) {
     n.t = (n.t || 0) + dt;
     n.b.visible = !n.done && Math.abs(P.z - n.z) < 26;
-    n.p.armR.rotation.x = n.k === 'shoe' ? .3 + Math.abs(Math.sin(n.t * 5)) * .8 : .2 + Math.sin(n.t * 1.5) * .15;
+    if (n.k === 'shoe') n.p.armR.rotation.x = .3 + Math.abs(Math.sin(n.t * 5)) * .8;
+    else { n.p.g.visible = n.l.visible = !n.done; n.p.g.rotation.y = n.t * 1.2; }
     if (n.done || P.lives <= 0 || Math.hypot(P.x - n.x, P.z - n.z) > 1.9) continue;
     n.done = true;
     if (n.k === 'shoe') { P.boots = true; pop('Der Schuhmacher schenkt dir Stiefel: Du springst höher!'); popT = 2.6; }
-    else { P.lives = Math.min(4, P.lives + 1); updHud(); pop('Marcilus schenkt dir ein Herz! „Gegen de Burtales hilft nur Feuer, du Gscheidle.“'); popT = 3.2; }
+    else { P.lives = Math.min(4, P.lives + 1); updHud(); pop('Ein Krug Most: ein Herz extra! „Gegen de Burtales hilft nur Feuer, du Gscheidle.“'); popT = 3.2; }
     tone(523, .1, 'triangle'); setTimeout(() => tone(659, .1, 'triangle'), 90); setTimeout(() => tone(988, .2, 'triangle'), 180);
   }
 }
@@ -926,7 +964,7 @@ function update(dt) {
   } else {
     if (P.knock > 0) { P.knock -= dt; P.vx *= .9; } else { P.vx = ix * sp; P.vz = iy * sp; }
     const nx = Math.max(-PATH, Math.min(PATH, P.x + P.vx * dt));
-    let nz = Math.max(TOPZ + 1, Math.min(8, P.z + P.vz * dt));
+    let nz = Math.max(GOALZ - .3, Math.min(8, P.z + P.vz * dt));
     let mx = nx;
     if (P.z >= CZ && P.y < base(CZ) + STEP - .2) { // unten: Felswand und Treppe
       if (nz < CZ + .35) nz = CZ + .35;
@@ -1013,9 +1051,10 @@ function update(dt) {
     hemi.intensity = lv.hi + (flash > 0 ? 2.2 * (Math.floor(flash * 40) % 2) : 0);
   }
   // Fortschritt
-  const prog = Math.max(0, Math.min(1, (4 - P.z) / (4 - TOPZ - 2)));
+  const prog = Math.max(0, Math.min(1, (4 - P.z) / (4 - GOALZ)));
+  schnaps.rotation.y += dt * 1.5; schnaps.userData.hb.position.y = groundY(GOALZ) + 2 + Math.sin(performance.now() / 300) * .08;
   $('prog').firstChild.style.width = (prog * 100).toFixed(1) + '%';
-  if (P.z <= TOPZ + 2 && P.lives > 0) levelDone();
+  if (P.z <= GOALZ + .4 && Math.abs(P.x) < 2.2 && P.lives > 0) levelDone();
 }
 function frameCam(dt, snapTo) {
   const portrait = camera.aspect < .85;
