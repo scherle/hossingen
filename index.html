@@ -1427,9 +1427,9 @@ const GAMES = [
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 269, y: 606, ready: true},
   {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 481, y: 223, ready: true},
   {id: 'feuer', icon: '🔥', name: 'Sonnenwendfeuer auf dem Oberbuch', x: 595, y: 387, ready: true},
-  {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 526, y: 203},
+  {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 526, y: 203, ready: true},
   {id: 'stock', icon: '⚔️', name: 'Stockkampf gegen die schwarzen Kämpferle am Heimberg', x: 297, y: 151, ready: true},
-  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 208, y: 452},
+  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 208, y: 452, ready: true},
   {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 390, y: 321},
   {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 273, y: 377},
   {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 161, y: 345},
@@ -1459,7 +1459,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 99, y: 135, w: 416, h: 543};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1525,7 +1525,7 @@ function showMap() {
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()}, {t: '🏛️ Stadtratssitzung', f: () => introRat()}, {t: '⛷️ Ski Am Friedhof', f: () => introSki()}, {t: '🎿 Skischanze', f: () => introSchanze()}, {t: '🏰 Burtales-Bua', f: () => introBurtel()}, {t: '👞 Schuhmacher', f: () => introSchuh()}, {t: '🔥 Sonnenwendfeuer', f: () => introFeuer()}, {t: '⚔️ Stockkampf', f: () => introStock()},
+    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()}, {t: '🏛️ Stadtratssitzung', f: () => introRat()}, {t: '⛷️ Ski Am Friedhof', f: () => introSki()}, {t: '🎿 Skischanze', f: () => introSchanze()}, {t: '🏰 Burtales-Bua', f: () => introBurtel()}, {t: '👞 Schuhmacher', f: () => introSchuh()}, {t: '🔥 Sonnenwendfeuer', f: () => introFeuer()}, {t: '⚔️ Stockkampf', f: () => introStock()}, {t: '🐎 Schimmelreiter', f: () => introReiter()}, {t: '🥖 Weckle backen', f: () => introWeckle()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map'));
@@ -3234,6 +3234,213 @@ const stockP = {};
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'stock' || e.target.closest('button')) return; initAudio(); Object.assign(stockP, {id: e.pointerId, x: e.clientX, y: e.clientY}); });
 addEventListener('pointerup', e => { if (mode !== 'mini' || mini.id !== 'stock' || stockP.id !== e.pointerId) return; stockP.id = null;
   const d = Math.hypot(e.clientX - stockP.x, e.clientY - stockP.y); if (d > 30) stockSwipe(stockP.x, stockP.y, e.clientX, e.clientY); else stockTap(e.clientX, e.clientY); });
+
+
+/* ---------- Minispiel: Mit dem Schimmelreiter reiten ---------- */
+// Auf dem Schimmel über die Wiesen zur Burg Vogelfels. Blumen fürs Mädle pflücken, über Zäune springen.
+const RE_LEN = 300;
+let mre = null; const gre = {};
+function schimmel() {
+  const g = new THREE.Group(), w = M(0xf2f0ea), mane = M(0xd8d4c8);
+  const body = mesh(new THREE.BoxGeometry(.7, .7, 1.8), w); body.position.y = 1.25; g.add(body);
+  const neck = mesh(new THREE.BoxGeometry(.4, .9, .45), w); neck.position.set(0, 1.75, -.85); neck.rotation.x = .5; g.add(neck);
+  const head = mesh(new THREE.BoxGeometry(.32, .35, .75), w); head.position.set(0, 2.1, -1.35); g.add(head);
+  const mn = mesh(new THREE.BoxGeometry(.1, .8, .3), mane); mn.position.set(0, 1.95, -.7); mn.rotation.x = .5; g.add(mn);
+  const tail = mesh(new THREE.BoxGeometry(.14, .8, .14), mane); tail.position.set(0, 1.1, 1); tail.rotation.x = -.5; g.add(tail);
+  const legs = []; for (const [x, z] of [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]]) { const l = new THREE.Group(); const m = mesh(new THREE.BoxGeometry(.16, .9, .16), w); m.position.y = -.45; l.add(m); l.position.set(x, .9, z); g.add(l); legs.push(l); }
+  const rider = person({body: 0xc0392b, legs: 0x2b2f3a, hat: 0x1f4a32}); rider.g.position.set(0, 1.0, .1); rider.legL.rotation.x = rider.legR.rotation.x = 1.3; rider.legL.rotation.z = -.5; rider.legR.rotation.z = .5; rider.armL.rotation.x = rider.armR.rotation.x = .9; g.add(rider.g);
+  return {g, legs, rider};
+}
+function buildReiter() {
+  const sc = new THREE.Scene(), sky = 0xf0b48a; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 30, 90);
+  sc.add(new THREE.HemisphereLight(0xffe0c0, 0x4a6b2e, .85)); const sl = new THREE.DirectionalLight(0xffd0a0, .6); sl.position.set(-8, 10, -6); sc.add(sl);
+  const gr = mesh(new THREE.PlaneGeometry(60, RE_LEN + 80), M(0x6a9a40), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -RE_LEN / 2; sc.add(gr);
+  for (let z = 10; z > -RE_LEN - 20; z -= 4) for (const sx of [-1, 1]) tanneGruen(sc, sx * (11 + Math.random() * 8), z, 1.2 + Math.random());
+  // Burg Vogelfels am Ende auf einem Felsen
+  const fz = -RE_LEN - 12, fels = mesh(new THREE.DodecahedronGeometry(5, 0), M(0x8a8478)); fels.scale.set(1.4, .9, 1); fels.position.set(0, 1.5, fz - 4); sc.add(fels);
+  const burg = mesh(new THREE.BoxGeometry(5, 4, 3), M(0xb8b0a0)); burg.position.set(0, 7, fz - 4); sc.add(burg);
+  for (const sx of [-2.6, 2.6]) { const t = mesh(new THREE.CylinderGeometry(.9, .9, 6, 8), M(0xb8b0a0)); t.position.set(sx, 8, fz - 4); sc.add(t); const d = mesh(new THREE.ConeGeometry(1.1, 1.8, 8), M(0x8a3a2a)); d.position.set(sx, 11.9, fz - 4); sc.add(d); }
+  const madle = person({body: 0x6a8fd0, legs: 0x6a8fd0, hair: 0xc9a25a}); const kleid = mesh(new THREE.ConeGeometry(.5, 1.1, 10), M(0x6a8fd0)); kleid.position.y = .55; madle.g.add(kleid);
+  const zopf = mesh(new THREE.BoxGeometry(.14, .7, .1), M(0xc9a25a)); zopf.position.set(0, 1.2, .2); madle.g.add(zopf); madle.g.position.set(1.5, 0, fz + 3); madle.g.rotation.y = Math.PI; sc.add(madle.g);
+  const nc = textCanvas(['Mädle'], {bg: '#fff', fg: '#222', size: 36, pad: 12, radius: 12, alpha: .85}), nt = new THREE.CanvasTexture(nc); nt.encoding = THREE.sRGBEncoding;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: nt, transparent: true})); tag.scale.set(.4 * nc.width / nc.height, .4, 1); tag.position.set(1.5, 2.2, fz + 3); sc.add(tag);
+  // Blumen und Zäune
+  const cols = [0xe8455a, 0xf2c14e, 0x8a5ad8, 0xffffff, 0x4a8ad8], flowers = [], fences = [];
+  for (let z = -15; z > -RE_LEN + 5; z -= 3.2) { const x = Math.sin(z * .09) * 5 + (Math.random() - .5) * 4; const f = new THREE.Group(); const st = mesh(new THREE.CylinderGeometry(.02, .02, .5, 4), M(0x3a7a2a), false); st.position.y = .25; f.add(st);
+    const bl = mesh(new THREE.SphereGeometry(.16, 7, 5), M(pick(cols)), false); bl.position.y = .55; f.add(bl); f.position.set(Math.max(-8, Math.min(8, x)), 0, z); sc.add(f); flowers.push(f); }
+  for (let z = -40; z > -RE_LEN + 10; z -= 42 + Math.random() * 10) { const g = new THREE.Group(); for (const y of [.5, .95]) { const b = mesh(new THREE.BoxGeometry(18, .1, .1), M(0x8a6a44)); b.position.y = y; g.add(b); }
+    for (let x = -9; x <= 9; x += 1.5) { const p = mesh(new THREE.BoxGeometry(.12, 1.2, .12), M(0x6b4a2b)); p.position.set(x, .6, 0); g.add(p); } g.position.z = z; sc.add(g); fences.push(g); }
+  const pf = schimmel(); sc.add(pf.g);
+  const bouquet = new THREE.Group(); pf.rider.armR.add(bouquet); bouquet.position.set(0, -.6, -.1);
+  return {sc, cam: new THREE.PerspectiveCamera(62, 1, .1, 200), pf, flowers, fences, madle, bouquet, cols, fz};
+}
+function introReiter() {
+  overlay(`<h2>Mit dem Schimmelreiter reiten</h2>
+    <p>Am Abend reitest du auf dem Schimmel hinauf zur Burg Vogelfels. Dort wartet das Mädle. Ohne Blumen brauchst du gar nicht erst anzukommen!</p>
+    <ul><li>Lenken mit Handy kippen oder Finger ziehen und dabei Blumen pflücken.</li>
+    <li>Vor einem Zaun tippst du auf <b>„Hopp!“</b>. Sonst bockt der Schimmel, und ein paar Blumen fallen dir aus der Hand.</li></ul><!--btns-->`,
+    [{t: '🐎 Aufsitzen', f: () => { askTilt(); startReiter(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startReiter() {
+  if (!mre) mre = buildReiter();
+  mre.flowers.forEach(f => f.visible = true); mre.fences.forEach(f => f.done = false); while (mre.bouquet.children.length) mre.bouquet.remove(mre.bouquet.children[0]);
+  Object.assign(gre, {phase: 'count', t: 0, x: 0, z: 0, vx: 0, v: 0, jump: 0, jy: 0, n: 0, fi: 0, buck: 0, fails: 0, ori0: null}); skiIn.x = null;
+  mini.on = true; mini.id = 'reiter'; mini.sc = mre.sc; mini.cam = mre.cam; mini.upd = updReiter; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: kippen oder Finger ziehen';
+  abtnHandler = tapReiter; const k = $('abtn'); k.hidden = false; k.textContent = 'Hopp!'; hudReiter();
+}
+function hudReiter() { $('mthrows').textContent = `🌼 ${gre.n} Blumen`; $('mscore').textContent = `${Math.max(0, Math.round(-gre.z / RE_LEN * 100))} %`; }
+function tapReiter() { if (mode !== 'mini' || mini.id !== 'reiter' || gre.phase !== 'ritt' || gre.jump > 0) return; initAudio(); gre.jump = .75; tone(500, .12, 'triangle', 800, .05); }
+function bouquetAdd(col) { const b = mesh(new THREE.SphereGeometry(.07, 6, 4), M(col), false); const i = mre.bouquet.children.length; b.position.set(Math.cos(i * 2.4) * .08 * Math.sqrt(i), -.1 + Math.min(.3, i * .01), Math.sin(i * 2.4) * .08 * Math.sqrt(i)); mre.bouquet.add(b); }
+function updReiter(dt) {
+  const b = mre, cam = b.cam, P = b.pf; gre.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 68 : 55; cam.updateProjectionMatrix();
+  if (gre.phase === 'count') { if (gre.t > 1.2) { gre.phase = 'ritt'; gre.t = 0; pop('Hü!'); tone(660, .15, 'triangle'); } }
+  else if (gre.phase === 'ritt') {
+    const [s] = skiSteer(gre); gre.buck = Math.max(0, gre.buck - dt);
+    gre.v += ((gre.buck > 0 ? 0 : 11) - gre.v) * Math.min(1, dt * 2); gre.vx += (s * 8 - gre.vx) * Math.min(1, dt * 4); gre.x = Math.max(-8.5, Math.min(8.5, gre.x + gre.vx * dt)); gre.z -= gre.v * dt;
+    if (gre.jump > 0) { gre.jump -= dt; gre.jy = Math.sin((1 - Math.max(0, gre.jump) / .75) * Math.PI) * 1.6; } else gre.jy = 0;
+    for (const f of b.flowers) if (f.visible && Math.abs(f.position.z - gre.z) < .9 && Math.abs(f.position.x - gre.x) < 1 && gre.jy < .6) { f.visible = false; gre.n++; bouquetAdd(f.children[1].material.color.getHex()); tone(1200 + Math.random() * 400, .05, 'sine', null, .04); hudReiter(); }
+    for (const fe of b.fences) { if (fe.done) continue; if (gre.z < fe.position.z + 1.2 && gre.z > fe.position.z - .5) { fe.done = true;
+      if (gre.jy > .5) { pop(pick(['Drüber!', 'Schöner Sprung!', 'Hui!'])); tone(880, .1, 'triangle'); }
+      else { gre.buck = 1.2; gre.z = fe.position.z + 1.6; gre.v = 0; gre.fails++; const lost = Math.min(gre.n, 3); gre.n -= lost; for (let i = 0; i < lost; i++) b.bouquet.remove(b.bouquet.children[b.bouquet.children.length - 1]);
+        pop(`Dr Schimmel bockt! ${lost ? lost + ' Blumen weg.' : ''}`); tone(180, .3, 'sawtooth', 120, .07); fe.done = false; gre.jump = 0; hudReiter(); } } }
+    if (Math.floor(gre.t * 4) !== gre.ht) { gre.ht = Math.floor(gre.t * 4); hudReiter(); }
+    if (gre.z < b.fz + 8) { gre.phase = 'ankunft'; gre.t = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(gre.n >= 40 ? 'Des Mädle strahlt!' : gre.n >= 20 ? 'Des Mädle lächelt.' : 'Des Mädle guckt streng.'); }
+  } else if (gre.phase === 'ankunft') { gre.v *= Math.pow(.2, dt); gre.z -= gre.v * dt; gre.x += (.4 - gre.x) * dt * 2;
+    b.madle.g.position.y = gre.n >= 20 ? Math.abs(Math.sin(gre.t * 6)) * .25 : 0; b.madle.armR.rotation.x = gre.n >= 20 ? 2.6 : 0; P.rider.armR.rotation.x = 2.2;
+    if (gre.t > 2.6) doneReiter(); }
+  const gal = gre.v > 1 ? gre.t * gre.v * 1.1 : 0; P.legs.forEach((l, i) => l.rotation.x = Math.sin(gal + (i < 2 ? 0 : Math.PI) + (i % 2) * .6) * (gre.jy > .2 ? .2 : .7));
+  P.g.position.set(gre.x, gre.jy + Math.abs(Math.sin(gal)) * .08, gre.z); P.g.rotation.y = -gre.vx * .05; P.g.rotation.x = gre.jump > .4 ? -.2 : gre.jump > 0 ? .15 : gre.buck > .6 ? -.4 : 0;
+  if (gre.phase !== 'ankunft') P.rider.armR.rotation.x = .9;
+  cam.position.set(gre.x * .6, 4, gre.z + 7.5); cam.lookAt(gre.x * .8, 1.4, gre.z - 6);
+}
+function doneReiter() {
+  mode = 'minidone'; gre.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true; abtnHandler = null;
+  const s = gre.n * 10 - gre.fails * 5, key = 'hossingen-reiter'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gre.n} Blumen`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = gre.n >= 45 ? 3 : gre.n >= 25 ? 2 : 1;
+  overlay(`<h2>An dr Burg Vogelfels</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p>Du bringst dem Mädle <b>${gre.n} Blumen</b>${gre.fails ? `, und dein Schimmel hat ${gre.fails}× gebockt` : ''}. <b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>Mädle: „${stars === 3 ? 'So an schöna Strauß! Kommsch morga wieder?' : stars === 2 ? 'Dankschee, die stell i in d’Vas.' : 'Des sen jo bloß a paar Gänseblümle …'}“</p><!--btns-->
+    <h3>Die besten Reiter auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
+    [{t: '🐎 Nochmal', f: () => { mre.fences.forEach(f => f.done = false); askTilt(); startReiter(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'reiter' || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'reiter' && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'reiter' || e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); tapReiter(); } if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; });
+
+
+/* ---------- Minispiel: Weckle backen mit dem Bäckle ---------- */
+// Morgens um vier in der Backstube vom Dibblbäck: Teig kneten, gleich große Weckle abstechen, im richtigen Moment aus dem Ofen holen.
+const WE_N = 8;
+let mwe = null; const gwe = {};
+function buildWeckle() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x3a2a1c);
+  sc.add(new THREE.HemisphereLight(0xfff0d8, 0x4a3622, .8)); const sl = new THREE.PointLight(0xffd8a0, 1.1, 20); sl.position.set(0, 5, 3); sc.add(sl);
+  const fl = mesh(new THREE.PlaneGeometry(14, 12), M(0x9a8a72), false); fl.rotation.x = -Math.PI / 2; sc.add(fl);
+  const wall = mesh(new THREE.BoxGeometry(14, 6, .2), M(0xe8e0cc)); wall.position.set(0, 3, -3.5); sc.add(wall);
+  const tisch = mesh(new THREE.BoxGeometry(5, .2, 2.2), M(0xc8a878)); tisch.position.set(0, 1, 0); sc.add(tisch);
+  for (const [x, z] of [[-2.3, -.9], [2.3, -.9], [-2.3, .9], [2.3, .9]]) { const l = mesh(new THREE.BoxGeometry(.15, 1, .15), M(0x7a5a3a)); l.position.set(x, .5, z); sc.add(l); }
+  // Ofen mit Glut
+  const ofen = mesh(new THREE.BoxGeometry(3.2, 2.6, 1.6), M(0x8a5a3a)); ofen.position.set(0, 2.4, -2.7); sc.add(ofen);
+  const loch = mesh(new THREE.BoxGeometry(2.4, .9, .1), new THREE.MeshBasicMaterial({color: 0x2a0e04})); loch.position.set(0, 2.1, -1.88); sc.add(loch);
+  const glut = new THREE.PointLight(0xff6a20, 0, 6); glut.position.set(0, 2.1, -1.5); sc.add(glut);
+  // Teig
+  const teig = mesh(new THREE.SphereGeometry(.7, 14, 10), M(0xf0dcb0)); teig.scale.y = .55; teig.position.set(0, 1.4, 0); sc.add(teig);
+  const strang = mesh(new THREE.CylinderGeometry(.22, .22, 1, 12), M(0xf0dcb0)); strang.rotation.z = Math.PI / 2; strang.visible = false; sc.add(strang);
+  const mark = mesh(new THREE.BoxGeometry(.04, .6, .04), new THREE.MeshBasicMaterial({color: 0xd2332f})); mark.visible = false; sc.add(mark);
+  const messer = mesh(new THREE.BoxGeometry(.05, .5, .3), M(0xb0b6c0)); messer.visible = false; sc.add(messer);
+  const weck = []; for (let i = 0; i < WE_N; i++) { const w = new THREE.Group(); const b = mesh(new THREE.SphereGeometry(.22, 12, 8), new THREE.MeshLambertMaterial({color: 0xf0dcb0})); b.scale.set(1.15, .7, .9); w.add(b);
+    const k = mesh(new THREE.BoxGeometry(.03, .05, .3), M(0x9a7a4a)); k.position.y = .14; w.add(k); w.visible = false; sc.add(w); weck.push({g: w, m: b.material}); }
+  // Dibblbäck mit Mütze
+  const bk = person({body: 0xf4f4f4, legs: 0xf4f4f4, hair: 0x5a3a1e}); const mz = mesh(new THREE.CylinderGeometry(.25, .22, .4, 12), M(0xffffff)); mz.position.y = 1.85; bk.g.add(mz);
+  bk.g.position.set(2.9, 0, -.6); bk.g.rotation.y = -Math.PI / 2 - .5; sc.add(bk.g);
+  const nc = textCanvas(['Dibblbäck'], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), nt = new THREE.CanvasTexture(nc); nt.encoding = THREE.sRGBEncoding;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: nt, transparent: true})); tag.scale.set(.32 * nc.width / nc.height, .32, 1); tag.position.set(2.9, 2.35, -.6); sc.add(tag);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 100), teig, strang, mark, messer, weck, glut, bk};
+}
+function introWeckle() {
+  overlay(`<h2>Weckle backen mit dem Bäckle</h2>
+    <p>Morgens um vier in der Backstube vom Dibblbäck. Um sechs wollen die Hossinger ihre Weckle.</p>
+    <ul><li><b>Kneten:</b> Abwechselnd links und rechts tippen, so schnell du kannst.</li>
+    <li><b>Abstechen:</b> Der Teigstrang schiebt sich vor. Tipp auf „Stech!“, wenn er genau bis zur roten Marke reicht. ${WE_N} Weckle, alle gleich groß.</li>
+    <li><b>Backen:</b> Tipp jedes Weckle an, wenn es schön goldbraun ist. Zu früh ist es bleich, zu spät verbrannt.</li></ul><!--btns-->`,
+    [{t: '🥖 In die Backstube', f: startWeckle}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startWeckle() {
+  if (!mwe) mwe = buildWeckle();
+  Object.assign(gwe, {phase: 'knet', t: 0, knet: 0, last: '', cut: 0, len: 0, sizes: [], pts: 0, bake: [], out: 0});
+  mwe.teig.visible = true; mwe.teig.scale.set(1, .55, 1); mwe.strang.visible = mwe.mark.visible = mwe.messer.visible = false; mwe.weck.forEach(w => { w.g.visible = false; w.m.color.set(0xf0dcb0); }); mwe.glut.intensity = 0;
+  mini.on = true; mini.id = 'weckle'; mini.sc = mwe.sc; mini.cam = mwe.cam; mini.upd = updWeckle; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Abwechselnd links und rechts tippen!';
+  const box = $('mpick'); box.innerHTML = '<button data-k="L">✋ Links</button><button data-k="R">Rechts 🤚</button>'; box.hidden = false;
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); knetWeckle(bt.dataset.k); });
+  hudWeckle(); pop('Dibblbäck: „Knet, bis dr Teig glänzt!“');
+}
+function hudWeckle() { $('mthrows').textContent = gwe.phase === 'knet' ? `Kneten ${Math.round(Math.min(1, gwe.knet / 40) * 100)} %` : gwe.phase === 'stech' ? `Weckle ${gwe.cut}/${WE_N}` : `Aus em Ofa ${gwe.out}/${WE_N}`; $('mscore').textContent = `${gwe.pts} P`; }
+function knetWeckle(k) {
+  if (mode !== 'mini' || mini.id !== 'weckle' || gwe.phase !== 'knet') return; initAudio();
+  if (k !== gwe.last) { gwe.knet++; gwe.last = k; gwe.squish = .15; tone(140 + gwe.knet * 3, .04, 'triangle', null, .04); } else { gwe.knet = Math.max(0, gwe.knet - .5); }
+  hudWeckle(); if (gwe.knet >= 40) { gwe.pts += Math.max(10, Math.round(80 - gwe.t * 6)); stechStart(); }
+}
+function stechStart() {
+  gwe.phase = 'stech'; gwe.t = 0; gwe.len = 0; $('mpick').hidden = true; mwe.teig.visible = false; mwe.strang.visible = mwe.mark.visible = mwe.messer.visible = true;
+  abtnHandler = tapWeckle; const k = $('abtn'); k.hidden = false; k.textContent = '🔪 Stech!'; $('mhint').textContent = 'Stech!, wenn der Strang an der roten Marke ist'; hudWeckle(); pop('Jetzt gleich große Weckle abstecha!');
+}
+function tapWeckle() {
+  if (mode !== 'mini' || mini.id !== 'weckle') return; initAudio();
+  if (gwe.phase === 'stech') { const d = gwe.len - .7, a = Math.abs(d); gwe.sizes.push(d); const p = Math.max(0, Math.round(25 * (1 - a / .35))); gwe.pts += p;
+    pop(a < .06 ? `Exakt! +${p}` : d > 0 ? `Z’ groß! +${p}` : `Z’ klei! +${p}`); tone(a < .06 ? 1100 : 600, .06, 'square', null, .05);
+    const w = mwe.weck[gwe.cut]; w.g.visible = true; w.g.scale.setScalar(Math.max(.5, Math.min(1.5, 1 + d * 1.2))); w.g.position.set(-.75 + (gwe.cut % 4) * .5, 1.25, .5 + Math.floor(gwe.cut / 4) * .45);
+    gwe.cut++; gwe.len = 0; gwe.speed = .9 + gwe.cut * .14; hudWeckle();
+    if (gwe.cut >= WE_N) { gwe.phase = 'zumofa'; gwe.t = 0; mwe.strang.visible = mwe.mark.visible = mwe.messer.visible = false; $('abtn').hidden = true; abtnHandler = null; pop('Ab in dr Ofa!'); } }
+}
+const WE_OVEN = i => [-.75 + (i % 4) * .5, 2.02, -1.75 + Math.floor(i / 4) * .001];
+function updWeckle(dt) {
+  const b = mwe, cam = b.cam; gwe.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
+  if (gwe.phase === 'knet') { gwe.squish = Math.max(0, (gwe.squish || 0) - dt); const k = Math.min(1, gwe.knet / 40); b.teig.scale.set(1 + gwe.squish * 1.5, .55 - gwe.squish, 1 + gwe.squish); b.teig.material.color.setRGB(.94, .86 - k * .04, .69 + k * .12);
+    b.bk.armR.rotation.x = 1 + Math.sin(gwe.t * 4) * .3; cam.position.set(0, 3.6, 3.4); cam.lookAt(0, 1.2, -.2); }
+  else if (gwe.phase === 'stech') { gwe.len += dt * (gwe.speed || .9); if (gwe.len > 1.15) { gwe.len = 0; pop('Z’ lang! Nomol.'); tone(200, .1, 'triangle', 150, .04); }
+    b.strang.scale.y = .1 + gwe.len * 2; b.strang.position.set(.8 - (.1 + gwe.len * 2) / 2, 1.33, -.2); b.mark.position.set(.8 - 1.5, 1.4, -.2); b.messer.position.set(.8 - (.1 + gwe.len * 2) - .02, 1.6, -.2);
+    cam.position.set(0, 3.7, 3.6); cam.lookAt(0, 1.2, -.2); }
+  else if (gwe.phase === 'zumofa') { const k = Math.min(1, gwe.t / 1.2); b.weck.forEach((w, i) => { const [x, y, z] = WE_OVEN(i); w.g.position.lerp(_hv.set(x, y + (i >= 4 ? .3 : 0), z + (i >= 4 ? -.05 : 0)), k * .15); }); b.glut.intensity = k * 1.5;
+    cam.position.set(0, 2.75, 2.5); cam.lookAt(0, 2.05, -1.8);
+    if (gwe.t > 1.6) { gwe.phase = 'back'; gwe.t = 0; gwe.bake = b.weck.map(() => ({t: 0, rate: .13 + Math.random() * .1, out: false})); $('mhint').textContent = 'Goldbraune Weckle antippen!'; hudWeckle(); } }
+  else if (gwe.phase === 'back') { b.glut.intensity = 1.4 + Math.sin(gwe.t * 9) * .2; cam.position.set(0, 2.75, 2.5); cam.lookAt(0, 2.05, -1.8);
+    gwe.bake.forEach((k, i) => { if (k.out) return; k.t += dt * k.rate; b.weck[i].m.color.copy(weckFarbe(k.t)); if (k.t > 1.45 && !k.burnt) { k.burnt = true; weckRaus(i); } });
+  }
+  else if (gwe.phase === 'ende') { cam.position.set(0, 3.6, 3.4); cam.lookAt(0, 1.2, -.2); b.bk.armR.rotation.x = 2.6; if (gwe.t > 2) doneWeckle(); }
+}
+const _wc = new THREE.Color(), _w0 = new THREE.Color(0xf0dcb0), _w1 = new THREE.Color(0xc8872e), _w2 = new THREE.Color(0x2a1608);
+function weckFarbe(t) { return t < 1 ? _wc.copy(_w0).lerp(_w1, t) : _wc.copy(_w1).lerp(_w2, Math.min(1, (t - 1) / .45)); }
+function weckRaus(i) {
+  const k = gwe.bake[i]; if (k.out) return; k.out = true; gwe.out++; const d = Math.abs(k.t - 1), p = k.t > 1.4 ? 0 : Math.max(0, Math.round(30 * (1 - d / .4)));
+  gwe.pts += p; pop(k.t > 1.4 ? 'Verbrennt! Schwarz wie dr Kaffee.' : d < .08 ? `Goldbraun! +${p}` : k.t < 1 ? `Bissle bleich. +${p}` : `Arg dunkel. +${p}`); tone(k.t > 1.4 ? 120 : 900, .08, k.t > 1.4 ? 'sawtooth' : 'triangle', null, .05);
+  const w = mwe.weck[i]; w.g.position.set(-.75 + (i % 4) * .5, 1.25, .5 + Math.floor(i / 4) * .45); gwe.res = (gwe.res || []).concat(k.t); hudWeckle();
+  if (gwe.out >= WE_N) { gwe.phase = 'ende'; gwe.t = 0; $('mhint').hidden = true; }
+}
+function weckTap(x, y) {
+  if (gwe.phase !== 'back') return; let best = -1, bd = Math.max(60, innerWidth * .12);
+  mwe.weck.forEach((w, i) => { if (gwe.bake[i].out) return; _sp.copy(w.g.position).project(mwe.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) weckRaus(best);
+}
+function doneWeckle() {
+  mode = 'minidone'; gwe.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
+  const s = gwe.pts, gold = (gwe.res || []).filter(t => Math.abs(t - 1) < .15).length, key = 'hossingen-weckle'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gold} goldbraun`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = s >= 380 ? 3 : s >= 260 ? 2 : 1, kunde = hossName();
+  overlay(`<h2>Sechs Uhr, Laden auf!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${gold} von ${WE_N}</b> Weckle sind goldbraun. <b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>${esc(kunde)}: „${stars === 3 ? 'Die beschta Weckle vom ganza Heuberg!' : stars === 2 ? 'Zwoi Weckle, bitte. Die do, die schöne.' : 'Hosch die aufm Sonnwendfeuer bacha?'}“<br>Dibblbäck: „${stars === 3 ? 'Du kannsch glei anfanga bei mir!' : 'Morga um vier wieder, gell!'}“</p><!--btns-->
+    <h3>Die besten Bäckle auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
+    [{t: '🥖 Nochmal', f: startWeckle}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'weckle' || e.target.closest('button')) return; initAudio(); weckTap(e.clientX, e.clientY); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'weckle' || e.repeat) return; if (e.code === 'ArrowLeft') knetWeckle('L'); if (e.code === 'ArrowRight') knetWeckle('R'); if (e.code === 'Space') { e.preventDefault(); tapWeckle(); } });
 
 
 /* ---------- Zustand über Neuladen hinweg ---------- */

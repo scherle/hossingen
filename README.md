@@ -19,5 +19,7 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Schuhmacher** – 5 Nägel im Takt ins Loch, ein versteckter Ersatznagel als Joker.
 - **Sonnenwendfeuer** – Holz im Takt fällen, Stapel balancieren, Feuer anblasen, bis die Feuergeister kommen.
 - **Stockkampf** – Zum Angreifer wischen zum Blocken, antippen zum Umhauen. Drei Wellen.
+- **Schimmelreiter** – Mit dem Schimmel zur Burg Vogelfels reiten, Blumen fürs Mädle sammeln, über Zäune springen.
+- **Weckle backen** – Beim Dibblbäck Teig kneten, gleich große Weckle abstechen und goldbraun aus dem Ofen holen.
 
 Weitere Dorfspiele folgen.
