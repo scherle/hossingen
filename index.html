@@ -80,7 +80,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{flex:0 0 70px;height:70px;align-self:center;border-radius:50%;border:5px solid var(--gold);background:#f2c14e55;box-shadow:0 0 18px #f2c14e}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
-.map{width:100%;height:auto;display:block;margin:4px 0 8px}.map .pin{cursor:pointer}
+.map{width:100%;height:auto;display:block;margin:4px 0 8px;touch-action:none;border-radius:14px}.map .pin{cursor:pointer}.map .lbl{pointer-events:none;paint-order:stroke;stroke:#fffbea;stroke-width:2.4px;stroke-linejoin:round}
+.mapwrap{position:relative}.mapzoom{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px}.mapzoom button{width:40px;height:40px;border-radius:12px;border:2px solid #1f4a32;background:#fffbea;color:#1f4a32;font:800 22px Nunito,sans-serif;box-shadow:0 2px 0 #1f4a32}
 </style>
 </head>
 <body>
@@ -610,6 +611,7 @@ let schnaps;
   schnaps.userData.hb = hb;
 }
 sign(['Traufgang', 'Hossinger Leiter'], 4.5, CZ + 7.5, {bg: '#e2571c', fg: '#fff', size: 44, radius: 8}, 3.2);
+sign(['Wasserdirle'], 5.6, CZ + 2.2, {bg: '#2e6f9e', fg: '#fff', size: 46, radius: 8}, 2.8); // Info rechts vom Wasserfall
 sign(['↑ Brunnental'], -3.9, 0, {bg: '#e2571c', fg: '#fff', size: 60, radius: 8}, 3);
 sign(['Lautlingen'], 4.3, -1, {bg: '#f7d117', fg: '#111', size: 56, border: '#111', radius: 10}, 3.2);
 
@@ -1405,7 +1407,7 @@ function loop(now) {
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
   {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 76, y: 104, ready: true},
-  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und seinen Bruder', x: 160, y: 120, ready: true},
+  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 160, y: 120, ready: true},
   {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 200, y: 82},
   {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 318, y: 40},
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 322, y: 118},
@@ -1420,16 +1422,43 @@ const GAMES = [
   {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 132, y: 30},
   {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 286, y: 88},
   {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 50, y: 150},
-  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 330, y: 172, ready: true}
+  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 330, y: 172, ready: true},
+  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 336, y: 70},
+  {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 70, y: 250},
+  {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen auf dem Dorfplatz', x: 182, y: 150},
+  {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 100, y: 126},
+  {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 300, y: 252},
+  {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 218, y: 40},
+  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 260, y: 124},
+  {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 24, y: 100},
+  {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 290, y: 362},
+  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 332, y: 226},
+  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 250, y: 210},
+  {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren auf der Bergsteige', x: 70, y: 330},
+  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 116, y: 190},
+  {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 34, y: 196},
+  {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 96, y: 22},
+  {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 292, y: 198},
+  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 214, y: 154}
 ];
+const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Stockkampf', weckle: 'Bäckle',
+  kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Schmuggler', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
+  museum: 'Heimatmuseum', raubritter: 'Schlössle', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Bergsteige', hammel: 'Hammellauf',
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
+// Typische Hossinger Namen für Figuren in den Spielen
+const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck']};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone};
+let mapView = null, mapMoved = 0;
 function mapSvg() {
-  const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
+  const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" data-x="${g.x}" data-y="${g.y}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
     ${g.ready ? '<circle r="15" fill="none" stroke="#f2c14e" stroke-width="3"><animate attributeName="r" values="15;23;15" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite"/></circle>' : ''}
     <circle r="15" fill="${g.ready ? '#fff8e0' : '#e9e2cf'}" stroke="${g.ready ? '#d2332f' : '#9c927a'}" stroke-width="2.5"/>
-    <text y="6" text-anchor="middle" font-size="16" ${g.ready ? '' : 'opacity=".55"'}>${g.icon}</text></g>`).join('');
+    <text y="6" text-anchor="middle" font-size="16" ${g.ready ? '' : 'opacity=".55"'}>${g.icon}</text>
+    <text class="lbl" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="${g.ready ? '#7a1d14' : '#4a4436'}">${esc(SHORT[g.id] || g.name)}</text></g>`).join('');
   const houses = [[150, 96], [176, 100], [186, 128], [140, 128], [210, 132], [226, 82], [118, 92], [196, 152], [244, 136], [150, 154]]
     .map(([x, y]) => `<rect x="${x - 6}" y="${y - 4}" width="12" height="9" fill="#f3efe4" stroke="#8b7b5c"/><path d="M${x - 8} ${y - 4}L${x} ${y - 11}L${x + 8} ${y - 4}Z" fill="#c8553d"/>`).join('');
-  return `<svg class="map" viewBox="0 0 360 470" xmlns="http://www.w3.org/2000/svg">
+  const v = mapView || {x: 0, y: 0, w: 360, h: 470};
+  return `<div class="mapwrap"><svg class="map" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" xmlns="http://www.w3.org/2000/svg">
     <rect x="2" y="2" width="356" height="466" rx="14" fill="#efe2bd" stroke="#1f4a32" stroke-width="3"/>
     <path d="M8 8H352V300C300 292 240 288 180 290 120 288 60 292 8 300Z" fill="#cfe0a4"/>
     <path d="M8 300C60 292 120 288 180 290 240 288 300 292 352 300V462H8Z" fill="#9fbf7a"/>
@@ -1451,29 +1480,52 @@ function mapSvg() {
     <text x="232" y="240" font-size="10" fill="#3d3a33">Wiese</text>
     <path d="M138 220h22v12h-22z" fill="#a8c47a" stroke="#6b4a2b"/><text x="132" y="230" font-size="10" text-anchor="end" fill="#3d3a33">Brial</text>
     <text x="186" y="380" font-size="11" fill="#2c4a1e" font-style="italic">Brunnental</text>
-    <g class="pin ready" data-g="main" transform="translate(180 448)" role="button" aria-label="Hauptspiel: von Lautlingen zum Adler">
+    <g class="pin ready" data-g="main" data-x="180" data-y="448" transform="translate(180 448)" role="button" aria-label="Hauptspiel: von Lautlingen zum Adler">
       <circle r="15" fill="#d2332f" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" fill="#fff">▶</text></g>
     <text x="202" y="452" font-size="11" font-weight="800" fill="#3d3a33">Lautlingen</text>
     <g transform="translate(180 186)"><circle r="11" fill="#f2c14e" stroke="#7a5a12" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">🦅</text></g>
     <text x="168" y="206" font-size="10" font-weight="800" text-anchor="end" fill="#3d3a33">Adler · Dorfeingang</text>
-    ${pins}</svg>`;
+    ${pins}</svg><div class="mapzoom"><button data-z="1.6" aria-label="Hineinzoomen">+</button><button data-z=".625" aria-label="Herauszoomen">−</button><button data-z="0" aria-label="Ganze Karte">⤢</button></div></div>`;
+}
+// Karte: mit zwei Fingern zoomen, mit einem verschieben, Mausrad oder Knöpfe + und −
+function mapZoom(svg) {
+  const W = 360, H = 470, pts = new Map(); let v = mapView || {x: 0, y: 0, w: W, h: H}, pinch = null;
+  const set = () => { v.w = Math.max(W / 5, Math.min(W, v.w)); v.h = v.w * H / W; v.x = Math.max(0, Math.min(W - v.w, v.x)); v.y = Math.max(0, Math.min(H - v.h, v.y)); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); mapView = {...v};
+    const k = Math.pow(v.w / W, .85); svg.querySelectorAll('.pin').forEach(p => p.setAttribute('transform', `translate(${p.dataset.x} ${p.dataset.y}) scale(${k.toFixed(3)})`)); }; // Orte bleiben beim Zoomen gleich groß, rücken nur auseinander
+  const at = (cx, cy) => { const r = svg.getBoundingClientRect(); return [v.x + (cx - r.left) / r.width * v.w, v.y + (cy - r.top) / r.height * v.h]; };
+  const zoom = (f, cx, cy) => { const [sx, sy] = at(cx, cy), nw = Math.max(W / 5, Math.min(W, v.w / f)), k = nw / v.w; v.x = sx - (sx - v.x) * k; v.y = sy - (sy - v.y) * k; v.w = nw; set(); };
+  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) mapMoved = 0; pinch = null; });
+  svg.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return; const r = svg.getBoundingClientRect();
+    if (pts.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; mapMoved += Math.abs(dx) + Math.abs(dy); if (mapMoved > 8) { v.x -= dx / r.width * v.w; v.y -= dy / r.height * v.h; set(); } }
+    else { const [a, b] = [...pts.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...pts.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+      mapMoved = 99; if (d0 > 0) zoom(d1 / d0, (c[0] + d[0]) / 2, (c[1] + d[1]) / 2); return; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) svg.addEventListener(ev, e => pts.delete(e.pointerId));
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, {passive: false});
+  svg.parentNode.querySelectorAll('.mapzoom button').forEach(bt => bt.onclick = () => { const z = +bt.dataset.z, r = svg.getBoundingClientRect();
+    if (!z) { v = {x: 0, y: 0, w: W, h: H}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
+  set();
 }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
   mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = true;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
-    <p class="small">Tipp auf einen Ort. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele im Dorf, die du schon spielen kannst.</p>
+    <p class="small">Tipp auf einen Ort. Mit zwei Fingern zoomen, mit einem verschieben. Rot ist das Hauptspiel von Lautlingen zum Adler, golden leuchten die Spiele, die du schon spielen kannst.</p>
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
     [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()},
      {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  mapZoom($('card').querySelector('svg.map'));
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
+    if (mapMoved > 8) return; // war ein Verschieben, kein Tippen
     initAudio(); const id = el.dataset.g, g = GAMES.find(x => x.id === id);
     if (id === 'main') { tone(660, .08, 'triangle'); startLevel(); }
-    else if (g.ready) { tone(660, .08, 'triangle'); ({'7m': intro7m, grenz: introGrenz, krone: introKrone})[id](); }
+    else if (g.ready) { tone(660, .08, 'triangle'); INTRO[id](); }
     else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
   });
 }
@@ -2006,7 +2058,7 @@ addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' &&
 
 /* ---------- Minispiel: Schnaps-Wettrinken in der Krone ---------- */
 // Der Wirt ruft „Hau weg des Glump!“. Wer zuerst tippt, darf trinken. Dann das Gläsle ruhig zum Mund führen, jede Runde wackelt’s mehr.
-const KRONE_RUNDEN = 6, GOME_BRUDER = 'Gomes Bruder'; // Name vom Bruder kommt noch
+const KRONE_RUNDEN = 6, GOME_BRUDER = 'Frankie';
 const FAKE_CALLS = ['Hau … hau mir no a Brezel her!', 'Hau … Hauptsach, ’s schmeckt!', 'Hau ruck, der Stammtisch isch voll!', 'Hau … hau mir bloß ab mit dem Glump vo Lautlinga!', 'Hauschnaps, Leit, Hauschnaps!', 'Hau … hau ned so auf de Tisch!'];
 let mk = null; const gk = {};
 function buildKrone() {
@@ -2143,7 +2195,7 @@ function doneKrone() {
   const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 5 ? 3 : s >= 3 ? 2 : 1;
-  const say = s >= 5 ? 'Gome stellt sein Gläsle hin: „Gega di trink i nemme.“' : s >= 3 ? `${GOME_BRUDER} brummt: „Des nächste Mol aber!“` : 'Gome und sein Bruder lachen: „Gang hoim, Hannes, und trink a Milch!“';
+  const say = s >= 5 ? 'Gome stellt sein Gläsle hin: „Gega di trink i nemme.“' : s >= 3 ? `${GOME_BRUDER} brummt: „Des nächste Mol aber!“` : 'Gome und Frankie lachen: „Gang hoim, Hannes, und trink a Milch!“';
   overlay(`<h2>Feierabend in der Krone</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>Du hast <b>${s} von ${KRONE_RUNDEN}</b> Runden gewonnen${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Die trinkfestesten auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em></em><strong>${esc(x.s)} 🥃</strong></li>`).join('')}</ol>`,
