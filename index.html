@@ -300,28 +300,30 @@ function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22,
 }
 function bubble(text, opts) {
   const c = textCanvas([text], Object.assign({alpha: .5}, opts)), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthWrite: false, depthTest: false, transparent: true})); const hh = .7; s.scale.set(c.width / c.height * hh, hh, 1);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthWrite: false, depthTest: false, transparent: true})); const hh = .62; s.scale.set(c.width / c.height * hh, hh, 1);
   s.renderOrder = 20; s.userData.bub = true; return s;
 }
 // Sprechblasen bleiben auch in der Ferne lesbar: Mindestgröße auf dem Bildschirm, ganz weit weg ausblenden
-const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const _items = [], _rg = document.createRange();
+const _bw = new THREE.Vector3(), _bs = new THREE.Vector3(), _bp = new THREE.Vector3(); const _bv = new THREE.Vector3(), _items = [], _rg = document.createRange();
 function bubbleSizes() {
+  camera.updateMatrixWorld();
   scene.traverseVisible(o => {
     if (!o.userData.bub) return;
     if (!o.userData.bs) o.userData.bs = o.scale.clone();
     o.getWorldPosition(_bw); const d = _bw.distanceTo(camera.position);
-    o.scale.copy(o.userData.bs).multiplyScalar(Math.min(2.6, Math.max(1, d / 13)));
+    o.scale.copy(o.userData.bs).multiplyScalar(Math.min(2.4, Math.max(1, d / 13.5)));
     o.material.opacity = (1 - smooth(42, 58, d)) * (mode === 'play' ? 1 - smooth(P.z + .5, P.z + 2, _bw.z) : 1); // hinter dem Spieler ausblenden
     // am Bildrand nach innen schieben, damit nichts abgeschnitten wird
     o.getWorldScale(_bs); _bp.copy(_bw).project(camera);
-    const w = _bs.x / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360) * camera.aspect), m = .97;
+    const dz = Math.max(.1, -_bv.copy(_bw).applyMatrix4(camera.matrixWorldInverse).z), th = Math.tan(camera.fov * Math.PI / 360); // Tiefe im Kamerabild, nicht Luftlinie
+    const w = _bs.x / (dz * th * camera.aspect), m = .97;
     const top = o.userData.top, want = top ? .5 : _bp.x < 0 ? 1.1 : -.1, lo = 1 - (m - _bp.x) / w, hi = (_bp.x + m) / w;
     o.center.x = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)); // links von der Figur, wenn sie links steht, sonst rechts
     o.center.y = top ? .5 : 1.15; // auf Kopfhöhe neben der Figur statt darüber
-    if (o.material.opacity > .05 && _bp.z < 1) _items.push({o, x: _bp.x, y: _bp.y, w, h: _bs.y / Math.max(.1, d * Math.tan(camera.fov * Math.PI / 360)), cy: o.center.y, d});
+    if (o.material.opacity > .05 && _bp.z < 1) _items.push({o, x: _bp.x, y: _bp.y, w, h: _bs.y / (dz * th), cy: o.center.y, d});
   });
   // Nichts darf sich überlagern: Sprechblasen und Hinweise werden untereinander gestapelt
-  const placed = [], g = .012, pe = $('pop');
+  const placed = [], g = .025, pe = $('pop');
   if (+pe.style.opacity > 0 && pe.textContent) {
     _rg.selectNodeContents(pe); const r = _rg.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(); // nur die Fläche des Hinweistexts
     placed.push({L: (r.left - 8 - c.left) / c.width * 2 - 1, R: (r.right + 8 - c.left) / c.width * 2 - 1, T: 1 - (r.top - 6 - c.top) / c.height * 2, B: 1 - (r.bottom + 6 - c.top) / c.height * 2});
@@ -329,12 +331,10 @@ function bubbleSizes() {
   _items.sort((a, b) => a.d - b.d);
   for (const it of _items) {
     const L = it.x - it.o.center.x * it.w, R = L + it.w;
-    let T = it.y + (1 - it.cy) * it.h;
-    for (let k = 0; k < 16; k++) {
-      const hit = placed.find(q => L < q.R + g && R > q.L - g && T > q.B - g && T - it.h < q.T + g);
-      if (!hit) break;
-      T = hit.B - g; // unter die andere Blase rutschen
-    }
+    const T0 = it.y + (1 - it.cy) * it.h, free = T => T - it.h > -.58 && T < .84 && !placed.some(q => L < q.R + g && R > q.L - g && T > q.B - g && T - it.h < q.T + g);
+    // freien Platz suchen, der am nächsten an der Figur liegt: direkt, knapp unter oder knapp über einer anderen Blase
+    let T = T0, best = free(T0) ? 0 : Infinity;
+    if (best) for (const q of placed) for (const c of [q.B - g, q.T + g + it.h]) { const dd = Math.abs(c - T0); if (dd < best && free(c)) { best = dd; T = c; } }
     placed.push({L, R, T, B: T - it.h});
     it.o.center.y = 1 - (T - it.y) / it.h;
   }
@@ -394,7 +394,7 @@ const vogt = new THREE.Group();
   const band = mesh(new THREE.CylinderGeometry(.305, .305, .1, 10), M(0xf2c14e)); band.position.y = 2.0; vogt.add(band);
   vogt.arm = new THREE.Group(); const am = mesh(new THREE.BoxGeometry(.18, .7, .18), M(0x1d1d24)); am.position.y = -.33; vogt.arm.add(am); vogt.arm.position.set(.45, 1.35, 0); vogt.add(vogt.arm);
   vogt.position.set(0, 1.2, 0); vogt.scale.setScalar(1.5); og.add(vogt);
-  const vb = bubble('Ab ins Fass, ihr Schmalzkepf!', {bg: '#1d1d24', fg: '#f2c14e'}); vb.position.set(0, 4.2, 0); vb.scale.multiplyScalar(1.3 / 1.5); vogt.add(vb);
+  const vb = bubble('Ab ins Fass, ihr Schmalzkepf!', {bg: '#1d1d24', fg: '#f2c14e'}); vb.position.set(0, 4.2, 0); vb.scale.multiplyScalar(1 / 1.5); vogt.add(vb);
   // Fassstapel
   for (const [x, y, z] of [[-1.5, .55, -.6], [1.6, .55, -.8], [-1.5, .55, .8]]) { const b = barrelMesh(false); b.position.set(x, 1.2 + y, z); og.add(b); }
   og.position.set(VX, topY, TOPZ - 4); og.rotation.y = .9; scene.add(og);
