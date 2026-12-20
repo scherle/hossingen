@@ -82,6 +82,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
+.btn.lock{opacity:.55;filter:grayscale(.7)}.btn .mst{font-size:.85em;color:#f2c14e;letter-spacing:1px}.lockinfo{background:#fff3cf;border:2px solid #f2c14e;border-radius:12px;padding:8px 10px;font-weight:800;font-size:15px}
+#mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}#abtn.on{transform:translateY(5px)}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
@@ -442,7 +444,7 @@ const hero = person({body: 0xe2ad86, legs: 0x5f84bd, hair: 0x5a4030});
   const brim = mesh(new THREE.CylinderGeometry(.42, .44, .03, 14), felt); brim.position.y = 1.67; brim.rotation.x = .12; g.add(brim);
   const crown = mesh(new THREE.ConeGeometry(.24, .62, 10), felt); crown.position.set(0, 2.0, .04); crown.rotation.set(.18, 0, .12); g.add(crown);
   const band = mesh(new THREE.CylinderGeometry(.215, .24, .06, 10), M(0x8a4426)); band.position.set(0, 1.76, .01); g.add(band);
-  const hairB = mesh(new THREE.BoxGeometry(.42, .5, .14), M(0x5a4030)); hairB.position.set(0, 1.33, .15); g.add(hairB);
+  const hairB = mesh(new THREE.BoxGeometry(.38, .16, .1), M(0x5a4030)); hairB.position.set(0, 1.56, .17); g.add(hairB);
   const beard = mesh(new THREE.BoxGeometry(.26, .17, .1), M(0x8c7f70)); beard.position.set(0, 1.35, -.17); g.add(beard);
 }
 scene.add(hero.g);
@@ -756,8 +758,16 @@ function updHud() {
 let popT = 0;
 function pop(t) { const p = $('pop'); p.textContent = t; p.style.opacity = 1; popT = 1.1; }
 function showPlayUI(on) { $('hud').hidden = $('jump').hidden = $('fire').hidden = !on; $('hint').hidden = !on || st.level > 0; }
+// Beste Sterne je Spiel; 3 Sterne = gemeistert. Das Hauptspiel bis zum Adler schaltet die Dorfspiele frei.
+function meister() { try { return JSON.parse(localStorage.getItem('hossingen-meister')) || {}; } catch (e) { return {}; } }
+function dorfFrei() { const m = meister(); if (m.main) return true; try { return +localStorage.getItem('hossingen-best') > 0; } catch (e) { return false; } }
+function merkSterne(html) {
+  const id = mode === 'minidone' ? mini.id : mode === 'done' ? 'main' : null, m = id && html.match(/class="stars">(★*)/); if (!m) return;
+  const all = meister(); all[id] = Math.max(all[id] || 0, m[1].length); try { localStorage.setItem('hossingen-meister', JSON.stringify(all)); } catch (e) {}
+}
 function overlay(html, buttons) {
-  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b.alt ? 'alt' : ''}" data-i="${i}">${b.t}</button>`).join('') + '</div>';
+  merkSterne(html);
+  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''}" data-i="${i}">${b.t}</button>`).join('') + '</div>';
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
   $('ov').classList.remove('hide'); $('card').scrollTop = 0; showPlayUI(false);
@@ -1449,7 +1459,7 @@ const GAMES = [
   {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 205, y: 520},
   {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 384, y: 533},
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 290, y: 536},
-  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 283, y: 267},
+  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 283, y: 267, ready: true},
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 168, y: 482},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 376, y: 63},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 368, y: 275},
@@ -1459,7 +1469,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 99, y: 135, w: 416, h: 543};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1477,12 +1487,14 @@ const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="
 <path d="M572.9 139.5L501.7 111.4L409.8 85.6L464.7 153.8L525 250.4L483.3 240.9L468.3 277.1L332.5 246.6L357.1 329.9" stroke="#d2332f" stroke-width="3" stroke-dasharray="1 6" opacity=".85"/>
 <text x="559.8" y="120" font-size="13" text-anchor="middle" font-weight="800" fill="#3d3a33">Lautlingen</text><text x="301.6" y="36" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Laufen</text><text x="635.1" y="504.4" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Meßstetten</text><text x="57.6" y="579.4" font-size="11" text-anchor="middle" font-weight="800" fill="#3d3a33">Oberdigisheim</text><text x="347.2" y="528.1" font-size="14" text-anchor="middle" font-weight="800" fill="#3d3a33">Hossingen</text><text x="571.3" y="219.4" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Oberer Berg</text><path d="M566.3 226.4l5-8 5 8z" fill="#8d8577"/><text x="34" y="363.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Baienberg</text><path d="M29 370.9l5-8 5 8z" fill="#8d8577"/><text x="577.9" y="520.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Sickersberg</text><path d="M572.9 527.9l5-8 5 8z" fill="#8d8577"/><text x="376.4" y="190.5" font-size="10" text-anchor="middle" fill="#3d3a33">Kübelhansfelsen</text><text x="482.5" y="316.5" font-size="10" text-anchor="middle" fill="#3d3a33">Hossinger Leiter</text><text x="332.5" y="258.6" font-size="10" text-anchor="middle" fill="#3d3a33">Brial</text><text x="409.8" y="97.6" font-size="10" text-anchor="middle" fill="#3d3a33">Brunnental</text><text x="289.2" y="647.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Burtelbach</text><text x="495.3" y="120.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Eyach</text></g>`;
 let mapView = null, mapMoved = 0;
+function pinMark(g) { if (!g.ready) return ''; if (!dorfFrei()) return '<text x="11" y="-8" font-size="11">🔒</text>'; const n = meister()[g.id] || 0;
+  return n >= 3 ? '<text x="11" y="-8" font-size="12">🏆</text>' : n ? `<text x="0" y="-18" text-anchor="middle" font-size="9" fill="#b8860b" stroke="#fff" stroke-width=".6">${'★'.repeat(n)}</text>` : ''; }
 function mapSvg() {
   const pins = GAMES.map(g => `<g class="pin${g.ready ? ' ready' : ''}" data-g="${g.id}" data-x="${g.x}" data-y="${g.y}" transform="translate(${g.x} ${g.y})" role="button" aria-label="${esc(g.name)}${g.ready ? '' : ', kommt bald'}">
     ${g.ready ? '<circle r="15" fill="none" stroke="#f2c14e" stroke-width="3"><animate attributeName="r" values="15;23;15" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite"/></circle>' : ''}
     <circle r="15" fill="${g.ready ? '#fff8e0' : '#e9e2cf'}" stroke="${g.ready ? '#d2332f' : '#9c927a'}" stroke-width="2.5"/>
     <text y="6" text-anchor="middle" font-size="16" ${g.ready ? '' : 'opacity=".55"'}>${g.icon}</text>
-    <text class="lbl" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="${g.ready ? '#7a1d14' : '#4a4436'}">${esc(SHORT[g.id] || g.name)}</text></g>`).join('');
+    <text class="lbl" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="${g.ready ? '#7a1d14' : '#4a4436'}">${ORDER.includes(g.id) ? ORDER.indexOf(g.id) + 1 + '. ' : ''}${esc(SHORT[g.id] || g.name)}</text>${pinMark(g)}</g>`).join('');
   const houses = [[150, 96], [176, 100], [186, 128], [140, 128], [210, 132], [226, 82], [118, 92], [196, 152], [244, 136], [150, 154]]
     .map(([x, y]) => `<rect x="${x - 6}" y="${y - 4}" width="12" height="9" fill="#f3efe4" stroke="#8b7b5c"/><path d="M${x - 8} ${y - 4}L${x} ${y - 11}L${x + 8} ${y - 4}Z" fill="#c8553d"/>`).join('');
   const v = mapView || {...MAPV};
@@ -1515,24 +1527,32 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel'];
+const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf'};
+function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
+function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
   mode = 'menu'; mini.on = false; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
-    <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen.</p>
+    <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
+    ${dorfFrei() ? '' : '<p class="lockinfo">🔒 Spiel zuerst das Hauptspiel bis zum Adler. Dann gehen die Dorfspiele auf.</p>'}
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
     <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
-    [{t: '🤾 7m-Schießen auf dem Greut', f: () => intro7m()}, {t: '🏃 Grenzwettlauf', f: () => introGrenz()}, {t: '🥃 Wettrinken in der Krone', f: () => introKrone()}, {t: '🐭 Wo isch d’Maus? Mit Hugo', f: () => introMaus()}, {t: '🏛️ Stadtratssitzung', f: () => introRat()}, {t: '⛷️ Ski Am Friedhof', f: () => introSki()}, {t: '🎿 Skischanze', f: () => introSchanze()}, {t: '🏰 Burtales-Bua', f: () => introBurtel()}, {t: '👞 Schuhmacher', f: () => introSchuh()}, {t: '🔥 Sonnenwendfeuer', f: () => introFeuer()}, {t: '⚔️ Stockkampf', f: () => introStock()}, {t: '🐎 Schimmelreiter', f: () => introReiter()}, {t: '🥖 Weckle backen', f: () => introWeckle()},
-     {t: st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler', alt: 1, f: startLevel},
+    [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
+     ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
+       return {t: `${frei ? '' : '🔒 '}${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map'));
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
     if (mapMoved > 8) return; // war ein Verschieben, kein Tippen
     initAudio(); const id = el.dataset.g, g = GAMES.find(x => x.id === id);
     if (id === 'main') { tone(660, .08, 'triangle'); startLevel(); }
+    else if (g.ready && !dorfFrei()) { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `🔒 ${g.icon} <b>${esc(g.name)}</b>: Erst das Hauptspiel bis zum Adler spielen!`; }
     else if (g.ready) { tone(660, .08, 'triangle'); INTRO[id](); }
     else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
   });
@@ -1548,7 +1568,7 @@ function makeHannes() {
   for (const sx of [-.15, .15]) { const s = mesh(new THREE.BoxGeometry(.06, .4, .34), denim); s.position.set(sx, 1.12, 0); g.add(s); }
   const brim = mesh(new THREE.CylinderGeometry(.42, .44, .03, 14), felt); brim.position.y = 1.67; g.add(brim);
   const crown = mesh(new THREE.ConeGeometry(.24, .62, 10), felt); crown.position.set(0, 2.0, .04); crown.rotation.set(.18, 0, .12); g.add(crown);
-  const hairB = mesh(new THREE.BoxGeometry(.42, .5, .14), M(0x5a4030)); hairB.position.set(0, 1.33, .15); g.add(hairB);
+  const hairB = mesh(new THREE.BoxGeometry(.38, .16, .1), M(0x5a4030)); hairB.position.set(0, 1.56, .17); g.add(hairB);
   return h;
 }
 function build7m() {
@@ -2518,7 +2538,7 @@ addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'rat' 
 
 /* ---------- Minispiel: Ski-Abfahrt Am Friedhof und Skischanze ---------- */
 // Gemeinsam: Hang aus Schnee, Tannen, ein Hossinger Skifahrer. Lenken per Neigung, sonst mit dem Finger oder den Pfeiltasten.
-const SKI_SL = .28, SKI_GATES = 18, SKI_GAP = 10;
+const SKI_SL = .45, SKI_GATES = 18, SKI_GAP = 13;
 let ms = null, mj = null; const gs = {}, gj = {};
 const skiIn = {x: null, keyL: 0, keyR: 0, keyU: 0, keyD: 0}; // Finger-x, Tasten
 function skiTanne(par, x, z, s = 1) {
@@ -2596,9 +2616,9 @@ function updSki(dt) {
     const n = 3 - Math.floor(gs.t); if (n !== gs.lastN) { gs.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Hopp!'); tone(1320, .25, 'square', null, .06); gs.phase = 'run'; gs.v = 6; } }
   } else if (gs.phase === 'run') {
     gs.time += dt; const [s, f] = skiSteer(gs);
-    const vmax = 13 + f * 6; gs.v += (vmax - gs.v) * Math.min(1, dt * (gs.crash > 0 ? .3 : .9)); gs.v -= Math.abs(s) * dt * 2.2;
+    const vmax = 15.5 + f * 7.5; gs.v += (vmax - gs.v) * Math.min(1, dt * (gs.crash > 0 ? .3 : .9)); gs.v -= Math.abs(s) * dt * 2.2;
     gs.crash = Math.max(0, gs.crash - dt);
-    gs.vx += (s * 10 - gs.vx) * Math.min(1, dt * 4); gs.x = Math.max(-8.1, Math.min(8.1, gs.x + gs.vx * dt)); gs.z -= gs.v * dt;
+    gs.vx += (s * 12 - gs.vx) * Math.min(1, dt * 4); gs.x = Math.max(-8.1, Math.min(8.1, gs.x + gs.vx * dt)); gs.z -= gs.v * dt;
     // Tore
     const g = b.gates[gs.gi];
     if (g && gs.z < g.z) { gs.gi++;
@@ -2634,7 +2654,7 @@ function buildSchanze() {
   const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
   // Anlaufspur: von z=0 (y=22) bis Tisch z=−30 (y=6), dann Aufsprunghang
   const snow = M(0xf4f7fb), wood = M(0x8a6a44);
-  const inrun = mesh(new THREE.BoxGeometry(2.4, .3, Math.hypot(30, 16)), M(0xe6eef6)); inrun.position.set(0, 14, -15); inrun.rotation.x = -Math.atan2(16, 30); // vorne hoch, zur Kante hin runter sc.add(inrun);
+  const inrun = mesh(new THREE.BoxGeometry(2.4, .3, Math.hypot(30, 16)), M(0xe6eef6)); inrun.position.set(0, 14, -15); inrun.rotation.x = -Math.atan2(16, 30); sc.add(inrun); // vorne hoch, zur Kante hin runter
   for (const sx of [-1.3, 1.3]) { const r = mesh(new THREE.BoxGeometry(.12, .5, Math.hypot(30, 16)), wood); r.position.set(sx, 14.3, -15); r.rotation.x = inrun.rotation.x; sc.add(r); }
   for (let z = -2; z > -30; z -= 5) { const y = 22 - (-z) / 30 * 16; const st = mesh(new THREE.BoxGeometry(.3, y, .3), wood); st.position.set(-1.3, y / 2, z); sc.add(st); const st2 = st.clone(); st2.position.x = 1.3; sc.add(st2); }
   const tisch = mesh(new THREE.BoxGeometry(2.4, 6, 1.5), wood); tisch.position.set(0, 3, SCH_EDGE - .2); sc.add(tisch);
@@ -2917,8 +2937,8 @@ function introSchuh() {
   overlay(`<h2>Dr Schuhmacher vom Schuhmacherfelsen</h2>
     <p>Die Sage: Der Schuhmacher bekommt eine Handvoll Nägel, nimmt aber nur <b>5</b>. Schlägt er alle in den Schuh, ist er frei. Verliert er einen, ist er schuldig.</p>
     <ul><li>Der Nagel pendelt über der Sohle. Tipp auf <b>„Hau!“</b> genau dann, wenn er über dem markierten Loch steht. Der goldene Ring zeigt den Takt: Er wird zum Loch hin kleiner.</li>
-    <li>Dann noch <b>zwei Schläge im Takt</b>, bis der Nagel drin ist. Daneben oder aus dem Takt, und der Nagel fliegt davon.</li>
-    <li>Ein Ersatznagel ist versteckt. Pass auf den Hinweis vom alten Schuhmacher auf!</li></ul>
+    <li>Dann noch <b>ein Schlag im Takt</b>, und der Nagel ist drin. Daneben oder aus dem Takt, und der Nagel fliegt davon. Dann geht es mit dem nächsten Loch weiter.</li>
+    <li>Fehlt am Ende genau ein Nagel, darfst du den versteckten Ersatznagel suchen. Merk dir den Hinweis vom alten Schuhmacher!</li></ul>
     <p class="small">Der alte Schuhmacher flüstert: „${esc(gh.jok.hint)}“</p><!--btns-->`,
     [{t: '👞 Auf den Felsen', f: startSchuh}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -2928,17 +2948,17 @@ function startSchuh() {
   mh.tags.forEach((t, i) => { if (t) { mh.sc.remove(t); t.material.map.dispose(); } const c = textCanvas([names[i]], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthTest: false})); s.scale.set(.34 * c.width / c.height, .34, 1); s.position.set(mh.judges[i].g.position.x, 2.1, -4.6); s.renderOrder = 18; mh.sc.add(s); mh.tags[i] = s; });
   mh.holes.forEach(h => { h.nail.visible = false; h.nail.position.y = .19; h.nail.rotation.set(0, 0, 0); });
-  Object.assign(gh, {i: 0, sub: 0, beat: .62, t: 0, b0: .9, pts: 0, lost: 0, joker: false, phase: 'swing', fly: 0, ham: 0, lastBeat: -1, names});
+  Object.assign(gh, {i: 0, h: 0, ok: [], miss: [], jokRun: false, sub: 0, beat: .62, t: 0, b0: .9, pts: 0, lost: 0, joker: false, phase: 'swing', fly: 0, ham: 0, lastBeat: -1, names});
   mini.on = true; mini.id = 'schuh'; mini.sc = mh.sc; mini.cam = mh.cam; mini.upd = updSchuh; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Über dem Loch „Hau!“, dann im Takt';
-  abtnHandler = tapSchuh; const k = $('abtn'); k.hidden = false; k.textContent = '🔨 Hau!'; hudSchuh(); pop(`${names[0]}: „5 Nägel. Koin verliera!“`);
+  abtnHandler = tapSchuh; const k = $('abtn'); k.hidden = false; k.textContent = '🔨 Hau!'; hudSchuh(); pop(`${names[0]}: „5 Nägel, 5 Löcher. Alle nei!“`);
 }
-function hudSchuh() { $('mthrows').textContent = Array.from({length: 5}, (_, i) => i < gh.i ? '📌' : i === gh.i ? '◉' : '○').join(' ') + (gh.joker ? ' · Joker weg' : ' · 🃏'); $('mscore').textContent = `${gh.pts} P`; }
+function hudSchuh() { $('mthrows').textContent = Array.from({length: 5}, (_, i) => gh.ok[i] ? '📌' : gh.miss.includes(i) ? '✗' : i === gh.h ? '◉' : '○').join(' '); $('mscore').textContent = `${gh.pts} P`; }
 function schuPhase() { const x = (gh.t - gh.b0) / gh.beat; return x - Math.round(x); } // Abstand zum nächsten Takt in Schlägen (−.5….5)
 function tapSchuh() {
   if (mode !== 'mini' || mini.id !== 'schuh') return; initAudio();
   if (gh.phase !== 'swing' && gh.phase !== 'drive') return;
-  gh.ham = .18; const off = schuPhase() * gh.beat, H = SCHU_HOLES[gh.i];
+  gh.ham = .18; const off = schuPhase() * gh.beat, H = SCHU_HOLES[gh.h];
   if (gh.phase === 'swing') {
     const dx = Math.abs(gh.cx - H[0]), tol = Math.max(.1, .2 - gh.i * .02);
     if (dx < tol) { gh.phase = 'drive'; gh.sub = 1; gh.nailY = .4; const p = Math.round(20 * (1 - dx / tol)) + 5; gh.pts += p; pop(`Sitzt! +${p}`); tone(1100, .06, 'square', 800, .06); gh.nextAt = Math.round((gh.t - gh.b0) / gh.beat) + 1; }
@@ -2946,24 +2966,31 @@ function tapSchuh() {
   } else {
     const n = Math.round((gh.t - gh.b0) / gh.beat);
     if (Math.abs(off) < Math.max(.09, .15 - gh.i * .012) && n >= gh.nextAt) { gh.sub++; gh.nextAt = n + 1; gh.nailY = .4 - (gh.sub - 1) * .2; gh.pts += 10; tone(900, .07, 'square', 600, .08);
-      if (gh.sub >= 3) { mh.holes[gh.i].nail.visible = true; mh.holes[gh.i].nail.position.y = -.12; gh.i++; gh.pts += 15; pop(pick(['Drin!', 'Sauber neigschlaga!', 'Bombafescht!'])); hudSchuh();
-        if (gh.i >= 5) { doneSchuh(true); return; } gh.beat = Math.max(.42, gh.beat - .04); gh.b0 = gh.t + gh.beat; gh.phase = 'swing'; } }
+      if (gh.sub >= 2) { mh.holes[gh.h].nail.visible = true; mh.holes[gh.h].nail.position.y = -.12; gh.ok[gh.h] = true; gh.pts += 15; pop(pick(['Drin!', 'Sauber neigschlaga!', 'Bombafescht!'])); schuWeiter(); } }
     else schuLost('Aus dem Takt! Dr Nagel isch krumm und weg.');
   }
 }
 function schuLost(msg) {
-  gh.phase = 'fly'; gh.fly = 0; gh.flyX = gh.cx; gh.lost++; pop(msg); tone(140, .3, 'sawtooth', 70, .08); $('abtn').hidden = true;
+  gh.phase = 'fly'; gh.fly = 0; gh.flyX = gh.cx; gh.lost++; if (!gh.jokRun) gh.miss.push(gh.h); pop(msg); tone(140, .3, 'sawtooth', 70, .08); $('abtn').hidden = true; hudSchuh();
+}
+// Nächstes Loch; nach dem fünften wird abgerechnet, der Joker kommt nur, wenn genau ein Nagel fehlt
+function schuWeiter() {
+  if (gh.jokRun) { hudSchuh(); setTimeout(() => doneSchuh(!!gh.ok[gh.h]), 700); gh.phase = 'wait'; return; }
+  gh.i++; if (gh.i < 5) { gh.h = gh.i; gh.beat = Math.max(.42, gh.beat - .04); gh.b0 = gh.t + gh.beat; gh.phase = 'swing'; $('abtn').hidden = false; hudSchuh(); return; }
+  $('abtn').hidden = true; if (gh.miss.length) gh.h = gh.miss[0]; hudSchuh(); gh.phase = 'wait';
+  if (!gh.miss.length) setTimeout(() => doneSchuh(true), 700);
+  else if (gh.miss.length === 1) setTimeout(schuJoker, 900);
+  else { pop(`${gh.miss.length} Nägel fehlen. Do hilft koin Joker meh!`); setTimeout(() => doneSchuh(false), 1300); }
 }
 function schuJoker() {
-  if (gh.joker) { doneSchuh(false); return; }
-  gh.phase = 'joker'; pop('Hosch no oin? Wo hosch’n versteckt?'); $('mhint').textContent = 'Wo steckt der Ersatznagel?';
+  gh.phase = 'joker'; pop('Oin Nagel fehlt! Hosch no oin versteckt?'); $('mhint').textContent = 'Wo steckt der Ersatznagel?';
   const box = $('mpick'); box.innerHTML = SCHU_JOKER.map(j => `<button data-j="${j.id}">${j.t}</button>`).join('') + '<button data-j="none">Koin meh</button>'; box.hidden = false;
   box.querySelectorAll('button').forEach(bt => bt.onclick = () => {
     const id = bt.dataset.j; if (id === 'none') { doneSchuh(false); return; }
     if (id !== gh.jok.id) { pop('Do isch nix! Schuldig!'); tone(110, .4, 'sawtooth', 60, .08); box.hidden = true; setTimeout(() => doneSchuh(false), 900); return; }
     box.innerHTML = '<button data-h="schuettel">Ausschüttla</button><button data-h="klopf">Aufklopfa</button><button data-h="zieh">Rausziehe</button>'; pop('Do isch’r! Wie kriegsch’n raus?');
     box.querySelectorAll('button').forEach(b2 => b2.onclick = () => { box.hidden = true;
-      if (b2.dataset.h === gh.jok.how) { gh.joker = true; gh.phase = 'swing'; gh.b0 = gh.t + gh.beat; pop('Dr Ersatznagel! Weiter geht’s.'); [784, 988].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); hudSchuh();
+      if (b2.dataset.h === gh.jok.how) { gh.joker = true; gh.jokRun = true; gh.h = gh.miss[0]; gh.phase = 'swing'; gh.b0 = gh.t + gh.beat; pop('Dr Ersatznagel! Weiter geht’s.'); [784, 988].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); hudSchuh();
         $('abtn').hidden = false; $('mhint').textContent = 'Über dem Loch „Hau!“, dann im Takt'; }
       else { pop(b2.dataset.h === 'zieh' ? 'Abgrissa! Dr Nagel isch hin. Schuldig!' : 'Falsch gmacht, dr Nagel bleibt drin. Schuldig!'); tone(110, .4, 'sawtooth', 60, .08); setTimeout(() => doneSchuh(false), 1100); } }); });
 }
@@ -2972,14 +2999,14 @@ function updSchuh(dt) {
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 48; cam.updateProjectionMatrix();
   cam.position.set(0, 4.3, 3.3); cam.lookAt(0, .2, .4);
   b.lamp.intensity = 1.3 + Math.sin(gh.t * 11) * .1;
-  const H = SCHU_HOLES[Math.min(gh.i, 4)], ph = (gh.t - gh.b0) / gh.beat;
+  const H = SCHU_HOLES[gh.h], ph = (gh.t - gh.b0) / gh.beat;
   // Takt: Tick auf jedem Schlag
   const n = Math.floor(ph); if ((gh.phase === 'swing' || gh.phase === 'drive') && n !== gh.lastBeat && ph >= 0) { gh.lastBeat = n; tone(n % 2 ? 1500 : 1900, .03, 'square', null, .035); }
-  b.holes.forEach((h, i) => h.r.material.color.set(i === gh.i ? 0xf2c14e : 0x2a1a0a));
+  b.holes.forEach((h, i) => h.r.material.color.set(i === gh.h ? 0xf2c14e : 0x2a1a0a));
   if (gh.phase === 'swing') { gh.cx = H[0] + Math.sin(Math.PI * ph) * 1.0; b.cur.position.set(gh.cx, .3 + .15, H[1]); b.cur.visible = true; }
   else if (gh.phase === 'drive') { b.cur.position.set(H[0], .19 + gh.nailY * .5, H[1]); if (ph > gh.nextAt + .45) schuLost('Z’ langsam! Dr Nagel kippt um und isch weg.'); }
   else if (gh.phase === 'fly') { gh.fly += dt; b.cur.position.set(gh.flyX + gh.fly * 3, .45 + gh.fly * 4 - gh.fly * gh.fly * 6, H[1] + gh.fly * 2); b.cur.rotation.z += dt * 20;
-    if (gh.fly > 1) { b.cur.rotation.z = 0; gh.phase = 'wait'; schuJoker(); } }
+    if (gh.fly > 1) { b.cur.rotation.z = 0; gh.phase = 'wait'; schuWeiter(); } }
   else b.cur.visible = gh.phase !== 'done' && gh.phase !== 'wait' && gh.phase !== 'joker';
   // Ring zieht sich zum Takt hin zusammen
   const fr = ph - Math.floor(ph), rs = .25 + (1 - fr) * 1.1; b.ring.visible = gh.phase === 'swing' || gh.phase === 'drive'; b.ring.scale.setScalar(rs * .3); b.ring.position.set(H[0], .21, H[1]); b.ring.material.opacity = .35 + fr * .6;
@@ -2990,11 +3017,11 @@ function updSchuh(dt) {
 function doneSchuh(frei) {
   mode = 'minidone'; gh.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   const s = gh.pts + (frei ? 100 : 0), key = 'hossingen-schuh'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: frei ? (gh.joker ? 'frei mit Joker' : 'frei') : `schuldig nach ${gh.i} Nägeln`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: frei ? (gh.joker ? 'frei mit Joker' : 'frei') : `schuldig, ${gh.ok.filter(Boolean).length} von 5`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = frei && !gh.joker ? 3 : frei ? 2 : 1, jok = gh.jok; gh.jok = null;
   overlay(`<h2>${frei ? 'Frei! Unschuldig!' : 'Schuldig!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <p>${frei ? `Alle 5 Nägel sitzen${gh.joker ? ', einer davon war der Ersatznagel' : ''}. Die Richter müssen dich laufen lassen.` : `Ein Nagel ist verloren${gh.joker ? ' und der Joker war schon weg' : ''}. ${esc(gh.names[0])} haut auf den Tisch: „Schuldig!“`}</p>
+    <p>${frei ? `Alle 5 Nägel sitzen${gh.joker ? ', einer davon war der Ersatznagel' : ''}. Die Richter müssen dich laufen lassen.` : `${gh.miss.length > 1 ? `${gh.miss.length} Nägel fehlen` : gh.joker ? 'Auch der Ersatznagel hat nicht gehalten' : 'Ein Nagel fehlt, und der Ersatznagel blieb verschollen'}. ${esc(gh.names[0])} haut auf den Tisch: „Schuldig!“`}</p>
     <p><b>${s} Punkte</b>${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}. Der Ersatznagel war übrigens: <b>${esc(jok.t)}</b>, ${jok.how === 'klopf' ? 'aufklopfen' : 'ausschütteln'}.</p><!--btns-->
     <h3>Die besten Schuhmacher auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: '👞 Nochmal', f: introSchuh}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -3011,7 +3038,7 @@ function buildFeuer() {
   const sc = new THREE.Scene(), sky = 0x4a3a6a; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 25, 80);
   const hemi = new THREE.HemisphereLight(0xffc8a0, 0x24301c, .7); sc.add(hemi);
   const sun = new THREE.DirectionalLight(0xff9a5a, .6); sun.position.set(-10, 4, -20); sc.add(sun);
-  const glow = new THREE.PointLight(0xff8a30, 0, 30); glow.position.set(0, 2, -FE_WEG); sc.add(glow);
+  const glow = new THREE.PointLight(0xff8a30, 0, 30); glow.position.set(0, 4, -FE_WEG); sc.add(glow);
   const gr = mesh(new THREE.PlaneGeometry(90, 140), M(0x46622e), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -20; sc.add(gr);
   for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 20; tanneGruen(sc, Math.cos(a) * r, -16 + Math.sin(a) * r * 1.6, 1.4 + Math.random()); }
   const sonne = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), new THREE.MeshBasicMaterial({color: 0xff7a3a, fog: false})); sonne.position.set(-30, 3, -75); sc.add(sonne);
@@ -3041,7 +3068,7 @@ function introFeuer() {
     <p>Kürzeste Nacht im Jahr. Auf dem Oberbuch braucht’s ein Feuer, so hoch, dass man’s bis Lautlingen sieht.</p>
     <ul><li><b>Holz fällen:</b> Tipp auf „Hack!“, wenn der goldene Ring am Stamm ankommt. ${FE_BAUM} Bäume.</li>
     <li><b>Holz tragen:</b> Der Stapel wackelt. Halt ihn gerade, mit Handy kippen oder Finger ziehen. Wackelt er zu arg, fällt oben ein Scheit runter.</li>
-    <li><b>Feuer anfachen:</b> Tipp so schnell du kannst auf „Blos!“. Brennt es hoch genug, kommen die Feuergeister.</li></ul><!--btns-->`,
+    <li><b>Feuer anfachen:</b> Tipp so schnell du kannst auf „💨 Blosa!“. Brennt es hoch genug, kommen die Feuergeister.</li></ul><!--btns-->`,
     [{t: '🔥 Auf den Oberbuch', f: () => { askTilt(); startFeuer(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startFeuer() {
@@ -3089,16 +3116,16 @@ function updFeuer(dt) {
     gf.z -= 2.6 * dt; h.g.position.set(0, 0, gf.z); h.g.rotation.set(0, 0, 0); b.stack.rotation.z = gf.a; h.armL.rotation.x = h.armR.rotation.x = 2.9; const r = Math.sin(gf.t * 8) * .5; h.legL.rotation.x = r; h.legR.rotation.x = -r;
     cam.position.set(1.5, 4.4, gf.z + 7); cam.lookAt(0, 2.6, gf.z - 2);
     if (gf.z < -FE_WEG + 3) { gf.phase = 'feuer'; gf.t = 0; b.stack.visible = false; h.g.position.set(-2.8, 0, -FE_WEG + 2.6); h.g.rotation.y = -2.4; h.legL.rotation.x = h.legR.rotation.x = 0; b.pile.forEach((l, i) => l.visible = i < gf.logs); h.armL.rotation.x = h.armR.rotation.x = 0;
-      const k2 = $('abtn'); k2.hidden = false; k2.textContent = '🔥 Blos!'; $('mhint').textContent = 'So schnell tippen wie du kannst!'; pop(gf.logs ? `${gf.logs} Scheit im Feuer. Jetzt blosa!` : 'Koi Holz … des wird a kleins Feierle.'); hudFeuer(); }
+      const k2 = $('abtn'); k2.hidden = false; k2.textContent = '💨 Blosa!'; $('mhint').textContent = 'So schnell tippen wie du kannst!'; pop(gf.logs ? `${gf.logs} Scheit im Feuer. Jetzt blosa!` : 'Koi Holz … des wird a kleins Feierle.'); hudFeuer(); }
   } else if (gf.phase === 'feuer' || gf.phase === 'ende') {
     if (gf.phase === 'feuer') gf.fire = Math.max(0, gf.fire - dt * .09); gf.peak = Math.max(gf.peak, gf.fire);
     const F = gf.fire; b.glow.intensity = F * 3; b.hemi.color.setRGB(1, .75 + F * .1, .6);
-    b.flames.forEach((f, i) => { f.visible = F > .02; const s = .3 + F * (1 + Math.sin(gf.t * (9 + i) + i) * .25); f.scale.set(s * .9, s * 1.6, s * .9); f.position.y = .4 + s * 1.2; });
-    for (const sp of b.sparks) { sp.t += dt * (1 + F); if (sp.t > 2.5) { sp.t = 0; sp.x = (Math.random() - .5) * .8; sp.z = (Math.random() - .5) * .8; } sp.m.visible = F > .25; sp.m.position.set(sp.x + Math.sin(sp.t * 3 + sp.x * 9) * .3, 1 + sp.t * (2 + F * 3), sp.z); }
-    b.geister.forEach((g, i) => { g.visible = F > .8; const a = gf.t * (.8 + i * .07) + i * Math.PI / 3, r = 2.2 + Math.sin(gf.t + i) * .5; g.position.set(Math.cos(a) * r, 2.5 + F * 2 + Math.sin(gf.t * 2 + i) * .6, Math.sin(a) * r); g.rotation.y = -a; });
+    b.flames.forEach((f, i) => { f.visible = F > .02; const s = .3 + F * (1 + Math.sin(gf.t * (9 + i) + i) * .25); f.scale.set(s * 1.5, s * 3.4, s * 1.5); f.position.y = .4 + s * 2.6; });
+    for (const sp of b.sparks) { sp.t += dt * (1 + F); if (sp.t > 2.5) { sp.t = 0; sp.x = (Math.random() - .5) * .8; sp.z = (Math.random() - .5) * .8; } sp.m.visible = F > .25; sp.m.position.set(sp.x * 2 + Math.sin(sp.t * 3 + sp.x * 9) * .5, 2 + sp.t * (3 + F * 5), sp.z * 2); }
+    b.geister.forEach((g, i) => { g.visible = F > .8; const a = gf.t * (.8 + i * .07) + i * Math.PI / 3, r = 3.2 + Math.sin(gf.t + i) * .6; g.position.set(Math.cos(a) * r, 4 + F * 4 + Math.sin(gf.t * 2 + i) * .8, Math.sin(a) * r); g.rotation.y = -a; });
     if (F > .8 && !gf.geist) { gf.geist = 1; pop('D’Feuergeister send wach!'); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .2, 'sine'), j * 120)); }
     b.fans.forEach((f, i) => { f.g.position.y = F > .8 ? Math.abs(Math.sin(gf.t * 7 + i)) * .3 : 0; f.armR.rotation.x = F > .5 ? 2.8 : 0; });
-    cam.position.set(0, 4 + gf.peak * 2, -FE_WEG + 11); cam.lookAt(0, 2 + gf.peak * 1.2, -FE_WEG);
+    cam.position.set(0, 4.5 + gf.peak * 3, -FE_WEG + 13 + gf.peak * 3); cam.lookAt(0, 2.5 + gf.peak * 2.6, -FE_WEG);
     if (gf.phase === 'feuer' && Math.floor(gf.t * 5) !== gf.ht) { gf.ht = Math.floor(gf.t * 5); hudFeuer(); }
     if (gf.phase === 'feuer' && gf.t > 12) { gf.phase = 'ende'; gf.t = 0; $('abtn').hidden = true; $('mhint').hidden = true; }
     if (gf.phase === 'ende' && gf.t > 2.5) doneFeuer();
@@ -3192,15 +3219,31 @@ function updStock(dt) {
     k.warn.visible = k.st === 'hol'; k.stars.visible = k.st === 'stun'; if (k.st === 'stun') k.stars.rotation.y += dt * 6;
     if (k.st === 'geh') { k.r -= dt * (2.4 + gk2.welle * .4); k.armR.rotation.x = .3; if (k.r <= 1.9) { k.r = 1.9; k.st = 'hol'; k.t = 0; tone(300, .1, 'square', 420, .04); } }
     else if (k.st === 'hol') { k.armR.rotation.x = .3 + 2.4 * Math.min(1, k.t / k.tel); k.warn.material.opacity = .4 + Math.sin(k.t * 20) * .4;
-      if (k.t > k.tel) { gk2.hearts--; gk2.face = k.a; pop(pick(['Bam! Auf d’Schulter!', 'Autsch, der Knotastecka!', 'Des gibt a Beule!'])); tone(90, .3, 'sawtooth', 55, .1); hudStock(); k.st = 'zurueck'; k.t = 0; if (gk2.hearts <= 0) { doneStock(); return; } } }
+      if (k.t > k.tel) { gk2.hearts--; gk2.face = k.a; gk2.hitT = .5; pop(pick(['Bam! Auf d’Schulter!', 'Autsch, der Knotastecka!', 'Des gibt a Beule!'])); tone(90, .3, 'sawtooth', 55, .1); hudStock(); k.st = 'zurueck'; k.t = 0; if (gk2.hearts <= 0) { doneStock(); return; } } }
     else if (k.st === 'zurueck') { k.armR.rotation.x = .3; k.r += dt * 3; if (k.r > 3.6) { k.st = 'geh'; k.t = 0; } }
     else if (k.st === 'stun') { k.armR.rotation.x = -.4; k.g.rotation.z = Math.sin(k.t * 8) * .12; if (k.t > Math.max(1.1, 1.8 - gk2.welle * .25)) { k.g.rotation.z = 0; k.st = 'hol'; k.t = 0; k.tel *= .8; } }
     else if (k.st === 'weg') { k.r += dt * 9; k.g.rotation.x = -Math.min(1.5, k.t * 4); k.g.position.y = Math.max(0, Math.sin(k.t * 3) * 1.2); if (k.t > .9) { k.st = 'off'; k.g.visible = false; k.g.rotation.x = 0; } }
   }
   // Hannes dreht sich zum letzten Gegner und schwingt den Stock
-  h.g.rotation.y += ((-gk2.face - Math.PI / 2) - h.g.rotation.y) * Math.min(1, dt * 12);
-  gk2.swing = Math.max(0, gk2.swing - dt); gk2.blockT = Math.max(0, gk2.blockT - dt);
-  h.armR.rotation.x = gk2.swing > 0 ? 2.5 * Math.sin((1 - gk2.swing / .25) * Math.PI) : gk2.blockT > 0 ? 2 : .8; h.armR.rotation.z = gk2.blockT > 0 ? -1 : 0; h.armL.rotation.x = gk2.blockT > 0 ? 1.6 : .5;
+  let dr = (-gk2.face - Math.PI / 2) - h.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const turn = dr * Math.min(1, dt * 12); h.g.rotation.y += turn;
+  gk2.swing = Math.max(0, gk2.swing - dt); gk2.blockT = Math.max(0, gk2.blockT - dt); gk2.hitT = Math.max(0, (gk2.hitT || 0) - dt);
+  gk2.stepPh = (gk2.stepPh || 0) + Math.abs(turn) * 9 + dt * 1.5;
+  const fwdX = -Math.sin(h.g.rotation.y), fwdZ = -Math.cos(h.g.rotation.y);
+  if (gk2.swing > 0) { // Hieb: ausholen über den Kopf, dann mit Ausfallschritt runter
+    const p = 1 - gk2.swing / .32, up = p < .35 ? p / .35 : 1 - (p - .35) / .65;
+    h.armR.rotation.x = p < .35 ? 1 + 2 * up : 3 - 2.6 * (p - .35) / .65; h.armL.rotation.x = h.armR.rotation.x * .8; h.armR.rotation.z = h.armL.rotation.z = 0;
+    const lunge = Math.sin(Math.min(1, p * 1.3) * Math.PI) * .45; h.legL.rotation.x = .9 * lunge / .45; h.legR.rotation.x = -.5 * lunge / .45; h.g.rotation.x = 0;
+    h.g.position.set(fwdX * lunge, 0, fwdZ * lunge);
+  } else if (gk2.blockT > 0) { // Block: Stock quer vor dem Gesicht
+    h.armR.rotation.x = 2.1; h.armL.rotation.x = 2.1; h.armR.rotation.z = -.9; h.armL.rotation.z = .5; h.legL.rotation.x = .45; h.legR.rotation.x = -.35; h.g.position.set(-fwdX * .12, -.06, -fwdZ * .12);
+  } else if (gk2.hitT > 0) { // getroffen: zurücktaumeln
+    const q = gk2.hitT / .5; h.armR.rotation.x = .2; h.armL.rotation.x = -.4; h.armR.rotation.z = h.armL.rotation.z = 0; h.legL.rotation.x = -.4 * q; h.legR.rotation.x = .3 * q;
+    h.g.position.set(-fwdX * .5 * q + Math.sin(gk2.t * 40) * .05 * q, 0, -fwdZ * .5 * q);
+  } else { // Kampfhaltung: federn, Stock bereit, Schritte beim Drehen
+    const bob = Math.sin(gk2.t * 5), st = Math.sin(gk2.stepPh * 2);
+    h.armR.rotation.x = 1.1 + bob * .12; h.armL.rotation.x = .9 + bob * .1; h.armR.rotation.z = -.25; h.armL.rotation.z = .25;
+    h.legL.rotation.x = .3 + st * .35; h.legR.rotation.x = -.3 - st * .35; h.g.position.set(0, Math.abs(bob) * .05 - .04, 0);
+  }
 }
 function stockSwipe(x0, y0, x1, y1) {
   const dx = x1 - x0, dy = y1 - y0, a = Math.atan2(dy, dx), [hx, hy] = stockScreen({x: 0, z: 0}, 1); let best = null, bd = .9;
@@ -3213,7 +3256,7 @@ function stockSwipe(x0, y0, x1, y1) {
 function stockTap(x, y) {
   let best = null, bd = Math.max(80, innerWidth * .18);
   for (const k of mk2.pool) { if (k.st === 'off' || k.st === 'weg') continue; const [kx, ky] = stockScreen(k, 1); const d = Math.hypot(kx - x, ky - y); if (d < bd) { bd = d; best = k; } }
-  if (!best) return; gk2.face = best.a; gk2.swing = .25;
+  if (!best) return; gk2.face = best.a; gk2.swing = .32;
   if (best.st === 'stun') { best.st = 'weg'; best.t = 0; gk2.down++; const p = 20 + gk2.welle * 5; gk2.pts += p; pop(`Zack, umghaua! +${p}`); tone(120, .12, 'square', 70, .12); hudStock(); }
   else if (best.st === 'hol') { pop('Erst blocka, dann haua!'); tone(200, .08, 'triangle', 150, .04); }
   else pop('Der weicht aus!');
@@ -3442,6 +3485,126 @@ function doneWeckle() {
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'weckle' || e.target.closest('button')) return; initAudio(); weckTap(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'weckle' || e.repeat) return; if (e.code === 'ArrowLeft') knetWeckle('L'); if (e.code === 'ArrowRight') knetWeckle('R'); if (e.code === 'Space') { e.preventDefault(); tapWeckle(); } });
 
+
+/* ---------- Minispiel: Hammellauf ---------- */
+// Alle laufen im Kreis zur Blasmusik. Eine Kerze brennt eine Schnur durch. Wer dann auf dem Brett steht, kriegt den Hammel; wer genau gegenüber steht, eine Flasche Wein.
+const HA_N = 12, HA_R = 4.6, HA_BRETT = Math.PI / 2, HA_RUNDEN = 3, HA_GAP = .34;
+let mha = null; const gha = {};
+function buildHammel() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9cc4e4); sc.fog = new THREE.Fog(0x9cc4e4, 26, 60);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(4, 10, 6); sc.add(sun);
+  const wiese = mesh(new THREE.CircleGeometry(30, 40), M(0x78a84a), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
+  const ring = mesh(new THREE.RingGeometry(HA_R - .45, HA_R + .45, 60), M(0xb89a6a), false); ring.rotation.x = -Math.PI / 2; ring.position.y = .01; sc.add(ring);
+  // Brett und Gegenüber
+  const brett = mesh(new THREE.BoxGeometry(1.3, .08, .7), M(0xc0392b)); brett.position.set(Math.cos(HA_BRETT) * HA_R, .05, Math.sin(HA_BRETT) * HA_R); sc.add(brett);
+  const gegen = mesh(new THREE.BoxGeometry(1.3, .03, .7), M(0x7a2a5a)); gegen.position.set(Math.cos(-HA_BRETT) * HA_R, .03, Math.sin(-HA_BRETT) * HA_R); sc.add(gegen);
+  // Hammel mit Kranz
+  const ham = new THREE.Group(), wolle = M(0xf2efe6); const rumpf = mesh(new THREE.SphereGeometry(.45, 12, 9), wolle); rumpf.scale.set(1.3, .9, .9); rumpf.position.y = .7; ham.add(rumpf);
+  const kopf = mesh(new THREE.BoxGeometry(.25, .28, .3), M(0x3a3028)); kopf.position.set(.62, .85, 0); ham.add(kopf);
+  for (const [x, z] of [[-.3, -.2], [-.3, .2], [.3, -.2], [.3, .2]]) { const b = mesh(new THREE.BoxGeometry(.08, .45, .08), M(0x3a3028)); b.position.set(x, .22, z); ham.add(b); }
+  const kranz = mesh(new THREE.TorusGeometry(.18, .05, 6, 12), M(0x4a8a3a)); kranz.position.set(.5, .72, 0); kranz.rotation.y = Math.PI / 2; ham.add(kranz);
+  ham.position.set(1.6, 0, HA_R + 1.5); ham.rotation.y = Math.PI; sc.add(ham);
+  // Weintisch gegenüber
+  const tisch = mesh(new THREE.BoxGeometry(1, .7, .6), M(0x8a6a4a)); tisch.position.set(0, .35, -HA_R - 1.4); sc.add(tisch);
+  const fl = mesh(new THREE.CylinderGeometry(.08, .1, .45, 8), M(0x2a5a2a)); fl.position.set(0, .93, -HA_R - 1.4); sc.add(fl);
+  // Kerze mit Schnur in der Mitte
+  const mast = mesh(new THREE.BoxGeometry(.14, 3, .14), M(0x6a4a2a)); mast.position.set(0, 1.5, 0); sc.add(mast);
+  const arm = mesh(new THREE.BoxGeometry(1.6, .1, .1), M(0x6a4a2a)); arm.position.set(.7, 3, 0); sc.add(arm);
+  const schnur = mesh(new THREE.CylinderGeometry(.02, .02, 1, 6), M(0xe8e0c0)); sc.add(schnur);
+  const gwicht = mesh(new THREE.BoxGeometry(.35, .35, .35), M(0x555555)); sc.add(gwicht);
+  const kerze = mesh(new THREE.CylinderGeometry(.07, .07, .3, 8), M(0xfff6d8)); kerze.position.set(1.4, 1.45, 0); sc.add(kerze);
+  const flamme = mesh(new THREE.ConeGeometry(.06, .18, 8), new THREE.MeshBasicMaterial({color: 0xffa020})); flamme.position.set(1.4, 1.7, 0); sc.add(flamme);
+  // Kapelle
+  for (let i = 0; i < 3; i++) { const p = person({body: [0x2a4a8a, 0x2a4a8a, 0x2a4a8a][i], legs: 0x222222, hat: 0x2a2a2a}); p.g.position.set(-HA_R - 2.2, 0, -1 + i); p.g.rotation.y = -Math.PI / 2; p.armL.rotation.x = p.armR.rotation.x = 1.2; sc.add(p.g);
+    const h = mesh(new THREE.ConeGeometry(.12, .5, 10), M(0xd4a838)); h.rotation.x = Math.PI / 2; h.position.set(0, 1.35, -.4); p.g.add(h); }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; tanneGruen(sc, Math.cos(a) * (15 + (i % 3) * 3), Math.sin(a) * (15 + (i % 3) * 3), 1 + (i % 4) * .2); }
+  // Läufer
+  const farben = [0xb03a2e, 0x2e7d5b, 0x6a4c93, 0xd4a838, 0x3a6ea5, 0xc06a2a, 0x8a8a8a, 0x2a2a6a, 0xa03a6a, 0x4a7a2a, 0x7a3a1a];
+  const lauf = []; for (let i = 0; i < HA_N; i++) { let p; if (i === 0) p = makeHannes(); else p = person({body: farben[i - 1], legs: 0x3b2f25, hair: [0x5a3a1e, 0x2a1a0e, 0xc8a060, 0x8a5a2a][i % 4]}); sc.add(p.g);
+    const name = i === 0 ? (playerName || 'Du') : hossName(); lauf.push({p, a: 0, v: 0, name, ph: Math.random() * 6}); }
+  const nc = textCanvas(['Du'], {bg: '#f4c542', fg: '#222', size: 34, pad: 10, radius: 12}), nt = new THREE.CanvasTexture(nc); nt.encoding = THREE.sRGBEncoding;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: nt, transparent: true, depthTest: false})); tag.scale.set(.45 * nc.width / nc.height, .45, 1); tag.position.y = 2.6; lauf[0].p.g.add(tag);
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 120), lauf, schnur, gwicht, flamme, kerze, ham};
+}
+function introHammel() {
+  overlay(`<h2>Hammellauf</h2>
+    <p>Kirbe in Hossingen. Die Kapelle spielt, alle laufen im Kreis. Über dem Platz brennt eine Kerze eine Schnur durch.</p>
+    <ul><li>Wenn die Schnur reißt, fällt das Gewicht. <b>Wer dann auf dem roten Brett steht, kriegt den Hammel.</b> Wer genau gegenüber steht, kriegt eine Flasche Wein.</li>
+    <li>Halte <b>🐢 Langsam</b> oder <b>Schnell 🐇</b>. Überholen geht nicht, aber du kannst Lücken machen oder aufschließen.</li>
+    <li>Schau auf die Schnur: Die Kerze brennt nicht immer gleich schnell. ${HA_RUNDEN} Runden.</li></ul><!--btns-->`,
+    [{t: '🐑 Auf zum Hammellauf', f: startHammel}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startHammel() {
+  if (!mha) mha = buildHammel();
+  Object.assign(gha, {runde: 0, pts: 0, res: [], inp: 0, keyS: false, keyF: false});
+  mini.on = true; mini.id = 'hammel'; mini.sc = mha.sc; mini.cam = mha.cam; mini.upd = updHammel; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Steh auf dem roten Brett, wenn die Schnur reißt!';
+  const box = $('mpick'); box.innerHTML = '<button data-k="-1">🐢 Langsam</button><button data-k="1">Schnell 🐇</button>'; box.hidden = false;
+  box.querySelectorAll('button').forEach(bt => { const k = +bt.dataset.k;
+    bt.onpointerdown = e => { e.preventDefault(); initAudio(); gha.inp = k; bt.classList.add('on'); };
+    bt.onpointerup = bt.onpointercancel = bt.onpointerleave = () => { if (gha.inp === k) gha.inp = 0; bt.classList.remove('on'); }; });
+  hammelRunde();
+}
+function hammelRunde() {
+  const b = mha; gha.phase = 'lauf'; gha.t = 0; gha.dauer = 13 + Math.random() * 9; gha.brenn = 0; gha.beat = 0; gha.wob = Math.random() * 6;
+  const off = Math.random() * Math.PI * 2; b.lauf.forEach((l, i) => { l.a = off + i / HA_N * Math.PI * 2; l.v = 0; });
+  b.gwicht.position.set(1.4, 2.95 - 1.2, 0); hudHammel(); pop(`Runde ${gha.runde + 1}: Musik! 🎺`);
+}
+function hudHammel() { $('mthrows').textContent = `Runde ${Math.min(gha.runde + 1, HA_RUNDEN)}/${HA_RUNDEN}`; $('mscore').textContent = `${gha.pts} P`; }
+const haNorm = a => { a %= Math.PI * 2; return a < 0 ? a + Math.PI * 2 : a; };
+const haDist = (a, b) => { const d = Math.abs(haNorm(a) - haNorm(b)); return Math.min(d, Math.PI * 2 - d); };
+function updHammel(dt) {
+  const b = mha, cam = b.cam; gha.t += dt;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 50; cam.updateProjectionMatrix();
+  cam.position.set(0, 11.5, 10.5); cam.lookAt(0, 0, .6);
+  const base = .42;
+  if (gha.phase === 'lauf') {
+    let inp = gha.inp; if (gha.keyS) inp = -1; if (gha.keyF) inp = 1;
+    // Reihenfolge: Läufer i läuft hinter i+1 (vorne = höherer Winkel)
+    const L = b.lauf;
+    for (let i = 0; i < HA_N; i++) { const l = L[i]; const want = i === 0 ? base * (1 + inp * .75) : base * (1 + Math.sin(gha.t * .7 + l.ph) * .12); l.v += (want - l.v) * Math.min(1, dt * 4); }
+    for (let k = 0; k < 2; k++) for (let i = 0; i < HA_N; i++) { const l = L[i], vor = L[(i + 1) % HA_N]; let gap = haNorm(vor.a - l.a); const nxt = gap - l.v * dt + vor.v * dt; if (nxt < HA_GAP) l.v = Math.max(0, vor.v - (HA_GAP - gap) / Math.max(dt, .001)); }
+    for (const l of L) { l.a += l.v * dt; l.step = (l.step || 0) + l.v * dt * 14; }
+    // Kerze brennt
+    const rate = (1 + Math.sin(gha.t * .9 + gha.wob) * .28) / gha.dauer; gha.brenn += rate * dt;
+    gha.beat += dt; if (gha.beat > .42) { gha.beat = 0; gha.bn = ((gha.bn || 0) + 1) % 4; tone([196, 262, 330, 262][gha.bn], .12, 'triangle', null, .05); }
+    if (gha.brenn >= 1) hammelReiss();
+  } else if (gha.phase === 'fall') {
+    b.gwicht.position.y = Math.max(.18, b.gwicht.position.y - dt * 9);
+    if (gha.t > 2.8) { gha.runde++; hudHammel(); if (gha.runde >= HA_RUNDEN) doneHammel(); else hammelRunde(); }
+  }
+  // Schnur, Flamme, Gewicht
+  const rest = Math.max(0, 1 - gha.brenn), top = 2.95, len = 1.2;
+  if (gha.phase === 'lauf') { b.gwicht.position.set(1.4, top - len - .2, 0); }
+  b.schnur.visible = gha.phase === 'lauf'; b.schnur.scale.y = len * rest + .01; b.schnur.position.set(1.4, top - (len * rest) / 2, 0);
+  b.kerze.position.y = top - len * rest - .3; b.flamme.position.y = b.kerze.position.y + .25; b.flamme.scale.setScalar(1 + Math.sin(gha.t * 23) * .15);
+  if (gha.phase === 'lauf') { b.gwicht.position.y = top - len - .2; }
+  for (const l of b.lauf) { const x = Math.cos(l.a) * HA_R, z = Math.sin(l.a) * HA_R; l.p.g.position.set(x, 0, z); l.p.g.rotation.y = Math.PI - l.a;
+    const s = Math.sin(l.step || 0) * (gha.phase === 'lauf' ? .55 : 0); l.p.legL.rotation.x = s; l.p.legR.rotation.x = -s; l.p.armL.rotation.x = -s * .7; l.p.armR.rotation.x = s * .7; }
+}
+function hammelReiss() {
+  const L = mha.lauf; gha.phase = 'fall'; gha.t = 0; gha.inp = 0; $('mpick').querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  let hb = 0, wb = 0; L.forEach((l, i) => { if (haDist(l.a, HA_BRETT) < haDist(L[hb].a, HA_BRETT)) hb = i; if (haDist(l.a, -HA_BRETT) < haDist(L[wb].a, -HA_BRETT)) wb = i; });
+  const d = haDist(L[0].a, HA_BRETT); let p, txt;
+  if (hb === 0) { p = 100; txt = 'Dr Hammel isch dei! 🐑 +100'; tone(660, .15, 'square', 990, .06); }
+  else if (wb === 0) { p = 60; txt = `Gegenüber! A Flasche Wein 🍷 +60\n${L[hb].name} kriegt dr Hammel.`; tone(520, .15, 'triangle', 780, .06); }
+  else { p = Math.max(0, Math.round(35 * (1 - d / 1.6))); txt = `${L[hb].name} kriegt dr Hammel.\n${L[wb].name} dr Wein. Du: +${p}`; tone(180, .2, 'sawtooth', 120, .05); }
+  gha.pts += p; gha.res.push(p); pop(txt); hudHammel();
+}
+function doneHammel() {
+  mode = 'minidone'; gha.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('mpick').hidden = true;
+  const s = gha.pts, hammel = gha.res.filter(p => p === 100).length, wein = gha.res.filter(p => p === 60).length, key = 'hossingen-hammel'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${hammel}🐑 ${wein}🍷`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
+  const stars = s >= 220 ? 3 : s >= 110 ? 2 : 1;
+  overlay(`<h2>${hammel ? `${hammel === 1 ? 'Oin Hammel' : hammel + ' Hämmel'} gwonna!` : wein ? 'Wenigstens a Wein!' : 'Leer ausganga'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${hammel}</b> Hammel, <b>${wein}</b> Flaschen Wein. <b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
+    <p>${esc(hossName())}: „${hammel ? 'Wo willsch denn den Hammel hiestella? Doch net in d’Stub!' : wein ? 'Dann gibt’s heit Obend an Schoppa!' : 'Nächst Johr, gell!'}“</p><!--btns-->
+    <h3>Die besten Hammelläufer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
+    [{t: '🐑 Nochmal', f: startHammel}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hammel') return; if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = true; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = true; });
+addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = false; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = false; });
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }

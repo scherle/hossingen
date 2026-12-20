@@ -21,5 +21,6 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Stockkampf** – Zum Angreifer wischen zum Blocken, antippen zum Umhauen. Drei Wellen.
 - **Schimmelreiter** – Mit dem Schimmel zur Burg Vogelfels reiten, Blumen fürs Mädle sammeln, über Zäune springen.
 - **Weckle backen** – Beim Dibblbäck Teig kneten, gleich große Weckle abstechen und goldbraun aus dem Ofen holen.
+- **Hammellauf** – Im Kreis laufen, bis die Kerze die Schnur durchbrennt. Wer auf dem Brett steht, kriegt den Hammel, gegenüber gibt es Wein.
 
 Weitere Dorfspiele folgen.
