@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Es war einmal in Hossingen</title>
-<meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher und Schuhmacher: Man spielt Marcilus, den Kübele Hannes, und steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf zum Gasthaus Adler in Hossingen, wo ein gelber Schnaps wartet, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
+<meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher und Schuhmacher: Man spielt Marcilus und steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf zum Gasthaus Adler in Hossingen, wo ein gelber Schnaps wartet, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -435,7 +435,7 @@ function person({body = 0x2f6fb5, legs = 0x3b2f25, skin = 0xf1c7a0, hat = null, 
   g.scale.setScalar(s); return r;
 }
 const hero = person({body: 0xe2ad86, legs: 0x5f84bd, hair: 0x5a4030});
-{ // Marcilus, der Kübele Hannes: Latzhose, nackter Oberkörper, grauer Spitzhut, lange Haare, Bart
+{ // Marcilus: Latzhose, nackter Oberkörper, grauer Spitzhut, lange Haare, Bart
   const denim = M(0x5f84bd), g = hero.g;
   const bib = mesh(new THREE.BoxGeometry(.58, .4, .35), denim); bib.position.y = .83; g.add(bib);
   const latz = mesh(new THREE.BoxGeometry(.3, .22, .05), denim); latz.position.set(0, 1.12, -.17); g.add(latz);
@@ -491,7 +491,7 @@ const vogt = new THREE.Group();
   const griller = person({body: 0x7a3030, legs: 0x3b3f55, hair: 0x6b4a2a}); griller.g.position.set(fx + .9, fy, fz - .7); faceTo(griller.g, fx, fz); scene.add(griller.g);
   griller.armR.rotation.x = 1.2; const sp = mesh(new THREE.CylinderGeometry(.02, .02, 1.1, 4), wood, false); sp.position.set(0, -.6, -.2); sp.rotation.x = 1.1; griller.armR.add(sp);
   const wu = mesh(new THREE.CylinderGeometry(.06, .06, .3, 6), M(0xa0442a), false); wu.position.y = .5; sp.add(wu);
-  const gb = bubble('Cheesy: A Rote vom Grill, Hannes?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
+  const gb = bubble('Cheesy: A Rote vom Grill, Marcilus?', {bg: '#fff8d6'}); gb.position.y = 2.3; griller.g.add(gb);
   sign(['Schutzhütte'], 4.8, -82.5, {bg: '#5a3f26', fg: '#f3ede0', size: 48}, 2.6);
 
   // Wiese mit Blumen und Streuobst
@@ -794,10 +794,10 @@ function boardHtml(hi = -1) {
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, den alle nur den Kübele Hannes nennen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
+  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
   <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
   <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</p>`;
-const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Kübele Hannes', 'Spitzname von Marcilus'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
+const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
   <li><b>Laufen:</b> Finger links auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
@@ -814,7 +814,7 @@ function menu() {
   mode = 'menu';
   const cont = st.level > 0;
   overlay(`<h1>Es war einmal in Hossingen</h1>
-    <p class="lead">Hilf Marcilus, dem Kübele Hannes, durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzkepf aus den Fässern.</p>
+    <p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzkepf aus den Fässern.</p>
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
@@ -844,7 +844,7 @@ function startLevel() {
 }
 const levelTexts = [
   'Marcilus hatte das Gläsle Hossinger schon an den Lippen, da schnippte der Ortsvorsteher mit den Fingern und zauberte ihn zurück nach Lautlingen. „Dich krieg i no, du Grasdaggl!“, rief er. Über dem Brunnental zogen schwarze Wolken auf.',
-  'Wieder war das Gläsle leer, bevor Marcilus trinken konnte: Der Ortsvorsteher hatte den Hossinger selbst gekippt und Hannes zurück nach Lautlingen gezaubert. Die Nacht brach herein, nur der Mond und ein paar Fackeln leuchteten, und die Fässer rollten schneller als je zuvor.'
+  'Wieder war das Gläsle leer, bevor Marcilus trinken konnte: Der Ortsvorsteher hatte den Hossinger selbst gekippt und Marcilus zurück nach Lautlingen gezaubert. Die Nacht brach herein, nur der Mond und ein paar Fackeln leuchteten, und die Fässer rollten schneller als je zuvor.'
 ];
 function levelDone() {
   mode = 'done'; stats.totalSpawned += stats.spawned;
@@ -862,7 +862,7 @@ function levelDone() {
       <!--btns-->
       <h3>Bestenliste auf diesem Handy</h3>${boardHtml(rank)}
       <details><summary>Wie die Geschichte ausgeht</summary>
-      <p>Am Ende saß Marcilus, der Kübele Hannes, vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Hannes!“ Er trank ihn in einem Zug.</p>
+      <p>Am Ende saß Marcilus vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Marcilus!“ Er trank ihn in einem Zug.</p>
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -930,7 +930,7 @@ function rescue(b) {
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
   p.g.position.set(b.x, by0, b.z); scene.add(p.g);
   const side = b.x < 0 ? -1 : 1, tx = side * (4.4 + Math.random() * .6); let tz = b.z + rr(-2, 3); tz = b.z > CZ ? Math.max(tz, CZ + 1.5) : Math.min(tz, CZ - 1.5);
-  const bb = bubble(hossName() + ': ' + pick(['Dankschee, Hannes!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Hannes!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
+  const bb = bubble(hossName() + ': ' + pick(['Dankschee, Marcilus!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Marcilus!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
   saved.push({p, b: bb, tx, tz, vy: 6, y: by0, t: 0, phase: Math.random() * 6});
   if (saved.length > 40) { const s = saved.shift(); scene.remove(s.p.g, s.b); }
 }
@@ -984,8 +984,8 @@ function cow(x, z) {
 }
 {
   // Lautlingen (Start) und Hossingen (Ziel)
-  [[-5.8, -4, 1, 'Grüß Gott, Hannes!'], [6, -6, 0, 'Schaffa, Häusle baua!'], [-6.2, -12, 0, 'Hanoi, scho wieder Fässer!'], [5.8, -13, 1]].forEach(([x, z, fe, t]) => farmer(x, z, 0, z + 4, fe, t));
-  [[-5, TOPZ - 10, 1, 'Im Adler gibt’s Buabaspitzle!'], [5.4, TOPZ - 8, 0, 'Gugg, der Kübele Hannes!'], [-6, TOPZ - 17, 0, 'Bloß ned hudla, Bua!'], [6.4, TOPZ - 17, 1], [-1.5, TOPZ - 23, 0]].forEach(([x, z, fe, t]) => farmer(x, z, 0, TOPZ + 4, fe, t));
+  [[-5.8, -4, 1, 'Grüß Gott, Marcilus!'], [6, -6, 0, 'Schaffa, Häusle baua!'], [-6.2, -12, 0, 'Hanoi, scho wieder Fässer!'], [5.8, -13, 1]].forEach(([x, z, fe, t]) => farmer(x, z, 0, z + 4, fe, t));
+  [[-5, TOPZ - 10, 1, 'Im Adler gibt’s Buabaspitzle!'], [5.4, TOPZ - 8, 0, 'Gugg, dr Marcilus!'], [-6, TOPZ - 17, 0, 'Bloß ned hudla, Bua!'], [6.4, TOPZ - 17, 1], [-1.5, TOPZ - 23, 0]].forEach(([x, z, fe, t]) => farmer(x, z, 0, TOPZ + 4, fe, t));
   [[4.7, -30, 0, 'Obacht vorm Burtales-Bua!'], [-4.7, -84, 1, 'Do nauf goht’s, Bua!']].forEach(([x, z, fe, t]) => farmer(x, z, 0, z + 6, fe, t));
   [[-7, -1], [8, -3], [-16, -14], [16, -12], [7.5, 2], [-7.5, 5], [-8, TOPZ - 9], [9, TOPZ - 11], [-14, TOPZ - 38]].forEach(([x, z]) => cow(x, z));
   for (let i = 0; i < 12; i++) { const s = rnd() < .5 ? -1 : 1, x = s * (6.2 + rnd() * 3.5), z = -28 - rnd() * (L - 40); if (Math.abs(z - CZ) < 5) continue; goat(x, z); }
@@ -1430,48 +1430,48 @@ function loop(now) {
 
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
-  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 133, y: 439, ready: true},
-  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 256, y: 465, ready: true},
-  {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 335, y: 436, ready: true},
-  {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 434, y: 374, ready: true},
+  {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 124, y: 450, ready: true},
+  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 271, y: 469, ready: true},
+  {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 325, y: 435, ready: true},
+  {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 435, y: 376, ready: true},
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 269, y: 606, ready: true},
-  {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 481, y: 223, ready: true},
+  {id: 'schuh', icon: '👞', name: 'Nägel in den Schuh schlagen beim Schuhmacher', x: 482, y: 227, ready: true},
   {id: 'feuer', icon: '🔥', name: 'Sonnenwendfeuer auf dem Oberbuch', x: 595, y: 387, ready: true},
   {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 526, y: 203, ready: true},
   {id: 'stock', icon: '⚔️', name: 'Stockkampf gegen die schwarzen Kämpferle am Heimberg', x: 297, y: 151, ready: true},
-  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 208, y: 452, ready: true},
-  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 390, y: 321},
-  {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 273, y: 377},
-  {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 161, y: 345},
-  {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 253},
-  {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 403, y: 440},
-  {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 506, y: 303},
-  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 468, y: 271, ready: true},
-  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 441, y: 313, ready: true},
+  {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 194, y: 456, ready: true},
+  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 372, y: 300},
+  {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 324, y: 336},
+  {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 353, y: 245},
+  {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252},
+  {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 407, y: 335},
+  {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 505, y: 302},
+  {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 465, y: 273, ready: true},
+  {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 156, y: 488, ready: true},
   {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 288, y: 652},
-  {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen auf dem Dorfplatz', x: 287, y: 424},
-  {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 364, y: 364},
+  {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen auf dem Dorfplatz', x: 366, y: 363},
+  {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 276, y: 347},
   {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 314, y: 585},
-  {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 321, y: 388},
-  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 306, y: 312},
+  {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 321, y: 386},
+  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 295, y: 295},
   {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79},
-  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 205, y: 520},
-  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 384, y: 533},
-  {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 290, y: 536},
-  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 283, y: 267, ready: true},
-  {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 168, y: 482},
+  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 227, y: 493},
+  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 250, y: 538},
+  {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 299, y: 535},
+  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 122, y: 400, ready: true},
+  {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 273, y: 397},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 376, y: 63},
-  {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 368, y: 275},
-  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 238, y: 413, ready: true}
+  {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 303, y: 246},
+  {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 237, y: 433, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfplatz',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'Gärtnerei', maus: 'Hugo'};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
 const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
-const MAPW = 669, MAPH = 678, MAPV = {x: 99, y: 135, w: 416, h: 543};
+const MAPW = 669, MAPH = 678, MAPV = {x: 88, y: 130, w: 428, h: 559};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
 <rect x="2" y="2" width="665" height="674" rx="14" fill="#d9e6b0" stroke="#1f4a32" stroke-width="3"/>
 <g clip-path="url(#mclip)" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -1485,7 +1485,7 @@ const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="
 <path d="M281.8 60.9L287.8 61.2L290.7 61.6L292.6 61.9L297.6 65.1L301.3 67.7L303.4 69.1M303.4 69.1L304.5 70.8L305.5 72.9L307.2 74L308.4 76.3L307.3 77.6L311 79.5L312.3 81.3M301.2 67.7L303.4 69.1M303.4 69.1L304.5 70.8L305.5 72.9L307.2 74L308.4 76.3L307.3 77.6L311 79.5L312.3 81.3L315.2 82.5L317.1 83L318.4 85.1L321.3 86.3L321.9 88.6L322.9 90.1L324.6 91L327.3 92L329.5 93.6M484.4 266.6L482.7 259L476.8 247L473.4 241.6L470.8 237L468.3 231.6L467.5 224L468.2 219.4M323.2 90.2L324.6 91L327.3 92L329.5 93.6L330.3 96.1M330.3 96.1L335.1 100.5L337.4 102.1L338.7 103.9L338.4 106.4L336.7 107.8L334.2 110.2L332 111.8L330.6 113.1L331.3 115.3L330.6 118.4L328.9 120.6L325.7 121.9L316.8 124.8L313.7 125.5L312.5 126.9L314.4 128.9L320.8 131.7L323 133.3L323.9 135.1L324.3 137.6L325.5 139L330.6 142.7L335.5 147.3L339 149.7L340 151.4L340.7 153.6L342.1 155.9L343.8 157.7L357.2 167.5M357.2 167.5L361.5 171.6L367.6 175.1L372.1 177.6L373.2 178.9M479 274.9L480.6 274.6L483.2 273.5L484.4 271.5L484.4 266.3L482.7 259L476.8 247" stroke="#6b4a2b" stroke-width="1.6" stroke-dasharray="2 3"/>
 <g fill="#c8553d" stroke="none"><rect x="3.4" y="263.2" width="4" height="4"/><rect x="6.7" y="256" width="4" height="4"/><rect x="-4.4" y="289.6" width="4" height="4"/><rect x="86.5" y="613.6" width="4" height="4"/><rect x="57.5" y="582.8" width="4" height="4"/><rect x="45.4" y="599.1" width="4" height="4"/><rect x="60.7" y="595.5" width="4" height="4"/><rect x="48.6" y="585" width="4" height="4"/><rect x="52" y="556.4" width="4" height="4"/><rect x="72.3" y="601.9" width="4" height="4"/><rect x="42.5" y="592.2" width="4" height="4"/><rect x="48.7" y="593.1" width="4" height="4"/><rect x="43.1" y="570.9" width="4" height="4"/><rect x="50.1" y="565.5" width="4" height="4"/><rect x="298.5" y="32.4" width="4" height="4"/><rect x="283.3" y="32.1" width="4" height="4"/><rect x="231.6" y="43" width="4" height="4"/><rect x="311.8" y="29.8" width="4" height="4"/><rect x="224.9" y="43.7" width="4" height="4"/><rect x="271" y="38" width="4" height="4"/><rect x="200.2" y="45.5" width="4" height="4"/><rect x="293.7" y="36.4" width="4" height="4"/><rect x="260.9" y="39.9" width="4" height="4"/><rect x="217.4" y="44.4" width="4" height="4"/><rect x="206.3" y="45.2" width="4" height="4"/><rect x="237.8" y="41.5" width="4" height="4"/><rect x="278.4" y="40.5" width="4" height="4"/><rect x="285" y="40.5" width="4" height="4"/><rect x="304.8" y="46.4" width="4" height="4"/><rect x="295.1" y="42.4" width="4" height="4"/><rect x="297.8" y="49.7" width="4" height="4"/><rect x="288" y="49" width="4" height="4"/><rect x="249.5" y="44.8" width="4" height="4"/><rect x="303.2" y="39.6" width="4" height="4"/><rect x="262.2" y="50.4" width="4" height="4"/><rect x="244.7" y="50.8" width="4" height="4"/><rect x="281.8" y="48" width="4" height="4"/><rect x="247.7" y="533.4" width="4" height="4"/><rect x="265.6" y="390.7" width="4" height="4"/><rect x="208.6" y="475" width="4" height="4"/><rect x="213.6" y="469.6" width="4" height="4"/><rect x="217.4" y="462.8" width="4" height="4"/><rect x="205.1" y="356.3" width="4" height="4"/><rect x="198.5" y="361.9" width="4" height="4"/><rect x="236.4" y="470.8" width="4" height="4"/><rect x="268.1" y="374.5" width="4" height="4"/><rect x="228.8" y="307.7" width="4" height="4"/><rect x="233" y="317.7" width="4" height="4"/><rect x="104.3" y="626.6" width="4" height="4"/><rect x="318.8" y="30.7" width="4" height="4"/><rect x="327.1" y="27.1" width="4" height="4"/><rect x="312.5" y="36.8" width="4" height="4"/><rect x="353.7" y="50.8" width="4" height="4"/><rect x="363.4" y="56.5" width="4" height="4"/><rect x="370.5" y="60.4" width="4" height="4"/><rect x="357.9" y="59.1" width="4" height="4"/><rect x="338.2" y="46.2" width="4" height="4"/><rect x="346.8" y="53.9" width="4" height="4"/><rect x="340.2" y="52.8" width="4" height="4"/><rect x="332.2" y="42.2" width="4" height="4"/><rect x="297.1" y="395.9" width="4" height="4"/><rect x="332.9" y="283.3" width="4" height="4"/><rect x="327.5" y="303.1" width="4" height="4"/><rect x="331.1" y="273.1" width="4" height="4"/><rect x="311.3" y="298.2" width="4" height="4"/><rect x="320.4" y="280.6" width="4" height="4"/><rect x="309.2" y="267.8" width="4" height="4"/><rect x="270.2" y="460.2" width="4" height="4"/><rect x="570.4" y="135.8" width="4" height="4"/><rect x="575.2" y="147.2" width="4" height="4"/><rect x="591.8" y="163.6" width="4" height="4"/><rect x="547.7" y="132.9" width="4" height="4"/><rect x="540.6" y="131" width="4" height="4"/><rect x="595.1" y="158.4" width="4" height="4"/><rect x="586.6" y="154" width="4" height="4"/><rect x="561.3" y="139" width="4" height="4"/><rect x="568.3" y="142.8" width="4" height="4"/><rect x="532.8" y="118.9" width="4" height="4"/><rect x="577.2" y="139.2" width="4" height="4"/><rect x="575" y="164.3" width="4" height="4"/><rect x="603.9" y="184.8" width="4" height="4"/><rect x="652.1" y="445" width="4" height="4"/><rect x="638.8" y="499.8" width="4" height="4"/><rect x="622.7" y="516.2" width="4" height="4"/><rect x="641.4" y="493.4" width="4" height="4"/><rect x="647.9" y="459.6" width="4" height="4"/><rect x="638.6" y="507.6" width="4" height="4"/><rect x="637.7" y="483.8" width="4" height="4"/><rect x="613.1" y="515.5" width="4" height="4"/><rect x="649.2" y="473.4" width="4" height="4"/><rect x="592.8" y="546.1" width="4" height="4"/><rect x="576.1" y="581.4" width="4" height="4"/><rect x="606.2" y="543.5" width="4" height="4"/><rect x="625" y="544.9" width="4" height="4"/><rect x="619.6" y="554.2" width="4" height="4"/><rect x="628" y="538.3" width="4" height="4"/><rect x="561.9" y="593.1" width="4" height="4"/><rect x="618.4" y="560.4" width="4" height="4"/><rect x="604.6" y="532.2" width="4" height="4"/><rect x="597.5" y="556.1" width="4" height="4"/><rect x="571.7" y="95.6" width="4" height="4"/><rect x="580.9" y="109.4" width="4" height="4"/><rect x="578.3" y="124.9" width="4" height="4"/><rect x="602.5" y="161" width="4" height="4"/><rect x="585.7" y="127.1" width="4" height="4"/><rect x="593.9" y="136.8" width="4" height="4"/><rect x="598.9" y="144.1" width="4" height="4"/><rect x="600.9" y="152.2" width="4" height="4"/><rect x="609.9" y="167.9" width="4" height="4"/><rect x="658.6" y="440.5" width="4" height="4"/><rect x="667.9" y="417.1" width="4" height="4"/><rect x="655.8" y="450.6" width="4" height="4"/><rect x="661.1" y="432.1" width="4" height="4"/><rect x="663.7" y="369.6" width="4" height="4"/><rect x="648.9" y="495.2" width="4" height="4"/><rect x="667.3" y="364.7" width="4" height="4"/><rect x="645.2" y="502.6" width="4" height="4"/><rect x="644.7" y="509.4" width="4" height="4"/><rect x="650.4" y="521.2" width="4" height="4"/><rect x="651.5" y="509.6" width="4" height="4"/><rect x="655.1" y="502.3" width="4" height="4"/></g>
 <path d="M572.9 139.5L501.7 111.4L409.8 85.6L464.7 153.8L525 250.4L483.3 240.9L468.3 277.1L332.5 246.6L357.1 329.9" stroke="#d2332f" stroke-width="3" stroke-dasharray="1 6" opacity=".85"/>
-<text x="559.8" y="120" font-size="13" text-anchor="middle" font-weight="800" fill="#3d3a33">Lautlingen</text><text x="301.6" y="36" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Laufen</text><text x="635.1" y="504.4" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Meßstetten</text><text x="57.6" y="579.4" font-size="11" text-anchor="middle" font-weight="800" fill="#3d3a33">Oberdigisheim</text><text x="347.2" y="528.1" font-size="14" text-anchor="middle" font-weight="800" fill="#3d3a33">Hossingen</text><text x="571.3" y="219.4" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Oberer Berg</text><path d="M566.3 226.4l5-8 5 8z" fill="#8d8577"/><text x="34" y="363.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Baienberg</text><path d="M29 370.9l5-8 5 8z" fill="#8d8577"/><text x="577.9" y="520.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Sickersberg</text><path d="M572.9 527.9l5-8 5 8z" fill="#8d8577"/><text x="376.4" y="190.5" font-size="10" text-anchor="middle" fill="#3d3a33">Kübelhansfelsen</text><text x="482.5" y="316.5" font-size="10" text-anchor="middle" fill="#3d3a33">Hossinger Leiter</text><text x="332.5" y="258.6" font-size="10" text-anchor="middle" fill="#3d3a33">Brial</text><text x="409.8" y="97.6" font-size="10" text-anchor="middle" fill="#3d3a33">Brunnental</text><text x="289.2" y="647.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Burtelbach</text><text x="495.3" y="120.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Eyach</text></g>`;
+<text x="559.8" y="120" font-size="13" text-anchor="middle" font-weight="800" fill="#3d3a33">Lautlingen</text><text x="301.6" y="36" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Laufen</text><text x="635.1" y="504.4" font-size="12" text-anchor="middle" font-weight="800" fill="#3d3a33">Meßstetten</text><text x="57.6" y="579.4" font-size="11" text-anchor="middle" font-weight="800" fill="#3d3a33">Oberdigisheim</text><text x="347.2" y="528.1" font-size="14" text-anchor="middle" font-weight="800" fill="#3d3a33">Hossingen</text><text x="571.3" y="219.4" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Oberer Berg</text><path d="M566.3 226.4l5-8 5 8z" fill="#8d8577"/><text x="34" y="363.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Baienberg</text><path d="M29 370.9l5-8 5 8z" fill="#8d8577"/><text x="577.9" y="520.9" font-size="10" text-anchor="middle" font-style="italic" fill="#2c4a1e">Sickersberg</text><path d="M572.9 527.9l5-8 5 8z" fill="#8d8577"/><text x="376.4" y="190.5" font-size="10" text-anchor="middle" fill="#3d3a33">Kübelhansfelsen</text><text x="482.5" y="316.5" font-size="10" text-anchor="middle" fill="#3d3a33">Hossinger Leiter</text><text x="344.4" y="246.7" font-size="10" text-anchor="middle" fill="#3d3a33">Brial</text><text x="409.8" y="97.6" font-size="10" text-anchor="middle" fill="#3d3a33">Brunnental</text><text x="289.2" y="647.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Burtelbach</text><text x="495.3" y="120.8" font-size="9" text-anchor="middle" font-style="italic" fill="#2f6f9e">Eyach</text></g>`;
 let mapView = null, mapMoved = 0;
 function pinMark(g) { if (!g.ready) return ''; if (!dorfFrei()) return '<text x="11" y="-8" font-size="11">🔒</text>'; const n = meister()[g.id] || 0;
   return n >= 3 ? '<text x="11" y="-8" font-size="12">🏆</text>' : n ? `<text x="0" y="-18" text-anchor="middle" font-size="9" fill="#b8860b" stroke="#fff" stroke-width=".6">${'★'.repeat(n)}</text>` : ''; }
@@ -1503,7 +1503,7 @@ function mapSvg() {
     <g class="pin ready" data-g="main" data-x="573" data-y="140" transform="translate(573 140)" role="button" aria-label="Hauptspiel: von Lautlingen zum Adler">
       <circle r="15" fill="#d2332f" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" fill="#fff">▶</text></g>
     <g transform="translate(357 330)"><circle r="11" fill="#f2c14e" stroke="#7a5a12" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">🦅</text></g>
-    <text x="357" y="352" font-size="10" font-weight="800" text-anchor="middle" fill="#7a1d14">Adler · Dorfeingang</text>
+    <text x="357" y="352" font-size="10" font-weight="800" text-anchor="middle" fill="#7a1d14">Gasthaus Adler</text>
     ${pins}</svg><div class="mapzoom"><button data-z="1.6" aria-label="Hineinzoomen">+</button><button data-z=".625" aria-label="Herauszoomen">−</button><button data-z="0" aria-label="Ganze Karte mit Lautlingen">⤢</button></div></div>`;
 }
 // Karte: mit zwei Fingern zoomen, mit einem verschieben, Mausrad oder Knöpfe + und −
@@ -1643,11 +1643,11 @@ function build7m() {
 }
 const GOAL7 = ['Drin isch er!', 'Bombe!', 'Des isch a Dinger!', 'Tor! Ganz Hossinga jubelt!', 'Hälenga drin!'];
 const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', 'Astrid', 'Claudia'];
-const FANGOAL = ['Jaaa, Hannes!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
-const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Hannes, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
+const FANGOAL = ['Jaaa, Marcilus!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
+const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Marcilus, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
 let fanNow = -1;
 const fanSay = l => { fanNow = Math.floor(Math.random() * FANS.length); return `\n${FANS[fanNow]}: „${pick(l)}“`; };
-const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Hannes!', 'Do hosch ihn agschossa!'];
+const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Marcilus!', 'Do hosch ihn agschossa!'];
 // Junior: stark mit den Füßen, kommt mit dem Bein bis in die Ecke. Heiko: blitzschnell, mit der Hand sofort am Boden.
 const KEEPERS = {junior: {n: 'Junior', t: 'Junior dr Fuaßlupfer', col: 0x2f8fd8, guess: .08, react: .01, err: .05, vk: -.1, side: .15, low: 0, top: 0},
   heiko: {n: 'Heiko', t: 'Heiko dr Bodaschlupfer', col: 0xf2c14e, guess: -.08, react: -.03, err: -.04, vk: .6, side: 0, low: .15, top: -.05}};
@@ -1742,7 +1742,7 @@ function upd7m(dt) {
     if (z0 > .55 && p.z <= .55) { // am Torwart vorbei?
       const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), K = KEEPERS[keeper], R = (corner ? .22 : .36) + (Math.abs(ex) > 1 ? K.side : 0) + (ey < .7 ? K.low : 0) + (ey > 1.6 ? K.top : 0);
       if (Math.hypot(ex - H.x, ey - H.y) < R || (Math.abs(ex - kw.position.x) < .28 && ey < 1.75 && ey > .1 && kw.rotation.z === 0)) {
-        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 13 ? pick(['Des war a Lupfer, koi Wurf!', 'Z’lahm, Hannes! Fester wischa!']) : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
+        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 13 ? pick(['Des war a Lupfer, koi Wurf!', 'Z’lahm, Marcilus! Fester wischa!']) : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
       }
     }
     if (z0 > 0 && p.z <= 0) {
@@ -1770,7 +1770,7 @@ function done7m() {
   const stars = g7.pts >= 10 ? 3 : g7.pts >= 6 ? 2 : 1;
   const say = g7.goals >= 7 ? '„Den Lautlinger nehmet mir in d’Mannschaft!“, ruft der Trainer.' : g7.goals >= 4 ? `„Ned schlecht für en Lautlinger“, brummt der ${KEEPERS[keeper].n}.` : `„Ha, do hot ja mei Oma meh Dampf“, lacht der ${KEEPERS[keeper].n}.`;
   overlay(`<h2>Abpfiff!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-    <p><b>${esc(playerName || 'Hannes')}</b>, du hast <b>${g7.goals} von ${SEVEN}</b> Siebenmetern gegen ${KEEPERS[keeper].t} verwandelt und <b>${g7.pts} Punkte</b> geholt${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
+    <p><b>${esc(playerName || 'Marcilus')}</b>, du hast <b>${g7.goals} von ${SEVEN}</b> Siebenmetern gegen ${KEEPERS[keeper].t} verwandelt und <b>${g7.pts} Punkte</b> geholt${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Beste 7m-Schützen auf diesem Handy</h3>${top.length ? '<ol class="board">' + top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a)} Tore${x.k ? ' · ' + esc(x.k) : ''}</em><strong>${esc(x.s)}</strong></li>`).join('') + '</ol>' : ''}`,
     [{t: `▶ Nochmal gegen ${KEEPERS[keeper].n}`, f: start7m}, {t: `🧤 Gegen ${keeper === 'heiko' ? 'Junior dr Fuaßlupfer' : 'Heiko dr Bodaschlupfer'}`, alt: 1, f: () => { keeper = keeper === 'heiko' ? 'junior' : 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -1789,7 +1789,7 @@ const up7 = e => {
   g7.drag = null; m7.aim.visible = false; const now = performance.now();
   const s0 = d.s.find(s => now - s[0] < 140) || d.s[0], dt = Math.max(16, now - s0[0]) / 1000, vy = (s0[2] - e.clientY) / innerHeight / dt;
   const p = aimAt(e.clientX, e.clientY);
-  if (!p || d.y0 - e.clientY < innerHeight * .06) { g7.phase = 'wait'; pop('Nach oben wischen, Hannes!'); return; }
+  if (!p || d.y0 - e.clientY < innerHeight * .06) { g7.phase = 'wait'; pop('Nach oben wischen, Marcilus!'); return; }
   throw7m(p, Math.max(14, Math.min(24, 14 + vy * 3.5)));
 };
 addEventListener('pointerup', up7); addEventListener('pointercancel', e => { if (g7.drag && e.pointerId === g7.drag.id) { g7.drag = null; g7.phase = 'wait'; m7.aim.visible = false; } });
@@ -2208,7 +2208,7 @@ function updKrone(dt) {
     if (over > 0) { gk.spill += over * dt * 2.4; const d = b.drops.find(x => !x.m.visible); if (d && Math.random() < .4) { d.m.visible = true; d.m.position.copy(b.mine.position).add(_hv.set(Math.sign(gk.tilt) * .09, .2, 0)); d.v.set(Math.sign(gk.tilt) * rr(.3, .8), rr(.2, .6), rr(-.2, .2)); } }
     b.mine.userData.liq.scale.y = Math.max(.15, 1 - gk.spill * .85);
     if (gk.spill >= 1) { endRoundKrone(false, `Verschüttet! Do isch dr halbe Hossinger auf em Tisch.\n${gk.oppName} lacht und trinkt.`); oG.position.y = 1.4; oG.rotation.x = -1.2; oG.userData.liq.visible = false; }
-    else if (gk.lift >= 1) { b.mine.userData.liq.visible = false; endRoundKrone(true, pick(['Ex! Ohne an Tropfa!', 'Sauber trunka!', 'Des isch a Hossinger!', 'Wie Wasser, Hannes!']) + `\n${gk.oppName}: „Hanoi, scho wieder!“`); }
+    else if (gk.lift >= 1) { b.mine.userData.liq.visible = false; endRoundKrone(true, pick(['Ex! Ohne an Tropfa!', 'Sauber trunka!', 'Des isch a Hossinger!', 'Wie Wasser, Marcilus!']) + `\n${gk.oppName}: „Hanoi, scho wieder!“`); }
     else if (gk.t > 7) endRoundKrone(false, `Z’lahm! ${gk.oppName} hot sein Schnaps scho lang drin.`);
     b.mine.position.set(.12 + gk.lift * -.1, 1.06 + gk.lift * .75, -.45 + gk.lift * 1.6); b.mine.rotation.z = gk.tilt; b.mine.rotation.x = gk.lift * -.6;
     if (gk.t > gk.oppReact + 1.5) { oG.position.y = 1.06 + Math.min(.35, (gk.t - gk.oppReact - 1.5) * .4); }
@@ -2226,7 +2226,7 @@ function doneKrone() {
   const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 5 ? 3 : s >= 3 ? 2 : 1;
-  const say = s >= 5 ? 'Gome stellt sein Gläsle hin: „Gega di trink i nemme.“' : s >= 3 ? `${GOME_BRUDER} brummt: „Des nächste Mol aber!“` : 'Gome und Frankie lachen: „Gang hoim, Hannes, und trink a Milch!“';
+  const say = s >= 5 ? 'Gome stellt sein Gläsle hin: „Gega di trink i nemme.“' : s >= 3 ? `${GOME_BRUDER} brummt: „Des nächste Mol aber!“` : 'Gome und Frankie lachen: „Gang hoim, Marcilus, und trink a Milch!“';
   overlay(`<h2>Feierabend in der Krone</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>Du hast <b>${s} von ${KRONE_RUNDEN}</b> Runden gewonnen${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Die trinkfestesten auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em></em><strong>${esc(x.s)} 🥃</strong></li>`).join('')}</ol>`,
@@ -2802,7 +2802,7 @@ function buildBurtel() {
 }
 function introBurtel() {
   overlay(`<h2>Dem Burtales-Bua den Kopf abschlagen</h2>
-    <p>Nachts an der Burgruine nimmt der Burtales-Bua seinen Kopf unterm Arm hervor und setzt ihn sich auf. Jetzt bist du dran, Hannes.</p>
+    <p>Nachts an der Burgruine nimmt der Burtales-Bua seinen Kopf unterm Arm hervor und setzt ihn sich auf. Jetzt bist du dran, Marcilus.</p>
     <ul><li><b>Duck!</b> wenn er das Schwert hebt, sonst kostet es ein Herz.</li>
     <li><b>Schlag!</b> gleich nachdem sein Schwert unten ist, dann ist er offen und seine Augen leuchten grün. Schlägst du zu früh, pariert er.</li>
     <li>Fliegt der Kopf, rollt er den Hang hinunter. Lenk mit Finger oder Handy-Neigung und schnapp ihn dir, bevor der kopflose Ritter ihn erwischt.</li></ul>
@@ -3177,9 +3177,9 @@ function buildStock() {
 }
 function introStock() {
   overlay(`<h2>Stockkampf am Heimberg</h2>
-    <p>Die schwarzen Kämpferle kommen aus dem Wald, mit Kapuzen und Knotenstöcken. Hannes steht mitten auf der Wiese, mit seinem langen Stock.</p>
-    <ul><li>Holt einer aus, leuchtet ein <b style="color:#c0392b">roter Ring</b> um ihn. <b>Wisch mit dem Finger in seine Richtung</b>, dann blockt Hannes.</li>
-    <li>Nach dem Block sieht er Sterne. <b>Tipp ihn an</b>, dann haut ihn Hannes um.</li>
+    <p>Die schwarzen Kämpferle kommen aus dem Wald, mit Kapuzen und Knotenstöcken. Marcilus steht mitten auf der Wiese, mit seinem langen Stock.</p>
+    <ul><li>Holt einer aus, leuchtet ein <b style="color:#c0392b">roter Ring</b> um ihn. <b>Wisch mit dem Finger in seine Richtung</b>, dann blockt Marcilus.</li>
+    <li>Nach dem Block sieht er Sterne. <b>Tipp ihn an</b>, dann haut ihn Marcilus um.</li>
     <li>Kein Block, und es kostet ein Herz. ${ST_WELLEN} Wellen, 5 Herzen.</li></ul><!--btns-->`,
     [{t: '⚔️ Auf die Wiese', f: startStock}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -3267,9 +3267,9 @@ function doneStock() {
   const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gk2.down} umghaua`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gk2.hearts <= 0 ? 1 : gk2.hearts >= 4 ? 3 : 2;
-  overlay(`<h2>${gk2.hearts <= 0 ? 'Hannes liegt im Gras' : 'Die Kämpferle sind verjagt!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+  overlay(`<h2>${gk2.hearts <= 0 ? 'Marcilus liegt im Gras' : 'Die Kämpferle sind verjagt!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>Du hast <b>${gk2.down} Kämpferle</b> umgehauen: <b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
-    <p>${pick(HOSS.spitz)}: „${stars === 3 ? 'Mit dem Stecka bisch a Meister, Hannes!' : stars === 2 ? 'Die kommet so schnell nemme raus aus em Wald.' : 'Nächstes Mol bringsch a längere Stecka mit.'}“</p><!--btns-->
+    <p>${pick(HOSS.spitz)}: „${stars === 3 ? 'Mit dem Stecka bisch a Meister, Marcilus!' : stars === 2 ? 'Die kommet so schnell nemme raus aus em Wald.' : 'Nächstes Mol bringsch a längere Stecka mit.'}“</p><!--btns-->
     <h3>Die besten Stockkämpfer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: '⚔️ Nochmal', f: startStock}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
