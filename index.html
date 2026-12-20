@@ -508,8 +508,7 @@ const barrels = [], fx = [], saved = [];
 function spawnBarrel(lv) {
   const special = Math.random() < lv.bounce;
   const roll = barrelMesh(special), g = new THREE.Group(); g.add(roll);
-  const text = CRIMES[Math.floor(Math.random() * CRIMES.length)];
-  const b = bubble('Hilfe! ' + text, special ? {bg: '#fff3f2', border: '#d2332f'} : {}); b.position.y = 1.35; g.add(b);
+  const b = null; // keine Texte über den Fässern
   const x = rr(-3.6, 3.6), z = TOPZ - 1.5;
   g.position.set(x, groundY(z) + BR, z); scene.add(g);
   barrels.push({g, roll, b, x, z, x0: x, yb: groundY(z) + BR, vy: 0, fall: false, special, v: lv.speed * rr(.9, 1.12), t: Math.random() * 6, drift: lv.drift * (Math.random() < .5 ? -1 : 1), hop: 0});
@@ -1178,7 +1177,6 @@ function update(dt) {
     } else b.yb = gb;
     const by = b.yb + (b.fall ? 0 : hop);
     b.g.position.set(b.x, by, b.z); b.roll.rotation.x += b.v * dt / BR;
-    b.b.visible = Math.abs(b.z - P.z) < 30;
     if (b.z > 14) { scene.remove(b.g); barrels.splice(i, 1); continue; }
     // Kollision
     if (P.lives > 0 && Math.abs(P.x - b.x) < BH + .28 && Math.abs(P.z - b.z) < BR + .32) {
