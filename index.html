@@ -1475,12 +1475,12 @@ const GAMES = [
   {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 338, y: 306, ready: true},
   {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 336, y: 370, ready: true},
   {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 420, y: 300, ready: true},
-  {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252},
+  {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252, ready: true},
   {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 408, y: 334, ready: true},
-  {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 505, y: 302},
+  {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 505, y: 302, ready: true},
   {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 465, y: 273, ready: true},
   {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 157, y: 475, ready: true},
-  {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 257, y: 582},
+  {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 257, y: 582, ready: true},
   {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen am Dorfbrunnen', x: 352, y: 367, ready: true},
   {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 320, y: 373},
   {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 326, y: 592},
@@ -1501,7 +1501,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1586,9 +1586,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -2148,10 +2148,15 @@ addEventListener('deviceorientation', e => { if (e.beta !== null && e.beta !== u
 function askTilt() {
   try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => { tiltOK = r === 'granted'; }).catch(() => {}); else tiltOK = true; } catch (e) {}
 }
+// Kommen keine Neigungsdaten an, fragt jeder Tipp in einem Neigungsspiel die Erlaubnis noch mal an (iOS braucht dafür einen Tipp)
+let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
+const TILT_IDS = ['ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
-  const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk}[mini.id], el = $('tiltm');
-  const an = mode === 'mini' && st && st.ori0 && tiltLive(); if (el.hidden !== !an) el.hidden = !an; if (!an) return;
+  const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
+  const an = mode === 'mini' && st && performance.now() - (st._sT || -1e9) < 400; if (el.hidden !== !an) el.hidden = !an; if (!an) return;
+  const live = !!(st.ori0 && tiltLive()), sp = el.querySelector('span'), txt = live ? 'Mitte = Start' : 'Neigung aus: antippen';
+  if (sp.textContent !== txt) sp.textContent = txt; el.style.opacity = live ? 1 : .6; if (!live) { el.querySelector('b').style.transform = ''; return; }
   const dx = Math.max(-1, Math.min(1, (ori.g - st.ori0.g) / 22)), dy = Math.max(-1, Math.min(1, (ori.b - st.ori0.b) / 22));
   el.querySelector('b').style.transform = `translate(${dx * 27}px,${dy * 27}px)`;
 }
@@ -2619,10 +2624,24 @@ function skiTanne(par, x, z, s = 1) {
     const sn = mesh(new THREE.ConeGeometry(.5 - i * .12, .35, 7), M(0xf4f7fb), false); sn.position.y = 1.32 + i * .62; t.add(sn); }
   t.position.set(x, 0, z); t.scale.setScalar(s); par.add(t); return t;
 }
-function skiFahrer() {
-  const p = person({body: 0xc0392b, legs: 0x2b2f3a, hair: 0x5a3a1e, hat: 0x1f4a32}); const g = p.g;
-  p.skis = []; for (const sx of [-.13, .13]) { const sk = mesh(new THREE.BoxGeometry(.1, .04, 1.7), M(0xf2c14e)); sk.position.set(sx, .02, -.15); g.add(sk); p.skis.push(sk); }
-  for (const ar of [p.armL, p.armR]) { const st = mesh(new THREE.CylinderGeometry(.015, .015, 1.1, 4), M(0x333333), false); st.position.set(0, -.6, .1); ar.add(st); }
+function skiFahrer(springer) {
+  const p = person({body: 0xc0392b, legs: springer ? 0xc0392b : 0x2b2f3a, hair: 0x5a3a1e, hat: springer ? null : 0x1f4a32}); const g = p.g;
+  p.skis = []; for (const sx of [-.13, .13]) { const sk = new THREE.Group(); const L = springer ? 2.5 : 1.7; const bb = mesh(new THREE.BoxGeometry(.11, .04, L), M(0xf2c14e)); bb.position.z = springer ? -.45 : 0; sk.add(bb);
+    if (springer) { const sp = mesh(new THREE.BoxGeometry(.11, .04, .35), M(0xf2c14e)); sp.position.set(0, .07, -.45 - L / 2 - .13); sp.rotation.x = .45; sk.add(sp); const bi = mesh(new THREE.BoxGeometry(.13, .1, .3), M(0x222222)); bi.position.y = .06; sk.add(bi); }
+    sk.position.set(sx, .02, -.15); g.add(sk); p.skis.push(sk); }
+  if (!springer) for (const ar of [p.armL, p.armR]) { const st = mesh(new THREE.CylinderGeometry(.015, .015, 1.1, 4), M(0x333333), false); st.position.set(0, -.6, .1); ar.add(st); }
+  else { // Knie: Bein in Oberschenkel und Unterschenkel mit Gelenk teilen
+    const lm = M(0xc0392b); p.knie = [];
+    for (const lg of [p.legL, p.legR]) { lg.remove(lg.children[0]); const os = mesh(new THREE.BoxGeometry(.2, .32, .22), lm); os.position.y = -.155; lg.add(os);
+      const kn = new THREE.Group(); kn.position.y = -.31; lg.add(kn); const ks = mesh(new THREE.SphereGeometry(.105, 8, 6), lm); kn.add(ks);
+      const us = mesh(new THREE.BoxGeometry(.18, .3, .2), lm); us.position.y = -.155; kn.add(us); const sch = mesh(new THREE.BoxGeometry(.2, .12, .34), M(0x222222)); sch.position.set(0, -.28, -.05); kn.add(sch); p.knie.push(kn); }
+    // Helm, Brille und Startnummer auf dem Rücken, damit man sieht, wohin er schaut
+    const helm = mesh(new THREE.SphereGeometry(.26, 12, 8, 0, Math.PI * 2, 0, Math.PI * .62), M(0xf4f4f4)); helm.position.y = 1.5; helm.rotation.x = .45; helm.scale.set(1.02, 1.05, 1.1); g.add(helm);
+    const kragen = mesh(new THREE.CylinderGeometry(.17, .2, .22, 10), M(0x1f2a44)); kragen.position.y = 1.32; g.add(kragen);
+    const brille = mesh(new THREE.BoxGeometry(.3, .1, .06), new THREE.MeshLambertMaterial({color: 0xffa020, emissive: 0x6a3000})); brille.position.set(0, 1.55, -.22); g.add(brille);
+    const band = mesh(new THREE.BoxGeometry(.46, .05, .42), M(0x222222)); band.position.y = 1.55; g.add(band);
+    const c = textCanvas(['7'], {bg: '#fff', fg: '#c0392b', size: 60, pad: 10, radius: 4}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
+    const nr = mesh(new THREE.PlaneGeometry(.32, .32 * c.height / c.width), new THREE.MeshBasicMaterial({map: tx}), false); nr.position.set(0, 1.02, .171); g.add(nr); }
   return p;
 }
 function skiWelt(len) { // Hang als Gruppe, nach vorn (−z) geneigt
@@ -2675,7 +2694,7 @@ function startSki() {
 function hudSki() { $('mthrows').textContent = `Tor ${Math.min(gs.gi + 1, SKI_GATES)}/${SKI_GATES}${gs.miss ? ` · ✗${gs.miss}` : ''}`; $('mscore').textContent = `${(gs.time + gs.pen).toFixed(1)} s`; }
 // Lenkung −1…1 und Tempo −1…1 aus Neigung, Finger oder Tasten
 function skiSteer(st) {
-  let s = 0, f = 0;
+  let s = 0, f = 0; st._sT = performance.now();
   if (tiltLive()) { if (!st.ori0) st.ori0 = {b: ori.b, g: ori.g}; s = (ori.g - st.ori0.g) / 22; f = (st.ori0.b - ori.b) / 22; }
   if (skiIn.x !== null) { if (st === gs) { s = (skiIn.x - (skiIn.x0 ?? innerWidth / 2)) / 55; f = ((skiIn.y0 ?? 0) - (skiIn.y ?? 0)) / 55; } else s = (skiIn.x - innerWidth / 2) / (innerWidth * .28); }
   if (skiIn.keyL || skiIn.keyR) s = skiIn.keyR - skiIn.keyL; if (skiIn.keyU || skiIn.keyD) f = skiIn.keyU - skiIn.keyD;
@@ -2729,8 +2748,13 @@ function buildSchanze() {
   const anl = new THREE.PlaneGeometry(60, 44, 30, 44); anl.rotateX(-Math.PI / 2); const ap = anl.attributes.position;
   for (let i = 0; i < ap.count; i++) { const x = ap.getX(i), z = ap.getZ(i) - 22 + 14 + .0001; const zz = Math.max(SCH_EDGE, Math.min(14, z)); ap.setZ(i, zz); ap.setY(i, schAnl(zz) + Math.max(0, Math.abs(x) - 1.5) * .22); }
   anl.computeVertexNormals(); sc.add(mesh(anl, snow, false));
-  const spurM = M(0xb8c8da); for (const sx of [-.3, .3]) { const sp = mesh(new THREE.BoxGeometry(.12, .04, Math.hypot(30, 16)), spurM, false); sp.position.set(sx, 14.05, -15); sp.rotation.x = -Math.atan2(16, 30); sc.add(sp); }
-  const kante = mesh(new THREE.BoxGeometry(60, 3.2, .6), M(0xdfe6ee)); kante.position.set(0, 4.5, SCH_EDGE - .25); sc.add(kante); // Schanzentisch aus Schnee
+  const spurM = M(0xb8c8da); for (const sx of [-.3, .3]) { const sp = mesh(new THREE.BoxGeometry(.12, .04, Math.hypot(23, 23 / 30 * 16)), spurM, false); sp.position.set(sx, 22 - 11.5 / 30 * 16 + .05, -11.5); sp.rotation.x = -Math.atan2(16, 30); sc.add(sp);
+    for (let i = 0; i < 14; i++) { const z = -23 - i * .5, z2 = z - .5, y = schAnl(z), y2 = schAnl(z2); const sg = mesh(new THREE.BoxGeometry(.12, .04, .52), spurM, false); sg.position.set(sx, (y + y2) / 2 + .05, (z + z2) / 2); sg.rotation.x = Math.atan2(y2 - y, .5); sc.add(sg); } }
+  const kh = schAnl(SCH_EDGE) - schHang(SCH_EDGE) + .3, kante = mesh(new THREE.BoxGeometry(60, kh, .6), M(0xdfe6ee)); kante.position.set(0, schHang(SCH_EDGE) - .3 + kh / 2, SCH_EDGE - .25); sc.add(kante);
+  // seitliche Banden am Schanzentisch, folgen der Biegung nach oben
+  const bandeM = M(0x2f6fb5); for (let i = 0; i < 36; i++) { const z = -12 - i * .5, z2 = z - .5; if (z2 < SCH_EDGE) break; const y = schAnl(z), y2 = schAnl(z2);
+    for (const sx of [-1.4, 1.4]) { const bd = mesh(new THREE.BoxGeometry(.12, .45, .52), bandeM); bd.position.set(sx, (y + y2) / 2 + .22, (z + z2) / 2); bd.rotation.x = Math.atan2(y2 - y, .5); sc.add(bd); } }
+  const tk = mesh(new THREE.BoxGeometry(3.2, .08, .25), M(0xd2332f)); tk.position.set(0, schAnl(SCH_EDGE) + .03, SCH_EDGE + .05); sc.add(tk); // Schanzentisch aus Schnee
   // Wald um den Anlauf
   for (let i = 0; i < 60; i++) { const z = 10 - Math.random() * 40, side = i % 2 ? 1 : -1, x = side * (side > 0 ? 9 : 3.6) + side * Math.random() * 16; const t = skiTanne(sc, x, z, 1.2 + Math.random() * .8); t.position.y = schAnl(z) + Math.max(0, Math.abs(x) - 1.5) * .22 - .1; }
   // Aufsprunghang: Profil y(z)
@@ -2741,20 +2765,20 @@ function buildSchanze() {
   for (let m = 20; m <= 90; m += 10) { const z = SCH_EDGE - m; const mk = mesh(new THREE.BoxGeometry(14, .03, .15), M(m === 70 ? 0xd2332f : 0x2f6fb5), false); mk.position.set(0, schHang(z) + .03, z); sc.add(mk);
     const tx = ratLabel(`${m} m`); tx.userData.noClamp = 1; tx.position.set(-8, schHang(z) + .9, z); sc.add(tx); }
   for (let i = 0; i < 90; i++) { const z = SCH_EDGE - 2 - Math.random() * 110, x = (Math.random() < .5 ? -1 : 1) * (9.5 + Math.random() * 11); const t = skiTanne(sc, x, z, 1 + Math.random() * .6); t.position.y = schHang(z); }
-  const me = skiFahrer(); sc.add(me.g);
+  const me = skiFahrer(true); sc.add(me.g);
   const fans = []; for (let i = 0; i < 4; i++) { const f = person({body: [0x2f6fb5, 0x5a6b3e, 0x8a6a2e, 0x6b3d6b][i], legs: 0x3b3b44}); const z = SCH_EDGE - 95 - i * .8; f.g.position.set(6 + i, schHang(z), z); f.g.rotation.y = Math.PI * .8; sc.add(f.g); fans.push(f); }
   return {sc, cam, me, fans};
 }
 function ratLabel(t) { const c = textCanvas([t], {bg: '#fff', fg: '#1f4a32', size: 40, pad: 10, radius: 10, alpha: .85}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true})); s.scale.set(.9 * c.width / c.height, .9, 1); return s; }
-function schAnl(z) { return z <= 0 ? 22 - (-z) / 30 * 16 : 22 + z * .35; }
+function schAnl(z) { const base = z <= 0 ? 22 - (-z) / 30 * 16 : 22 + z * .35, t = Math.max(0, (SCH_EDGE + 7 - z) / 7); return base + 2.6 * t * t; } // letzte 7 m biegen nach oben: der Schanzentisch
 function schHang(z) { const d = SCH_EDGE - z; if (d < 0) return 6; if (d < 100) return 3 - d * .42 + Math.max(0, d - 60) * .42 * (d - 60) / 80; return 3 - 100 * .42 + 40 * .42 * .5 - (d - 100) * .05; }
 function introSchanze() {
   overlay(`<h2>Skispringen an der Skischanze</h2>
     <p>Dr Skiverein hat d’Schanz präpariert. ${SCH_JUMPS} Sprünge, die Weiten werden zusammengezählt.</p>
     <ul><li><b>Absprung:</b> Tipp auf „Hopp!“, genau wenn du an der Kante bist.</li>
     <li><b>Flug:</b> Der Wind schiebt dich hin und her. Halt dich gerade, mit Handy kippen oder Finger ziehen.</li>
-    <li><b>Landung:</b> Tipp auf „Telemark!“ kurz bevor du aufsetzt. Zu früh oder gar nicht, dann liegst im Schnee.</li></ul><!--btns-->`,
+    <li><b>Landung:</b> Kurz bevor du aufsetzt, <b>„Telemark halten!“ drücken und gedrückt halten</b>, bis du sicher stehst. Zu früh, gar nicht oder zu früh losgelassen, dann liegst im Schnee.</li></ul><!--btns-->`,
     [{t: '🎿 Auf d’Schanz', f: () => { askTilt(); startSchanze(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startSchanze() {
@@ -2764,7 +2788,7 @@ function startSchanze() {
 }
 function nextSchanze() {
   if (gj.n >= SCH_JUMPS) { doneSchanze(); return; }
-  Object.assign(gj, {phase: 'ready', t: 0, z: 0, y: 22, vz: 0, vy: 0, ang: 0, va: 0, q: 0, bal: 0, wind: (Math.random() - .5) * 2, tele: false, ori0: null});
+  Object.assign(gj, {phase: 'ready', t: 0, z: 0, y: 22, vz: 0, vy: 0, ang: 0, va: 0, q: 0, bal: 0, wind: (Math.random() - .5) * 2, tele: false, teleK: 0, holdT: 0, offen: false, keyHold: false, ori0: null});
   skiIn.x = null; hudSchanze(); pop(`Sprung ${gj.n + 1}: ${pick(HOSS.spitz)} winkt ab!`); $('mhint').hidden = false; $('mhint').textContent = 'Tipp auf „Los!“, dann bei der Kante „Hopp!“';
   const k = $('abtn'); k.hidden = false; k.textContent = 'Los!';
 }
@@ -2774,41 +2798,56 @@ function tapSchanze() {
   if (gj.phase === 'ready') { gj.phase = 'anlauf'; gj.t = 0; tone(440, .1, 'triangle'); $('abtn').textContent = 'Hopp!'; $('mhint').textContent = 'Bei der Kante „Hopp!“ tippen'; return; }
   if (gj.phase === 'anlauf') { const d = gj.z - SCH_EDGE; // >0 vor der Kante
     if (d > 3.5) { pop('Z’ früh!'); gj.q = .3; } else { gj.q = Math.max(.25, 1 - Math.abs(d) / 3.5); pop(gj.q > .85 ? 'Perfekter Absprung!' : gj.q > .6 ? 'Guter Absprung' : 'Bissle z’ spät'); }
-    gj.phase = 'flug'; gj.t = 0; gj.vy = 2 + gj.q * 3; gj.vz = -gj.vz0 * (.6 + gj.q * .15); tone(660, .15, 'triangle', 990, .06); $('abtn').textContent = 'Telemark!'; $('mhint').textContent = 'Gerade halten: kippen oder Finger ziehen'; return; }
-  if (gj.phase === 'flug' && !gj.tele) { const h = gj.y - schHang(gj.z); gj.tele = h < 2.6 ? 'ok' : 'frueh'; tone(880, .08, 'triangle'); }
+    gj.phase = 'flug'; gj.t = 0; gj.vy = 1.2 + gj.q * 2.4; gj.vz = -gj.vz0 * (.6 + gj.q * .15); tone(660, .15, 'triangle', 990, .06); $('abtn').textContent = 'Telemark halten!'; $('mhint').textContent = 'Gerade halten: kippen oder Finger. Kurz vor der Landung Telemark drücken und halten!'; return; }
+  if (gj.phase === 'flug') tone(880, .06, 'triangle');
 }
 function updSchanze(dt) {
   const b = mj, me = b.me; gj.t += dt;
   b.cam.aspect = camera.aspect; b.cam.fov = camera.aspect < .85 ? 70 : 55; b.cam.updateProjectionMatrix();
   if (gj.phase === 'ready') { gj.z = 0; gj.y = 22.2; }
   else if (gj.phase === 'anlauf') {
-    gj.vz0 = Math.min(22, (gj.vz0 || 0) + dt * 8); if (gj.t < dt * 1.5) gj.vz0 = 2; gj.z -= gj.vz0 * dt; gj.y = 22 - (-gj.z) / 30 * 16 + .2;
-    if (gj.z < SCH_EDGE - 1.5) { gj.q = .15; pop('Verpasst! Ohne Hopp'); gj.phase = 'flug'; gj.t = 0; gj.vy = 1; gj.vz = -gj.vz0 * .6; $('abtn').textContent = 'Telemark!'; }
+    gj.vz0 = Math.min(22, (gj.vz0 || 0) + dt * 8); if (gj.t < dt * 1.5) gj.vz0 = 2; gj.z -= gj.vz0 * dt; gj.y = schAnl(Math.max(SCH_EDGE, gj.z)) + .2;
+    if (gj.z < SCH_EDGE - 1.5) { gj.q = .15; pop('Verpasst! Ohne Hopp'); gj.phase = 'flug'; gj.t = 0; gj.vy = 1; gj.vz = -gj.vz0 * .6; $('abtn').textContent = 'Telemark halten!'; }
   } else if (gj.phase === 'flug') {
     const [s] = skiSteer(gj); gj.wind += (Math.random() - .5) * dt * 3; gj.wind = Math.max(-1.2, Math.min(1.2, gj.wind));
     gj.va += (gj.wind * 1.6 - s * 2.4 - gj.ang * .6) * dt; gj.va *= Math.pow(.4, dt); gj.ang = Math.max(-1.2, Math.min(1.2, gj.ang + gj.va * dt * 3));
     const lift = (1 - Math.min(1, Math.abs(gj.ang))) * (.55 + gj.q * .45); gj.bal += Math.abs(gj.ang) * dt;
     gj.vy -= (9.8 - lift * 3.5) * dt; gj.z += gj.vz * dt; gj.y += gj.vy * dt;
+    const held = $('abtn').classList.contains('on') || gj.keyHold; gj.holdT = held ? (gj.holdT || 0) + dt : 0;
     const g = schHang(gj.z); if (gj.y <= g + .05) { gj.y = g; landSchanze(); }
-  } else if (gj.phase === 'land') { gj.vz *= Math.pow(.35, dt); gj.z += gj.vz * dt; gj.y = schHang(gj.z); if (gj.t > 2.4) { gj.n++; nextSchanze(); } }
+  } else if (gj.phase === 'land') { if (gj.offen) { const held = $('abtn').classList.contains('on') || gj.keyHold; if (!held || gj.t >= .5) schWertung(held); } gj.vz *= Math.pow(.35, dt); gj.z += gj.vz * dt; gj.y = schHang(gj.z); if (gj.t > 2.4) { gj.n++; nextSchanze(); } }
   me.g.position.set(0, gj.y, gj.z);
-  const fl = gj.phase === 'flug', anl = gj.phase === 'ready' || gj.phase === 'anlauf', tele = gj.phase === 'land' && gj.tele === 'ok' && !gj.sturz;
+  const fl = gj.phase === 'flug', anl = gj.phase === 'ready' || gj.phase === 'anlauf', sturz = gj.phase === 'land' && gj.sturz;
+  // Telemark: ab dem Tipp in der Luft sichtbar einblenden (Ski parallel, Ausfallschritt, Arme seitlich)
+  const tw = fl ? gj.holdT > 0 : gj.phase === 'land' && !sturz && gj.tele === 'ok'; gj.teleK = tw ? Math.min(1, (gj.teleK || 0) + dt / .2) : Math.max(0, (gj.teleK || 0) - dt / .25); const tk = gj.teleK, L = (a, b2) => a + (b2 - a) * tk;
   // Haltung: Anlauf geduckt mit parallelen Ski, Flug im V, Landung im Telemark
-  me.g.rotation.x = fl ? -.85 : gj.phase === 'land' && gj.sturz ? -1.3 : anl ? -.45 : -.15; me.g.rotation.z = fl ? gj.ang * .6 : 0;
-  me.armL.rotation.x = me.armR.rotation.x = fl ? -.45 : anl ? -.9 : tele ? .2 : .5; me.armL.rotation.z = fl ? -.25 : tele ? -1.1 : 0; me.armR.rotation.z = fl ? .25 : tele ? 1.1 : 0;
-  me.legL.rotation.x = tele ? .55 : anl ? .35 : 0; me.legR.rotation.x = tele ? -.45 : anl ? .35 : 0;
-  const [skL, skR] = me.skis, v = fl ? .5 : 0;
-  skL.rotation.y = v; skR.rotation.y = -v; skL.position.x = -.13 - (fl ? .06 : 0); skR.position.x = .13 + (fl ? .06 : 0);
-  skL.position.z = -.15 - (tele ? .3 : anl ? .2 : 0); skR.position.z = -.15 + (tele ? .28 : anl ? -.2 : 0); skR.position.y = tele ? .12 : .02;
+  me.g.rotation.x = fl ? L(-.85, -.3) : sturz ? -1.3 : anl ? -.45 : L(-.15, -.2); me.g.rotation.z = fl ? gj.ang * .6 * (1 - tk) : 0;
+  me.armL.rotation.x = me.armR.rotation.x = fl ? L(-.45, .3) : anl ? -.9 : L(.5, .3); me.armL.rotation.z = fl ? L(-.25, -1.3) : L(0, -1.3); me.armR.rotation.z = fl ? L(.25, 1.3) : L(0, 1.3);
+  // Beine: Hüftwinkel th, Kniewinkel kn (Knie zeigt nach vorn, Unterschenkel nach hinten)
+  const land = gj.phase === 'land' && !sturz, beuge = anl ? (gj.phase === 'anlauf' ? .95 : .55) : land ? .35 * (1 - tk) : 0;
+  const thL = beuge + (fl || land ? L(0, .7) - (fl || land ? 0 : 0) : 0) * (anl ? 0 : 1), thR = beuge + (anl ? 0 : L(0, -.3));
+  const knL = -2 * beuge + (anl ? 0 : L(0, -.55)), knR = -2 * beuge + (anl ? 0 : L(0, -1.15));
+  me.legL.rotation.x = thL; me.legR.rotation.x = thR; me.knie[0].rotation.x = knL; me.knie[1].rotation.x = knR;
+  const fuss = (th, kn) => [.64 - .31 * Math.cos(th) - .31 * Math.cos(th + kn), -.31 * Math.sin(th) - .31 * Math.sin(th + kn)], fL = fuss(thL, knL), fR = fuss(thR, knR);
+  me.g.position.y = gj.y - Math.min(fL[0], fR[0]) + .02;
+  const [skL, skR] = me.skis, v = fl ? .5 * (1 - tk) : 0;
+  skL.rotation.y = v; skR.rotation.y = -v; skL.position.x = -.13 - (fl ? .06 * (1 - tk) : 0); skR.position.x = .13 + (fl ? .06 * (1 - tk) : 0);
+  skL.position.z = fL[1] - .05; skR.position.z = fR[1] - .05; skL.position.y = fL[0] - .04; skR.position.y = fR[0] - .04;
   if (gj.phase === 'land') b.fans.forEach((f, i) => f.g.position.y = schHang(f.g.position.z) + (gj.sturz ? 0 : Math.abs(Math.sin(gj.t * 8 + i)) * .3));
   const cz = gj.phase === 'ready' || gj.phase === 'anlauf' ? gj.z + 3.6 : gj.z + 4.2, cy = gj.y + (fl ? 4.4 : 4.6);
   b.cam.position.set(fl || gj.phase === 'land' ? 5.2 : 4.4, cy, cz); b.cam.lookAt(0, gj.y - .6, gj.z - (fl ? 3.5 : 2.5));
 }
 function landSchanze() {
   const m = Math.max(0, SCH_EDGE - gj.z), wackel = gj.bal > 1.6 || Math.abs(gj.ang) > .7;
-  gj.sturz = gj.tele !== 'ok' || wackel; gj.phase = 'land'; gj.t = 0; $('abtn').hidden = true; $('mhint').hidden = true;
-  const w = +(gj.sturz ? m * .8 : m + (gj.tele === 'ok' ? 3 : 0)).toFixed(1); gj.sum += w; gj.res.push(w); hudSchanze();
-  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! ${gj.tele === 'frueh' ? 'Telemark z’ früh.' : gj.tele ? 'Z’ wacklig.' : 'Koi Telemark.'} Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
+  // Telemark zählt, wenn der Knopf beim Aufsetzen gedrückt ist und nicht schon ewig vorher
+  const held = $('abtn').classList.contains('on') || gj.keyHold; gj.tele = held ? (gj.holdT <= 1.6 ? 'ok' : 'frueh') : false;
+  gj.m = m; gj.wackel = wackel; gj.phase = 'land'; gj.t = 0; gj.sturz = false; $('mhint').hidden = true;
+  if (gj.tele === 'ok' && !wackel) { gj.offen = true; pop('Halta, halta …'); } else schWertung(false);
+}
+function schWertung(gehalten) {
+  gj.offen = false; const m = gj.m; gj.sturz = gj.tele !== 'ok' || gj.wackel || !gehalten; $('abtn').hidden = true;
+  const w = +(gj.sturz ? m * .8 : m + 3).toFixed(1); gj.sum += w; gj.res.push(w); hudSchanze();
+  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! ${gj.tele === 'frueh' ? 'Telemark z’ früh drückt.' : gj.wackel ? 'Z’ wacklig.' : gj.tele === 'ok' ? 'Z’ früh losglassa!' : 'Koi Telemark.'} Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
   else { pop(`${m.toFixed(1)} m mit Telemark! +3`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); }
 }
 function doneSchanze() {
@@ -2832,7 +2871,8 @@ addEventListener('pointerdown', e => { if (!skiOn() || e.target.closest('button'
 addEventListener('pointermove', e => { if (skiOn() && skiIn.id === e.pointerId && skiIn.x !== null) { skiIn.x = e.clientX; skiIn.y = e.clientY; if (skiJoy()) skiKnob(); } });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (skiIn.id === e.pointerId) { skiIn.x = null; if (mini.id === 'ski') stick.style.display = 'none'; } });
 addEventListener('keydown', e => { if (!skiOn()) return; const k = e.code; if (k === 'ArrowLeft') skiIn.keyL = 1; if (k === 'ArrowRight') skiIn.keyR = 1; if (k === 'ArrowUp') skiIn.keyU = 1; if (k === 'ArrowDown') skiIn.keyD = 1;
-  if ((k === 'Space' || k === 'Enter') && !e.repeat && mini.id === 'schanze') { e.preventDefault(); tapSchanze(); } });
+  if ((k === 'Space' || k === 'Enter') && !e.repeat && mini.id === 'schanze') { e.preventDefault(); gj.keyHold = true; tapSchanze(); } });
+addEventListener('keyup', e => { if ((e.code === 'Space' || e.code === 'Enter') && mini.id === 'schanze') gj.keyHold = false; });
 addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowLeft') skiIn.keyL = 0; if (k === 'ArrowRight') skiIn.keyR = 0; if (k === 'ArrowUp') skiIn.keyU = 0; if (k === 'ArrowDown') skiIn.keyD = 0; });
 $('abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('abtn').classList.add('on'); if (mini.id === 'schanze') tapSchanze(); else if (abtnHandler) abtnHandler(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('abtn').addEventListener(ev, () => $('abtn').classList.remove('on'));
@@ -3193,8 +3233,8 @@ function updFeuer(dt) {
         hudFeuer(); } }
     cam.position.set(-1.6, 2.3, 5.6); cam.lookAt(-.3, 1.6, 0);
   } else if (gf.phase === 'trag') {
-    const [s] = skiSteer(gf), k = .9 + gf.logs * .12;
-    gf.va += (Math.sin(gf.a) * k * 2.2 + Math.sin(gf.t * 2.3) * .5 + Math.sin(gf.t * 5.1) * .35 - s * 3.2) * dt; gf.va *= Math.pow(.5, dt); gf.a += gf.va * dt;
+    const [s0] = skiSteer(gf), s = skiIn.x === null && tiltLive() ? Math.max(-1, Math.min(1, s0 * 1.5)) : s0, k = .9 + gf.logs * .12;
+    gf.va += (Math.sin(gf.a) * k * 2.2 + Math.sin(gf.t * 2.3) * .5 + Math.sin(gf.t * 5.1) * .35 - s * 4.4) * dt; gf.va *= Math.pow(.5, dt); gf.a += gf.va * dt;
     if (Math.abs(gf.a) > .75 && gf.logs > 0) { gf.logs--; b.logs[gf.logs].visible = false; gf.a *= .3; gf.va *= -.3; pop(pick(['Plumps! A Scheit weg.', 'Hanoi, des Holz!', 'Obacht, dr Stapel!'])); tone(130, .15, 'square', 80, .06); hudFeuer();
       if (!gf.logs) { feuerNeu(); return; } }
     // Waage: Balken zeigt, wohin der Stapel kippt; 👆 zeigt, wohin Finger oder Handy gerade drücken
@@ -3930,25 +3970,25 @@ function introMaibaum() {
   overlay(`<h2>Maibaum stellen</h2>
     <p>Am Dorfplatz soll der Maibaum stehen, bevor die Lautlinger ihn klauen. Ohne Kran, nur mit Schwalben und Muskelkraft.</p>
     <ul><li>Tipp auf <b>💪 Hau ruck!</b>, wenn der goldene Ring am Fuß ganz klein ist. Im Takt geht der Baum ein Stück hoch, daneben rutscht er zurück.</li>
-    <li>Der Wind drückt den Baum zur Seite. <b>Kipp das Handy</b> oder <b>zieh den Finger</b> dagegen. Kippt er zu weit, fällt er um.</li>
+    <li>Der Wind drückt den Baum zur Seite. <b>Kipp das Handy</b> oder <b>zieh den Finger</b> dagegen. Kippt er zu weit, wackelt er gefährlich. Beim dritten Wackler fällt er um.</li>
     <li>Je schneller er senkrecht steht, desto mehr Punkte.</li></ul><!--btns-->`,
     [{t: '🌲 Hau ruck!', f: () => { askTilt(); startMaibaum(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startMaibaum() {
   if (!mmb) mmb = buildMaibaum();
-  Object.assign(gmb, {phase: 'zieh', t: 0, ang: .2, lean: 0, vl: 0, wind: 0, windZiel: 0, beat: .9, b0: 1, last: -1, pts: 0, gut: 0, fehl: 0, ori0: null, fall: 0, push: 0});
+  Object.assign(gmb, {phase: 'zieh', leben: 3, t: 0, ang: .2, lean: 0, vl: 0, wind: 0, windZiel: 0, beat: .9, b0: 1, last: -1, pts: 0, gut: 0, fehl: 0, ori0: null, fall: 0, push: 0});
   skiIn.x = null; mmb.kipp.rotation.set(0, 0, 0); mmb.fuss.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'maibaum'; mini.sc = mmb.sc; mini.cam = mmb.cam; mini.upd = updMaibaum; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Im Takt „Hau ruck!“, Wind mit Kippen ausgleichen';
   abtnHandler = tapMaibaum; const k = $('abtn'); k.hidden = false; k.textContent = '💪 Hau ruck!'; hudMaibaum(); pop(`${hossName()}: „Auf geht’s, Buaba!“`);
 }
-function hudMaibaum() { $('mthrows').textContent = `🌲 ${Math.round(gmb.ang / (Math.PI / 2) * 90)}°`; $('mscore').textContent = `${gmb.pts} P`; }
+function hudMaibaum() { $('mthrows').textContent = `🌲 ${Math.round(gmb.ang / (Math.PI / 2) * 90)}° · ${'❤️'.repeat(gmb.leben || 0)}${'🤍'.repeat(3 - (gmb.leben || 0))}`; $('mscore').textContent = `${gmb.pts} P`; }
 function tapMaibaum() {
   if (mode !== 'mini' || mini.id !== 'maibaum' || gmb.phase !== 'zieh') return; initAudio();
   const x = (gmb.t - gmb.b0) / gmb.beat, n = Math.round(x), off = Math.abs(x - n) * gmb.beat;
   if (n <= gmb.last) { pop('Net hudla! Oimol pro Takt.'); return; } gmb.last = n;
-  if (off < .25) { const q = 1 - off / .25; gmb.ang += .09 + q * .05; gmb.pts += Math.round(5 + q * 10); gmb.gut++; gmb.push = .3; tone(220 + q * 220, .1, 'square', 160, .06); if (q > .7) pop(pick(['Hau ruck!', 'Und hopp!', 'Nomol!'])); }
-  else { gmb.ang = Math.max(.12, gmb.ang - .03); gmb.fehl++; tone(120, .15, 'sawtooth', 90, .05); pop('Aus em Takt! Er rutscht.'); }
+  if (off < .33) { const q = 1 - off / .33; gmb.ang += .11 + q * .05; gmb.pts += Math.round(5 + q * 10); gmb.gut++; gmb.push = .3; tone(220 + q * 220, .1, 'square', 160, .06); if (q > .7) pop(pick(['Hau ruck!', 'Und hopp!', 'Nomol!'])); }
+  else { gmb.ang = Math.max(.12, gmb.ang - .015); gmb.fehl++; tone(120, .15, 'sawtooth', 90, .05); pop('Aus em Takt! Er rutscht.'); }
   if (gmb.ang >= Math.PI / 2 - .01) { gmb.ang = Math.PI / 2; gmb.phase = 'steht'; gmb.t2 = 0; const bonus = Math.max(0, Math.round(150 - gmb.t * 3)); gmb.pts += 100 + bonus; pop(`Dr Maibaum steht! +${100 + bonus}`); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .2, 'triangle'), j * 130)); $('abtn').hidden = true; }
   hudMaibaum();
 }
@@ -3959,17 +3999,18 @@ function updMaibaum(dt) {
   cam.position.set(5.5, 3 + hoch * 3, 9 - hoch * 1); cam.lookAt(0, 2 + hoch * 5, -3);
   if (gmb.phase === 'zieh') {
     // Wind: Böen werden mit der Höhe stärker
-    if (Math.random() < dt * .7) gmb.windZiel = (Math.random() - .5) * (.35 + hoch * .7);
+    if (Math.random() < dt * .5) gmb.windZiel = (Math.random() - .5) * (.3 + hoch * .45);
     gmb.wind += (gmb.windZiel - gmb.wind) * Math.min(1, dt * 1.5);
     const [s] = skiSteer(gmb);
-    gmb.vl += (gmb.wind * .8 + gmb.lean * (.3 + hoch * .5) - s * 2.4) * dt; gmb.vl *= Math.pow(.35, dt); gmb.lean += gmb.vl * dt;
-    if (Math.abs(gmb.lean) > .45) { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = Math.sign(gmb.lean); pop('Ooh! Er fällt!'); tone(90, .6, 'sawtooth', 50, .1); $('abtn').hidden = true; }
+    gmb.vl += (gmb.wind * .55 - gmb.lean * 1.1 - s * 2.6) * dt; gmb.vl *= Math.pow(.3, dt); gmb.lean += gmb.vl * dt;
+    if (Math.abs(gmb.lean) > .5 && gmb.leben > 1) { gmb.leben--; gmb.lean = Math.sign(gmb.lean) * .22; gmb.vl = 0; gmb.windZiel = 0; pop(gmb.leben === 2 ? 'Uff, grad no ghalta! Noch 2 Wackler.' : 'Obacht! Noch oi Wackler!'); tone(140, .3, 'sawtooth', 90, .07); hudMaibaum(); }
+    if (Math.abs(gmb.lean) > .5) { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = Math.sign(gmb.lean); pop('Ooh! Er fällt!'); tone(90, .6, 'sawtooth', 50, .1); $('abtn').hidden = true; }
     if (gmb.t > 90 && gmb.phase === 'zieh') { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = 1; pop('Dene Buaba goht d’Kraft aus!'); }
     // Takt-Ring und Tick
     const x = (gmb.t - gmb.b0) / gmb.beat, fr = x - Math.floor(x); b.ring.visible = x > -.5; b.ring.scale.setScalar(.35 + (1 - fr) * 1.5); b.ring.material.opacity = .35 + fr * .6;
     const n = Math.floor(x); if (n !== gmb.tick && x >= 0) { gmb.tick = n; tone(n % 2 ? 1300 : 1700, .03, 'square', null, .03); }
     // Böe anzeigen
-    $('mhint').textContent = Math.abs(gmb.lean) > .2 ? (gmb.lean > 0 ? '⬅ Gegenhalten! Er kippt nach rechts' : 'Er kippt nach links! Gegenhalten ➡') : 'Im Takt „Hau ruck!“, Wind mit Kippen ausgleichen';
+    $('mhint').textContent = Math.abs(gmb.lean) > .25 ? (gmb.lean > 0 ? '⬅ Gegenhalten! Er kippt nach rechts' : 'Er kippt nach links! Gegenhalten ➡') : 'Im Takt „Hau ruck!“, Wind mit Kippen ausgleichen';
   } else if (gmb.phase === 'fall') {
     gmb.fall += dt; gmb.lean += gmb.fdir * dt * (.5 + gmb.fall * 2.5); gmb.ang = Math.max(0, gmb.ang - dt * gmb.fall * 1.5); b.ring.visible = false;
     if (gmb.fall > 2) doneMaibaum(false);
@@ -4684,6 +4725,359 @@ function doneMaikaefer() {
     h2: stars === 3 ? 'Dr Schuhkarton brummt!' : stars === 2 ? 'A schöne Sammlung' : 'A paar Käfer',
     text: `${s} Maikäfer im Schuhkarton${gmk.weg ? `, ${gmk.weg} sind davongflogen` : ''}${gmk.herz < 3 ? `, ${3 - gmk.herz}× von dr Wespe gstocha` : ''}.<br>D’Kinder: „${stars === 3 ? 'So viel hot no koiner gfanga!' : stars === 2 ? 'Dürfet mir die morga mit in d’Schul nehma?' : 'Mir hättet meh gfanga!'}“`});
 }
+
+/* ---------- Minispiel: Tauchen durch den Burtelbach in den Dobelweiher ---------- */
+// Unter Wasser den Burtelbach hinunter bis in den Dobelweiher. Luftblasen geben Luft, Steine, Äste und Hechte kosten Luft. Im Weiher liegen alte Münzen, ganz hinten die Schatzkiste.
+const TA_BACH = 70, TA_LEN = 135, TA_HB = 1.7, TA_HW = 5.5, TA_Y0 = .45, TA_Y1 = 2.5;
+let mta = null; const gta = {};
+function taHalb(z) { return z < TA_BACH ? TA_HB : z < TA_BACH + 10 ? TA_HB + (TA_HW - TA_HB) * (z - TA_BACH) / 10 : TA_HW; }
+function buildTauchen() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2f6f7a); sc.fog = new THREE.Fog(0x2f6f7a, 3, 24);
+  sc.add(new THREE.HemisphereLight(0xbfe8f0, 0x3a4a2a, .9)); const sun = new THREE.DirectionalLight(0xe8fff4, .6); sun.position.set(2, 10, 3); sc.add(sun);
+  const bed = mesh(new THREE.PlaneGeometry(40, TA_LEN + 40), M(0x7a6a48), false); bed.rotation.x = -Math.PI / 2; bed.position.z = -TA_LEN / 2; sc.add(bed);
+  const ob = mesh(new THREE.PlaneGeometry(40, TA_LEN + 40), new THREE.MeshLambertMaterial({color: 0x8fd0d8, transparent: true, opacity: .55, side: THREE.DoubleSide}), false); ob.rotation.x = Math.PI / 2; ob.position.set(0, 3, -TA_LEN / 2); sc.add(ob);
+  // Bachufer als Wände, dann der weite Weiher
+  const wM = M(0x5a5a3a);
+  for (let z = 0; z < TA_LEN + 10; z += 2) { const h = taHalb(z); for (const sd of [-1, 1]) { const w = mesh(new THREE.BoxGeometry(1.2, 3.2, 2.1), wM); w.position.set(sd * (h + .6), 1.5, -z); w.rotation.y = (Math.random() - .5) * .2; sc.add(w); } }
+  for (let i = 0; i < 160; i++) { const z = Math.random() * TA_LEN, h = taHalb(z); const k = mesh(new THREE.SphereGeometry(.08 + Math.random() * .15, 5, 4), M([0x9a8a6a, 0x6a6a60, 0xb0a080][i % 3]), false); k.scale.y = .5; k.position.set((Math.random() * 2 - 1) * h, .04, -z); sc.add(k); }
+  // Schilf und Seerosen im Weiher
+  for (let i = 0; i < 40; i++) { const z = TA_BACH + 12 + Math.random() * (TA_LEN - TA_BACH - 10), sd = Math.random() < .5 ? -1 : 1; const s = mesh(new THREE.CylinderGeometry(.03, .05, 2.8, 4), M(0x4a7a2a), false); s.position.set(sd * (TA_HW - .4 - Math.random()), 1.4, -z); sc.add(s); }
+  for (let i = 0; i < 18; i++) { const z = TA_BACH + 12 + Math.random() * (TA_LEN - TA_BACH - 15); const r = mesh(new THREE.CircleGeometry(.5, 10), M(0x4a8a3a), false); r.rotation.x = Math.PI / 2; r.position.set((Math.random() * 2 - 1) * (TA_HW - 1), 2.97, -z); sc.add(r); }
+  // Hindernisse: Steine, Äste, Hechte
+  const hind = []; for (let i = 0; i < 16; i++) { const art = i % 3, g = new THREE.Group();
+    if (art === 0) { const s = mesh(new THREE.DodecahedronGeometry(.7, 0), M(0x7a7870)); s.scale.set(1, 1.2, .9); g.add(s); }
+    else if (art === 1) { const a = mesh(new THREE.CylinderGeometry(.12, .16, 4.2, 6), M(0x5a4030)); a.rotation.z = Math.PI / 2; g.add(a); for (const x of [-1, .8]) { const z2 = mesh(new THREE.CylinderGeometry(.04, .06, .9, 4), M(0x5a4030)); z2.position.set(x, .3, 0); z2.rotation.z = .6; g.add(z2); } }
+    else { const b = mesh(new THREE.SphereGeometry(.25, 8, 6), M(0x6a7a4a)); b.scale.set(.6, .7, 2.4); g.add(b); const sw = mesh(new THREE.ConeGeometry(.22, .4, 4), M(0x5a6a3a)); sw.rotation.x = Math.PI / 2; sw.position.z = .75; g.add(sw);
+      for (const sx of [-1, 1]) { const a = mesh(new THREE.SphereGeometry(.04, 5, 4), M(0xf2e060), false); a.position.set(sx * .12, .06, -.45); g.add(a); } }
+    sc.add(g); hind.push({g, art}); }
+  // Luftblasen und Münzen
+  const blasen = []; for (let i = 0; i < 18; i++) { const g = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = mesh(new THREE.SphereGeometry(.12 + j * .04, 8, 6), new THREE.MeshLambertMaterial({color: 0xe8fbff, transparent: true, opacity: .7, emissive: 0x335560}), false); b.position.set(Math.sin(j * 2) * .15, j * .2 - .3, Math.cos(j * 2) * .15); g.add(b); } sc.add(g); blasen.push({g}); }
+  const muenzen = []; for (let i = 0; i < 14; i++) { const m = mesh(new THREE.CylinderGeometry(.22, .22, .05, 14), new THREE.MeshLambertMaterial({color: 0xf2c14e, emissive: 0x6a4a00})); m.rotation.x = Math.PI / 2; sc.add(m); muenzen.push({m}); }
+  // Schatzkiste am Ende
+  const kiste = new THREE.Group(); const kk = mesh(new THREE.BoxGeometry(1.4, .8, .9), M(0x7a4a22)); kk.position.y = .4; kiste.add(kk); const kd = mesh(new THREE.CylinderGeometry(.45, .45, 1.4, 10, 1, false, 0, Math.PI), M(0x8a5a2a)); kd.rotation.z = Math.PI / 2; kd.position.y = .8; kiste.add(kd);
+  for (const x of [-.5, .5]) { const b = mesh(new THREE.BoxGeometry(.08, .85, .95), M(0xc8a040)); b.position.set(x, .42, 0); kiste.add(b); }
+  const glanz = mesh(new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshBasicMaterial({color: 0xffe080, transparent: true, opacity: .35})); glanz.position.y = 1; kiste.add(glanz);
+  kiste.position.set(0, 0, -TA_LEN); sc.add(kiste);
+  // Marcilus taucht (liegt flach, Kopf voraus)
+  const han = makeHannes(); const tg = new THREE.Group(); han.g.rotation.x = -Math.PI / 2; han.g.position.set(0, 0, .9); tg.add(han.g); han.armL.rotation.x = han.armR.rotation.x = Math.PI * .95; sc.add(tg);
+  const fischchen = []; for (let i = 0; i < 14; i++) { const f = mesh(new THREE.SphereGeometry(.07, 6, 4), M([0xc8c8b0, 0xd0a050][i % 2]), false); f.scale.z = 2.2; sc.add(f); fischchen.push({m: f, ph: Math.random() * 6, r: .8 + Math.random() * 1.5}); }
+  return {sc, cam: new THREE.PerspectiveCamera(62, 1, .05, 80), hind, blasen, muenzen, kiste, glanz, tg, han, fischchen, ob};
+}
+function introTauchen() {
+  overlay(`<h2>Tauchen durch den Burtelbach</h2>
+    <p>Marcilus taucht den Burtelbach hinunter bis in den Dobelweiher. Ganz hinten im Weiher soll eine alte Schatzkiste liegen.</p>
+    <ul><li><b>Steuern:</b> Finger dahin halten, wo Marcilus hinschwimmen soll, oder das Handy kippen (vor und zurück = hoch und runter).</li>
+    <li>Die <b>Luft</b> wird weniger. Schwimm durch die <b>Luftblasen</b>, die füllen auf.</li>
+    <li>Steine, Äste und Hechte kosten Luft. Im Weiher liegen alte <b>Münzen</b>, die geben Punkte.</li></ul><!--btns-->`,
+    [{t: '🤿 Abtauchen', f: () => { askTilt(); startTauchen(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startTauchen() {
+  if (!mta) mta = buildTauchen();
+  Object.assign(gta, {phase: 'count', t: 0, lastN: 4, x: 0, y: 1.4, z: 0, vx: 0, vy: 0, luft: 100, pts: 0, coins: 0, treffer: 0, bump: 0, ori0: null, px: null, py: null, ende: 0, ziel: false});
+  const b = mta; const lanes = z => (Math.random() * 2 - 1) * (taHalb(z) - .6);
+  b.hind.forEach((h, i) => { const z = 9 + i * ((TA_LEN - 20) / 16) + Math.random() * 2; h.z = z; h.x = lanes(z); h.y = h.art === 0 ? .55 : h.art === 1 ? .8 + Math.random() * 1.4 : .6 + Math.random() * 1.8; h.ph = Math.random() * 6; if (h.art === 1) h.x = z < TA_BACH ? 0 : lanes(z); h.g.position.set(h.x, h.y, -z); h.g.visible = true; h.hit = false; });
+  b.blasen.forEach((o, i) => { const z = 6 + i * ((TA_LEN - 12) / 18) + 3; o.z = z; o.x = lanes(z); o.y = TA_Y0 + .3 + Math.random() * (TA_Y1 - TA_Y0 - .6); o.on = true; o.g.visible = true; o.g.position.set(o.x, o.y, -z); });
+  b.muenzen.forEach((o, i) => { const z = TA_BACH + 10 + i * ((TA_LEN - TA_BACH - 14) / 14); o.z = z; o.x = lanes(z); o.y = .5 + Math.random() * 1.6; o.on = true; o.m.visible = true; o.m.position.set(o.x, o.y, -z); });
+  mini.on = true; mini.id = 'tauchen'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updTauchen; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger dahin halten, wo Marcilus hin soll, oder kippen'; hudTauchen();
+}
+function hudTauchen() { const l = Math.max(0, Math.round(gta.luft)); $('mthrows').textContent = `${l > 30 ? '🫧' : '⚠️'} Luft ${l} % · ${Math.max(0, Math.round(TA_LEN - gta.z))} m`; $('mscore').textContent = `${gta.pts} P`; }
+function updTauchen(dt) {
+  const b = mta, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 72 : 60; cam.updateProjectionMatrix();
+  if (gta.phase === 'count') { gta.t += dt; const n = 3 - Math.floor(gta.t); if (n !== gta.lastN) { gta.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Abtaucha!'); tone(520, .3, 'sine', 260, .06); gta.phase = 'tauch'; gta.t = 0; } } }
+  else if (gta.phase === 'tauch') { gta.t += dt; if (gta.px == null) gta._sT = performance.now(); const h = taHalb(gta.z) - .45;
+    // Steuern: Finger = Zielpunkt, Kippen = Richtung
+    if (gta.px != null) { const tx = (gta.px / innerWidth - .5) * 2 * Math.min(h, 3.2), ty = TA_Y0 + (1 - gta.py / innerHeight) * (TA_Y1 - TA_Y0) * 1.25 - .15;
+      gta.vx += ((tx - gta.x) * 4 - gta.vx) * Math.min(1, dt * 6); gta.vy += ((ty - gta.y) * 4 - gta.vy) * Math.min(1, dt * 6); }
+    else { const [s, f] = skiSteer(gta); gta.vx += (s * 3.4 - gta.vx) * Math.min(1, dt * 5); gta.vy += (f * 2.4 - gta.vy) * Math.min(1, dt * 5); }
+    gta.x = Math.max(-h, Math.min(h, gta.x + gta.vx * dt)); gta.y = Math.max(TA_Y0, Math.min(TA_Y1, gta.y + gta.vy * dt));
+    gta.bump = Math.max(0, gta.bump - dt); const v = (gta.z < TA_BACH ? 4.6 : 4) * (gta.bump > 0 ? .35 : 1); gta.z += v * dt;
+    gta.luft -= dt * 6.5; if (Math.floor(gta.t * 4) !== gta.ht) { gta.ht = Math.floor(gta.t * 4); hudTauchen(); }
+    for (const o of b.hind) { if (o.hit) continue; const p = o.g.position; let tr = false;
+      if (o.art === 1) tr = Math.abs(o.z - gta.z) < .5 && Math.abs(p.y - gta.y) < .45 && Math.abs(p.x - gta.x) < 2.1;
+      else tr = Math.abs(o.z - gta.z) < (o.art === 2 ? 1 : .8) && Math.abs(p.x - gta.x) < (o.art === 0 ? .9 : .65) && Math.abs(p.y - gta.y) < (o.art === 0 ? 1 : .45);
+      if (tr && gta.bump <= 0) { o.hit = true; gta.bump = .8; gta.luft -= 15; gta.treffer++; tone(110, .25, 'sawtooth', 70, .07);
+        pop(o.art === 0 ? pick(['Bonk! Dr Stoi!', 'Au, mei Grind!']) : o.art === 1 ? pick(['Hängt am Ascht fescht!', 'Blöder Ascht!']) : pick(['A Hecht! Der hot zuabissa!', 'Hau ab, du Hecht!'])); } }
+    for (const o of b.blasen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .75) { o.on = false; o.g.visible = false; gta.luft = Math.min(100, gta.luft + 32); gta.pts += 5; pop('Luft! 🫧'); tone(880, .1, 'sine', 1320, .05); }
+    for (const o of b.muenzen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .7) { o.on = false; o.m.visible = false; gta.coins++; gta.pts += 20; pop(pick(['A alter Kreuzer! +20', 'A Gulda! +20', 'Glänzt! +20'])); tone(1200, .08, 'triangle', 1600, .05); }
+    if (gta.z >= TA_LEN - 1.2) { gta.ziel = true; const bon = 100 + Math.round(gta.luft); gta.pts += bon; gta.phase = 'ende'; gta.ende = 0; pop(`D’Schatzkischt! +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
+    else if (gta.luft <= 0) { gta.luft = 0; gta.phase = 'ende'; gta.ende = 0; pop('Koi Luft meh! Auftaucha!'); tone(300, .4, 'sine', 600, .06); }
+  }
+  else if (gta.phase === 'ende') { gta.ende += dt; if (!gta.ziel) gta.y = Math.min(3.4, gta.y + dt * 1.5); if (gta.ende > 2.2) { doneTauchen(); return; } }
+  // bewegte Sachen
+  const T = performance.now() / 1000;
+  b.hind.forEach(o => { if (o.art === 2) { const h = taHalb(o.z) - .6; o.g.position.x = Math.sin(T * .9 + o.ph) * h; o.g.rotation.y = Math.cos(T * .9 + o.ph) > 0 ? Math.PI / 2 : -Math.PI / 2; } });
+  b.blasen.forEach(o => { if (o.on) { o.g.position.y = o.y + Math.sin(T * 2 + o.z) * .12; o.g.rotation.y = T; } });
+  b.muenzen.forEach(o => { if (o.on) o.m.rotation.z = T * 2.5; });
+  b.glanz.material.opacity = .25 + .15 * Math.sin(T * 4);
+  b.fischchen.forEach((f, i) => { const a = T * .8 + f.ph; f.m.position.set(gta.x + Math.cos(a) * f.r * 1.4, 1.5 + Math.sin(a * 1.3) * .8, -gta.z - 4 - (i % 5) * 2 + Math.sin(a) * f.r); f.m.rotation.y = -a; });
+  // Marcilus
+  b.tg.position.set(gta.x, gta.y, -gta.z); b.tg.rotation.z = -gta.vx * .08; b.tg.rotation.x = gta.vy * .08;
+  const k = Math.sin(T * 9) * .5; b.han.legL.rotation.x = k; b.han.legR.rotation.x = -k;
+  if (gta.bump > 0) b.tg.rotation.y = Math.sin(gta.bump * 30) * .2; else b.tg.rotation.y = 0;
+  cam.position.set(gta.x * .6, gta.y + 1.5, -gta.z + 4.4); cam.lookAt(gta.x * .75, gta.y - .2, -gta.z - 4);
+}
+function doneTauchen() {
+  gta.phase = 'done'; const s = gta.pts, stars = gta.ziel && s >= 330 ? 3 : gta.ziel ? 2 : 1;
+  miniEnde({key: 'hossingen-tauchen', s, a: gta.ziel ? `Schatz gefunden, ${gta.coins} Münzen` : `${Math.round(gta.z)} m weit`, stars, icon: '🤿', again: () => { askTilt(); startTauchen(); }, titel: 'Die besten Taucher auf diesem Handy',
+    h2: stars === 3 ? 'Dr Schatz vom Dobelweiher!' : stars === 2 ? 'D’Kischt isch gfunda' : 'Z’früh auftaucht',
+    text: gta.ziel ? `Du bisch bis zur Schatzkischt tauchet und hosch ${gta.coins} alte Münza aufglesa${gta.treffer ? `, ${gta.treffer}× wo naglaufa` : ''}.<br>Am Ufer: „${stars === 3 ? 'Du bisch jo a richtiger Fisch!' : 'Nächschts Mol mit meh Münza!'}“`
+      : `Nach ${Math.round(gta.z)} m isch dr Marcilus d’Luft ausganga. Schwimm durch d’Luftblasa!<br>Am Ufer: „Hosch Wasser im Ohr?“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'tauchen' || e.target.closest('button')) return; initAudio(); gta.px = e.clientX; gta.py = e.clientY; gta.pid = e.pointerId; });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'tauchen' && gta.pid === e.pointerId && gta.px != null) { gta.px = e.clientX; gta.py = e.clientY; } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (mini.id === 'tauchen' && gta.pid === e.pointerId) gta.px = null; });
+
+/* ---------- Minispiel: Den Schmuggler verfolgen im Muisloch ---------- */
+// Nachts rennt ein Schmuggler mit seinem Sack durchs Muisloch. Marcilus hinterher, mit der Laterne. Wischen: Spur wechseln, hoch springen, runter ducken.
+const SM_LANE = 1.6, SM_ZEIT = 60;
+let msm = null; const gsm = {};
+function buildSchmuggler() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x16223a); sc.fog = new THREE.Fog(0x16223a, 9, 42);
+  sc.add(new THREE.HemisphereLight(0x8a9aca, 0x2a2a1a, .95)); const mond = new THREE.DirectionalLight(0xb0c4f0, .55); mond.position.set(-4, 10, -6); sc.add(mond);
+  const mo = mesh(new THREE.CircleGeometry(1.4, 20), new THREE.MeshBasicMaterial({color: 0xf0ecd0, fog: false})); mo.position.set(-10, 14, -45); sc.add(mo);
+  const boden = mesh(new THREE.PlaneGeometry(40, 120), M(0x3a4a2a), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const weg = mesh(new THREE.PlaneGeometry(SM_LANE * 3 + .6, 120), M(0x6a5438), false); weg.rotation.x = -Math.PI / 2; weg.position.y = .01; sc.add(weg);
+  // Felswände des Muislochs und Tannen, werden mitgeschoben
+  const deko = []; for (let i = 0; i < 26; i++) { const sd = i % 2 ? 1 : -1, g = new THREE.Group();
+    if (i % 4 < 2) { const f = mesh(new THREE.DodecahedronGeometry(1.8 + Math.random(), 0), M(0x5a5850)); f.scale.y = 1.6; f.position.y = 1.5; g.add(f); } else tanneGruen(g, 0, 0, 1.2 + Math.random() * .4);
+    sc.add(g); deko.push({g, sd}); }
+  // Hindernisse: Wurzel (springen), Ast (ducken), Felsbrocken (ausweichen), Fledermaus (ducken)
+  const hind = []; for (let i = 0; i < 14; i++) { const art = i % 4, g = new THREE.Group();
+    if (art === 0) { const w = mesh(new THREE.CylinderGeometry(.14, .18, 1.5, 6), M(0x5a3a22)); w.rotation.z = Math.PI / 2; w.position.y = .14; g.add(w); for (const x of [-.6, .5]) { const z2 = mesh(new THREE.SphereGeometry(.2, 6, 4), M(0x5a3a22)); z2.scale.y = .5; z2.position.set(x, .1, 0); g.add(z2); } }
+    else if (art === 1) { const a = mesh(new THREE.CylinderGeometry(.1, .14, 1.9, 6), M(0x4a3020)); a.rotation.z = Math.PI / 2; a.position.y = 1.45; g.add(a); const bl = mesh(new THREE.SphereGeometry(.45, 7, 5), M(0x2f5a2a)); bl.position.set(.7, 1.5, 0); g.add(bl); }
+    else if (art === 2) { const f = mesh(new THREE.DodecahedronGeometry(.62, 0), M(0x7a7870)); f.position.y = .55; g.add(f); }
+    else { const k = mesh(new THREE.SphereGeometry(.14, 6, 5), M(0x2a2228)); k.position.y = 1.5; g.add(k); for (const sx of [-1, 1]) { const fl = mesh(new THREE.ConeGeometry(.28, .5, 3), M(0x1a1418)); fl.rotation.z = sx * Math.PI / 2; fl.position.set(sx * .34, 1.5, 0); fl.scale.z = .2; g.add(fl); g.userData['f' + sx] = fl; }
+      for (const sx of [-1, 1]) { const a = mesh(new THREE.SphereGeometry(.03, 4, 3), new THREE.MeshBasicMaterial({color: 0xff4020}), false); a.position.set(sx * .05, 1.55, -.12); g.add(a); } }
+    sc.add(g); hind.push({g, art}); }
+  // verlorene Schmuggelware: Tabakpäckle
+  const ware = []; for (let i = 0; i < 6; i++) { const w = mesh(new THREE.BoxGeometry(.35, .22, .25), new THREE.MeshLambertMaterial({color: 0xc8a060, emissive: 0x4a3010})); sc.add(w); ware.push({m: w}); }
+  // Schmuggler: dunkler Mantel, Hut, heller Sack
+  const sm = person({body: 0x2a2a30, legs: 0x1a1a20, hat: 0x1a1a1a}); sc.add(sm.g); const sack = mesh(new THREE.SphereGeometry(.38, 8, 6), M(0xd8c8a0)); sack.scale.y = 1.2; sack.position.set(0, 1.25, .35); sm.g.add(sack);
+  const smL = new THREE.PointLight(0xffd080, 1.2, 9); smL.position.set(0, 1.5, 0); sm.g.add(smL);
+  const tag = nameSprite('Schmuggler', .55); tag.position.y = 2.6; tag.userData.noClamp = 1; sm.g.add(tag);
+  // Marcilus mit Laterne
+  const han = makeHannes(); sc.add(han.g); const lat = mesh(new THREE.BoxGeometry(.14, .2, .14), new THREE.MeshBasicMaterial({color: 0xffd070})); lat.position.set(0, -.75, -.1); han.armR.add(lat);
+  const licht = new THREE.PointLight(0xffc870, 1.3, 13); licht.position.set(.3, 1.6, -1.2); han.g.add(licht);
+  return {sc, cam: new THREE.PerspectiveCamera(64, 1, .1, 100), boden, weg, deko, hind, ware, sm, han};
+}
+function introSchmuggler() {
+  overlay(`<h2>Den Schmuggler verfolgen</h2>
+    <p>Mitten in der Nacht schleicht ein Schmuggler mit einem Sack voller Tabak durchs Muisloch. Marcilus schnappt sich die Laterne und rennt hinterher.</p>
+    <ul><li><b>Wischen</b> nach links und rechts: Spur wechseln. <b>Hoch</b> oder kurz antippen: über Wurzeln springen. <b>Runter</b>: unter Ästen und Fledermäusen ducken.</li>
+    <li>Gegen Felsbrocken hilft nur ausweichen. Jeder Rumpler kostet Tempo.</li>
+    <li>Bist du ihm dicht auf den Fersen, schnappst du ihn. Ist er mehr als 30 m weg, ist er im Wald verschwunden. Verlorene Tabakpäckle bringen Punkte.</li></ul><!--btns-->`,
+    [{t: '🏮 Hinterher!', f: startSchmuggler}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startSchmuggler() {
+  if (!msm) msm = buildSchmuggler();
+  Object.assign(gsm, {phase: 'count', t: 0, lastN: 4, lane: 0, x: 0, z: 0, v: 0, sz: 12, sv: 7.6, sLane: 0, sx: 0, jump: 0, duck: 0, stol: 0, pts: 0, ware: 0, rumms: 0, ende: 0, gefangen: false, nextH: 14, nextW: 20});
+  const b = msm; b.deko.forEach((d, i) => { d.z = i * 4.2 + Math.random() * 2; d.g.position.set(d.sd * (SM_LANE * 1.5 + 2.4 + Math.random() * 2), 0, -d.z); });
+  b.hind.forEach(h => { h.on = false; h.g.visible = false; }); b.ware.forEach(w => { w.on = false; w.m.visible = false; });
+  mini.on = true; mini.id = 'schmuggler'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updSchmuggler; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Wischen: ← → Spur, ↑ springen, ↓ ducken'; hudSchmuggler();
+}
+function hudSchmuggler() { const d = Math.max(0, gsm.sz - gsm.z); $('mthrows').textContent = `🏃 ${d.toFixed(0)} m Abstand · ${Math.max(0, Math.ceil(SM_ZEIT - gsm.t))} s`; $('mscore').textContent = `${gsm.pts} P`; }
+function moveSchmuggler(dir) {
+  if (mode !== 'mini' || mini.id !== 'schmuggler' || gsm.phase !== 'lauf') return; initAudio();
+  if (dir === 'l' || dir === 'r') { const n = Math.max(-1, Math.min(1, gsm.lane + (dir === 'l' ? -1 : 1))); if (n !== gsm.lane) { gsm.lane = n; tone(500, .04, 'triangle', null, .03); } }
+  else if (dir === 'u' && gsm.jump <= 0 && gsm.duck <= 0) { gsm.jump = .62; tone(420, .1, 'triangle', 700, .04); }
+  else if (dir === 'd' && gsm.jump <= 0) { gsm.duck = .7; tone(300, .08, 'triangle', 200, .04); }
+}
+function smSpawn(b) {
+  const h = b.hind.find(o => !o.on); if (!h) return; const z = gsm.z + 30;
+  // nie alle drei Spuren zu: Felsbrocken nur in einer Spur, daneben frei
+  h.on = true; h.hit = false; h.z = z; h.lane = h.art === 1 || h.art === 3 ? Math.floor(Math.random() * 3) - 1 : Math.floor(Math.random() * 3) - 1; h.g.visible = true; h.g.position.set(h.lane * SM_LANE, 0, -z);
+  if (h.art === 0 || h.art === 1) { h.g.scale.x = 1; } h.ph = Math.random() * 6;
+}
+function updSchmuggler(dt) {
+  const b = msm, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 70 : 58; cam.updateProjectionMatrix();
+  if (gsm.phase === 'count') { gsm.t += dt; const n = 3 - Math.floor(gsm.t); if (n !== gsm.lastN) { gsm.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Dem hinterher!'); tone(1320, .25, 'square', null, .06); gsm.phase = 'lauf'; gsm.t = 0; gsm.v = 6; } } }
+  else if (gsm.phase === 'lauf') { gsm.t += dt;
+    gsm.stol = Math.max(0, gsm.stol - dt); gsm.jump = Math.max(0, gsm.jump - dt); gsm.duck = Math.max(0, gsm.duck - dt);
+    const vz = gsm.stol > 0 ? 3 : 8.3 + Math.min(.6, gsm.t * .02); gsm.v += (vz - gsm.v) * Math.min(1, dt * (gsm.stol > 0 ? 8 : 1.6)); gsm.z += gsm.v * dt;
+    gsm.sv = 7.5 + Math.sin(gsm.t * .6) * .5; gsm.sz += gsm.sv * dt; if (Math.random() < dt * .4) gsm.sLane = Math.floor(Math.random() * 3) - 1;
+    gsm.x += (gsm.lane * SM_LANE - gsm.x) * Math.min(1, dt * 12); gsm.sx += (gsm.sLane * SM_LANE - gsm.sx) * Math.min(1, dt * 4);
+    if (gsm.z > gsm.nextH) { smSpawn(b); gsm.nextH = gsm.z + 5.5 + Math.random() * 4.5; }
+    if (gsm.sz > gsm.nextW + 30) { const w = b.ware.find(o => !o.on); if (w) { w.on = true; w.m.visible = true; w.z = gsm.sz; w.lane = gsm.sLane; w.m.position.set(w.lane * SM_LANE, .15, -w.z); } gsm.nextW = gsm.sz + 14 + Math.random() * 14; }
+    const jy = gsm.jump > 0 ? Math.sin(gsm.jump / .62 * Math.PI) * 1.05 : 0;
+    for (const h of b.hind) { if (!h.on) continue; if (h.z < gsm.z - 4) { h.on = false; h.g.visible = false; continue; }
+      if (!h.hit && Math.abs(h.z - gsm.z) < .45 && h.lane === gsm.lane) { const ok = h.art === 0 ? jy > .35 : h.art === 2 ? false : gsm.duck > 0;
+        if (!ok) { h.hit = true; gsm.stol = .9; gsm.rumms++; tone(110, .2, 'sawtooth', 70, .07);
+          pop(h.art === 0 ? pick(['Über d’Wurzel gstolpert!', 'Hopp hätt’sch macha müssa!']) : h.art === 1 ? pick(['Bonk! Dr Ascht!', 'Kopf eiziaga!']) : h.art === 2 ? pick(['Rumms, a Felsbrocka!', 'Do hot dr Stoi gwonna!']) : pick(['Iiih, a Fledermaus!', 'Dui hot mi gstreift!'])); } } }
+    for (const w of b.ware) if (w.on) { if (w.z < gsm.z - 3) { w.on = false; w.m.visible = false; } else if (Math.abs(w.z - gsm.z) < .6 && w.lane === gsm.lane && jy < .5) { w.on = false; w.m.visible = false; gsm.ware++; gsm.pts += 15; pop(pick(['A Tabakpäckle! +15', 'Beweisstück! +15'])); tone(900, .08, 'triangle', 1200, .05); } }
+    const d = gsm.sz - gsm.z; if (Math.floor(gsm.t * 4) !== gsm.ht) { gsm.ht = Math.floor(gsm.t * 4); hudSchmuggler(); }
+    if (d < 1.4) { gsm.gefangen = true; gsm.phase = 'ende'; gsm.ende = 0; const bon = 150 + Math.round((SM_ZEIT - gsm.t) * 4); gsm.pts += bon; pop(`Gschnappt! +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
+    else if (d > 30) { gsm.phase = 'ende'; gsm.ende = 0; pop('Weg isch’r, im Muisloch verschwunda!'); tone(200, .4, 'triangle', 120, .06); }
+    else if (gsm.t > SM_ZEIT) { gsm.phase = 'ende'; gsm.ende = 0; pop('Dr Schmuggler isch über alle Berg!'); }
+  }
+  else if (gsm.phase === 'ende') { gsm.ende += dt; gsm.v *= Math.pow(.2, dt); gsm.z += gsm.v * dt; if (!gsm.gefangen) gsm.sz += 8 * dt; if (gsm.ende > 2.2) { doneSchmuggler(); return; } }
+  // Szene mitschieben
+  b.boden.position.z = -gsm.z - 40; b.weg.position.z = -gsm.z - 40;
+  b.deko.forEach(d => { if (d.z < gsm.z - 8) { d.z += 26 * 4.2; d.g.position.z = -d.z; } });
+  const T = performance.now() / 1000; b.hind.forEach(h => { if (h.on && h.art === 3) { h.g.position.y = Math.sin(T * 5 + h.ph) * .15; h.g.userData.f1.rotation.x = Math.sin(T * 25) * .8; h.g.userData['f-1'].rotation.x = Math.sin(T * 25) * .8; } });
+  b.ware.forEach(w => { if (w.on) w.m.rotation.y = T * 2; });
+  // Figuren
+  const jy = gsm.jump > 0 ? Math.sin(gsm.jump / .62 * Math.PI) * 1.05 : 0, h = b.han;
+  h.g.position.set(gsm.x, jy, -gsm.z); h.g.scale.y = gsm.duck > 0 ? .58 : 1; h.g.rotation.x = gsm.stol > 0 ? .35 : 0;
+  const sw = Math.sin(gsm.z * 2.2) * (gsm.v > 1 ? .8 : 0); h.legL.rotation.x = sw; h.legR.rotation.x = -sw; h.armL.rotation.x = -sw * .6; h.armR.rotation.x = .9;
+  const s = b.sm; s.g.position.set(gsm.sx, 0, -gsm.sz); s.g.rotation.y = 0; const sw2 = Math.sin(gsm.sz * 2.2) * .8; s.legL.rotation.x = sw2; s.legR.rotation.x = -sw2; s.armL.rotation.x = -sw2 * .6; s.armR.rotation.x = 2.6;
+  if (gsm.gefangen) { s.armL.rotation.x = s.armR.rotation.x = 2.9; s.legL.rotation.x = s.legR.rotation.x = 0; }
+  cam.position.set(gsm.x * .5, 3.6, -gsm.z + 5.6); cam.lookAt(gsm.x * .4, .8, -gsm.z - 10);
+}
+function doneSchmuggler() {
+  gsm.phase = 'done'; const s = gsm.pts, stars = gsm.gefangen && s >= 260 ? 3 : gsm.gefangen ? 2 : 1;
+  miniEnde({key: 'hossingen-schmuggler', s, a: gsm.gefangen ? `gschnappt nach ${gsm.t.toFixed(1)} s` : `${gsm.ware} Päckle gfunda`, stars, icon: '🦇', again: startSchmuggler, titel: 'Die schnellsten Schmugglerjäger auf diesem Handy',
+    h2: gsm.gefangen ? (stars === 3 ? 'Dr Schmuggler isch gschnappt!' : 'Erwischt!') : 'Entwischt …',
+    text: gsm.gefangen ? `Nach ${gsm.t.toFixed(1)} s hosch’n am Kraga packt${gsm.ware ? ` und ${gsm.ware} Tabakpäckle als Beweis aufglesa` : ''}.<br>Dr Schmuggler: „${pick(['Du Grasdaggl, i hätt di fascht abghängt!', 'Des isch doch bloß Tee!', 'I bin bloß spaziera ganga!'])}“`
+      : `Dr Schmuggler isch im Muisloch verschwunda${gsm.rumms ? `, du bisch ${gsm.rumms}× gstolpert` : ''}.<br>Am Waldrand ruft oiner: „Mit dr Laterne verwischt ma koin!“`});
+}
+// Wischen und Pfeiltasten
+let smSw = null;
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'schmuggler' || e.target.closest('button')) return; smSw = {x: e.clientX, y: e.clientY, id: e.pointerId, done: false}; });
+addEventListener('pointermove', e => { if (!smSw || smSw.id !== e.pointerId || smSw.done || mini.id !== 'schmuggler') return; const dx = e.clientX - smSw.x, dy = e.clientY - smSw.y;
+  if (Math.hypot(dx, dy) > 28) { smSw.done = true; moveSchmuggler(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd')); } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (smSw && smSw.id === e.pointerId) { if (!smSw.done && mini.id === 'schmuggler') moveSchmuggler('u'); smSw = null; } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'schmuggler') return; const m = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Space: 'u'}[e.code]; if (m) { e.preventDefault(); moveSchmuggler(m); } });
+
+/* ---------- Minispiel: Träublesmost pressen ---------- */
+// Erst die Träuble lesen: faule raus, gute in die Bütte. Dann an der Kelter kurbeln: Finger im Kreis drehen. Druck im grünen Bereich gibt am meisten Most, zu viel und dr Korb kracht.
+const MO_LESE = 22, MO_PRESS = 25;
+let mmo = null; const gmo = {};
+function moTraube(faul) {
+  const g = new THREE.Group(), mt = M(faul ? 0x6a5434 : pick([0x5a2a6a, 0x4a2a5a, 0x8aa83a]));
+  for (let r = 0; r < 5; r++) for (let i = 0; i <= 4 - r; i++) { const b = mesh(new THREE.SphereGeometry(.09, 6, 5), mt, false); const a = i / (5 - r) * Math.PI * 2 + r; b.position.set(Math.cos(a) * (.04 + (4 - r) * .035), -r * .1, Math.sin(a) * (.04 + (4 - r) * .035)); g.add(b); }
+  const st = mesh(new THREE.CylinderGeometry(.015, .015, .14, 4), M(0x5a4a2a), false); st.position.y = .1; g.add(st);
+  if (faul) for (let i = 0; i < 4; i++) { const f = mesh(new THREE.SphereGeometry(.05, 5, 4), M(0xb0b0a0), false); f.position.set((Math.random() - .5) * .25, -Math.random() * .35, (Math.random() - .5) * .25); g.add(f); }
+  return g;
+}
+function buildMost() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xe8c890); sc.fog = new THREE.Fog(0xe8c890, 20, 50);
+  sc.add(new THREE.HemisphereLight(0xfff0d8, 0x6a5a3a, .9)); const sun = new THREE.DirectionalLight(0xffe8c0, .7); sun.position.set(-5, 9, 6); sc.add(sun);
+  const bo = mesh(new THREE.PlaneGeometry(40, 30), M(0x9a8a6a), false); bo.rotation.x = -Math.PI / 2; sc.add(bo);
+  // Scheune im Hintergrund, Weinberg-Hang mit Rebstöcken
+  const wand = mesh(new THREE.BoxGeometry(16, 5, .4), M(0x8a6a44)); wand.position.set(0, 2.5, -4); sc.add(wand);
+  for (let i = 0; i < 7; i++) { const l = mesh(new THREE.BoxGeometry(.12, 5, .1), M(0x6a4a2a)); l.position.set(-7 + i * 2.3, 2.5, -3.78); sc.add(l); }
+  const tor = mesh(new THREE.BoxGeometry(3.4, 3.4, .1), M(0x3a2a1a)); tor.position.set(4.6, 1.7, -3.75); sc.add(tor);
+  for (let i = 0; i < 12; i++) { const r = mesh(new THREE.SphereGeometry(.4, 6, 5), M(0x4a7a2a)); r.position.set(-9 + i * 1.6, 5.4 + (i % 3) * .2, -6.5); sc.add(r); }
+  // Lesetisch mit Förderband von links nach rechts in die Bütte
+  const band = mesh(new THREE.BoxGeometry(5.2, .12, 1), M(0x4a4440)); band.position.set(-3.4, 1, 0); sc.add(band);
+  for (const x of [-5.7, -1.1]) { const r = mesh(new THREE.CylinderGeometry(.12, .12, 1.05, 10), M(0x6a6460)); r.rotation.x = Math.PI / 2; r.position.set(x, 1, 0); sc.add(r); }
+  for (const x of [-5.4, -1.4]) for (const z of [-.4, .4]) { const b = mesh(new THREE.BoxGeometry(.1, 1, .1), M(0x5a4a3a)); b.position.set(x, .5, z); sc.add(b); }
+  const streifen = []; for (let i = 0; i < 12; i++) { const s = mesh(new THREE.BoxGeometry(.06, .02, .96), M(0x6a6460), false); s.position.set(-5.8 + i * .45, 1.07, 0); sc.add(s); streifen.push(s); }
+  const buette = mesh(new THREE.CylinderGeometry(.75, .6, .9, 14, 1, true), new THREE.MeshLambertMaterial({color: 0x8a5a2a, side: THREE.DoubleSide})); buette.position.set(-.3, .45, 0); sc.add(buette);
+  const bI = mesh(new THREE.CylinderGeometry(.7, .6, .05, 14), M(0x4a2a4a)); bI.position.set(-.3, .1, 0); sc.add(bI);
+  const eimer = mesh(new THREE.CylinderGeometry(.35, .3, .45, 10, 1, true), new THREE.MeshLambertMaterial({color: 0x8a9098, side: THREE.DoubleSide})); eimer.position.set(-3.4, .22, 1.3); sc.add(eimer);
+  // Kelter: Korb aus Latten, Spindel, Hebel, Pressbrett, Auslauf und Krug
+  const kel = new THREE.Group(); kel.position.set(2.6, 0, 0); sc.add(kel);
+  const sockel = mesh(new THREE.CylinderGeometry(1.25, 1.35, .5, 16), M(0x6a4a2a)); sockel.position.y = .25; kel.add(sockel);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, l = mesh(new THREE.BoxGeometry(.14, 1.2, .06), M(0xa07a4a)); l.position.set(Math.cos(a) * .9, 1.1, Math.sin(a) * .9); l.rotation.y = -a + Math.PI / 2; kel.add(l); }
+  for (const y of [.62, 1.6]) { const r = mesh(new THREE.TorusGeometry(.93, .035, 5, 24), M(0x4a4a4a)); r.rotation.x = Math.PI / 2; r.position.y = y; kel.add(r); }
+  const maische = mesh(new THREE.CylinderGeometry(.85, .85, 1, 16), M(0x4a2a4a)); maische.position.y = .5; maische.scale.y = .01; kel.add(maische);
+  const brett = mesh(new THREE.CylinderGeometry(.84, .84, .1, 16), M(0xb08a5a)); brett.position.y = 1.6; kel.add(brett);
+  const spindel = mesh(new THREE.CylinderGeometry(.07, .07, 3.4, 8), M(0x5a5a60)); spindel.position.y = 2.3; kel.add(spindel);
+  const joch = mesh(new THREE.BoxGeometry(2.6, .22, .22), M(0x6a4a2a)); joch.position.y = 3.9; kel.add(joch); for (const x of [-1.2, 1.2]) { const p = mesh(new THREE.BoxGeometry(.22, 3.6, .22), M(0x6a4a2a)); p.position.set(x, 2.1, 0); kel.add(p); }
+  const hebel = new THREE.Group(); hebel.position.y = 1.9; kel.add(hebel); const hb = mesh(new THREE.CylinderGeometry(.05, .05, 2.4, 6), M(0x7a5a3a)); hb.rotation.z = Math.PI / 2; hebel.add(hb); const nab = mesh(new THREE.CylinderGeometry(.16, .16, .25, 10), M(0x4a4a4a)); hebel.add(nab);
+  const ausl = mesh(new THREE.BoxGeometry(.2, .08, .6), M(0x6a4a2a)); ausl.position.set(0, .4, 1.45); kel.add(ausl);
+  const strahl = mesh(new THREE.CylinderGeometry(.035, .05, .4, 6), new THREE.MeshLambertMaterial({color: 0x9a6a2a, transparent: true, opacity: .85})); strahl.position.set(0, .2, 1.72); strahl.visible = false; kel.add(strahl);
+  const krug = new THREE.Group(); krug.position.set(0, 0, 1.75); kel.add(krug); const kw = mesh(new THREE.CylinderGeometry(.28, .24, .5, 12, 1, true), new THREE.MeshLambertMaterial({color: 0xd8d8e0, transparent: true, opacity: .6, side: THREE.DoubleSide})); kw.position.y = .25; krug.add(kw);
+  const most = mesh(new THREE.CylinderGeometry(.26, .23, 1, 12), M(0xb07a2a)); most.scale.y = .001; krug.add(most);
+  const lache = mesh(new THREE.CircleGeometry(.8, 14), new THREE.MeshLambertMaterial({color: 0x7a4a3a, transparent: true, opacity: .7}), false); lache.rotation.x = -Math.PI / 2; lache.position.set(0, .02, 1.3); lache.visible = false; kel.add(lache);
+  const han = makeHannes(); han.g.position.set(-2.3, 0, 1.3); han.g.rotation.y = Math.PI; sc.add(han.g);
+  const trauben = []; for (let i = 0; i < 16; i++) { const faul = i % 10 < 3, t = moTraube(faul); t.visible = false; sc.add(t); trauben.push({g: t, faul}); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), trauben, streifen, bI, kel, maische, brett, hebel, strahl, most, lache, han};
+}
+function introMost() {
+  overlay(`<h2>Träublesmost pressen</h2>
+    <p>Die Träuble von der Hossinger Leiter sind reif. Erst wird gelesen, dann kommt alles in die Kelter.</p>
+    <ul><li><b>Lesen (${MO_LESE} s):</b> Tipp die <b>faulen, braunen</b> Träuble auf dem Band an, die fliegen in den Eimer. Die guten laufen in die Bütte.</li>
+    <li><b>Keltern (${MO_PRESS} s):</b> Dreh den <b>Finger im Kreis</b> um die Kelter oder tippe auf <b>🔄 Dreh!</b>. Halt den Druck im <b style="color:#2e7d32">grünen Bereich</b>, dann läuft am meisten Most.</li>
+    <li>Zu viel Druck, und der Korb kracht: Most auf dem Boden!</li></ul><!--btns-->`,
+    [{t: '🍇 An die Kelter', f: startMost}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startMost() {
+  if (!mmo) mmo = buildMost();
+  Object.assign(gmo, {phase: 'count', t: 0, lastN: 4, next: .3, gut: 0, faulRein: 0, faulRaus: 0, falsch: 0, druck: 0, liter: 0, verlust: 0, max: 0, kracht: 0, ang: null, rot: 0, pts: 0, ende: 0});
+  const b = mmo; b.trauben.forEach(t => { t.on = false; t.g.visible = false; }); b.maische.scale.y = .01; b.brett.position.y = 1.6; b.most.scale.y = .001; b.lache.visible = false; b.lache.scale.setScalar(.3);
+  mini.on = true; mini.id = 'most'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updMost; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Faule, braune Träuble antippen!'; moBar(false); hudMost();
+}
+function moBar(on) {
+  let el = $('mobar'); if (!el) { el = document.createElement('div'); el.id = 'mobar'; el.innerHTML = '<span>Druck</span><div><i></i><b></b></div>';
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));width:min(78vw,320px);z-index:30;pointer-events:none;font:800 13px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:center';
+    const d = el.querySelector('div'); d.style.cssText = 'position:relative;height:18px;border-radius:9px;margin-top:3px;background:linear-gradient(90deg,#6a7a8a 0 45%,#2e9d42 45% 75%,#e0a020 75% 90%,#c0392b 90%);border:2px solid #fff;overflow:hidden';
+    const i = el.querySelector('i'); i.style.cssText = 'position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #222;left:0'; document.body.appendChild(el); }
+  el.hidden = !on; el.style.display = on ? '' : 'none'; return el;
+}
+function hudMost() {
+  if (gmo.phase === 'press' || gmo.phase === 'ende2') { $('mthrows').textContent = `🍷 ${gmo.liter.toFixed(1)} l · ${Math.max(0, Math.ceil(MO_PRESS - gmo.t))} s`; }
+  else $('mthrows').textContent = `🍇 ${gmo.gut} gut · ${gmo.phase === 'lese' ? Math.max(0, Math.ceil(MO_LESE - gmo.t)) + ' s' : ''}`;
+  $('mscore').textContent = `${gmo.pts} P`;
+}
+function tapMost(x, y) {
+  if (mode !== 'mini' || mini.id !== 'most') return; initAudio();
+  if (gmo.phase === 'press') return;
+  if (gmo.phase !== 'lese') return;
+  let best = null, bd = Math.max(50, innerWidth * .1);
+  for (const t of mmo.trauben) { if (!t.on || t.weg) continue; _sp.copy(t.g.position).project(mmo.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = t; } }
+  if (!best) return; best.weg = true; best.vy = 3.5; best.vx = 0; best.vz = 1.5;
+  if (best.faul) { gmo.faulRaus++; gmo.pts += 10; pop(pick(['Faul, weg damit! +10', 'Pfui, en Eimer! +10', 'Des isch Essig! +10'])); tone(800, .06, 'triangle', 1000, .05); }
+  else { gmo.falsch++; gmo.pts = Math.max(0, gmo.pts - 5); pop(pick(['Halt, die war guat! −5', 'Schad um die schöne Träuble! −5'])); tone(160, .12, 'sawtooth', 110, .05); }
+  hudMost();
+}
+function drehMost(a) { gmo.druck = Math.min(1.15, gmo.druck + a); }
+function updMost(dt) {
+  const b = mmo, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 64 : 50; cam.updateProjectionMatrix();
+  const T = performance.now() / 1000;
+  if (gmo.phase === 'count' || gmo.phase === 'lese' || gmo.phase === 'ende1') { cam.position.set(-3, port ? 5.6 : 4.4, port ? 7.8 : 6.2); cam.lookAt(-3, .8, -.2); }
+  else { cam.position.set(2.6, port ? 4.4 : 3.8, port ? 7.2 : 6); cam.lookAt(2.6, 1.6, 0); }
+  if (gmo.phase === 'count') { gmo.t += dt; const n = 3 - Math.floor(gmo.t); if (n !== gmo.lastN) { gmo.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Lesa!'); tone(1320, .25, 'square', null, .06); gmo.phase = 'lese'; gmo.t = 0; } } }
+  else if (gmo.phase === 'lese') { gmo.t += dt; gmo.next -= dt;
+    if (gmo.next <= 0 && gmo.t < MO_LESE - 2.5) { const fr = b.trauben.filter(t => !t.on); if (fr.length) { const t = pick(fr); t.on = true; t.weg = false; t.g.visible = true; t.g.position.set(-5.7, 1.45, (Math.random() - .5) * .5); t.g.rotation.set(0, Math.random() * 6, 0); } gmo.next = .55 + Math.random() * .45 - gmo.t / MO_LESE * .2; }
+    if (gmo.t >= MO_LESE && !b.trauben.some(t => t.on)) { gmo.phase = 'ende1'; gmo.ende = 0; pop(`${gmo.gut} Träuble in dr Bütte. Ab in d’Kelter!`); $('mhint').hidden = true; }
+    if (Math.floor(gmo.t * 4) !== gmo.ht) { gmo.ht = Math.floor(gmo.t * 4); hudMost(); } }
+  else if (gmo.phase === 'ende1') { gmo.ende += dt; if (gmo.ende > 2) { gmo.phase = 'press'; gmo.t = 0; gmo.max = gmo.gut * .45 * (1 - Math.min(.6, gmo.faulRein * .06)); b.maische.scale.y = Math.min(.95, .2 + gmo.gut * .04); b.maische.position.y = .5 + b.maische.scale.y / 2;
+      b.brett.position.y = .5 + b.maische.scale.y + .05; moBar(true); $('mhint').hidden = false; $('mhint').textContent = 'Finger im Kreis um d’Kelter drehen oder „Dreh!“ tippen';
+      abtnHandler = () => { if (gmo.phase === 'press') { drehMost(.075); tone(240, .04, 'triangle', null, .03); } }; const k = $('abtn'); k.hidden = false; k.textContent = '🔄 Dreh!'; pop('Kurbla!'); hudMost(); } }
+  else if (gmo.phase === 'press') { gmo.t += dt;
+    gmo.druck = Math.max(0, gmo.druck - dt * (.14 + gmo.druck * .18));
+    const d = gmo.druck, rest = Math.max(0, gmo.max - gmo.liter); let flow = d < .45 ? d / .45 * .35 : d < .75 ? 1 : d < .9 ? .7 : .4;
+    flow *= Math.min(1, rest / Math.max(.5, gmo.max * .25)) * Math.max(1.2, gmo.max / 10) * dt; gmo.liter += flow;
+    if (d > .97 && gmo.kracht <= 0) { gmo.kracht = 1.4; const v = Math.min(gmo.liter * .25, 1.5) + .5; gmo.verlust += v; gmo.max = Math.max(gmo.liter, gmo.max - v); gmo.druck = .3; pop(pick(['Krach! Dr Korb! Most am Boda!', 'Z’fescht! Jetzt lauft’s danaba!'])); tone(120, .3, 'sawtooth', 60, .08); b.lache.visible = true; b.lache.scale.setScalar(Math.min(2, b.lache.scale.x + .5)); }
+    gmo.kracht = Math.max(0, gmo.kracht - dt);
+    gmo.pts = Math.round(gmo.faulRaus * 10 - gmo.falsch * 5 + gmo.liter * 12); if (gmo.pts < 0) gmo.pts = 0;
+    b.strahl.visible = flow > .001 && gmo.kracht <= .8; b.most.scale.y = Math.max(.001, Math.min(.48, gmo.liter / Math.max(8, gmo.max) * .48)); b.most.position.y = b.most.scale.y / 2;
+    const left = Math.max(0, 1 - gmo.liter / Math.max(.1, gmo.max)); b.maische.scale.y = Math.max(.08, (.2 + gmo.gut * .04) * (.35 + .65 * left)); b.maische.position.y = .5 + b.maische.scale.y / 2; b.brett.position.y = .5 + b.maische.scale.y + .05;
+    const el = moBar(true).querySelector('i'); el.style.left = Math.min(100, d / 1.0 * 100) + '%';
+    if (Math.floor(gmo.t * 4) !== gmo.ht) { gmo.ht = Math.floor(gmo.t * 4); hudMost(); }
+    if (gmo.t >= MO_PRESS) { gmo.phase = 'ende2'; gmo.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; moBar(false); pop(`${gmo.liter.toFixed(1)} Liter Träublesmost!`); } }
+  else if (gmo.phase === 'ende2') { gmo.ende += dt; b.strahl.visible = false; if (gmo.ende > 2) { doneMost(); return; } }
+  // Band und Träuble
+  b.streifen.forEach(s => { s.position.x += dt * (gmo.phase === 'lese' ? 1.5 : 0); if (s.position.x > -1) s.position.x -= 5.4; });
+  for (const t of b.trauben) { if (!t.on) continue; const p = t.g.position;
+    if (t.weg) { t.vy -= 12 * dt; p.y += t.vy * dt; p.z += t.vz * dt; p.x += (-3.4 - p.x) * Math.min(1, dt * 2.5); t.g.rotation.x += dt * 6; if (p.y < .3) { t.on = false; t.g.visible = false; } continue; }
+    if (p.x < -.95) { p.x += 1.5 * dt; p.y = 1.32; }
+    else { p.x += (-.3 - p.x) * Math.min(1, dt * 4); p.y -= 3 * dt; if (p.y < .3) { t.on = false; t.g.visible = false; if (t.faul) { gmo.faulRein++; pop('A faule isch in dr Bütte!'); tone(200, .12, 'triangle', null, .04); } else gmo.gut++; b.bI.position.y = Math.min(.82, .1 + gmo.gut * .025); hudMost(); } } }
+  // Hebel dreht mit, Marcilus kurbelt
+  b.hebel.rotation.y = gmo.rot; const hp = gmo.phase === 'press';
+  b.han.g.position.set(hp ? 2.6 + Math.sin(gmo.rot) * 1.5 : -3.2, 0, hp ? -Math.abs(Math.cos(gmo.rot)) * 1.5 : -1.1); b.han.g.rotation.y = hp ? gmo.rot + Math.PI / 2 : Math.PI;
+  b.han.armL.rotation.x = b.han.armR.rotation.x = hp ? 1.5 : (gmo.phase === 'lese' ? 1 + Math.sin(T * 4) * .2 : .3);
+  if (hp) { const sw = Math.sin(gmo.rot * 6) * .5; b.han.legL.rotation.x = sw; b.han.legR.rotation.x = -sw; }
+}
+function doneMost() {
+  gmo.phase = 'done'; moBar(false); const s = gmo.pts, stars = s >= 190 ? 3 : s >= 110 ? 2 : 1;
+  miniEnde({key: 'hossingen-most', s, a: `${gmo.liter.toFixed(1)} l Most`, stars, icon: '🍇', again: startMost, titel: 'Die besten Moschter auf diesem Handy',
+    h2: stars === 3 ? 'Dr beschte Träublesmost!' : stars === 2 ? 'A guater Most' : 'A bissle Saft',
+    text: `${gmo.liter.toFixed(1)} Liter Träublesmost, ${gmo.faulRaus} faule Träuble aussortiert${gmo.faulRein ? `, ${gmo.faulRein} faule sind neigrutscht` : ''}${gmo.verlust ? `, ${gmo.verlust.toFixed(1)} l am Boda` : ''}.<br>Dr Wengerter: „${stars === 3 ? 'Des gibt an Federweißa, do schlotzt ganz Hossinga!' : stars === 2 ? 'Für’s Buabaspitzle reicht’s.' : 'Do hätt i meh drausgholt!'}“`});
+}
+// Lesen: antippen. Keltern: Finger im Kreis um die Kelter
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'most' || e.target.closest('button')) return; initAudio();
+  if (gmo.phase === 'lese') { tapMost(e.clientX, e.clientY); return; }
+  if (gmo.phase === 'press') { _sp.set(2.6, 1.6, 0).project(mmo.cam); gmo.cx = (_sp.x + 1) / 2 * innerWidth; gmo.cy = (1 - _sp.y) / 2 * innerHeight; gmo.ang = Math.atan2(e.clientY - gmo.cy, e.clientX - gmo.cx); gmo.pid = e.pointerId; } });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'most' || gmo.phase !== 'press' || gmo.ang == null || gmo.pid !== e.pointerId) return;
+  const a = Math.atan2(e.clientY - gmo.cy, e.clientX - gmo.cx); let d = a - gmo.ang; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; gmo.ang = a;
+  if (Math.hypot(e.clientX - gmo.cx, e.clientY - gmo.cy) > 25) { drehMost(Math.abs(d) * .085); gmo.rot += Math.abs(d) * .5; } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (gmo.pid === e.pointerId) gmo.ang = null; });
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }

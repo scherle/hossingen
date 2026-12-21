@@ -31,5 +31,8 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Fassrollen-Rennen** – Im Takt das Fass zum Adler schubsen, um Mist, Bänkle und Hennen herum.
 - **Grombira-Ernte** – Im Brial reife Stauden ausgraben und Kartoffelkäfer verjagen.
 - **Maikäfer fangen** – Auf dem Scheibenbühl die Eiche schütteln und die Käfer im Schuhkarton fangen, ohne Wespe.
+- **Den Schmuggler verfolgen** – Nachts mit der Laterne durchs Muisloch: wischen zum Ausweichen, Springen und Ducken.
+- **Träublesmost pressen** – Faule Träuble aussortieren, dann die Kelter mit dem Finger im Kreis drehen.
+- **Tauchen** – Durch den Burtelbach in den Dobelweiher, Luftblasen sammeln, bis zur Schatzkiste.
 
 Weitere Dorfspiele folgen.
