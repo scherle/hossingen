@@ -25,5 +25,8 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Brunnenpumpen** – Am Dorfbrunnen Eimer, Gießkannen und Kübele genau bis zur Marke füllen.
 - **Maibaum stellen** – Im Takt „Hau ruck!“ mit den Schwalben aufrichten und gegen den Wind halten.
 - **Kegeln im Adler** – Sechs Würfe in die Vollen, Wischen zum Werfen, alle Neune gibt Extrapunkte.
+- **Sackhüpfen auf dem Bol** – Im Kartoffelsack gegen drei Hossinger, beim Landen tippen gibt Schwung.
+- **Kutsche fahren** – Die kurvige Burgsteige hinunter zum Schlössle, in den Kurven bremsen.
+- **Flugdrachen vom Gräbelesberg** – Über Laufen fliegen, was fallen lassen und um die Kirchtürme kurven.
 
 Weitere Dorfspiele folgen.
