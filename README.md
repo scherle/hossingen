@@ -34,5 +34,8 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Den Schmuggler verfolgen** – Nachts mit der Laterne durchs Muisloch: wischen zum Ausweichen, Springen und Ducken.
 - **Träublesmost pressen** – Faule Träuble aussortieren, dann die Kelter mit dem Finger im Kreis drehen.
 - **Tauchen** – Durch den Burtelbach in den Dobelweiher, Luftblasen sammeln, bis zur Schatzkiste.
+- **Aufräumen im Heimatmuseum** – Die Stücke an ihren Umriss im Regal ziehen, bevor der Ortsvorsteher kommt.
+- **Die Raubritter vom Schlössle veräppeln** – Leise vorbeischleichen und die Wachen mit Steinwürfen ablenken, damit man keinen Zoll zahlt.
+- **Dorfkirche** – Grüne Dachziegel austauschen, das eingestürzte Haus daneben wieder aufmauern und die Glocke hochziehen und läuten.
 
 Weitere Dorfspiele folgen.

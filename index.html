@@ -1482,9 +1482,9 @@ const GAMES = [
   {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 157, y: 475, ready: true},
   {id: 'tauchen', icon: '🤿', name: 'Tauchen durch den Burtelbach in den Dobelweiher', x: 257, y: 582, ready: true},
   {id: 'brunnen', icon: '⛲', name: 'Brunnenpumpen am Dorfbrunnen', x: 352, y: 367, ready: true},
-  {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 320, y: 373},
-  {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 326, y: 592},
-  {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 305, y: 393},
+  {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 320, y: 373, ready: true},
+  {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 326, y: 592, ready: true},
+  {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 305, y: 393, ready: true},
   {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 297, y: 296},
   {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79, ready: true},
@@ -1501,7 +1501,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1586,9 +1586,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -2778,7 +2778,7 @@ function introSchanze() {
     <p>Dr Skiverein hat d’Schanz präpariert. ${SCH_JUMPS} Sprünge, die Weiten werden zusammengezählt.</p>
     <ul><li><b>Absprung:</b> Tipp auf „Hopp!“, genau wenn du an der Kante bist.</li>
     <li><b>Flug:</b> Der Wind schiebt dich hin und her. Halt dich gerade, mit Handy kippen oder Finger ziehen.</li>
-    <li><b>Landung:</b> Kurz bevor du aufsetzt, <b>„Telemark halten!“ drücken und gedrückt halten</b>, bis du sicher stehst. Zu früh, gar nicht oder zu früh losgelassen, dann liegst im Schnee.</li></ul><!--btns-->`,
+    <li><b>Landung:</b> Vor dem Aufsetzen <b>„Telemark halten!“ drücken und gedrückt halten</b>. Solange du hältst, landest du sicher. Ohne Telemark liegst im Schnee.</li></ul><!--btns-->`,
     [{t: '🎿 Auf d’Schanz', f: () => { askTilt(); startSchanze(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startSchanze() {
@@ -2802,7 +2802,7 @@ function tapSchanze() {
   if (gj.phase === 'flug') tone(880, .06, 'triangle');
 }
 function updSchanze(dt) {
-  const b = mj, me = b.me; gj.t += dt;
+  const b = mj, me = b.me; gj.t += dt; if (gj.phase !== 'flug') skiSteer(gj);
   b.cam.aspect = camera.aspect; b.cam.fov = camera.aspect < .85 ? 70 : 55; b.cam.updateProjectionMatrix();
   if (gj.phase === 'ready') { gj.z = 0; gj.y = 22.2; }
   else if (gj.phase === 'anlauf') {
@@ -2815,7 +2815,7 @@ function updSchanze(dt) {
     gj.vy -= (9.8 - lift * 3.5) * dt; gj.z += gj.vz * dt; gj.y += gj.vy * dt;
     const held = $('abtn').classList.contains('on') || gj.keyHold; gj.holdT = held ? (gj.holdT || 0) + dt : 0;
     const g = schHang(gj.z); if (gj.y <= g + .05) { gj.y = g; landSchanze(); }
-  } else if (gj.phase === 'land') { if (gj.offen) { const held = $('abtn').classList.contains('on') || gj.keyHold; if (!held || gj.t >= .5) schWertung(held); } gj.vz *= Math.pow(.35, dt); gj.z += gj.vz * dt; gj.y = schHang(gj.z); if (gj.t > 2.4) { gj.n++; nextSchanze(); } }
+  } else if (gj.phase === 'land') { gj.vz *= Math.pow(.35, dt); gj.z += gj.vz * dt; gj.y = schHang(gj.z); if (gj.t > 2.4) { gj.n++; nextSchanze(); } }
   me.g.position.set(0, gj.y, gj.z);
   const fl = gj.phase === 'flug', anl = gj.phase === 'ready' || gj.phase === 'anlauf', sturz = gj.phase === 'land' && gj.sturz;
   // Telemark: ab dem Tipp in der Luft sichtbar einblenden (Ski parallel, Ausfallschritt, Arme seitlich)
@@ -2840,14 +2840,14 @@ function updSchanze(dt) {
 function landSchanze() {
   const m = Math.max(0, SCH_EDGE - gj.z), wackel = gj.bal > 1.6 || Math.abs(gj.ang) > .7;
   // Telemark zählt, wenn der Knopf beim Aufsetzen gedrückt ist und nicht schon ewig vorher
-  const held = $('abtn').classList.contains('on') || gj.keyHold; gj.tele = held ? (gj.holdT <= 1.6 ? 'ok' : 'frueh') : false;
-  gj.m = m; gj.wackel = wackel; gj.phase = 'land'; gj.t = 0; gj.sturz = false; $('mhint').hidden = true;
-  if (gj.tele === 'ok' && !wackel) { gj.offen = true; pop('Halta, halta …'); } else schWertung(false);
+  const held = $('abtn').classList.contains('on') || gj.keyHold; gj.tele = held ? 'ok' : false;
+  gj.m = m; gj.wackel = held ? false : wackel; gj.phase = 'land'; gj.t = 0; gj.sturz = false; $('mhint').hidden = true;
+  schWertung(held); // gedrückt = sichere Telemark-Landung
 }
 function schWertung(gehalten) {
   gj.offen = false; const m = gj.m; gj.sturz = gj.tele !== 'ok' || gj.wackel || !gehalten; $('abtn').hidden = true;
   const w = +(gj.sturz ? m * .8 : m + 3).toFixed(1); gj.sum += w; gj.res.push(w); hudSchanze();
-  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! ${gj.tele === 'frueh' ? 'Telemark z’ früh drückt.' : gj.wackel ? 'Z’ wacklig.' : gj.tele === 'ok' ? 'Z’ früh losglassa!' : 'Koi Telemark.'} Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
+  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! Koin Telemark ghalta. Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
   else { pop(`${m.toFixed(1)} m mit Telemark! +3`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); }
 }
 function doneSchanze() {
@@ -4977,7 +4977,12 @@ function buildMost() {
   const brett = mesh(new THREE.CylinderGeometry(.84, .84, .1, 16), M(0xb08a5a)); brett.position.y = 1.6; kel.add(brett);
   const spindel = mesh(new THREE.CylinderGeometry(.07, .07, 3.4, 8), M(0x5a5a60)); spindel.position.y = 2.3; kel.add(spindel);
   const joch = mesh(new THREE.BoxGeometry(2.6, .22, .22), M(0x6a4a2a)); joch.position.y = 3.9; kel.add(joch); for (const x of [-1.2, 1.2]) { const p = mesh(new THREE.BoxGeometry(.22, 3.6, .22), M(0x6a4a2a)); p.position.set(x, 2.1, 0); kel.add(p); }
-  const hebel = new THREE.Group(); hebel.position.y = 1.9; kel.add(hebel); const hb = mesh(new THREE.CylinderGeometry(.05, .05, 2.4, 6), M(0x7a5a3a)); hb.rotation.z = Math.PI / 2; hebel.add(hb); const nab = mesh(new THREE.CylinderGeometry(.16, .16, .25, 10), M(0x4a4a4a)); hebel.add(nab);
+  // Spindelmutter mit Drehkreuz: vier Speichen, rote Griffe, Gewindegänge an der Spindel, damit man das Drehen sieht
+  const hebel = new THREE.Group(); hebel.position.y = 1.9; kel.add(hebel);
+  for (let i = 0; i < 4; i++) { const sp = new THREE.Group(); sp.rotation.y = i * Math.PI / 2; hebel.add(sp); const hb = mesh(new THREE.BoxGeometry(1.15, .1, .1), M(i ? 0x8a6a42 : 0xc8a050)); hb.position.x = .66; sp.add(hb);
+    const gr = mesh(new THREE.CylinderGeometry(.07, .07, .34, 8), M(i ? 0xb83a2a : 0xf0c020)); gr.position.set(1.22, .17, 0); sp.add(gr); }
+  const nab = mesh(new THREE.CylinderGeometry(.22, .22, .3, 6), M(0x3a3a40)); hebel.add(nab); const pf = mesh(new THREE.ConeGeometry(.12, .3, 4), M(0xf0c020)); pf.rotation.z = -Math.PI / 2; pf.position.set(.38, .2, 0); hebel.add(pf);
+  const gew = new THREE.Group(); gew.position.y = 2.3; kel.add(gew); for (let i = 0; i < 40; i++) { const r = mesh(new THREE.BoxGeometry(.03, .035, .09), M(0x2a2a30)); const a = i * 1.5; r.position.set(Math.cos(a) * .075, -1.4 + i * .07, Math.sin(a) * .075); r.rotation.y = -a; gew.add(r); }
   const ausl = mesh(new THREE.BoxGeometry(.2, .08, .6), M(0x6a4a2a)); ausl.position.set(0, .4, 1.45); kel.add(ausl);
   const strahl = mesh(new THREE.CylinderGeometry(.035, .05, .4, 6), new THREE.MeshLambertMaterial({color: 0x9a6a2a, transparent: true, opacity: .85})); strahl.position.set(0, .2, 1.72); strahl.visible = false; kel.add(strahl);
   const krug = new THREE.Group(); krug.position.set(0, 0, 1.75); kel.add(krug); const kw = mesh(new THREE.CylinderGeometry(.28, .24, .5, 12, 1, true), new THREE.MeshLambertMaterial({color: 0xd8d8e0, transparent: true, opacity: .6, side: THREE.DoubleSide})); kw.position.y = .25; krug.add(kw);
@@ -4985,7 +4990,7 @@ function buildMost() {
   const lache = mesh(new THREE.CircleGeometry(.8, 14), new THREE.MeshLambertMaterial({color: 0x7a4a3a, transparent: true, opacity: .7}), false); lache.rotation.x = -Math.PI / 2; lache.position.set(0, .02, 1.3); lache.visible = false; kel.add(lache);
   const han = makeHannes(); han.g.position.set(-2.3, 0, 1.3); han.g.rotation.y = Math.PI; sc.add(han.g);
   const trauben = []; for (let i = 0; i < 16; i++) { const faul = i % 10 < 3, t = moTraube(faul); t.visible = false; sc.add(t); trauben.push({g: t, faul}); }
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), trauben, streifen, bI, kel, maische, brett, hebel, strahl, most, lache, han};
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), trauben, streifen, bI, kel, maische, brett, hebel, gew, strahl, most, lache, han};
 }
 function introMost() {
   overlay(`<h2>Träublesmost pressen</h2>
@@ -4997,7 +5002,7 @@ function introMost() {
 }
 function startMost() {
   if (!mmo) mmo = buildMost();
-  Object.assign(gmo, {phase: 'count', t: 0, lastN: 4, next: .3, gut: 0, faulRein: 0, faulRaus: 0, falsch: 0, druck: 0, liter: 0, verlust: 0, max: 0, kracht: 0, ang: null, rot: 0, pts: 0, ende: 0});
+  Object.assign(gmo, {phase: 'count', t: 0, lastN: 4, next: .3, gut: 0, faulRein: 0, faulRaus: 0, falsch: 0, druck: 0, liter: 0, verlust: 0, max: 0, kracht: 0, ang: null, rot: 0, rotZ: 0, pts: 0, ende: 0});
   const b = mmo; b.trauben.forEach(t => { t.on = false; t.g.visible = false; }); b.maische.scale.y = .01; b.brett.position.y = 1.6; b.most.scale.y = .001; b.lache.visible = false; b.lache.scale.setScalar(.3);
   mini.on = true; mini.id = 'most'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updMost; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Faule, braune Träuble antippen!'; moBar(false); hudMost();
@@ -5038,7 +5043,7 @@ function updMost(dt) {
     if (Math.floor(gmo.t * 4) !== gmo.ht) { gmo.ht = Math.floor(gmo.t * 4); hudMost(); } }
   else if (gmo.phase === 'ende1') { gmo.ende += dt; if (gmo.ende > 2) { gmo.phase = 'press'; gmo.t = 0; gmo.max = gmo.gut * .45 * (1 - Math.min(.6, gmo.faulRein * .06)); b.maische.scale.y = Math.min(.95, .2 + gmo.gut * .04); b.maische.position.y = .5 + b.maische.scale.y / 2;
       b.brett.position.y = .5 + b.maische.scale.y + .05; moBar(true); $('mhint').hidden = false; $('mhint').textContent = 'Finger im Kreis um d’Kelter drehen oder „Dreh!“ tippen';
-      abtnHandler = () => { if (gmo.phase === 'press') { drehMost(.075); tone(240, .04, 'triangle', null, .03); } }; const k = $('abtn'); k.hidden = false; k.textContent = '🔄 Dreh!'; pop('Kurbla!'); hudMost(); } }
+      abtnHandler = () => { if (gmo.phase === 'press') { drehMost(.075); gmo.rotZ += 1.1; tone(240, .04, 'triangle', null, .03); } }; const k = $('abtn'); k.hidden = false; k.textContent = '🔄 Dreh!'; pop('Kurbla!'); hudMost(); } }
   else if (gmo.phase === 'press') { gmo.t += dt;
     gmo.druck = Math.max(0, gmo.druck - dt * (.14 + gmo.druck * .18));
     const d = gmo.druck, rest = Math.max(0, gmo.max - gmo.liter); let flow = d < .45 ? d / .45 * .35 : d < .75 ? 1 : d < .9 ? .7 : .4;
@@ -5059,8 +5064,10 @@ function updMost(dt) {
     if (p.x < -.95) { p.x += 1.5 * dt; p.y = 1.32; }
     else { p.x += (-.3 - p.x) * Math.min(1, dt * 4); p.y -= 3 * dt; if (p.y < .3) { t.on = false; t.g.visible = false; if (t.faul) { gmo.faulRein++; pop('A faule isch in dr Bütte!'); tone(200, .12, 'triangle', null, .04); } else gmo.gut++; b.bI.position.y = Math.min(.82, .1 + gmo.gut * .025); hudMost(); } } }
   // Hebel dreht mit, Marcilus kurbelt
-  b.hebel.rotation.y = gmo.rot; const hp = gmo.phase === 'press';
-  b.han.g.position.set(hp ? 2.6 + Math.sin(gmo.rot) * 1.5 : -3.2, 0, hp ? -Math.abs(Math.cos(gmo.rot)) * 1.5 : -1.1); b.han.g.rotation.y = hp ? gmo.rot + Math.PI / 2 : Math.PI;
+  gmo.rotZ = gmo.rotZ || 0; gmo.rot = gmo.rot || 0; gmo.rot += (gmo.rotZ - gmo.rot) * Math.min(1, dt * 7);
+  b.hebel.rotation.y = -gmo.rot; b.gew.rotation.y = -gmo.rot; b.hebel.position.y = b.brett.position.y + .45; const hp = gmo.phase === 'press';
+  const q4 = Math.PI / 2, phi = -Math.PI / 4 + (((gmo.rot % q4) + q4) % q4); // Speiche auf der rechten Seite, an der Marcilus schiebt
+  b.han.g.position.set(hp ? 2.6 + Math.cos(phi) * 1.75 : -3.2, 0, hp ? Math.sin(phi) * 1.75 : -1.1); b.han.g.rotation.y = hp ? Math.PI - phi : Math.PI;
   b.han.armL.rotation.x = b.han.armR.rotation.x = hp ? 1.5 : (gmo.phase === 'lese' ? 1 + Math.sin(T * 4) * .2 : .3);
   if (hp) { const sw = Math.sin(gmo.rot * 6) * .5; b.han.legL.rotation.x = sw; b.han.legR.rotation.x = -sw; }
 }
@@ -5076,8 +5083,353 @@ addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'most'
   if (gmo.phase === 'press') { _sp.set(2.6, 1.6, 0).project(mmo.cam); gmo.cx = (_sp.x + 1) / 2 * innerWidth; gmo.cy = (1 - _sp.y) / 2 * innerHeight; gmo.ang = Math.atan2(e.clientY - gmo.cy, e.clientX - gmo.cx); gmo.pid = e.pointerId; } });
 addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'most' || gmo.phase !== 'press' || gmo.ang == null || gmo.pid !== e.pointerId) return;
   const a = Math.atan2(e.clientY - gmo.cy, e.clientX - gmo.cx); let d = a - gmo.ang; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; gmo.ang = a;
-  if (Math.hypot(e.clientX - gmo.cx, e.clientY - gmo.cy) > 25) { drehMost(Math.abs(d) * .085); gmo.rot += Math.abs(d) * .5; } });
+  if (Math.hypot(e.clientX - gmo.cx, e.clientY - gmo.cy) > 25) { drehMost(Math.abs(d) * .085); gmo.rotZ += Math.abs(d) * .7; } });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (gmo.pid === e.pointerId) gmo.ang = null; });
+
+/* ---------- Minispiel: Aufräumen im Heimatmuseum ---------- */
+// Im Heimatmuseum liegt alles durcheinander. Jedes Stück an seinen Platz im Regal ziehen, wo sein Umriss ist. Falscher Platz kostet Punkte.
+const MU_ZEIT = 60;
+let mmu = null; const gmu = {};
+function muStueck(art) {
+  const g = new THREE.Group(), add = (geo, c, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { const m = mesh(geo, M(c)); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m; };
+  if (art === 'krug') { add(new THREE.CylinderGeometry(.16, .2, .4, 10), 0x8a6a4a, 0, .2); add(new THREE.TorusGeometry(.1, .025, 5, 10), 0x8a6a4a, .2, .22, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.17, .17, .04, 10), 0x5a7aa8, 0, .3); }
+  else if (art === 'buegel') { add(new THREE.BoxGeometry(.42, .12, .22), 0x3a3a3a, 0, .06); add(new THREE.ConeGeometry(.11, .2, 4), 0x3a3a3a, -.25, .06, 0, 0, Math.PI / 2); add(new THREE.BoxGeometry(.28, .04, .05), 0x6a4a2a, 0, .24); add(new THREE.BoxGeometry(.04, .12, .04), 0x3a3a3a, -.1, .17); add(new THREE.BoxGeometry(.04, .12, .04), 0x3a3a3a, .1, .17); }
+  else if (art === 'uhr') { add(new THREE.BoxGeometry(.34, .4, .14), 0x6a4a2a, 0, .3); add(new THREE.ConeGeometry(.28, .2, 4), 0x5a3a1a, 0, .6, 0, 0, 0).rotation.y = Math.PI / 4; add(new THREE.CircleGeometry(.12, 14), 0xf4ecd8, 0, .32, .072); add(new THREE.BoxGeometry(.02, .3, .02), 0xc8a040, 0, -.05); add(new THREE.CylinderGeometry(.05, .05, .02, 8), 0xc8a040, 0, -.22, 0, Math.PI / 2); }
+  else if (art === 'fass') { add(new THREE.CylinderGeometry(.16, .2, .55, 10), 0xa07a4a, 0, .27); add(new THREE.CylinderGeometry(.02, .02, .4, 4), 0x6a4a2a, 0, .7); add(new THREE.TorusGeometry(.18, .015, 4, 12), 0x3a3a3a, 0, .12, 0, Math.PI / 2); add(new THREE.TorusGeometry(.17, .015, 4, 12), 0x3a3a3a, 0, .42, 0, Math.PI / 2); }
+  else if (art === 'laterne') { add(new THREE.BoxGeometry(.2, .28, .2), 0xf2d27a, 0, .2); add(new THREE.ConeGeometry(.16, .12, 4), 0x3a3a3a, 0, .4, 0, 0, 0).rotation.y = Math.PI / 4; add(new THREE.TorusGeometry(.06, .015, 4, 10), 0x3a3a3a, 0, .5); add(new THREE.BoxGeometry(.24, .03, .24), 0x3a3a3a, 0, .05); }
+  else if (art === 'hut') { add(new THREE.CylinderGeometry(.34, .34, .03, 14), 0x1a1a1a, 0, .03); add(new THREE.CylinderGeometry(.16, .18, .2, 12), 0x1a1a1a, 0, .14); add(new THREE.CylinderGeometry(.185, .185, .05, 12), 0x2f6fb5, 0, .08); add(new THREE.BoxGeometry(.04, .16, .02), 0x2f6fb5, .2, .02); }
+  else if (art === 'bild') { add(new THREE.BoxGeometry(.5, .4, .04), 0xb08a3a, 0, .2); add(new THREE.PlaneGeometry(.4, .3), 0x6a9a5a, 0, .2, .025); add(new THREE.ConeGeometry(.08, .12, 4), 0x8a8a8a, -.05, .22, .03).rotation.y = Math.PI / 4; }
+  else if (art === 'spinnrad') { add(new THREE.TorusGeometry(.22, .025, 5, 16), 0x8a5a2a, 0, .4); add(new THREE.CylinderGeometry(.02, .02, .44, 4), 0x8a5a2a, 0, .4, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.02, .02, .44, 4), 0x8a5a2a, 0, .4); add(new THREE.BoxGeometry(.5, .05, .12), 0x6a4a2a, .05, .05); add(new THREE.BoxGeometry(.04, .34, .04), 0x6a4a2a, -.12, .2); }
+  return g;
+}
+const MU_ARTEN = [['krug', 'Mostkrug'], ['buegel', 'Kohlebügeleisen'], ['uhr', 'Kuckucksuhr'], ['fass', 'Butterfass'], ['laterne', 'Stalllaterne'], ['hut', 'Trachtenhut'], ['bild', 'Bild vom Lochen'], ['spinnrad', 'Spinnrad']];
+function buildMuseum() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xe8dcc4);
+  sc.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7a5a, .85)); const l = new THREE.DirectionalLight(0xffeccc, .6); l.position.set(-3, 6, 6); sc.add(l);
+  const wand = mesh(new THREE.PlaneGeometry(24, 16), M(0xf0e6cc), false); wand.position.set(0, 5, -.35); sc.add(wand);
+  const boden = mesh(new THREE.PlaneGeometry(24, 14), M(0x9a7a52), false); boden.rotation.x = -Math.PI / 2; boden.position.z = 6.5; sc.add(boden);
+  for (let i = 0; i < 12; i++) { const d = mesh(new THREE.BoxGeometry(.04, .01, 6), M(0x7a5a3a), false); d.position.set(-6 + i * 1.1, .005, 2); sc.add(d); }
+  // Regal mit drei Brettern, je drei bzw. zwei Plätze
+  const holz = M(0x7a5232); const plaetze = [];
+  for (const y of [1.35, 2.35, 3.35]) { const br = mesh(new THREE.BoxGeometry(5.4, .08, .5), holz); br.position.set(0, y, -.1); sc.add(br); }
+  for (const x of [-2.75, 2.75]) { const s = mesh(new THREE.BoxGeometry(.1, 2.6, .5), holz); s.position.set(x, 2.45, -.1); sc.add(s); }
+  [[-1.8, 3.39], [0, 3.39], [1.8, 3.39], [-1.8, 2.39], [0, 2.39], [1.8, 2.39], [-.9, 1.39], [.9, 1.39]].forEach(([x, y]) => plaetze.push({x, y}));
+  // Tisch vorne, auf dem das Durcheinander liegt
+  const tisch = mesh(new THREE.BoxGeometry(6, .1, 1), M(0x8a6240)); tisch.position.set(0, .55, .2); sc.add(tisch);
+  for (const x of [-2.8, 2.8]) { const b = mesh(new THREE.BoxGeometry(.1, .55, .1), M(0x6a4a2a)); b.position.set(x, .27, .2); sc.add(b); }
+  const schild = textCanvas(['Heimatmuseum Hossingen'], {bg: '#3a2a1a', fg: '#f4c542', size: 40, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(3, 3 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(0, 4.2, -.3); sc.add(sm);
+  const stuecke = MU_ARTEN.map(([art, name]) => { const g = muStueck(art); sc.add(g); const geist = muStueck(art); geist.traverse(o => { if (o.material) { o.material = new THREE.MeshBasicMaterial({color: 0x5a4a3a, transparent: true, opacity: .22, depthWrite: false}); } }); sc.add(geist); return {art, name, g, geist}; });
+  const han = makeHannes(); han.g.position.set(3.6, 0, .9); han.g.rotation.y = -.5; sc.add(han.g);
+  const besen = new THREE.Group(); const bs = mesh(new THREE.CylinderGeometry(.03, .03, 1.4, 5), M(0x8a6a44)); bs.position.y = -.5; besen.add(bs); const bk = mesh(new THREE.BoxGeometry(.35, .2, .12), M(0xc8a860)); bk.position.y = -1.2; besen.add(bk); han.armR.add(besen);
+  return {sc, cam: new THREE.PerspectiveCamera(50, 1, .1, 50), plaetze, stuecke, han};
+}
+function introMuseum() {
+  overlay(`<h2>Aufräumen im Heimatmuseum</h2>
+    <p>Nach dem Dorffest liegt im Heimatmuseum alles durcheinander. In einer Stunde kommt der Ortsvorsteher mit Besuch, und Marcilus hat ${MU_ZEIT} Sekunden zum Aufräumen.</p>
+    <ul><li><b>Zieh</b> jedes Stück vom Tisch an seinen Platz im Regal. Wo es hingehört, zeigt der blasse Umriss.</li>
+    <li>Falscher Platz: Das Stück fällt zurück, und es gibt Abzug.</li>
+    <li>Je schneller alles steht, desto mehr Punkte.</li></ul><!--btns-->`,
+    [{t: '🏺 Aufräumen', f: startMuseum}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startMuseum() {
+  if (!mmu) mmu = buildMuseum();
+  Object.assign(gmu, {phase: 'count', t: 0, lastN: 4, pts: 0, fertig: 0, falsch: 0, drag: null, ende: 0});
+  const b = mmu, idx = b.stuecke.map((_, i) => i).sort(() => Math.random() - .5);
+  b.stuecke.forEach((s, i) => { const p = b.plaetze[idx[i]]; s.ziel = p; s.geist.position.set(p.x, p.y, 0); s.geist.visible = true;
+    s.home = {x: -2.5 + i * .72 + (Math.random() - .5) * .15, y: .6}; s.g.position.set(s.home.x, s.home.y, .3); s.g.rotation.set(0, 0, (Math.random() - .5) * .6); s.done = false; s.back = 0; });
+  mini.on = true; mini.id = 'museum'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updMuseum; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Stück antippen, halten und an seinen Umriss ziehen'; hudMuseum();
+}
+function hudMuseum() { $('mthrows').textContent = `🏺 ${gmu.fertig}/${MU_ARTEN.length} · ${Math.max(0, Math.ceil(MU_ZEIT - (gmu.phase === 'count' ? 0 : gmu.t)))} s`; $('mscore').textContent = `${gmu.pts} P`; }
+function muPunkt(cx, cy) { // Bildschirm → Ebene z = 0
+  const c = mmu.cam, v = new THREE.Vector3((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(c).sub(c.position).normalize(); const t = -c.position.z / v.z; return c.position.clone().addScaledVector(v, t);
+}
+function muDown(x, y) {
+  if (mode !== 'mini' || mini.id !== 'museum' || gmu.phase !== 'auf') return; initAudio();
+  let best = null, bd = Math.max(48, innerWidth * .09);
+  for (const s of mmu.stuecke) { if (s.done) continue; _sp.set(s.g.position.x, s.g.position.y + .2, s.g.position.z).project(mmu.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = s; } }
+  if (best) { gmu.drag = best; best.back = 0; best.g.rotation.z = 0; pop(best.name); tone(600, .04, 'triangle', null, .03); }
+}
+function muMove(x, y) { if (!gmu.drag) return; const p = muPunkt(x, y); gmu.drag.g.position.set(p.x, p.y - .2, .3); }
+function muUp() {
+  const s = gmu.drag; if (!s) return; gmu.drag = null; const p = s.g.position;
+  const nah = mmu.plaetze.map(q => ({q, d: Math.hypot(q.x - p.x, q.y - p.y)})).sort((a, b) => a.d - b.d)[0];
+  if (nah && nah.d < .55) {
+    if (nah.q === s.ziel) { s.done = true; s.g.position.set(s.ziel.x, s.ziel.y, 0); s.geist.visible = false; gmu.fertig++; gmu.pts += 30; pop(pick(['Passt! +30', 'Genau do na! +30', 'Sauber! +30'])); tone(880, .08, 'triangle', 1320, .05);
+      if (gmu.fertig === MU_ARTEN.length) { const bon = Math.max(0, Math.round((MU_ZEIT - gmu.t) * 4)); gmu.pts += bon; gmu.phase = 'ende'; gmu.ende = 0; pop(`Alles aufgräumt! Zeitbonus +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } }
+    else { gmu.falsch++; gmu.pts = Math.max(0, gmu.pts - 10); s.back = 1; pop(pick(['Des ghört do net na! −10', 'Falscher Platz, du Grasdaggl! −10', 'Do schtoht doch was anders! −10'])); tone(160, .15, 'sawtooth', 110, .05); }
+  } else s.back = 1;
+  hudMuseum();
+}
+function updMuseum(dt) {
+  const b = mmu, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 70 : 50; cam.updateProjectionMatrix();
+  cam.position.set(0, 2.25, Math.max(6.2, 3.15 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect))); cam.lookAt(0, 2.05, 0); // ganzes Regal im Bild, auch hochkant
+  if (gmu.phase === 'count') { gmu.t += dt; const n = 3 - Math.floor(gmu.t); if (n !== gmu.lastN) { gmu.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Ruck-zuck!'); tone(1320, .25, 'square', null, .06); gmu.phase = 'auf'; gmu.t = 0; } } }
+  else if (gmu.phase === 'auf') { gmu.t += dt; if (Math.floor(gmu.t * 4) !== gmu.ht) { gmu.ht = Math.floor(gmu.t * 4); hudMuseum(); }
+    if (gmu.t >= MU_ZEIT) { gmu.drag = null; gmu.phase = 'ende'; gmu.ende = 0; pop('Dr Ortsvorsteher kommt!'); } }
+  else if (gmu.phase === 'ende') { gmu.ende += dt; if (gmu.ende > 2.2) { doneMuseum(); return; } }
+  const T = performance.now() / 1000;
+  for (const s of b.stuecke) { if (s.back > 0) { s.back = Math.max(0, s.back - dt * 2.5); const k = Math.min(1, dt * 8); s.g.position.x += (s.home.x - s.g.position.x) * k; s.g.position.y += (s.home.y - s.g.position.y) * k; s.g.position.z = .3; }
+    s.geist.children.forEach(c => c.material.opacity = .16 + .1 * Math.sin(T * 3)); if (s === gmu.drag) s.g.rotation.z = Math.sin(T * 8) * .06; }
+  b.han.armR.rotation.x = .6 + Math.sin(T * 5) * .5; b.han.armR.rotation.z = Math.sin(T * 5) * .2;
+}
+function doneMuseum() {
+  gmu.phase = 'done'; const s = gmu.pts, stars = gmu.fertig === MU_ARTEN.length && s >= 330 ? 3 : gmu.fertig >= 6 ? 2 : 1;
+  miniEnde({key: 'hossingen-museum', s, a: `${gmu.fertig}/${MU_ARTEN.length} Stück am Platz`, stars, icon: '🏺', again: startMuseum, titel: 'Die ordentlichsten Museumswärter auf diesem Handy',
+    h2: stars === 3 ? 'Wie im Bilderbuch!' : stars === 2 ? 'Fascht alles am Platz' : 'Do sieht’s aus wie bei Hempels',
+    text: `${gmu.fertig} von ${MU_ARTEN.length} Stück am richtigen Platz${gmu.falsch ? `, ${gmu.falsch}× falsch higstellt` : ''}.<br>Dr Ortsvorsteher: „${stars === 3 ? 'So ordentlich war’s im Heimatmuseum no nie!' : stars === 2 ? 'Des goht scho, des merkt koiner.' : 'Was isch denn do los gwä?'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'museum' || e.target.closest('button')) return; gmu.pid = e.pointerId; muDown(e.clientX, e.clientY); if (gmu.drag) muMove(e.clientX, e.clientY); });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'museum' && gmu.pid === e.pointerId) muMove(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (mini.id === 'museum' && gmu.pid === e.pointerId) muUp(); });
+
+/* ---------- Minispiel: Die Raubritter vom Schlössle veräppeln ---------- */
+// Im Hof vom Schlössle stehen Raubritter und wollen Zoll. Steine werfen lenkt sie ab, dann am Blick vorbei zum Tor schleichen.
+const RR_LEN = 40, RR_SICHT = 5.2, RR_WINKEL = .62;
+let mrr = null; const grr = {};
+function rrRitter() {
+  const p = person({body: 0x6a6e76, legs: 0x4a4e56, skin: 0xf1c7a0, hair: 0x3a2a1a}); const g = p.g;
+  const helm = mesh(new THREE.CylinderGeometry(.25, .25, .34, 10), M(0x9aa0a8)); helm.position.y = 1.6; g.add(helm); const visier = mesh(new THREE.BoxGeometry(.3, .06, .05), M(0x2a2a2a)); visier.position.set(0, 1.58, -.25); g.add(visier);
+  const fed = mesh(new THREE.ConeGeometry(.08, .35, 5), M(0xd2332f)); fed.position.set(0, 1.92, .05); g.add(fed);
+  const speer = new THREE.Group(); const sp = mesh(new THREE.CylinderGeometry(.025, .025, 2.4, 5), M(0x6a4a2a)); sp.position.y = .3; speer.add(sp); const sz = mesh(new THREE.ConeGeometry(.06, .25, 4), M(0xb0b4ba)); sz.position.y = 1.6; speer.add(sz); speer.position.set(0, -.5, -.05); p.armR.add(speer);
+  const kgeo = new THREE.CircleGeometry(RR_SICHT, 20, Math.PI / 2 - RR_WINKEL, RR_WINKEL * 2); kgeo.rotateX(-Math.PI / 2); // Fächer zeigt nach −z, wie das Gesicht
+  const kegel = mesh(kgeo, new THREE.MeshBasicMaterial({color: 0xd2332f, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide}), false);
+  const kg = new THREE.Group(); kg.add(kegel); kg.position.y = .04;
+  const frage = nameSprite('?', .5), ruf = nameSprite('!', .55); frage.position.y = 2.45; ruf.position.y = 2.45; frage.visible = ruf.visible = false; g.add(frage); g.add(ruf);
+  return {p, kg, kegel, frage, ruf};
+}
+function buildRaubritter() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8c8e6); sc.fog = new THREE.Fog(0xa8c8e6, 30, 80);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a6a5a, .85)); const sun = new THREE.DirectionalLight(0xfff0d8, .7); sun.position.set(-6, 12, 4); sc.add(sun);
+  const hof = mesh(new THREE.PlaneGeometry(18, RR_LEN + 20), M(0xb0a488), false); hof.rotation.x = -Math.PI / 2; hof.position.z = -RR_LEN / 2; sc.add(hof);
+  const weg = mesh(new THREE.PlaneGeometry(1.6, RR_LEN + 4), M(0x9a8a6c), false); weg.rotation.x = -Math.PI / 2; weg.position.set(0, .01, -RR_LEN / 2); sc.add(weg);
+  const mauerM = M(0x9a9488); for (const sx of [-8, 8]) { const m = mesh(new THREE.BoxGeometry(1, 3.4, RR_LEN + 10), mauerM); m.position.set(sx, 1.7, -RR_LEN / 2); sc.add(m);
+    for (let z = 2; z > -RR_LEN - 4; z -= 1.6) { const z2 = mesh(new THREE.BoxGeometry(1, .6, .8), mauerM); z2.position.set(sx, 3.7, z); sc.add(z2); } }
+  // Torhaus am Ende mit offenem Tor
+  const th = new THREE.Group(); th.position.z = -RR_LEN - 2; sc.add(th);
+  for (const sx of [-4.5, 4.5]) { const t = mesh(new THREE.BoxGeometry(6, 6, 2), mauerM); t.position.set(sx, 3, 0); th.add(t); }
+  const bogen = mesh(new THREE.BoxGeometry(3, 2, 2), mauerM); bogen.position.y = 5; th.add(bogen); const tor = mesh(new THREE.PlaneGeometry(3, 4), M(0x2a2018), false); tor.position.set(0, 2, 1.01); th.add(tor);
+  const fahne = mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshLambertMaterial({color: 0xf2c14e, side: THREE.DoubleSide}), false); fahne.position.set(.7, 7.4, 0); th.add(fahne); const st = mesh(new THREE.CylinderGeometry(.04, .04, 2, 5), M(0x5a4a3a)); st.position.set(0, 7, 0); th.add(st);
+  const tx = nameSprite('Schlössle', .7); tx.position.set(0, 9, 0); tx.userData.noClamp = 1; th.add(tx);
+  // Deko: Heuwagen, Fässer, Brunnen
+  for (const [x, z] of [[-5.5, -6], [5.8, -14], [-5, -22], [5.2, -30], [-5.8, -36]]) { const f = mesh(new THREE.CylinderGeometry(.45, .45, .9, 10), M(0x8a5a30)); f.position.set(x, .45, z); sc.add(f); }
+  const ritter = []; for (let i = 0; i < 5; i++) { const r = rrRitter(); sc.add(r.p.g); sc.add(r.kg); ritter.push(r); }
+  const stein = mesh(new THREE.DodecahedronGeometry(.12, 0), M(0x7a7870)); stein.visible = false; sc.add(stein);
+  const ring = mesh(new THREE.RingGeometry(.3, .45, 16), new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, side: THREE.DoubleSide}), false); ring.rotation.x = -Math.PI / 2; ring.visible = false; sc.add(ring);
+  const han = makeHannes(); sc.add(han.g);
+  return {sc, cam: new THREE.PerspectiveCamera(58, 1, .1, 120), ritter, stein, ring, han};
+}
+function introRaubritter() {
+  overlay(`<h2>Die Raubritter vom Schlössle veräppeln</h2>
+    <p>Im Hof vom Schlössle stehen die Raubritter und wollen von Marcilus Zoll. Er hat aber nur drei Gulden und will die behalten.</p>
+    <ul><li>Halt <b>🤫 Schleicha</b> gedrückt, dann schleicht Marcilus vorwärts zum Tor.</li>
+    <li>Die <b>roten Kegel</b> zeigen, wohin die Ritter schauen. Wer drin erwischt wird, zahlt einen Gulden und muss zurück.</li>
+    <li><b>Tipp auf den Boden</b>, dann wirft Marcilus einen Stein dahin. Die Ritter in der Nähe schauen hin und laufen nach. Das ist deine Lücke!</li></ul><!--btns-->`,
+    [{t: '🛡️ Ab ins Schlössle', f: startRaubritter}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startRaubritter() {
+  if (!mrr) mrr = buildRaubritter();
+  Object.assign(grr, {phase: 'count', t: 0, lastN: 4, z: 0, x: 0, gulden: 3, wurf: null, cool: 0, wuerfe: 0, ende: 0, sieg: false, back: 0});
+  mrr.ritter.forEach((r, i) => { const sd = i % 2 ? 1 : -1; Object.assign(r, {hx: sd * (2.2 + Math.random() * 1.4), hz: -7 - i * 7.2 - Math.random() * 1.5, ph: Math.random() * 6, sp: .5 + Math.random() * .35, verd: 0, ab: 0, ziel: null, ang: 0});
+    r.x = r.hx; r.z = r.hz; r.ang = Math.sign(r.hx) * Math.PI / 2; });
+  mrr.stein.visible = false; mrr.ring.visible = false;
+  mini.on = true; mini.id = 'raubritter'; mini.sc = mrr.sc; mini.cam = mrr.cam; mini.upd = updRaubritter; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Schleicha halten. Boden antippen: Stein werfen';
+  abtnHandler = () => {}; const k = $('abtn'); k.hidden = false; k.textContent = '🤫 Schleicha'; hudRaubritter();
+}
+function hudRaubritter() { $('mthrows').textContent = `🪙 ${'●'.repeat(grr.gulden)}${'○'.repeat(3 - grr.gulden)} · ${Math.max(0, Math.round(RR_LEN - grr.z))} m`; $('mscore').textContent = `${grr.phase === 'count' ? 0 : Math.floor(grr.t)} s`; }
+function rrWurf(cx, cy) {
+  if (mode !== 'mini' || mini.id !== 'raubritter' || grr.phase !== 'lauf' || grr.cool > 0) return; initAudio();
+  const c = mrr.cam, v = new THREE.Vector3((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(c).sub(c.position).normalize(); if (v.y >= -.01) return;
+  const t = -c.position.y / v.y, p = c.position.clone().addScaledVector(v, t); p.x = Math.max(-7, Math.min(7, p.x));
+  grr.wurf = {x0: grr.x + .3, z0: -grr.z, x1: p.x, z1: p.z, t: 0}; grr.cool = 1; grr.wuerfe++; mrr.stein.visible = true; mrr.ring.visible = true; mrr.ring.position.set(p.x, .03, p.z); tone(500, .08, 'triangle', 300, .04);
+}
+function updRaubritter(dt) {
+  const b = mrr, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 66 : 52; cam.updateProjectionMatrix();
+  const held = $('abtn').classList.contains('on') || grr.keyHold;
+  if (grr.phase === 'count') { grr.t += dt; const n = 3 - Math.floor(grr.t); if (n !== grr.lastN) { grr.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Psst!'); tone(880, .15, 'sine', null, .04); grr.phase = 'lauf'; grr.t = 0; } } }
+  else if (grr.phase === 'lauf') { grr.t += dt; grr.cool = Math.max(0, grr.cool - dt);
+    const geht = held && grr.back <= 0; if (geht) grr.z = Math.min(RR_LEN, grr.z + 2.3 * dt);
+    if (grr.back > 0) { grr.back -= dt; grr.z = Math.max(0, grr.z - 5 * dt); }
+    if (Math.floor(grr.t * 4) !== grr.ht) { grr.ht = Math.floor(grr.t * 4); hudRaubritter(); }
+    // Stein fliegt
+    if (grr.wurf) { const w = grr.wurf; w.t += dt / .6; const k = Math.min(1, w.t); b.stein.position.set(w.x0 + (w.x1 - w.x0) * k, .3 + Math.sin(k * Math.PI) * 2.2, w.z0 + (w.z1 - w.z0) * k);
+      if (k >= 1) { tone(220, .1, 'square', 160, .06); pop(pick(['Klonk!', 'Klapper!', 'Was war des?'])); for (const r of b.ritter) if (Math.hypot(r.x - w.x1, r.z - w.z1) < 10) { r.ziel = {x: w.x1, z: w.z1}; r.ab = 3.6; r.verd = 0; } grr.wurf = null; b.stein.visible = false; setTimeout(() => { b.ring.visible = false; }, 600); } }
+    // Ritter: schauen hin und her, abgelenkt laufen sie zum Stein
+    for (const r of b.ritter) { let zielAng;
+      if (r.ab > 0) { r.ab -= dt; const dx = r.ziel.x - r.x, dz = r.ziel.z - r.z, d = Math.hypot(dx, dz); zielAng = Math.atan2(-dx, -dz); if (d > .8) { r.x += dx / d * 1.3 * dt; r.z += dz / d * 1.3 * dt; } }
+      else { const dx = r.hx - r.x, dz = r.hz - r.z, d = Math.hypot(dx, dz); if (d > .1) { r.x += dx / d * 1.6 * dt; r.z += dz / d * 1.6 * dt; zielAng = Math.atan2(-dx, -dz); }
+        else zielAng = Math.sign(r.hx) * Math.PI / 2 + Math.sin(grr.t * r.sp + r.ph) * 1.25; } // schaut zum Weg und schwenkt hin und her
+      let da = zielAng - r.ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; r.ang += da * Math.min(1, dt * 4);
+      // sieht er Marcilus?
+      const px = grr.x - r.x, pz = -grr.z - r.z, pd = Math.hypot(px, pz); let rel = Math.atan2(-px, -pz) - r.ang; while (rel > Math.PI) rel -= Math.PI * 2; while (rel < -Math.PI) rel += Math.PI * 2;
+      const drin = pd < RR_SICHT && Math.abs(rel) < RR_WINKEL && grr.back <= 0; r.verd = drin ? r.verd + dt * (geht ? 2.4 : 1) : Math.max(0, r.verd - dt * .8);
+      r.frage.visible = r.verd > .05 && r.verd < 1; r.ruf.visible = false;
+      if (r.verd >= 1) { r.verd = 0; r.ruf.visible = true; setTimeout(() => { r.ruf.visible = false; }, 900); grr.gulden--; grr.back = .9; tone(160, .3, 'sawtooth', 100, .08);
+        pop(grr.gulden > 0 ? pick(['Halt! Zoll zahla!', 'Erwischt, du Lompaseckel! Oin Gulda!', 'Do goht koiner ohne Zoll durch!']) : 'Dr letschte Gulda isch weg!'); hudRaubritter();
+        if (grr.gulden <= 0) { grr.phase = 'ende'; grr.ende = 0; $('abtn').hidden = true; } } }
+    if (grr.z >= RR_LEN - .1 && grr.phase === 'lauf') { grr.sieg = true; grr.phase = 'ende'; grr.ende = 0; $('abtn').hidden = true; pop('Durch! Ohne Zoll!'); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
+  }
+  else if (grr.phase === 'ende') { grr.ende += dt; if (grr.sieg) grr.z += dt * 2; if (grr.ende > 2.2) { doneRaubritter(); return; } }
+  // Figuren und Kegel
+  const T = performance.now() / 1000;
+  for (const r of b.ritter) { r.p.g.position.set(r.x, 0, r.z); r.p.g.rotation.y = r.ang; r.kg.position.set(r.x, .04, r.z); r.kg.rotation.y = r.ang;
+    r.kegel.material.color.set(r.ab > 0 ? 0xf2c14e : r.verd > .3 ? 0xff2a1a : 0xd2332f); r.kegel.material.opacity = .22 + r.verd * .3;
+    const lauf = r.ab > 0 || Math.hypot(r.hx - r.x, r.hz - r.z) > .1, sw = lauf ? Math.sin(T * 8) * .5 : 0; r.p.legL.rotation.x = sw; r.p.legR.rotation.x = -sw; r.p.armR.rotation.x = .2; }
+  const h = b.han, geht = (held && grr.phase === 'lauf' && grr.back <= 0) || (grr.sieg && grr.phase === 'ende');
+  h.g.position.set(grr.x, 0, -grr.z); h.g.rotation.y = grr.back > 0 ? Math.PI : 0; h.g.scale.y = geht ? .82 : 1; const sw = geht ? Math.sin(T * 6) * .4 : 0; h.legL.rotation.x = sw; h.legR.rotation.x = -sw;
+  h.armL.rotation.x = h.armR.rotation.x = geht ? .5 : 0;
+  cam.position.set(0, port ? 11 : 9, -grr.z + (port ? 7.5 : 7)); cam.lookAt(0, 0, -grr.z - (port ? 5 : 4));
+}
+function doneRaubritter() {
+  grr.phase = 'done'; const zeitB = Math.max(0, Math.round((90 - grr.t) * 2)), s = grr.sieg ? 100 + grr.gulden * 60 + zeitB : Math.round(grr.z * 2);
+  const stars = grr.sieg && grr.gulden === 3 ? 3 : grr.sieg ? 2 : 1;
+  miniEnde({key: 'hossingen-raubritter', s, a: grr.sieg ? `durch mit ${grr.gulden} Gulden` : `${Math.round(grr.z)} m weit`, stars, icon: '🛡️', again: startRaubritter, titel: 'Die frechsten Zollpreller auf diesem Handy',
+    h2: grr.sieg ? (stars === 3 ? 'Koin Heller zahlt!' : 'Durchgschlicha!') : 'Ausgnomma wie a Weihnachtsgans',
+    text: grr.sieg ? `Marcilus isch in ${Math.round(grr.t)} s durchs Schlössle gschlicha und hot no ${grr.gulden} Gulda im Sack.<br>Dr Raubritter: „${pick(['Wo kommt denn der her?', 'Hot do oiner was gseha?', 'Herrgottsakrament, scho wieder oiner durch!'])}“`
+      : `Alle drei Gulda sind weg. Lenk die Ritter mit Stoi ab, bevor du durch ihren Blick schleichsch!<br>Dr Raubritter: „Danke für dein Zoll, Bua!“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'raubritter' || e.target.closest('button')) return; rrWurf(e.clientX, e.clientY); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'raubritter') return; if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); grr.keyHold = true; } });
+addEventListener('keyup', e => { if (e.code === 'ArrowUp' || e.code === 'Space') grr.keyHold = false; });
+
+/* ---------- Minispiel: Dorfkirche: Ziegel, Haus, Glocke ---------- */
+// Drei Teile: grüne (bemooste) Dachziegel der Kirche austauschen, das eingestürzte Haus daneben wieder aufmauern, die Glocke in den Turm ziehen und läuten.
+const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9;
+let mki = null; const gki = {};
+function buildKirche() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6ccec); sc.fog = new THREE.Fog(0xa6ccec, 40, 90);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x7a7a5a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-6, 12, 8); sc.add(sun);
+  const gr = mesh(new THREE.PlaneGeometry(80, 60), M(0x7aab4c), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
+  const pl = mesh(new THREE.PlaneGeometry(20, 8), M(0xb8ab92), false); pl.rotation.x = -Math.PI / 2; pl.position.set(0, .01, 3); sc.add(pl);
+  // Kirchenschiff mit Satteldach (Ziegel auf der vorderen Dachfläche), Turm links
+  const schiff = mesh(new THREE.BoxGeometry(8, 4.2, 5), M(0xf0ead8)); schiff.position.set(-.5, 2.1, -3); sc.add(schiff);
+  for (let i = 0; i < 3; i++) { const f = mesh(new THREE.PlaneGeometry(.8, 1.6), M(0x5a7aa8), false); f.position.set(-3 + i * 2.5, 2.4, -.49); sc.add(f); }
+  const dachH = new THREE.Mesh(new THREE.BoxGeometry(8.4, .1, 3.7), M(0x8a4a30)); dachH.position.set(-.5, 5.4, -4.25); dachH.rotation.x = -.72; sc.add(dachH);
+  const dachV = new THREE.Group(); dachV.position.set(-.5, 4.15, -.45); dachV.rotation.x = .72; sc.add(dachV); // vordere Dachfläche, neigt sich zum Betrachter
+  const unter = mesh(new THREE.BoxGeometry(8.4, .08, 3.7), M(0x6a3a22)); unter.position.set(0, 0, -1.85); dachV.add(unter);
+  const ziegel = []; const zw = 8.2 / KI_COLS, zh = 3.6 / KI_ROWS;
+  for (let r = 0; r < KI_ROWS; r++) for (let c = 0; c < KI_COLS; c++) { const m = new THREE.MeshLambertMaterial({color: 0xb4482e}); const z = mesh(new THREE.BoxGeometry(zw * .92, .1, zh * .9), m);
+    z.position.set(-4.1 + zw * (c + .5), .08, -zh * (r + .5)); dachV.add(z); ziegel.push({m: z, mat: m, gruen: false, t: 0}); }
+  const turm = mesh(new THREE.BoxGeometry(2.4, 11, 2.4), M(0xf0ead8)); turm.position.set(-5.8, 5.5, -2.6); sc.add(turm);
+  const helm = mesh(new THREE.ConeGeometry(1.9, 4, 4), M(0x3a6a4a)); helm.position.set(-5.8, 13, -2.6); helm.rotation.y = Math.PI / 4; sc.add(helm);
+  const kreuz = mesh(new THREE.BoxGeometry(.1, .9, .1), M(0xd4a838)); kreuz.position.set(-5.8, 15.4, -2.6); sc.add(kreuz); const kq = mesh(new THREE.BoxGeometry(.5, .1, .1), M(0xd4a838)); kq.position.set(-5.8, 15.5, -2.6); sc.add(kq);
+  const schall = mesh(new THREE.PlaneGeometry(1.4, 1.8), M(0x2a2420), false); schall.position.set(-5.8, 9.2, -1.39); sc.add(schall);
+  const uhr = mesh(new THREE.CircleGeometry(.5, 16), M(0xf4ecd8), false); uhr.position.set(-5.8, 7.2, -1.39); sc.add(uhr);
+  // Glocke mit Seil
+  const glocke = new THREE.Group(); sc.add(glocke); const gm = mesh(new THREE.CylinderGeometry(.28, .55, .8, 14, 1, true), new THREE.MeshLambertMaterial({color: 0xc8a040, side: THREE.DoubleSide})); gm.position.y = -.4; glocke.add(gm);
+  const gk = mesh(new THREE.SphereGeometry(.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xc8a040)); glocke.add(gk); const kl = mesh(new THREE.SphereGeometry(.1, 6, 5), M(0x5a4a2a)); kl.position.y = -.75; glocke.add(kl);
+  const seil = mesh(new THREE.CylinderGeometry(.025, .025, 1, 5), M(0xc8b080)); sc.add(seil);
+  // eingestürztes Haus rechts: Trümmer und Baustelle mit Kran-Arm
+  const truemmer = new THREE.Group(); sc.add(truemmer); for (let i = 0; i < 14; i++) { const t = mesh(new THREE.BoxGeometry(.4 + Math.random() * .5, .3, .3 + Math.random() * .3), M(0xd8cfb8)); t.position.set(5.6 + (Math.random() - .5) * 3.2, .15 + Math.random() * .3, -2.6 + (Math.random() - .5) * 2); t.rotation.set(Math.random(), Math.random(), Math.random()); truemmer.add(t); }
+  const fund = mesh(new THREE.BoxGeometry(3.4, .3, 2.6), M(0x9a9080)); fund.position.set(5.6, .15, -2.6); sc.add(fund);
+  const lagen = []; const stein = M(0xe8dcc0);
+  for (let i = 0; i < KI_LAGEN; i++) { const l = mesh(new THREE.BoxGeometry(1, .5, 2.4), i % 2 ? M(0xd8c8a4) : stein); l.visible = false; sc.add(l); lagen.push(l); }
+  const block = mesh(new THREE.BoxGeometry(1, .5, 2.4), M(0xf4e8c8)); block.visible = false; sc.add(block);
+  const fall = mesh(new THREE.BoxGeometry(1, .5, 2.4), M(0xd8c8a8)); fall.visible = false; sc.add(fall);
+  const hdach = mesh(new THREE.ConeGeometry(2.6, 1.8, 4), M(0xb4482e)); hdach.rotation.y = Math.PI / 4; hdach.scale.z = .8; hdach.visible = false; sc.add(hdach);
+  const kranS = mesh(new THREE.BoxGeometry(.25, 7.5, .25), M(0xe0a020)); kranS.position.set(8.8, 3.75, -2.6); sc.add(kranS); const kranA = mesh(new THREE.BoxGeometry(6, .2, .2), M(0xe0a020)); kranA.position.set(6.2, 7.5, -2.6); sc.add(kranA);
+  const hseil = mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), M(0x333333)); sc.add(hseil);
+  const han = makeHannes(); sc.add(han.g);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ziegel, dachV, glocke, seil, lagen, block, fall, hdach, truemmer, hseil, han};
+}
+function introKirche() {
+  overlay(`<h2>Dorfkirche: Ziegel, Haus und Glocke</h2>
+    <p>An der Dorfkirche gibt es viel zu tun. Drei Arbeiten, eine nach der anderen:</p>
+    <ul><li><b>Dach:</b> Tipp die <b style="color:#2e7d32">grünen, bemoosten Ziegel</b> an, dann kommt ein neuer roter drauf. Es werden immer mehr! ${KI_DACH} Sekunden.</li>
+    <li><b>Haus:</b> Das eingestürzte Haus daneben wieder aufmauern. Der Kran schwenkt die Mauer hin und her: Tipp auf <b>Lass falla!</b>, wenn sie genau über der unteren steht. Was übersteht, bricht ab.</li>
+    <li><b>Glocke:</b> Erst mit <b>Zieh!</b> die Glocke in den Turm ziehen, dann mit <b>Läuta!</b> anschubsen, immer wenn sie ganz außen ist.</li></ul><!--btns-->`,
+    [{t: '🔔 Ab an d’Kirch', f: startKirche}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startKirche() {
+  if (!mki) mki = buildKirche();
+  Object.assign(gki, {phase: 'count', t: 0, lastN: 4, pts: 0, dachP: 0, hausP: 0, glockeP: 0, neu: 0, next: .9, lage: 0, bw: 1, bx: 5.6, swing: 0, brei: [], h: 0, ga: 0, gv: 0, amp: 0, bims: 0, ende: 0, zieh: 0});
+  const b = mki; b.ziegel.forEach((z, i) => { z.gruen = false; z.mat.color.set(0xb4482e); z.m.position.y = .08; });
+  for (let k = 0; k < 7; k++) { const z = pick(b.ziegel.filter(o => !o.gruen)); z.gruen = true; z.mat.color.set(0x2f6a1e); }
+  b.lagen.forEach(l => l.visible = false); b.block.visible = false; b.fall.visible = false; b.hdach.visible = false; b.truemmer.visible = true; b.hseil.visible = false;
+  b.glocke.position.set(-4.2, .8, -.9); b.glocke.rotation.set(0, 0, 0);
+  mini.on = true; mini.id = 'kirche'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updKirche; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Grüne Ziegel antippen!'; abtnHandler = tapKirche; hudKirche();
+}
+function hudKirche() {
+  const p = gki.phase; $('mthrows').textContent = p === 'dach' || p === 'count' ? `🧱 Dach · ${Math.max(0, Math.ceil(KI_DACH - (p === 'count' ? 0 : gki.t)))} s · ${gki.neu} neu` : p === 'haus' || p === 'haus2' ? `🏠 Haus · Lage ${Math.min(gki.lage + 1, KI_LAGEN)}/${KI_LAGEN}` : `🔔 Glocke · ${Math.max(0, Math.ceil(KI_GLOCKE - gki.t))} s`;
+  $('mscore').textContent = `${gki.pts} P`;
+}
+function kiZiegelTap(x, y) {
+  if (mode !== 'mini' || mini.id !== 'kirche' || gki.phase !== 'dach') return; initAudio();
+  let best = null, bd = Math.max(34, innerWidth * .07); const v = new THREE.Vector3();
+  for (const z of mki.ziegel) { if (!z.gruen) continue; z.m.getWorldPosition(v); v.project(mki.cam); const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = z; } }
+  if (!best) return; best.gruen = false; best.mat.color.set(0xd4583a); best.t = .3; gki.neu++; gki.pts += 10; gki.dachP += 10; tone(700 + Math.random() * 200, .05, 'triangle', null, .04); hudKirche();
+}
+function tapKirche() {
+  if (mode !== 'mini' || mini.id !== 'kirche') return; initAudio();
+  if (gki.phase === 'haus' && !gki.faellt) { gki.faellt = true; gki.fy = 6.2; gki.fv = 0; tone(300, .06, 'triangle', 200, .04); }
+  else if (gki.phase === 'glocke1') { gki.h = Math.min(1, gki.h + .075); gki.zieh = .2; tone(200 + gki.h * 200, .05, 'triangle', null, .04); }
+  else if (gki.phase === 'glocke2') { const aussen = Math.abs(gki.ga) > gki.amp * .7 && gki.amp > .05 || gki.amp < .05;
+    if (aussen) { gki.amp = Math.min(1.3, gki.amp + .16); gki.gv += Math.sign(gki.ga || 1) * -.2; pop(pick(['Und hopp!', 'Schwung!', 'Nomol!'])); tone(260, .06, 'triangle', null, .04); }
+    else { gki.amp = Math.max(0, gki.amp - .06); pop('Z’früh, wart bis se außa isch!'); tone(140, .1, 'sawtooth', 100, .04); } }
+}
+function kiHausStart() {
+  gki.phase = 'haus'; gki.t = 0; gki.lage = 0; gki.bw = 3.2; gki.bx = 5.6; gki.faellt = false; mki.truemmer.visible = false;
+  $('mhint').textContent = 'Lass falla!, wenn die Mauer genau drüber isch'; const k = $('abtn'); k.hidden = false; k.textContent = '🧱 Lass falla!'; pop('Jetzt s’Haus!'); hudKirche();
+}
+function kiGlockeStart() {
+  gki.phase = 'glocke1'; gki.t = 0; gki.h = 0; gki.ga = 0; gki.gv = 0; gki.amp = 0; gki.bims = 0; gki.lastSide = 0;
+  $('mhint').textContent = 'Zieh! so schnell wie’s goht'; const k = $('abtn'); k.hidden = false; k.textContent = '💪 Zieh!'; pop('Jetzt d’Glocke nauf!'); hudKirche();
+}
+function updKirche(dt) {
+  const b = mki, cam = b.cam, port = camera.aspect < .85, T = performance.now() / 1000; cam.aspect = camera.aspect; cam.fov = port ? 66 : 52; cam.updateProjectionMatrix();
+  const p = gki.phase;
+  // Kamera je nach Arbeit
+  const ck = p === 'haus' || p === 'haus2' ? [5.6, 3, port ? 12 : 10, 5.6, 2.2, -2.6] : p.startsWith('glocke') ? [-3.2, 7, port ? 12 : 10, -5.8, 6.6, -2.6] : [-.5, 6.5, Math.max(8.5, -1.5 + 4.5 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), -.5, 4.8, -2];
+  cam.position.lerp(new THREE.Vector3(ck[0], ck[1], ck[2]), Math.min(1, dt * 3)); cam.lookAt(ck[3], ck[4], ck[5]);
+  if (p === 'count') { cam.position.set(ck[0], ck[1], ck[2]); gki.t += dt; const n = 3 - Math.floor(gki.t); if (n !== gki.lastN) { gki.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('S’Dach!'); tone(1320, .25, 'square', null, .06); gki.phase = 'dach'; gki.t = 0; } } }
+  else if (p === 'dach') { gki.t += dt; gki.next -= dt;
+    if (gki.next <= 0) { const fr = b.ziegel.filter(o => !o.gruen && o.t <= 0); if (fr.length) { const z = pick(fr); z.gruen = true; z.mat.color.set(0x2f6a1e); } gki.next = Math.max(.35, .95 - gki.t / KI_DACH * .55); }
+    if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); }
+    if (gki.t >= KI_DACH) { const rest = b.ziegel.filter(o => o.gruen).length; const ab = rest * 5; gki.pts = Math.max(0, gki.pts - ab); gki.dachP -= ab; pop(rest ? `${rest} grüne bleiba drauf (−${ab})` : 'S’Dach isch wie neu!'); gki.phase = 'pause1'; gki.t = 0; } }
+  else if (p === 'pause1') { gki.t += dt; if (gki.t > 1.8) kiHausStart(); }
+  else if (p === 'haus') { gki.t += dt; const y0 = .3 + gki.lage * .5;
+    if (!gki.faellt) { gki.bx = 5.6 + Math.sin(gki.t * (1.6 + gki.lage * .18)) * 2.6; b.block.visible = true; b.block.scale.x = gki.bw; b.block.position.set(gki.bx, 6.2, -2.6); }
+    else { gki.fv += 18 * dt; gki.fy -= gki.fv * dt; b.block.position.y = Math.max(gki.fy, y0 + .25);
+      if (gki.fy <= y0 + .25) { gki.faellt = false; const unten = gki.lage === 0 ? {x: 5.6, w: 3.2} : gki.brei[gki.lage - 1]; const l = Math.max(gki.bx - gki.bw / 2, unten.x - unten.w / 2), r = Math.min(gki.bx + gki.bw / 2, unten.x + unten.w / 2), w = r - l;
+        if (w <= .15) { pop('Danebe! Die Mauer isch kaputt.'); tone(110, .3, 'sawtooth', 70, .08); b.block.visible = false; gki.phase = 'haus2'; gki.t = 0; }
+        else { const lg = b.lagen[gki.lage]; lg.visible = true; lg.scale.x = w; lg.position.set((l + r) / 2, y0 + .25, -2.6); gki.brei.push({x: (l + r) / 2, w});
+          const q = w / gki.bw, pp = Math.round(10 + q * 20); gki.pts += pp; gki.hausP += pp; if (w < gki.bw - .02) { b.fall.visible = true; b.fall.scale.x = gki.bw - w; b.fall.position.set(gki.bx > unten.x ? r + (gki.bw - w) / 2 : l - (gki.bw - w) / 2, y0 + .25, -2.6); gki.fallV = 0; }
+          pop(q > .95 ? `Genau! +${pp}` : q > .7 ? `Passt. +${pp}` : `Arg schepps. +${pp}`); tone(400 + q * 300, .1, 'square', 200, .05);
+          gki.bw = w; gki.lage++; hudKirche(); if (gki.lage >= KI_LAGEN) { b.block.visible = false; b.hdach.visible = true; b.hdach.scale.x = Math.max(.5, w / 3.2 + .2); b.hdach.position.set((l + r) / 2, .3 + KI_LAGEN * .5 + .9, -2.6); gki.pts += 30; gki.hausP += 30; pop('S’Haus steht wieder! +30'); gki.phase = 'haus2'; gki.t = 0; } } } }
+    b.hseil.visible = !gki.faellt && b.block.visible; if (b.hseil.visible) { const top = 7.4, bot = b.block.position.y + .25; b.hseil.scale.y = top - bot; b.hseil.position.set(gki.bx, (top + bot) / 2, -2.6); } }
+  else if (p === 'haus2') { gki.t += dt; b.hseil.visible = false; if (gki.t > 1.8) kiGlockeStart(); }
+  else if (p === 'glocke1') { gki.t += dt; if (gki.h < .995) gki.h = Math.max(0, gki.h - dt * .09); gki.zieh = Math.max(0, gki.zieh - dt);
+    if (gki.h >= .995) { gki.h = 1; gki.phase = 'glocke2'; gki.amp = 0; gki.ga = 0; gki.gv = 0; $('abtn').textContent = '🔔 Läuta!'; $('mhint').textContent = 'Läuta!, wenn d’Glocke ganz außa isch'; pop('Drobe! Jetzt läuta!'); tone(660, .2, 'triangle'); }
+    if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
+  else if (p === 'glocke2') { gki.t += dt; gki.amp = Math.max(0, gki.amp - dt * .05); gki.ga = gki.amp * Math.sin(gki.t * 2.6);
+    const side = gki.amp > .8 ? Math.sign(Math.sin(gki.t * 2.6)) * (Math.abs(Math.sin(gki.t * 2.6)) > .97 ? 1 : 0) : 0;
+    if (side && side !== gki.lastSide) { gki.lastSide = side; gki.bims++; gki.pts += 25; gki.glockeP += 25; pop(gki.bims % 2 ? 'BIM!' : 'BAM!'); tone(gki.bims % 2 ? 392 : 330, 1.2, 'sine', null, .12); setTimeout(() => tone(gki.bims % 2 ? 784 : 660, .9, 'sine', null, .05), 30); }
+    if (gki.bims >= 6) { const bon = Math.max(0, Math.round((KI_GLOCKE - gki.t) * 3)); gki.pts += bon; gki.glockeP += bon; pop(`Ganz Hossinga hört’s! +${bon}`); kiGlockeEnde(); }
+    else if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
+  else if (p === 'ende') { gki.ende += dt; gki.ga = gki.amp * Math.sin(gki.t * 2.6); gki.t += dt; gki.amp *= Math.pow(.6, dt); if (gki.ende > 2.4) { doneKirche(); return; } }
+  // Ziegel: neue blinken kurz auf
+  for (const z of b.ziegel) if (z.t > 0) { z.t -= dt; z.m.position.y = .08 + z.t * .6; if (z.t <= 0) z.mat.color.set(0xb4482e); }
+  if (b.fall.visible) { gki.fallV = (gki.fallV || 0) + 12 * dt; b.fall.position.y -= gki.fallV * dt; b.fall.rotation.z += dt * 3; if (b.fall.position.y < -1) { b.fall.visible = false; b.fall.rotation.z = 0; } }
+  // Glocke: unten am Turm, beim Ziehen hoch in die Schallöffnung, dann schwingen
+  const gp = p.startsWith('glocke') || p === 'ende' ? gki.h : 0, gy = .8 + gp * 9.1, gx = -4.2 + (-5.8 + 4.2) * Math.min(1, gp * 1.4); b.glocke.position.set(gx, gy, -.9 - .4 * gp); b.glocke.rotation.z = gki.ga;
+  b.seil.scale.y = Math.max(.1, 10.6 - gy); b.seil.position.set(gx + .02, (gy + 10.6) / 2, -.9 - .4 * gp); b.seil.visible = gp < .99;
+  // Marcilus
+  const h = b.han; if (p === 'haus' || p === 'haus2') { h.g.position.set(2.8, 0, -.4); h.g.rotation.y = -.9; h.armL.rotation.x = h.armR.rotation.x = 2.4; }
+  else if (p.startsWith('glocke') || p === 'ende') { h.g.position.set(-3.6, 0, .4); h.g.rotation.y = .5; h.armL.rotation.x = h.armR.rotation.x = 2.6 - (gki.zieh > 0 ? 1.1 : 0) - (p === 'glocke2' ? .3 * Math.sin(gki.t * 2.6) : 0); }
+  else { h.g.position.set(3.2, 0, .8); h.g.rotation.y = -.5; h.armR.rotation.x = 2.4 + Math.sin(T * 6) * .3; h.armL.rotation.x = .3; }
+}
+function kiGlockeEnde() { if (gki.phase === 'ende') return; gki.phase = 'ende'; gki.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; if (gki.bims < 6) pop(gki.h < 1 ? 'D’Glocke isch net nauf komma!' : `${gki.bims}× bimmelt`); }
+function doneKirche() {
+  gki.phase = 'done'; const s = gki.pts, stars = s >= 520 ? 3 : s >= 330 ? 2 : 1;
+  miniEnde({key: 'hossingen-kirche', s, a: `${gki.neu} Ziegel, ${gki.lage} Lagen, ${gki.bims}× Bim-Bam`, stars, icon: '🔔', again: startKirche, titel: 'Die fleißigsten Kirchenhelfer auf diesem Handy',
+    h2: stars === 3 ? 'D’Kirch isch wie neu!' : stars === 2 ? 'Schö gschafft' : 'Do isch no was z’doa',
+    text: `Dach: ${gki.neu} neue Ziegel. Haus: ${gki.lage} von ${KI_LAGEN} Lagen${gki.lage >= KI_LAGEN ? ' und das Dach drauf' : ''}. Glocke: ${gki.bims}× geläutet.<br>Dr Pfarrer: „${stars === 3 ? 'Vergelt’s Gott, des war a Werk!' : stars === 2 ? 'Do freut sich dr Herrgott.' : 'Mir betet, dass es hebt.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.target.closest('button')) return; kiZiegelTap(e.clientX, e.clientY); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); tapKirche(); } });
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
