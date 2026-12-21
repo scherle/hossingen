@@ -21,12 +21,15 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Stockkampf** – Zum Angreifer wischen zum Blocken, antippen zum Umhauen. Drei Wellen.
 - **Schimmelreiter** – Mit dem Schimmel zur Burg Vogelfels reiten, Blumen fürs Mädle sammeln, über Zäune springen.
 - **Weckle backen** – Beim Dibblbäck Teig kneten, gleich große Weckle abstechen und goldbraun aus dem Ofen holen.
-- **Hammellauf** – Im Kreis laufen, bis die Kerze die Schnur durchbrennt. Wer auf dem Brett steht, kriegt den Hammel, gegenüber gibt es Wein.
+- **Hammellauf** – Auf dem roten Sportplatz rundum laufen, bis die Sanduhr leer ist. Wer auf dem gelben Brett steht, kriegt den Hammel, gegenüber gibt es Wein.
 - **Brunnenpumpen** – Am Dorfbrunnen Eimer, Gießkannen und Kübele genau bis zur Marke füllen.
 - **Maibaum stellen** – Im Takt „Hau ruck!“ mit den Schwalben aufrichten und gegen den Wind halten.
 - **Kegeln im Adler** – Sechs Würfe in die Vollen, Wischen zum Werfen, alle Neune gibt Extrapunkte.
 - **Sackhüpfen auf dem Bol** – Im Kartoffelsack gegen drei Hossinger, beim Landen tippen gibt Schwung.
 - **Kutsche fahren** – Die kurvige Burgsteige hinunter zum Schlössle, in den Kurven bremsen.
-- **Flugdrachen vom Gräbelesberg** – Über Laufen fliegen, was fallen lassen und um die Kirchtürme kurven.
+- **Flugdrachen vom Gräbelesberg** – Vom Gräbelesberg abheben, über Laufen fliegen und blaue Laufener treffen, aber keine roten Lautlinger und gelben Hossinger.
+- **Fassrollen-Rennen** – Im Takt das Fass zum Adler schubsen, um Mist, Bänkle und Hennen herum.
+- **Grombira-Ernte** – Im Brial reife Stauden ausgraben und Kartoffelkäfer verjagen.
+- **Maikäfer fangen** – Auf dem Scheibenbühl die Eiche schütteln und die Käfer im Schuhkarton fangen, ohne Wespe.
 
 Weitere Dorfspiele folgen.

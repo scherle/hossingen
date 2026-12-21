@@ -96,7 +96,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 body:has(#mpick:not([hidden])) #mhint{bottom:calc(92px + env(safe-area-inset-bottom))}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
-#abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}#abtn.on{transform:translateY(5px)}
+#abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}
+body:has(#abtn:not([hidden])) #mhint{left:12px;right:152px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
@@ -1473,9 +1474,9 @@ const GAMES = [
   {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 219, y: 463, ready: true},
   {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 338, y: 306, ready: true},
   {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 336, y: 370, ready: true},
-  {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 420, y: 300},
+  {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 420, y: 300, ready: true},
   {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252},
-  {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 408, y: 334},
+  {id: 'fass', icon: '🛢️', name: 'Fassrollen-Rennen', x: 408, y: 334, ready: true},
   {id: 'most', icon: '🍇', name: 'Träublesmost pressen', x: 505, y: 302},
   {id: 'grenz', icon: '🏃', name: 'Grenzwettlauf: Hossingen gegen den Kübele Hannes', x: 465, y: 273, ready: true},
   {id: 'schanze', icon: '🎿', name: 'Skispringen an der Skischanze', x: 157, y: 475, ready: true},
@@ -1492,7 +1493,7 @@ const GAMES = [
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542, ready: true},
   {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 330, y: 502, ready: true},
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 244, y: 372, ready: true},
-  {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433},
+  {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433, ready: true},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 271, y: 440, ready: true}
 ];
@@ -1500,7 +1501,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1558,9 +1559,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -2122,7 +2123,7 @@ function askTilt() {
 }
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
-  const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr}[mini.id], el = $('tiltm');
+  const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk}[mini.id], el = $('tiltm');
   const an = mode === 'mini' && st && st.ori0 && tiltLive(); if (el.hidden !== !an) el.hidden = !an; if (!an) return;
   const dx = Math.max(-1, Math.min(1, (ori.g - st.ori0.g) / 22)), dy = Math.max(-1, Math.min(1, (ori.b - st.ori0.b) / 22));
   el.querySelector('b').style.transform = `translate(${dx * 27}px,${dy * 27}px)`;
@@ -3695,8 +3696,8 @@ const haNorm = a => { a %= Math.PI * 2; return a < 0 ? a + Math.PI * 2 : a; };
 const haDist = (a, b) => { const d = Math.abs(haNorm(a) - haNorm(b)); return Math.min(d, Math.PI * 2 - d); };
 function updHammel(dt) {
   const b = mha, cam = b.cam; gha.t += dt;
-  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 50; cam.updateProjectionMatrix();
-  const port = camera.aspect < .85; cam.position.set(0, port ? 17 : 12.5, port ? 11 : 10); cam.lookAt(0, 0, port ? -1.6 : -1.2);
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 74 : 52; cam.updateProjectionMatrix();
+  const port = camera.aspect < .85; cam.position.set(0, port ? 8.6 : 7, port ? 13.8 : 11.5); cam.lookAt(0, .9, port ? -1.2 : -1.2); // flacher, mehr von der Seite: Sanduhr gut sichtbar
   const base = .38;
   if (gha.phase === 'lauf') {
     let inp = gha.inp; if (gha.keyS) inp = -1; if (gha.keyF) inp = 1;
@@ -3788,7 +3789,12 @@ function buildBrunnen() {
   const tropf = []; for (let i = 0; i < 16; i++) { const d = mesh(new THREE.SphereGeometry(.04, 5, 4), M(0x9ad0f0), false); d.visible = false; sc.add(d); tropf.push({m: d, v: new THREE.Vector3(), t: 9}); }
   // Gefäß unter dem Rohr
   const gef = new THREE.Group(); gef.position.set(-.1, 0, -.75); sc.add(gef);
-  const huelle = mesh(new THREE.CylinderGeometry(1, .85, 1, 16, 1, true), new THREE.MeshLambertMaterial({color: 0x9aa4ae, side: THREE.DoubleSide})); gef.add(huelle);
+  const hg = new THREE.CylinderGeometry(1, .85, 1, 16, 1, true); hg.translate(0, .5, 0); const huelle = mesh(hg, new THREE.MeshLambertMaterial({color: 0x9aa4ae, side: THREE.DoubleSide})); gef.add(huelle);
+  const rand = mesh(new THREE.TorusGeometry(1, .04, 6, 24), huelle.material); rand.rotation.x = Math.PI / 2; rand.position.y = 1; gef.add(rand);
+  // Überlauf: Wasserfilm außen am Gefäß und Pfütze am Boden
+  const wM = new THREE.MeshLambertMaterial({color: 0x5a9ccc, transparent: true, opacity: .6, side: THREE.DoubleSide});
+  const film = mesh(new THREE.CylinderGeometry(1.04, .89, 1, 16, 1, true), wM, false); film.position.y = .5; film.visible = false; gef.add(film);
+  const pfuetze = mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshLambertMaterial({color: 0x5a9ccc, transparent: true, opacity: .7}), false); pfuetze.rotation.x = -Math.PI / 2; pfuetze.position.set(-.1, .03, -.75); pfuetze.visible = false; sc.add(pfuetze);
   const boden = mesh(new THREE.CircleGeometry(.85, 16), M(0x6a6e74)); boden.rotation.x = -Math.PI / 2; boden.position.y = .01; gef.add(boden);
   const fuell = mesh(new THREE.CylinderGeometry(.97, .85, 1, 16), new THREE.MeshLambertMaterial({color: 0x4f8fc0, transparent: true, opacity: .85})); gef.add(fuell);
   const marke = mesh(new THREE.TorusGeometry(1.02, .035, 6, 24), new THREE.MeshBasicMaterial({color: 0xd2332f})); marke.rotation.x = Math.PI / 2; gef.add(marke);
@@ -3800,7 +3806,7 @@ function buildBrunnen() {
   const dach = mesh(new THREE.ConeGeometry(3.8, 2, 4), M(0xa8452e)); dach.position.set(-5, 4.5, -6); dach.rotation.y = Math.PI / 4; dach.scale.z = .7; sc.add(dach);
   const mb = mesh(new THREE.CylinderGeometry(.12, .18, 12, 8), M(0xe8d8b0)); mb.position.set(4, 6, -6); sc.add(mb); tanneGruen(sc, 4, -6, .6).position.y = 11;
   const schlange = []; for (let i = 0; i < 4; i++) { const p = person({body: [0x2e7d5b, 0xc06a2a, 0x3a6ea5, 0xa03a6a][i], legs: 0x3b2f25}); p.g.position.set(-2.6 - i * .9, 0, 1.2 + i * .5); p.g.rotation.y = -2.2; sc.add(p.g); schlange.push(p); }
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 100), schw, strahl, tropf, gef, huelle, fuell, marke, han, kunde, tag: null};
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 100), schw, strahl, tropf, gef, huelle, fuell, marke, han, kunde, tag: null, film, pfuetze};
 }
 function introBrunnen() {
   overlay(`<h2>Brunnenpumpen am Dorfbrunnen</h2>
@@ -3821,7 +3827,7 @@ function startBrunnen() {
 }
 function brunnenKunde() {
   const b = mbr, g = gbr.n < BR_GEF.length ? BR_GEF[gbr.n] : pick(BR_GEF);
-  gbr.g = g; gbr.lvl = 0; gbr.flow = 0; gbr.ziel = .55 + Math.random() * .3; gbr.phase = 'pump'; gbr.t = 0; gbr.t0 = null; gbr.tg = 99; gbr.name = hossName();
+  gbr.g = g; gbr.lvl = 0; gbr.flow = 0; gbr.ueber = 0; b.film.visible = false; b.pfuetze.visible = false; gbr.ziel = .55 + Math.random() * .3; gbr.phase = 'pump'; gbr.t = 0; gbr.t0 = null; gbr.tg = 99; gbr.name = hossName();
   b.gef.scale.set(g.r * 1.6, g.h * 1.6, g.r * 1.6); b.huelle.material.color.set(g.c); b.marke.position.y = gbr.ziel; b.marke.scale.setScalar(1);
   if (b.tag) b.sc.remove(b.tag); b.tag = nameSprite(gbr.name); b.tag.position.set(-1.4, 2.3, .1); b.sc.add(b.tag);
   hudBrunnen(); pop(`${gbr.name}: „Mei ${g.t}, bitte!“`);
@@ -3833,7 +3839,7 @@ function gnuaBrunnen() {
   gbr.tg = gbr.t0 != null ? gbr.t - gbr.t0 : 99; gbr.phase = 'nach'; gbr.t = 0;
 }
 function brunnenWertung() {
-  const d = Math.abs(gbr.lvl - gbr.ziel), over = gbr.lvl >= 1, p0 = over ? 0 : Math.max(0, Math.round(40 * (1 - d / .25))), zb = p0 >= 15 ? Math.max(0, Math.round(20 * (1 - gbr.tg / 8))) : 0, p = p0 + zb;
+  const d = Math.abs(gbr.lvl - gbr.ziel), over = gbr.lvl >= 1 || gbr.ueber > 0, p0 = over ? 0 : Math.max(0, Math.round(40 * (1 - d / .25))), zb = p0 >= 15 ? Math.max(0, Math.round(20 * (1 - gbr.tg / 8))) : 0, p = p0 + zb;
   gbr.pts += p; gbr.res.push(p); gbr.phase = 'weg'; gbr.t = 0;
   pop((over ? `Überglaufa! ${gbr.name} hot nasse Füß.` : d < .03 ? `Aufs Haar! +${p0}` : d < .1 ? `Passt scho. +${p0}` : gbr.lvl < gbr.ziel ? `Des isch ja halb leer! +${p0}` : `Z’ voll, des schwappt! +${p0}`) + (zb ? `\n⏱ ${gbr.tg.toFixed(1)} s, schnell: +${zb}` : ''));
   tone(over ? 150 : d < .05 ? 1100 : 700, .1, over ? 'sawtooth' : 'triangle', null, .05); hudBrunnen();
@@ -3846,11 +3852,14 @@ function updBrunnen(dt) {
   if (gbr.phase === 'pump' || gbr.phase === 'nach') {
     const out = Math.min(gbr.flow, dt * .55); gbr.flow -= out; gbr.lvl += out / (gbr.g.r * gbr.g.r * 6 + .4) * 1.2;
     if (gbr.phase === 'pump' && gbr.t > 14) { pop('Z’lang! Dr Nächschte!'); gbr.phase = 'nach'; gbr.t = 0; }
-    if (gbr.lvl >= 1) { gbr.lvl = 1; brunnenWertung(); }
+    if (gbr.lvl >= 1) { gbr.lvl = 1; if (gbr.ueber === 0) { gbr.ueber = 1e-6; gbr.flow += .15; pop('Es lauft über!'); } }
+    if (gbr.ueber > 0) { gbr.ueber += dt; if (gbr.ueber > 1.2) brunnenWertung(); }
     else if (gbr.phase === 'nach' && gbr.flow <= .001) brunnenWertung();
   } else if (gbr.phase === 'weg' && gbr.t > 1.4) { gbr.n++; if (gbr.n >= BR_N) { doneBrunnen(); return; } brunnenKunde(); }
   const fl = gbr.flow > .002; b.strahl.visible = fl; if (fl) { const top = 1.05, bot = b.gef.scale.y * Math.max(.02, gbr.lvl); b.strahl.scale.y = top - bot; b.strahl.position.set(-.1, (top + bot) / 2, -.78); }
-  b.fuell.scale.y = Math.max(.001, gbr.lvl); b.fuell.position.y = gbr.lvl / 2;
+  b.fuell.scale.y = Math.max(.001, Math.min(.99, gbr.lvl)); b.fuell.position.y = Math.min(.99, gbr.lvl) / 2;
+  const ueb = gbr.lvl >= 1 && gbr.phase !== 'neu'; b.film.visible = ueb; if (ueb) { b.film.material.opacity = .45 + .15 * Math.sin(gbr.t * 20); b.pfuetze.visible = true; b.pfuetze.scale.setScalar(Math.min(2.6, b.pfuetze.scale.x + dt * 2.2) / 1); }
+  else if (gbr.phase === 'pump') b.pfuetze.scale.setScalar(.6);
   for (const d of b.tropf) { d.t += dt; if (d.t > .6 && (fl || gbr.lvl >= 1) && Math.random() < .3) { d.t = 0; d.m.position.set(-.1, gbr.lvl >= 1 ? b.gef.scale.y : .3, -.75); d.v.set((Math.random() - .5) * 2, 1 + Math.random(), (Math.random() - .5) * 2 + .5); }
     d.m.visible = d.t < .6; if (d.m.visible) { d.v.y -= 9 * dt; d.m.position.addScaledVector(d.v, dt); } }
   b.kunde.armR.rotation.x = gbr.phase === 'weg' ? 2.6 : .3;
@@ -4239,10 +4248,12 @@ function buildDrachen() {
     const d = mesh(new THREE.ConeGeometry(w * .8, 1.6, 4), M(0xa8452e)); d.position.y = 3.2; d.rotation.y = Math.PI / 4; d.scale.z = .8; g.add(d); sc.add(g); haeuser.push(g); }
   const tuerme = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); const t = mesh(new THREE.BoxGeometry(1.4, 10, 1.4), M(0xe8e0cc)); t.position.y = 5; g.add(t); const sp = mesh(new THREE.ConeGeometry(1.1, 3.5, 4), M(0x3a5a3a)); sp.position.y = 11.7; sp.rotation.y = Math.PI / 4; g.add(sp);
     const kr = mesh(new THREE.BoxGeometry(.08, .8, .08), M(0xd4a838)); kr.position.y = 13.8; g.add(kr); sc.add(g); tuerme.push(g); }
-  const leute = []; for (let i = 0; i < 14; i++) { const p = person({body: [0x2e4a8a, 0x8a2e2e, 0x5a5a5a, 0x2e6a4a, 0x7a5a2a][i % 5], legs: 0x3b3b44, hat: i % 3 ? null : 0x2a2a2a}); sc.add(p.g);
+  // Blaue Laufener (treffen!), dazwischen rote Lautlinger und gelbe Hossinger (nicht treffen, sonst Strafpunkte)
+  const leute = []; for (let i = 0; i < 16; i++) { const art = [0, 0, 1, 0, 0, 2, 0, 1][i % 8], A = DR_ART[art];
+    const p = person({body: A.body[i % A.body.length], legs: 0x3b3b44, hat: i % 3 ? null : A.hut}); sc.add(p.g);
     const fleck = mesh(new THREE.SphereGeometry(.22, 6, 5), M(0x6a4a2a)); fleck.position.y = 1.85; fleck.scale.y = .5; fleck.visible = false; p.g.add(fleck);
-    const tag = new THREE.Sprite(new THREE.SpriteMaterial({map: DR_TAG.tx, transparent: true, depthTest: false})); tag.scale.set(.75 * DR_TAG.w, .75, 1); tag.position.y = 2.5; tag.userData.noClamp = 1; tag.renderOrder = 5; p.g.add(tag);
-    leute.push({p, fleck, tag}); }
+    const T = DR_TAGS[art], tag = new THREE.Sprite(new THREE.SpriteMaterial({map: T.tx, transparent: true, depthTest: false})); tag.scale.set(.75 * T.w, .75, 1); tag.position.y = 2.5; tag.userData.noClamp = 1; tag.renderOrder = 5; p.g.add(tag);
+    leute.push({p, fleck, tag, art}); }
   // Drache
   const dr = new THREE.Group(); sc.add(dr); const gruen = M(0x3f7a3a), hell = M(0x9ac25a);
   const leib = mesh(new THREE.SphereGeometry(.7, 10, 8), gruen); leib.scale.set(1, .8, 1.8); dr.add(leib);
@@ -4253,32 +4264,45 @@ function buildDrachen() {
   const fl = []; for (const s of [-1, 1]) { const f = new THREE.Group(); f.position.set(s * .5, .3, -.2); const m = mesh(new THREE.BoxGeometry(2.6, .05, 1.6), hell); m.position.x = s * 1.3; f.add(m); dr.add(f); fl.push({f, s}); }
   const ziel = mesh(new THREE.RingGeometry(.7, .9, 24), new THREE.MeshBasicMaterial({color: 0xd2332f, transparent: true, opacity: .6, side: THREE.DoubleSide})); ziel.rotation.x = -Math.PI / 2; ziel.position.y = .05; sc.add(ziel);
   const bomben = []; for (let i = 0; i < 8; i++) { const m = mesh(new THREE.SphereGeometry(.25, 7, 6), M(0x6a4a2a)); m.visible = false; sc.add(m); bomben.push({m, on: false}); }
-  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, gr, str};
+  // Gräbelesberg: bewaldeter Buckel hinter dem Start, oben die Drachenhöhle
+  const berg = new THREE.Group(); berg.position.set(0, 0, 16); sc.add(berg);
+  const kuppe = mesh(new THREE.SphereGeometry(12, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x7a9a4a)); kuppe.scale.y = .62; berg.add(kuppe);
+  const fels = mesh(new THREE.DodecahedronGeometry(1.8, 0), M(0x9a948a)); fels.position.set(3.6, 6.4, .5); fels.scale.set(1.4, .9, 1.1); berg.add(fels);
+  const hoehle = mesh(new THREE.CircleGeometry(.9, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(3.4, 6.1, -.6); hoehle.rotation.y = Math.PI; berg.add(hoehle);
+  for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = 4 + (i % 4) * 1.9, x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z < -1 && Math.abs(x) < 3) || (z > 2 && Math.abs(x) < 6)) continue; const y = 7.44 * Math.sqrt(Math.max(0, 1 - (r / 12) ** 2)); tanneGruen(berg, x, z, .9 + (i % 3) * .2).position.y = y - .3; }
+  const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 9.4, 0); schild.userData.noClamp = 1; berg.add(schild);
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, gr, str, berg};
 }
 function introDrachen() {
   overlay(`<h2>Flugdrachen vom Gräbelesberg</h2>
     <p>Auf dem Gräbelesberg wohnt ein Drache, und der kann die Laufener nicht leiden. Heute fliegt er drüber und lässt was fallen.</p>
     <ul><li><b>Lenken:</b> Handy kippen oder Finger links und rechts ziehen.</li>
-    <li>Tipp auf <b>💩 Plumps!</b>. Der rote Ring zeigt, wo es landet. Jeder getroffene Laufener gibt Punkte, mehrere hintereinander geben mehr.</li>
+    <li>Tipp auf <b>💩 Plumps!</b>. Der rote Ring zeigt, wo es landet. Jeder getroffene <b style="color:#2e4a8a">blaue Laufener</b> gibt Punkte, mehrere hintereinander geben mehr.</li>
+    <li>Obacht: Dazwischen laufen <b style="color:#c0392b">rote Lautlinger</b> und <b style="color:#b8860b">gelbe Hossinger</b>. Wer die trifft, kriegt 30 Strafpunkte.</li>
     <li>Flieg um die Kirchtürme herum. ${DR_TIME} Sekunden, drei Herzen.</li></ul><!--btns-->`,
     [{t: '🐉 Abflug', f: () => { askTilt(); startDrachen(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startDrachen() {
   if (!mdr) mdr = buildDrachen();
-  Object.assign(gdr, {phase: 'flug', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
+  Object.assign(gdr, {phase: 'start', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, falsch: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
   const b = mdr; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
   b.tuerme.forEach((t, i) => drTurm(t, -40 - i * 45)); b.leute.forEach((l, i) => drLeut(l, -10 - i * 7)); b.bomben.forEach(o => { o.on = false; o.m.visible = false; });
   skiIn.x = null; mini.on = true; mini.id = 'drachen'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updDrachen; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: kippen oder Finger ziehen';
-  abtnHandler = plumpsDrachen; const k = $('abtn'); k.hidden = false; k.textContent = '💩 Plumps!'; hudDrachen(); pop('Auf nach Laufen!');
+  abtnHandler = plumpsDrachen; const k = $('abtn'); k.hidden = false; k.textContent = '💩 Plumps!'; hudDrachen(); pop('Dr Drach hockt auf’m Gräbelesberg …');
 }
 function drTurm(t, z) { t.position.set((Math.random() - .5) * 9, 0, z); }
 // Laufener-Schild und Fluch-Sprechblase
-const DR_TAG = (() => { const c = textCanvas(['Laufener'], {bg: '#2e4a8a', fg: '#fff', size: 30, pad: 8, radius: 8}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; return {tx, w: c.width / c.height}; })();
+const DR_ART = [{name: 'Laufener', bg: '#2e4a8a', fg: '#fff', body: [0x2e4a8a, 0x3a5fa8, 0x22386a], hut: 0x1a2a4a},
+  {name: 'Lautlinger', bg: '#c0392b', fg: '#fff', body: [0xc0392b, 0xa82e22], hut: 0x6a1a12},
+  {name: 'Hossinger', bg: '#f4c542', fg: '#222', body: [0xf4c542, 0xe0b030], hut: 0x5a4a1a}];
+const DR_TAGS = DR_ART.map(A => { const c = textCanvas([A.name], {bg: A.bg, fg: A.fg, size: 30, pad: 8, radius: 8}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; return {tx, w: c.width / c.height}; });
+const DR_FLUCH_FALSCH = [['Ihr Hossinger Saubande!', 'Des gibt Ärger mit Lautlinga!', 'I bin doch vo Lautlinga, du Depp!', 'Des meld i em Schultes!'],
+  ['Bisch du narret? I bin vo dahoim!', 'Doch ned uf dei eigene Leit!', 'Hanoi, mei Sonntagskittel!', 'Du Seckel, i bin a Hossinger!']];
 const DR_FLUCH = ['Heilandsack!', 'Kruzifix nomol!', 'Du Sauhond, elendiger!', 'Herrgottsack, mei Hut!', 'Zefix, des stinkt!', 'Bisch du bleed, Drache?', 'Du Halbdackel vom Gräbelesberg!', 'Mei Sonntagsg’wand!', 'Hosch du an Vogel?', 'Saudrache, verreckter!'];
 function drFluch(l) { if (l.blase) { l.p.g.remove(l.blase); l.blase.material.map.dispose(); l.blase.material.dispose(); }
-  const txt = pick(DR_FLUCH), c = textCanvas([txt], {bg: '#fff', fg: '#8b1b18', size: 34, pad: 12, radius: 14}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthTest: false})); sp.scale.set(1.3 * c.width / c.height, 1.3, 1); sp.position.y = 3.6; sp.renderOrder = 6; l.p.g.add(sp); l.blase = sp; l.blaseT = 2.2; return txt; }
+  const txt = pick(l.art ? DR_FLUCH_FALSCH[l.art - 1] : DR_FLUCH), c = textCanvas([txt], {bg: '#fff', fg: '#8b1b18', size: 34, pad: 12, radius: 14}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthTest: false})); sp.scale.set(1.1 * c.width / c.height, 1.1, 1); sp.position.y = 3.4; sp.renderOrder = 6; sp.userData.noClamp = 1; l.p.g.add(sp); l.blase = sp; l.blaseT = 2.2; return txt; }
 function drLeut(l, z) { if (l.blase) { l.p.g.remove(l.blase); l.blase = null; } l.p.g.position.set((Math.random() - .5) * 14, 0, z); l.dir = Math.random() * Math.PI * 2; l.v = .6 + Math.random() * .8; l.hit = false; l.fleck.visible = false; l.p.g.rotation.x = 0; }
 function hudDrachen() { $('mthrows').textContent = `${'❤'.repeat(gdr.herz)}${'♡'.repeat(3 - gdr.herz)} · ${Math.max(0, Math.ceil(DR_TIME - gdr.t))} s`; $('mscore').textContent = `${gdr.pts} P`; }
 function plumpsDrachen() {
@@ -4288,14 +4312,15 @@ function plumpsDrachen() {
 function updDrachen(dt) {
   const b = mdr, cam = b.cam; gdr.t += dt;
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 54; cam.updateProjectionMatrix();
-  if (gdr.phase === 'flug') {
+  if (gdr.phase === 'start') { if (gdr.t > 2.6) { gdr.phase = 'flug'; gdr.t = 0; pop('Auf nach Laufen!'); tone(300, .4, 'sawtooth', 600, .06); } }
+  else if (gdr.phase === 'flug') {
     const [s] = skiSteer(gdr); gdr.vx += (s * 9 - gdr.vx) * Math.min(1, dt * 3); gdr.x = Math.max(-9, Math.min(9, gdr.x + gdr.vx * dt)); gdr.z -= DR_V * dt; gdr.cool -= dt; gdr.hitT = Math.max(0, gdr.hitT - dt);
     if (gdr.t > DR_TIME) { gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; pop('Zrück zum Gräbelesberg!'); }
     // umsetzen, was hinter dem Drachen liegt
     b.haeuser.forEach(h => { if (h.position.z > gdr.z + 12) h.position.z -= 120; });
     b.tuerme.forEach(t => { if (t.position.z > gdr.z + 12) drTurm(t, t.position.z - 135);
       if (gdr.hitT <= 0 && Math.abs(t.position.z - gdr.z) < 1.2 && Math.abs(t.position.x - gdr.x) < 1.6) { gdr.herz--; gdr.hitT = 1.2; gdr.combo = 0; pop('Bong! Dr Kirchturm!'); tone(200, .5, 'sine', 180, .1); setTimeout(() => tone(150, .6, 'sine', null, .08), 200); hudDrachen(); if (gdr.herz <= 0) { gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; } } });
-    b.leute.forEach(l => { if (l.p.g.position.z > gdr.z + 12) drLeut(l, l.p.g.position.z - 98); });
+    b.leute.forEach(l => { if (l.p.g.position.z > gdr.z + 12) drLeut(l, l.p.g.position.z - 112); });
   } else if (gdr.phase === 'ende') { gdr.t2 += dt; gdr.z -= DR_V * dt * .5; if (gdr.t2 > 2) { doneDrachen(); return; } }
   // Laufener laufen herum, Getroffene rennen weg
   b.leute.forEach((l, i) => { const g = l.p.g; if (l.hit) { l.v = 3.5; } else if (Math.random() < dt * .4) l.dir += (Math.random() - .5) * 2;
@@ -4304,28 +4329,334 @@ function updDrachen(dt) {
     const sw = Math.sin(gdr.t * 8 * l.v + i) * .5; l.p.legL.rotation.x = sw; l.p.legR.rotation.x = -sw; l.p.armL.rotation.x = l.p.armR.rotation.x = l.hit ? 2.8 : -sw * .5; });
   // Fallendes
   b.bomben.forEach(o => { if (!o.on) return; o.vy -= DR_G * dt; o.m.position.x += o.vx * dt; o.m.position.y += o.vy * dt; o.m.position.z -= DR_V * dt;
-    if (o.m.position.y <= .2) { o.on = false; o.m.visible = false; let tr = null; for (const l of b.leute) { if (l.hit) continue; const d = Math.hypot(l.p.g.position.x - o.m.position.x, l.p.g.position.z - o.m.position.z); if (d < 1.2) { tr = l; break; } }
-      if (tr) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo++; gdr.hits++; const p = 10 * Math.min(4, gdr.combo); gdr.pts += p; const fl = drFluch(tr); pop(`Laufener: „${fl}“ +${p}`); tone(700 + gdr.combo * 100, .1, 'square', 400, .06); hudDrachen(); }
+    if (o.m.position.y <= .2) { o.on = false; o.m.visible = false; let tr = null; for (const l of b.leute) { if (l.hit) continue; const d = Math.hypot(l.p.g.position.x - o.m.position.x, l.p.g.position.z - o.m.position.z); if (d < 1.2 && (!tr || d < tr.d)) { tr = l; tr.d = d; } }
+      if (tr && tr.art) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo = 0; gdr.falsch = (gdr.falsch || 0) + 1; gdr.pts = Math.max(0, gdr.pts - 30);
+        const fl = drFluch(tr); pop(`${DR_ART[tr.art].name}: „${fl}“ −30 Strafpunkte!`); tone(150, .35, 'sawtooth', 80, .08); hudDrachen(); }
+      else if (tr) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo++; gdr.hits++; const p = 10 * Math.min(4, gdr.combo); gdr.pts += p; const fl = drFluch(tr); pop(`Laufener: „${fl}“ +${p}`); tone(700 + gdr.combo * 100, .1, 'square', 400, .06); hudDrachen(); }
       else { gdr.combo = 0; tone(120, .08, 'triangle', null, .03); } } });
   // Zielring: wo es landen würde
   const tf = Math.sqrt(2 * (DR_H - .8) / DR_G); b.ziel.position.set(gdr.x + gdr.vx * .5 * tf, .05, gdr.z - DR_V * tf); b.ziel.visible = gdr.phase === 'flug';
   // Drache
-  b.dr.position.set(gdr.x, DR_H + Math.sin(gdr.t * 3) * .25, gdr.z); b.dr.rotation.set(0, 0, -gdr.vx * .06); b.dr.visible = gdr.hitT <= 0 || Math.floor(gdr.t * 12) % 2 === 0;
+  if (gdr.phase === 'start') { const k = Math.max(0, (gdr.t - 1.1) / 1.5), e = k * k * (3 - 2 * k); b.dr.position.set(0, 7.9 + (DR_H - 7.9) * e + Math.sin(k * Math.PI) * 1.6, 16.4 - 16.4 * e); b.dr.rotation.set(-.35 * Math.sin(k * Math.PI), 0, 0); }
+  else { b.dr.position.set(gdr.x, DR_H + Math.sin(gdr.t * 3) * .25, gdr.z); b.dr.rotation.set(0, 0, -gdr.vx * .06); } b.dr.visible = gdr.hitT <= 0 || Math.floor(gdr.t * 12) % 2 === 0;
   b.fl.forEach(({f, s}) => f.rotation.z = s * Math.sin(gdr.t * 7) * .6);
   b.gr.position.z = gdr.z - 100; b.str.position.z = gdr.z - 100;
-  cam.position.set(gdr.x * .7, DR_H + 8, gdr.z + 11); cam.lookAt(gdr.x * .9, 0, gdr.z - 13);
+  if (gdr.phase === 'start') { const k = Math.min(1, gdr.t / 2.6), e = k * k * (3 - 2 * k), d = b.dr.position;
+    cam.position.set(4 * (1 - e), (DR_H + 8) * e + 14.5 * (1 - e), 11 + 17 * (1 - e)); cam.lookAt(d.x * (1 - e), d.y * (1 - e), (d.z - 3) * (1 - e) + (gdr.z - 13) * e); }
+  else { cam.position.set(gdr.x * .7, DR_H + 8, gdr.z + 11); cam.lookAt(gdr.x * .9, 0, gdr.z - 13); }
   hudDrachen();
 }
 function doneDrachen() {
   gdr.phase = 'done'; const s = gdr.pts + gdr.herz * 20, stars = gdr.hits >= 14 ? 3 : gdr.hits >= 7 ? 2 : 1;
   miniEnde({key: 'hossingen-drachen', s, a: `${gdr.hits} Laufener`, stars, icon: '🐉', again: () => { askTilt(); startDrachen(); }, titel: 'Die frechsten Drachen auf diesem Handy',
     h2: stars === 3 ? 'Ganz Laufen schimpft!' : stars === 2 ? 'Laufen hot was abkriegt' : 'Laufen isch sauber blieba',
-    text: `${gdr.hits} Laufener getroffen${gdr.herz < 3 ? `, ${3 - gdr.herz}× an einen Kirchturm geflogen` : ''}.<br>${esc(hossName())}: „${stars === 3 ? 'Des verzählet die Laufener no ihre Enkel!' : 'Do hätt’s no mehr Laufener geba!'}“`});
+    text: `${gdr.hits} Laufener getroffen${gdr.falsch ? `, aber ${gdr.falsch}× die Falschen erwischt` : ''}${gdr.herz < 3 ? `, ${3 - gdr.herz}× an einen Kirchturm geflogen` : ''}.<br>${esc(hossName())}: „${stars === 3 ? 'Des verzählet die Laufener no ihre Enkel!' : 'Do hätt’s no mehr Laufener geba!'}“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'drachen' || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
 addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'drachen' && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'drachen') return; if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; if (e.code === 'Space' && !e.repeat) { e.preventDefault(); plumpsDrachen(); } });
 addEventListener('keyup', e => { if (e.code === 'ArrowLeft') skiIn.keyL = 0; if (e.code === 'ArrowRight') skiIn.keyR = 0; });
+
+/* ---------- Minispiel: Fassrollen-Rennen zum Adler ---------- */
+// Marcilus rollt ein Fass die Dorfstraße hinauf bis zum Adler, gegen zwei Hossinger. Schubsen gibt Tempo, lenken weicht Misthaufen, Hühnern und Bänkle aus.
+const FA_LEN = 90, FA_HALB = 3.2;
+let mfa = null; const gfa = {};
+function faFass(col) {
+  const g = new THREE.Group(), f = new THREE.Group(); const k = mesh(new THREE.CylinderGeometry(.42, .42, .9, 14), M(col)); k.rotation.z = Math.PI / 2; f.add(k);
+  const bauch = mesh(new THREE.CylinderGeometry(.47, .47, .3, 14), M(col)); bauch.rotation.z = Math.PI / 2; f.add(bauch);
+  for (const x of [-.4, -.15, .15, .4]) { const r = mesh(new THREE.CylinderGeometry(.46 - Math.abs(x) * .08, .46 - Math.abs(x) * .08, .05, 14), M(0x4a4a4a)); r.rotation.z = Math.PI / 2; r.position.x = x; f.add(r); }
+  f.position.y = .47; g.add(f); return {g, f};
+}
+function buildFass() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 35, 90);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a7a4a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-6, 10, 5); sc.add(sun);
+  const wiese = mesh(new THREE.PlaneGeometry(70, FA_LEN + 60), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.z = -FA_LEN / 2; sc.add(wiese);
+  const str = mesh(new THREE.PlaneGeometry(FA_HALB * 2 + .4, FA_LEN + 20), M(0xb0a48a), false); str.rotation.x = -Math.PI / 2; str.position.set(0, .01, -FA_LEN / 2); sc.add(str);
+  for (const x of [-1.1, 1.1]) for (let z = 0; z > -FA_LEN; z -= 3) { const s = mesh(new THREE.PlaneGeometry(.08, 1.4), M(0xe8e0cc), false); s.rotation.x = -Math.PI / 2; s.position.set(x, .02, z); sc.add(s); }
+  // Häuser links und rechts, am Ende der Adler
+  for (let z = -4; z > -FA_LEN + 6; z -= 7.5) for (const sd of [-1, 1]) { const h = new THREE.Group(), w = 3 + Math.random(), hh = 2.6 + Math.random();
+    const kor = mesh(new THREE.BoxGeometry(w, hh, 3.4), M([0xe8dcc0, 0xf0e6d0, 0xdcd0b4][Math.floor(Math.random() * 3)])); kor.position.y = hh / 2; h.add(kor);
+    const d = mesh(new THREE.ConeGeometry(w * .78, 1.6, 4), M(0xc8553a)); d.position.y = hh + .8; d.rotation.y = Math.PI / 4; d.scale.z = 3.4 / w; h.add(d);
+    h.position.set(sd * (FA_HALB + 3.2 + Math.random()), 0, z); sc.add(h); }
+  const adler = new THREE.Group(); const ak = mesh(new THREE.BoxGeometry(9, 5, 4), M(0xf0e6c8)); ak.position.y = 2.5; adler.add(ak);
+  const ad = mesh(new THREE.ConeGeometry(6.6, 2.6, 4), M(0x8a3a2a)); ad.position.y = 6.3; ad.rotation.y = Math.PI / 4; ad.scale.z = .5; adler.add(ad);
+  const sc2 = textCanvas(['Gasthaus Adler'], {bg: '#2a1a0a', fg: '#f4c542', size: 44, pad: 14, radius: 6}), stx = new THREE.CanvasTexture(sc2); stx.encoding = THREE.sRGBEncoding;
+  const schild = mesh(new THREE.PlaneGeometry(4, 4 * sc2.height / sc2.width), new THREE.MeshBasicMaterial({map: stx}), false); schild.position.set(0, 3.6, 2.02); adler.add(schild);
+  adler.position.set(0, 0, -FA_LEN - 6); sc.add(adler);
+  const band = mesh(new THREE.BoxGeometry(FA_HALB * 2 + .4, .08, .05), M(0xd2332f)); band.position.set(0, 1, -FA_LEN); sc.add(band);
+  for (const sx of [-FA_HALB - .3, FA_HALB + .3]) { const p = mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 6), M(0x8a6a44)); p.position.set(sx, .6, -FA_LEN); sc.add(p); }
+  // Hindernisse: Misthaufen, Bänkle, Hühner
+  const hind = [];
+  for (let i = 0; i < 14; i++) { const z = -12 - i * 5.6 - Math.random() * 2, x = [-1.1, 0, 1.1][Math.floor(Math.random() * 3)], art = i % 3; const g = new THREE.Group();
+    if (art === 0) { const m = mesh(new THREE.SphereGeometry(.6, 8, 6), M(0x5a4228)); m.scale.y = .55; g.add(m); for (let j = 0; j < 3; j++) { const st = mesh(new THREE.CylinderGeometry(.02, .02, .5, 4), M(0xd8c070)); st.position.set(Math.random() * .4 - .2, .3, Math.random() * .4 - .2); st.rotation.z = Math.random() - .5; g.add(st); } }
+    else if (art === 1) { const sitz = mesh(new THREE.BoxGeometry(1.3, .08, .35), M(0x8a5a2a)); sitz.position.y = .45; g.add(sitz); for (const bx of [-.55, .55]) { const b = mesh(new THREE.BoxGeometry(.08, .45, .3), M(0x6a4a2a)); b.position.set(bx, .22, 0); g.add(b); } }
+    else { const hb = mesh(new THREE.SphereGeometry(.22, 8, 6), M(0xf4f0e6)); hb.position.y = .3; hb.scale.z = 1.3; g.add(hb); const kp = mesh(new THREE.SphereGeometry(.11, 6, 5), M(0xf4f0e6)); kp.position.set(0, .5, -.22); g.add(kp);
+      const ka = mesh(new THREE.BoxGeometry(.05, .08, .08), M(0xd2332f)); ka.position.set(0, .62, -.22); g.add(ka); const sn = mesh(new THREE.ConeGeometry(.04, .1, 4), M(0xe8a020)); sn.rotation.x = -Math.PI / 2; sn.position.set(0, .5, -.35); g.add(sn); }
+    g.position.set(x, 0, z); sc.add(g); hind.push({g, x, z, art, ph: Math.random() * 6}); }
+  // Zuschauer
+  const zus = []; for (let i = 0; i < 12; i++) { const p = person({body: [0xa03a6a, 0xd4a838, 0x4a7a2a, 0x6a4c93, 0xc06a2a, 0x3a6ea5][i % 6], legs: 0x3b2f25}); const sd = i % 2 ? 1 : -1;
+    p.g.position.set(sd * (FA_HALB + 1.1), 0, -6 - i * 7); p.g.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; sc.add(p.g); zus.push(p); }
+  // Fässer: Marcilus (Mitte) und zwei Hossinger
+  const roller = []; for (let i = 0; i < 3; i++) { const fa = faFass([0x9a6a3a, 0x8a5a30, 0xa8784a][i]); sc.add(fa.g);
+    const p = i === 0 ? makeHannes() : person({body: [0x2e5a8a, 0x8a2e2e][i - 1], legs: 0x3b2f25, hair: [0x2a1a0e, 0xc8a060][i - 1]}); sc.add(p.g);
+    const name = i === 0 ? (playerName || 'Du') : hossName(); const tag = nameSprite(name, .26); tag.position.y = 2.25; p.g.add(tag);
+    roller.push({fa, p, name, x0: [0, -2.4, 2.4][i]}); }
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 160), hind, roller, zus};
+}
+function introFass() {
+  overlay(`<h2>Fassrollen-Rennen zum Adler</h2>
+    <p>Wer zuerst sein Fass bis vor den Adler rollt, kriegt das erste Bier. Du trittst gegen zwei Hossinger an.</p>
+    <ul><li>Tipp auf <b>🛢️ Schubs!</b>, das gibt dem Fass Tempo. Gleichmäßig schubsen bringt mehr als wildes Hämmern.</li>
+    <li>Lenken: Handy kippen oder Finger nach links und rechts ziehen.</li>
+    <li>Weich Misthaufen, Bänkle und Hühnern aus. Und rumpel nicht in die Fässer der anderen!</li></ul><!--btns-->`,
+    [{t: '🛢️ Ans Fass', f: () => { askTilt(); startFass(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startFass() {
+  if (!mfa) mfa = buildFass();
+  Object.assign(gfa, {phase: 'count', t: 0, lastN: 4, x: 0, z: 0, v: 0, bump: 0, lastPush: -1, ori0: null, ziel: [], crash: 0, zeit: 0, t2: 0});
+  mfa.roller.forEach((r, i) => Object.assign(r, {x: r.x0, z: 0, v: 0, done: false, rank: 0, push: 0, aiV: 5 + i * .25 + Math.random() * .5, bump: 0}));
+  skiIn.x = null; mini.on = true; mini.id = 'fass'; mini.sc = mfa.sc; mini.cam = mfa.cam; mini.upd = updFass; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Schubs! im Takt, lenken: kippen oder Finger ziehen';
+  abtnHandler = tapFass; const k = $('abtn'); k.hidden = false; k.textContent = '🛢️ Schubs!'; hudFass();
+}
+function hudFass() { $('mthrows').textContent = `${Math.max(0, Math.round(FA_LEN - gfa.z))} m`; $('mscore').textContent = gfa.phase === 'count' ? '…' : `${gfa.t.toFixed(1)} s`; }
+function tapFass() {
+  if (mode !== 'mini' || mini.id !== 'fass' || gfa.phase !== 'lauf') return; initAudio(); const me = mfa.roller[0]; if (me.done) return;
+  const dt = gfa.t - gfa.lastPush; gfa.lastPush = gfa.t; const q = Math.min(1, Math.max(.25, dt / .38)); // zu schnell geschubst bringt wenig
+  gfa.v = Math.min(9.5, gfa.v + 1.15 * q); me.push = .22; tone(180 + q * 120, .05, 'triangle', null, .04);
+}
+function updFass(dt) {
+  const b = mfa, cam = b.cam, me = b.roller[0];
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 52; cam.updateProjectionMatrix();
+  if (gfa.phase === 'count') { gfa.t += dt; const n = 3 - Math.floor(gfa.t); if (n !== gfa.lastN) { gfa.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Los!'); tone(1320, .25, 'square', null, .06); gfa.phase = 'lauf'; gfa.t = 0; gfa.lastPush = -1; } } }
+  else if (gfa.phase === 'lauf' || gfa.phase === 'aus') {
+    gfa.t += dt;
+    // Spieler: Tempo nimmt ab, Lenken mit Kippen oder Finger
+    const [s] = skiSteer(gfa); if (!me.done) { gfa.v = Math.max(0, gfa.v - (.55 + gfa.v * .12) * dt); gfa.x = Math.max(-FA_HALB + .5, Math.min(FA_HALB - .5, gfa.x + s * 4.2 * dt)); }
+    else gfa.v *= Math.pow(.15, dt);
+    gfa.bump = Math.max(0, gfa.bump - dt); me.x = gfa.x; me.z += gfa.v * dt; gfa.z = me.z; me.v = gfa.v;
+    // Gegner fahren in ihrer Spur, mit etwas Schwankung
+    b.roller.forEach((r, i) => { if (i === 0) return; r.bump = Math.max(0, r.bump - dt);
+      if (!r.done && gfa.phase !== 'count') { const ziel = r.aiV * (1 + Math.sin(gfa.t * .7 + i * 2) * .12) * (r.bump > 0 ? .3 : 1); r.v += (ziel - r.v) * Math.min(1, dt * 1.5); } else r.v *= Math.pow(.15, dt);
+      r.z += r.v * dt; r.push = (r.push || 0) > 0 ? r.push - dt : (r.done ? 0 : .3); });
+    // Zusammenstöße
+    if (gfa.bump <= 0) {
+      for (const h of b.hind) { const hx = h.art === 2 ? h.x + Math.sin(gfa.t * 1.6 + h.ph) * .7 : h.x; if (Math.abs(-h.z - me.z) < .7 && Math.abs(hx - me.x) < (h.art === 1 ? 1.05 : .8)) {
+        gfa.v *= .15; gfa.bump = .8; gfa.crash++; pop(h.art === 0 ? 'Mitten in dr Mischt!' : h.art === 1 ? 'Rumms, s’Bänkle!' : 'Gaggagaa! A Henn!'); tone(120, .2, 'sawtooth', 70, .07); break; } }
+      for (const r of b.roller.slice(1)) if (Math.abs(r.z - me.z) < 1 && Math.abs(r.x - me.x) < 1.05) { gfa.v *= .4; r.bump = .6; gfa.bump = .6; gfa.x += Math.sign(me.x - r.x || 1) * .3; pop(`Du rumpelsch in ${r.name}!`); tone(150, .15, 'square', 90, .06); break; }
+    }
+    // Ziel
+    b.roller.forEach((r, i) => { if (!r.done && r.z >= FA_LEN) { r.done = true; gfa.ziel.push(i); r.rank = gfa.ziel.length;
+      if (i === 0) { gfa.zeit = gfa.t; pop(r.rank === 1 ? 'Erschter am Adler! 🍺' : `${r.rank}. Platz`); gfa.phase = 'aus'; gfa.t2 = 0; $('abtn').hidden = true; [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); } } });
+    if (gfa.phase === 'aus') { gfa.t2 += dt; if (gfa.t2 > 2.4) { doneFass(); return; } }
+    else if (gfa.t > 75) { gfa.zeit = 75; me.rank = 3; gfa.phase = 'aus'; gfa.t2 = 0; pop('Z’lang! D’Wirtschaft macht zu.'); $('abtn').hidden = true; }
+  }
+  // Fässer rollen, Leute laufen hinterher
+  b.roller.forEach((r, i) => { r.fa.g.position.set(r.x, 0, -r.z); r.fa.f.rotation.x -= r.v * dt / .47; r.fa.g.rotation.y = i === 0 ? -Math.max(-.4, Math.min(.4, (skiIn.x !== null || tiltLive() ? 0 : 0))) : 0;
+    const p = r.p; p.g.position.set(r.x, 0, -r.z + 1.15); p.g.rotation.y = 0; const sw = Math.sin((r.z || 0) * 2.4) * (r.v > .3 ? .7 : 0); p.legL.rotation.x = sw; p.legR.rotation.x = -sw;
+    const pu = r.push > 0 ? 1.5 : 1.1; p.armL.rotation.x = p.armR.rotation.x = pu; r.push = Math.max(0, (r.push || 0) - dt); });
+  b.hind.forEach(h => { if (h.art === 2) { const hx = h.x + Math.sin(gfa.t * 1.6 + h.ph) * .7; h.g.position.x = hx; h.g.rotation.y = Math.cos(gfa.t * 1.6 + h.ph) > 0 ? -Math.PI / 2 : Math.PI / 2; h.g.position.y = Math.abs(Math.sin(gfa.t * 9 + h.ph)) * .05; } });
+  b.zus.forEach((z, i) => { z.armR.rotation.x = 2.2 + Math.sin(gfa.t * 6 + i) * .6; });
+  cam.position.set(me.x * .5, 4.4, -me.z + 7.4); cam.lookAt(me.x * .5, .4, -me.z - 6);
+  hudFass();
+}
+function doneFass() {
+  gfa.phase = 'done'; const me = mfa.roller[0], r = me.rank || 3, s = Math.max(0, Math.round((r === 1 ? 150 : r === 2 ? 90 : 40) + (40 - gfa.zeit) * 4 - gfa.crash * 10));
+  const stars = r === 1 ? 3 : r === 2 ? 2 : 1, sieger = mfa.roller[gfa.ziel[0] || 1];
+  miniEnde({key: 'hossingen-fass', s, a: `${r}. Platz, ${gfa.zeit.toFixed(1)} s`, stars, icon: '🛢️', again: () => { askTilt(); startFass(); }, titel: 'Die schnellsten Fassroller auf diesem Handy',
+    h2: r === 1 ? 'Dr erschte Bier ghört dir!' : `${r}. Platz`,
+    text: r === 1 ? `Nach ${gfa.zeit.toFixed(1)} s warst du am Adler${gfa.crash ? `, trotz ${gfa.crash}× Rumms` : ''}. Dr Wirt: „Wohl bekomm’s!“` : `${esc(sieger.name)} war schneller am Adler.${gfa.crash ? ` Du hosch ${gfa.crash}× was gramt.` : ''}`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || (mini.id !== 'fass' && mini.id !== 'maikaefer') || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
+addEventListener('pointermove', e => { if (mode === 'mini' && (mini.id === 'fass' || mini.id === 'maikaefer') && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'fass' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); tapFass(); } if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; });
+
+/* ---------- Minispiel: Grombira-Ernte im Brial ---------- */
+// Kartoffelacker im Brial: Reife Stauden (gelb, wackeln) antippen und ausgraben. Grüne sind noch nicht so weit. Kartoffelkäfer schnell wegschnippen, sonst ist die Staude hin.
+const GR_ZEIT = 45, GR_COLS = 3, GR_ROWS = 4;
+let mgr = null; const ggr = {};
+function buildGrombira() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 30, 70);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a5a3a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .75); sun.position.set(-5, 10, 6); sc.add(sun);
+  const wiese = mesh(new THREE.PlaneGeometry(80, 80), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
+  const acker = mesh(new THREE.PlaneGeometry(8.4, 10), M(0x6a4a2c), false); acker.rotation.x = -Math.PI / 2; acker.position.set(0, .01, -1); sc.add(acker);
+  const stauden = [];
+  for (let c = 0; c < GR_COLS; c++) { const x = (c - 1) * 2.5; const damm = mesh(new THREE.CylinderGeometry(.6, .6, 9.4, 10), M(0x7a5634)); damm.rotation.x = Math.PI / 2; damm.scale.z = .55; damm.position.set(x, 0, -1); sc.add(damm);
+    for (let r = 0; r < GR_ROWS; r++) { const z = -4.6 + r * 2.4, g = new THREE.Group(); g.position.set(x, .3, z); g.scale.setScalar(1.45); sc.add(g);
+      const blM = new THREE.MeshLambertMaterial({color: 0x3f7a2a}), blaetter = new THREE.Group(); g.add(blaetter);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, bl = mesh(new THREE.SphereGeometry(.24, 6, 5), blM); bl.scale.set(1, .45, .7); bl.position.set(Math.cos(a) * .26, .22 + (k % 2) * .12, Math.sin(a) * .26); bl.rotation.y = -a; blaetter.add(bl); }
+      const st = mesh(new THREE.SphereGeometry(.2, 6, 5), blM); st.position.y = .42; blaetter.add(st);
+      const knollen = []; for (let k = 0; k < 4; k++) { const kn = mesh(new THREE.SphereGeometry(.13 + Math.random() * .04, 7, 5), M(0xc8a060)); kn.scale.set(1.2, .9, 1); kn.visible = false; sc.add(kn); knollen.push({m: kn, v: new THREE.Vector3(), on: false}); }
+      const kaefer = new THREE.Group(); const kb = mesh(new THREE.SphereGeometry(.09, 8, 6), M(0xe8c040)); kb.scale.set(1, .7, 1.3); kaefer.add(kb);
+      for (const sx of [-.04, 0, .04]) { const s = mesh(new THREE.BoxGeometry(.012, .02, .2), M(0x1a1a1a), false); s.position.set(sx, .06, 0); kaefer.add(s); }
+      const kk = mesh(new THREE.SphereGeometry(.05, 6, 5), M(0xc06a20)); kk.position.set(0, .02, -.12); kaefer.add(kk); kaefer.visible = false; kaefer.position.set(.12, .62, .05); g.add(kaefer);
+      stauden.push({g, blM, blaetter, knollen, kaefer, x, z}); } }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; tanneGruen(sc, Math.cos(a) * (16 + (i % 3) * 3), -2 + Math.sin(a) * (14 + (i % 3) * 3), 1 + (i % 4) * .2); }
+  // alte Gärtnerei im Hintergrund, Korb vorne
+  const gh = mesh(new THREE.BoxGeometry(5, 2.6, 3), M(0xe8e0cc)); gh.position.set(-7.5, 1.3, -9); sc.add(gh); const gd = mesh(new THREE.BoxGeometry(5.4, .2, 3.4), new THREE.MeshLambertMaterial({color: 0xcfe8f4, transparent: true, opacity: .7})); gd.position.set(-7.5, 2.7, -9); sc.add(gd);
+  const korb = new THREE.Group(); const kw = mesh(new THREE.CylinderGeometry(.55, .4, .55, 12, 1, true), new THREE.MeshLambertMaterial({color: 0xa8784a, side: THREE.DoubleSide})); kw.position.y = .28; korb.add(kw);
+  const kbo = mesh(new THREE.CylinderGeometry(.4, .4, .04, 12), M(0x8a5a30)); kbo.position.y = .02; korb.add(kbo); const inhalt = mesh(new THREE.SphereGeometry(.45, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xc8a060)); inhalt.scale.y = .01; inhalt.position.y = .05; korb.add(inhalt);
+  korb.position.set(3.6, 0, 3.4); sc.add(korb);
+  const han = makeHannes(); han.g.position.set(4.4, 0, 2.6); han.g.rotation.y = .6; sc.add(han.g);
+  const hacke = new THREE.Group(); const hs = mesh(new THREE.CylinderGeometry(.03, .03, 1.3, 5), M(0x6b4a2b)); hs.position.y = -.6; hacke.add(hs); const hb = mesh(new THREE.BoxGeometry(.3, .05, .16), M(0x8a9098)); hb.position.set(0, -1.25, -.08); hacke.add(hb); han.armR.add(hacke);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), stauden, korb, inhalt, han};
+}
+function introGrombira() {
+  overlay(`<h2>Grombira-Ernte im Brial</h2>
+    <p>Im Brial hinter der alten Gärtnerei sind die Grombira reif. ${GR_ZEIT} Sekunden, dann kommt der Bauer und will seinen Korb voll sehen.</p>
+    <ul><li>Tipp auf eine Staude, wenn sie <b>gelb wird und wackelt</b>. Dann ist sie reif und du gräbst die Grombira aus.</li>
+    <li>Grüne Stauden sind noch nicht so weit. Wer die ausreißt, kriegt Abzug.</li>
+    <li>Sitzt ein <b>Kartoffelkäfer</b> (gelb-schwarz gestreift) drauf, schnell antippen! Sonst frisst er die Staude kahl.</li></ul><!--btns-->`,
+    [{t: '🥔 Ab in de Brial', f: startGrombira}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startGrombira() {
+  if (!mgr) mgr = buildGrombira();
+  Object.assign(ggr, {phase: 'count', t: 0, lastN: 4, pts: 0, knollen: 0, kaefer: 0, falsch: 0, verloren: 0, next: .8, nextK: 5, ham: 0, ende: 0});
+  mgr.stauden.forEach(s => { Object.assign(s, {st: 'gruen', t: 0, kT: 0, kaput: false, dug: 0}); s.g.visible = true; s.blaetter.scale.setScalar(1); s.blM.color.set(0x3f7a2a); s.kaefer.visible = false; s.knollen.forEach(k => { k.on = false; k.m.visible = false; }); });
+  mgr.inhalt.scale.y = .01;
+  mini.on = true; mini.id = 'grombira'; mini.sc = mgr.sc; mini.cam = mgr.cam; mini.upd = updGrombira; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Gelbe, wackelnde Stauden antippen!'; hudGrombira();
+}
+function hudGrombira() { $('mthrows').textContent = ggr.phase === 'count' ? '🥔 0' : `🥔 ${ggr.knollen} · ${Math.max(0, Math.ceil(GR_ZEIT - ggr.t))} s`; $('mscore').textContent = `${ggr.pts} P`; }
+function tapGrombira(x, y) {
+  if (mode !== 'mini' || mini.id !== 'grombira' || ggr.phase !== 'ernte') return; initAudio();
+  let best = null, bd = Math.max(55, innerWidth * .12);
+  for (const s of mgr.stauden) { if (s.kaput || s.st === 'leer') continue; _sp.set(s.x, .9, s.z).project(mgr.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = s; } }
+  if (!best) return; ggr.ham = .3; ggr.hamX = best.x; ggr.hamZ = best.z;
+  if (best.kaefer.visible) { best.kaefer.visible = false; best.kT = 0; ggr.kaefer++; ggr.pts += 15; pop(pick(['Käfer weg! +15', 'Schnipp! +15', 'Hau ab, du Mistviech! +15'])); tone(900, .06, 'triangle', 1200, .05); }
+  else if (best.st === 'reif') { const n = 3 + Math.floor(Math.random() * 2); best.st = 'leer'; best.t = 0; ggr.knollen += n; const p = n * 10; ggr.pts += p; pop(`${n} Grombira! +${p}`); tone(520, .08, 'triangle', 780, .06);
+    best.knollen.forEach((k, i) => { if (i >= n) return; k.on = true; k.m.visible = true; k.m.position.set(best.x + (Math.random() - .5) * .3, .6, best.z); const dx = mgr.korb.position.x - best.x, dz = mgr.korb.position.z - best.z, T = .9; k.v.set(dx / T, 5, dz / T); k.T = 0; }); }
+  else { ggr.falsch++; ggr.pts = Math.max(0, ggr.pts - 5); best.blaetter.scale.setScalar(.8); pop(pick(['Die send no grea! −5', 'Z’früh! −5', 'Lass die no wachsa! −5'])); tone(160, .12, 'sawtooth', 110, .05); }
+  hudGrombira();
+}
+function updGrombira(dt) {
+  const b = mgr, cam = b.cam;
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 50; cam.updateProjectionMatrix();
+  const port = camera.aspect < .85; cam.position.set(0, port ? 9.6 : 7.6, port ? 7.6 : 7.4); cam.lookAt(0, 0, port ? -1.3 : -1.2);
+  if (ggr.phase === 'count') { ggr.t += dt; const n = 3 - Math.floor(ggr.t); if (n !== ggr.lastN) { ggr.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Grabt!'); tone(1320, .25, 'square', null, .06); ggr.phase = 'ernte'; ggr.t = 0; } } }
+  else if (ggr.phase === 'ernte') { ggr.t += dt;
+    const tempo = 1 + ggr.t / GR_ZEIT * 1.2; ggr.next -= dt * tempo;
+    if (ggr.next <= 0) { const frei = b.stauden.filter(s => s.st === 'gruen' && !s.kaput); if (frei.length) { const s = pick(frei); s.st = 'reif'; s.t = 0; s.dauer = 2.4 - ggr.t / GR_ZEIT * .9; } ggr.next = .9 + Math.random() * .7; }
+    ggr.nextK -= dt; if (ggr.nextK <= 0) { const frei = b.stauden.filter(s => !s.kaput && s.st !== 'leer' && !s.kaefer.visible); if (frei.length) { const s = pick(frei); s.kaefer.visible = true; s.kT = 0; } ggr.nextK = 3 + Math.random() * 3 - ggr.t / GR_ZEIT * 1.5; }
+    if (ggr.t >= GR_ZEIT) { ggr.phase = 'ende'; ggr.ende = 0; pop(`Feierabend! ${ggr.knollen} Grombira im Korb.`); $('mhint').hidden = true; }
+    if (Math.floor(ggr.t * 4) !== ggr.ht) { ggr.ht = Math.floor(ggr.t * 4); hudGrombira(); } }
+  else if (ggr.phase === 'ende') { ggr.ende += dt; if (ggr.ende > 2.2) { doneGrombira(); return; } }
+  // Stauden
+  for (const s of b.stauden) {
+    s.t += dt;
+    if (s.kaefer.visible && ggr.phase === 'ernte') { s.kT += dt; s.kaefer.rotation.y += dt * 2; s.kaefer.position.x = Math.cos(s.kT * 1.5) * .15; s.kaefer.position.z = Math.sin(s.kT * 1.5) * .15;
+      s.blaetter.scale.setScalar(Math.max(.35, 1 - s.kT / 4 * .65));
+      if (s.kT > 4) { s.kaput = true; s.kaefer.visible = false; s.blM.color.set(0x6a5a2a); ggr.verloren++; pop('Dr Käfer hot d’Staude kahl gfressa!'); tone(120, .2, 'sawtooth', 80, .05); } }
+    if (s.kaput) continue;
+    if (s.st === 'reif') { const k = Math.min(1, s.t / .3); s.blM.color.setRGB(.25 + .6 * k, .48 + .3 * k, .16); s.blaetter.rotation.z = Math.sin(s.t * 18) * .12; s.blaetter.rotation.x = Math.cos(s.t * 15) * .08;
+      if (s.t > s.dauer) { s.st = 'gruen'; s.t = 0; s.blM.color.set(0x3f7a2a); s.blaetter.rotation.set(0, 0, 0); } }
+    else if (s.st === 'leer') { s.blaetter.scale.setScalar(Math.max(.01, 1 - s.t * 3)); if (s.t > 3.5) { s.st = 'gruen'; s.t = 0; s.blM.color.set(0x3f7a2a); s.blaetter.rotation.set(0, 0, 0); } }
+    else if (!s.kaefer.visible) { const w = Math.min(1, (s.blaetter.scale.x || 1) + dt * .6); s.blaetter.scale.setScalar(w); }
+    for (const k of s.knollen) if (k.on) { k.T += dt; k.v.y -= 11 * dt; k.m.position.addScaledVector(k.v, dt); k.m.rotation.x += dt * 8;
+      if (k.T > .9) { k.on = false; k.m.visible = false; b.inhalt.scale.y = Math.min(.9, .01 + ggr.knollen / 120); } }
+  }
+  // Marcilus hackt
+  ggr.ham = Math.max(0, ggr.ham - dt); b.han.armR.rotation.x = ggr.ham > 0 ? 2.4 * Math.sin(ggr.ham / .3 * Math.PI) : .6; b.han.armL.rotation.x = b.han.armR.rotation.x * .7;
+}
+function doneGrombira() {
+  ggr.phase = 'done'; const s = ggr.pts, stars = s >= 1000 ? 3 : s >= 600 ? 2 : 1;
+  miniEnde({key: 'hossingen-grombira', s, a: `${ggr.knollen} Grombira, ${ggr.kaefer} Käfer`, stars, icon: '🥔', again: startGrombira, titel: 'Die fleißigsten Grombira-Gräber auf diesem Handy',
+    h2: stars === 3 ? 'Dr Korb isch voll!' : stars === 2 ? 'Schö was beinander' : 'A paar Grombira',
+    text: `${ggr.knollen} Grombira im Korb, ${ggr.kaefer} Kartoffelkäfer verjagt${ggr.verloren ? `, ${ggr.verloren} Stauden an die Käfer verloren` : ''}${ggr.falsch ? `, ${ggr.falsch}× z’früh grissa` : ''}.<br>Dr Bauer: „${stars === 3 ? 'Do gibt’s heit Obend Bratkartoffla für’s ganze Dorf!' : stars === 2 ? 'Für’n Grombirasalat reicht’s.' : 'Hosch du gschlofa?'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'grombira' || e.target.closest('button')) return; tapGrombira(e.clientX, e.clientY); });
+
+/* ---------- Minispiel: Maikäfer schüttla auf dem Scheibenbühl ---------- */
+// Abends am Scheibenbühl: Baum schütteln, mit dem Schuhkarton die Maikäfer auffangen. Blätter zählen nichts, Wespen stechen.
+const MK_ZEIT = 45;
+let mmk = null; const gmk = {};
+function buildMaikaefer() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf0b47a); sc.fog = new THREE.Fog(0xf0b47a, 25, 70);
+  sc.add(new THREE.HemisphereLight(0xffe2c0, 0x4a5a3a, .8)); const sun = new THREE.DirectionalLight(0xffc890, .75); sun.position.set(-8, 5, 4); sc.add(sun);
+  const hang = mesh(new THREE.PlaneGeometry(90, 90, 1, 1), M(0x6e9a44), false); hang.rotation.x = -Math.PI / 2; sc.add(hang);
+  const sonne = mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({color: 0xffd27a, fog: false})); sonne.position.set(-14, 5, -40); sc.add(sonne);
+  for (let i = 0; i < 30; i++) tanneGruen(sc, -30 + i * 2.1, -26 - (i % 3) * 2.5, 1 + (i % 4) * .25);
+  // großer Laubbaum (Eiche)
+  const baum = new THREE.Group(); baum.position.set(0, 0, -3); sc.add(baum);
+  const stamm = mesh(new THREE.CylinderGeometry(.35, .55, 3.4, 9), M(0x5a4030)); stamm.position.y = 1.7; baum.add(stamm);
+  const krone = new THREE.Group(); krone.position.y = 4.2; baum.add(krone); const kM = M(0x3f7a2a);
+  [[0, .6, 0, 2.4], [-1.7, 0, .3, 1.7], [1.7, .1, -.2, 1.8], [-.8, 1.5, -.5, 1.6], [1, 1.4, .4, 1.5], [0, -.3, 1.2, 1.6]].forEach(([x, y, z, r]) => { const k = mesh(new THREE.SphereGeometry(r, 9, 7), kM); k.position.set(x, y, z); krone.add(k); });
+  const ast = mesh(new THREE.CylinderGeometry(.12, .18, 2.2, 6), M(0x5a4030)); ast.position.set(1.1, 3.4, 0); ast.rotation.z = -.9; baum.add(ast);
+  // Fallobjekte: Käfer, Blätter, Wespen
+  const kaeferM = () => { const g = new THREE.Group(); const b = mesh(new THREE.SphereGeometry(.13, 8, 6), M(0x7a4a22)); b.scale.set(1, .75, 1.5); g.add(b);
+    const k = mesh(new THREE.SphereGeometry(.08, 6, 5), M(0x1a1a1a)); k.position.z = -.2; g.add(k);
+    for (const sx of [-1, 1]) { const f = mesh(new THREE.BoxGeometry(.06, .02, .12), M(0x1a1a1a), false); f.position.set(sx * .06, .02, -.3); f.rotation.y = sx * .5; g.add(f);
+      const fl = mesh(new THREE.PlaneGeometry(.22, .3), new THREE.MeshLambertMaterial({color: 0xe8e0d0, transparent: true, opacity: .55, side: THREE.DoubleSide}), false); fl.position.set(sx * .14, .1, .02); fl.rotation.x = -Math.PI / 2; g.add(fl); g.userData['fl' + sx] = fl; }
+    return g; };
+  const blattM = () => { const b = mesh(new THREE.CircleGeometry(.16, 6), new THREE.MeshLambertMaterial({color: 0x6aa83a, side: THREE.DoubleSide}), false); b.scale.y = 1.6; const g = new THREE.Group(); g.add(b); return g; };
+  const wespeM = () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const r = mesh(new THREE.SphereGeometry(.08, 7, 5), M(i % 2 ? 0x1a1a1a : 0xf2c020)); r.position.z = i * .1 - .1; r.scale.set(1, 1, 1.1); g.add(r); }
+    for (const sx of [-1, 1]) { const fl = mesh(new THREE.PlaneGeometry(.18, .12), new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: .6, side: THREE.DoubleSide}), false); fl.position.set(sx * .12, .08, 0); g.add(fl); g.userData['fl' + sx] = fl; } return g; };
+  const fall = []; for (let i = 0; i < 14; i++) { const art = i < 8 ? 'kaefer' : i < 11 ? 'blatt' : 'wespe'; const m = art === 'kaefer' ? kaeferM() : art === 'blatt' ? blattM() : wespeM(); m.visible = false; m.scale.setScalar(art === 'blatt' ? 1.4 : 1.7); sc.add(m); fall.push({art, m, on: false, v: new THREE.Vector3(), t: 0}); }
+  // Marcilus mit Schuhkarton
+  const han = makeHannes(); sc.add(han.g); han.armL.rotation.x = han.armR.rotation.x = -1.3;
+  const karton = new THREE.Group(); const kb = mesh(new THREE.BoxGeometry(1.1, .06, .7), M(0xc8a070)); karton.add(kb);
+  for (const [w, d, x, z] of [[1.1, .06, 0, .35], [1.1, .06, 0, -.35], [.06, .7, .55, 0], [.06, .7, -.55, 0]]) { const s = mesh(new THREE.BoxGeometry(w, .4, d), M(0xd8b080)); s.position.set(x, .2, z); karton.add(s); }
+  const inh = mesh(new THREE.BoxGeometry(1, .02, .6), M(0x7a4a22)); inh.position.y = .04; inh.scale.y = .01; karton.add(inh);
+  karton.position.set(0, 1.55, -.55); han.g.add(karton);
+  const kinder = []; for (let i = 0; i < 3; i++) { const p = person({body: [0xd4a838, 0x3a6ea5, 0xa03a6a][i], legs: 0x3b3b44, s: .7}); p.g.position.set([-4.6, 4.4, -3][i], 0, [1.2, .6, -5.5][i]); p.g.rotation.y = i === 2 ? 0 : Math.PI * .85 * (i ? -1 : 1); sc.add(p.g); kinder.push(p); }
+  return {sc, cam: new THREE.PerspectiveCamera(58, 1, .1, 120), baum, krone, fall, han, karton, inh, kinder};
+}
+function introMaikaefer() {
+  overlay(`<h2>Maikäfer schüttla auf dem Scheibenbühl</h2>
+    <p>Abends auf dem Scheibenbühl brummen die Maikäfer. Marcilus schüttelt die alte Eiche und fängt sie mit dem Schuhkarton auf. ${MK_ZEIT} Sekunden.</p>
+    <ul><li>Tipp auf <b>🌳 Schüttla!</b>, dann fallen Sachen aus dem Baum.</li>
+    <li><b>Kipp das Handy</b> oder <b>zieh den Finger</b> nach links und rechts, um den Karton unter die Käfer zu bringen.</li>
+    <li>Blätter zählen nichts. <b>Wespen</b> nicht fangen, die stechen! Nach drei Stichen ist Schluss.</li></ul><!--btns-->`,
+    [{t: '🪲 Auf de Scheibenbühl', f: () => { askTilt(); startMaikaefer(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startMaikaefer() {
+  if (!mmk) mmk = buildMaikaefer();
+  Object.assign(gmk, {phase: 'count', t: 0, lastN: 4, x: 0, n: 0, herz: 3, weg: 0, cool: 0, shake: 0, ori0: null, ende: 0});
+  mmk.fall.forEach(f => { f.on = false; f.m.visible = false; }); mmk.inh.scale.y = .01;
+  skiIn.x = null; mini.on = true; mini.id = 'maikaefer'; mini.sc = mmk.sc; mini.cam = mmk.cam; mini.upd = updMaikaefer; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Schüttla, dann mit Kippen oder Finger den Karton drunter';
+  abtnHandler = shakeMaikaefer; const k = $('abtn'); k.hidden = false; k.textContent = '🌳 Schüttla!'; hudMaikaefer();
+}
+function hudMaikaefer() { $('mthrows').textContent = `🪲 ${gmk.n} · ${'❤️'.repeat(gmk.herz)}${'🤍'.repeat(3 - gmk.herz)}`; $('mscore').textContent = gmk.phase === 'count' ? '…' : `${Math.max(0, Math.ceil(MK_ZEIT - gmk.t))} s`; }
+function shakeMaikaefer() {
+  if (mode !== 'mini' || mini.id !== 'maikaefer' || gmk.phase !== 'run' || gmk.cool > 0) return; initAudio();
+  gmk.cool = .45; gmk.shake = .4; tone(110, .15, 'sawtooth', 70, .04);
+  const n = 1 + Math.floor(Math.random() * (gmk.t > 20 ? 3 : 2.3));
+  for (let i = 0; i < n; i++) { const r = Math.random(), art = r < .68 ? 'kaefer' : r < .84 ? 'blatt' : 'wespe'; const f = mmk.fall.find(o => !o.on && o.art === art); if (!f) continue;
+    f.on = true; f.m.visible = true; f.t = 0; f.m.position.set((Math.random() - .5) * 5.4, 3.8 + Math.random() * 1.2, -3 + (Math.random() - .5) * .6);
+    f.v.set((Math.random() - .5) * .6, 0, 0); f.flieg = art === 'kaefer' && Math.random() < .2; f.ph = Math.random() * 6; }
+}
+function updMaikaefer(dt) {
+  const b = mmk, cam = b.cam, port = camera.aspect < .85;
+  cam.aspect = camera.aspect; cam.fov = port ? 70 : 52; cam.updateProjectionMatrix(); cam.position.set(0, port ? 3.4 : 3.2, port ? 9.2 : 7.6); cam.lookAt(0, 2.7, -2.6);
+  if (gmk.phase === 'count') { gmk.t += dt; const n = 3 - Math.floor(gmk.t); if (n !== gmk.lastN) { gmk.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Schüttla!'); tone(1320, .25, 'square', null, .06); gmk.phase = 'run'; gmk.t = 0; } } }
+  else if (gmk.phase === 'run') { gmk.t += dt; gmk.cool = Math.max(0, gmk.cool - dt);
+    const [s] = skiSteer(gmk); const zx = skiIn.x !== null && !tiltLive() ? s * 3.2 : null; gmk.x = zx !== null ? gmk.x + (zx - gmk.x) * Math.min(1, dt * 10) : Math.max(-3.2, Math.min(3.2, gmk.x + s * 6 * dt));
+    if (gmk.t >= MK_ZEIT || gmk.herz <= 0) { gmk.phase = 'ende'; gmk.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(gmk.herz <= 0 ? 'Autsch! Drei Stich, Schluss.' : `Feierabend! ${gmk.n} Maikäfer im Karton.`); }
+    if (Math.floor(gmk.t * 4) !== gmk.ht) { gmk.ht = Math.floor(gmk.t * 4); hudMaikaefer(); } }
+  else if (gmk.phase === 'ende') { gmk.ende += dt; if (gmk.ende > 2.2) { doneMaikaefer(); return; } }
+  b.han.g.position.set(gmk.x, 0, -1.8); b.han.g.rotation.y = 0; const kx = gmk.x, ky = 1.55 + .2, kz = -1.8 - .55;
+  gmk.shake = Math.max(0, gmk.shake - dt); b.krone.position.x = Math.sin(gmk.shake * 60) * .12 * gmk.shake / .4; b.krone.rotation.z = Math.sin(gmk.shake * 45) * .04 * gmk.shake / .4;
+  for (const f of b.fall) { if (!f.on) continue; f.t += dt; const p = f.m.position;
+    if (f.art === 'blatt') { f.v.y = -1.4; p.x += Math.sin(f.t * 4 + f.ph) * 1.2 * dt; f.m.rotation.set(Math.sin(f.t * 3) * .8, f.t * 2, Math.cos(f.t * 4) * .6); }
+    else if (f.art === 'wespe') { f.v.y = -1.2; p.x += Math.sin(f.t * 3 + f.ph) * 2.2 * dt; f.m.userData['fl-1'].rotation.y = Math.sin(f.t * 60) * .7; f.m.userData.fl1.rotation.y = -Math.sin(f.t * 60) * .7; }
+    else { if (f.flieg && f.t > .5) { f.v.y = Math.min(2.5, f.v.y + 6 * dt); f.v.x += (Math.random() - .5) * 4 * dt; } else f.v.y -= 5.5 * dt; f.v.y = Math.max(f.v.y, -4.2);
+      const fl = Math.sin(f.t * 50) * .6; f.m.userData['fl-1'].rotation.y = fl; f.m.userData.fl1.rotation.y = -fl; f.m.rotation.x = Math.sin(f.t * 3) * .4; }
+    p.addScaledVector(f.v, dt); p.z += (kz - p.z) * Math.min(1, dt * 1.5);
+    if (gmk.phase === 'run' && p.y < ky + .25 && p.y > ky - .15 && Math.abs(p.x - kx) < .6) { f.on = false; f.m.visible = false;
+      if (f.art === 'kaefer') { gmk.n++; b.inh.scale.y = Math.min(8, .01 + gmk.n * .3); pop(pick(['Gfanga!', 'Brummt scho!', 'No oiner!', 'Maikäfer flieg … in Karton!'])); tone(700 + gmk.n * 8, .07, 'triangle', 900, .05); }
+      else if (f.art === 'wespe') { gmk.herz--; pop(pick(['Autsch! A Wespe!', 'Au! Die hot gstocha!', 'Hosch die Wespe net gseha?'])); tone(140, .25, 'sawtooth', 90, .06); b.han.g.position.y = .2; }
+      hudMaikaefer(); continue; }
+    if (p.y < .05 || p.y > 9 || Math.abs(p.x) > 9) { if (f.art === 'kaefer' && p.y > 9) gmk.weg++; f.on = false; f.m.visible = false; }
+  }
+  b.kinder.forEach((k, i) => { k.armR.rotation.x = 2.2 + Math.sin(gmk.t * 4 + i) * .5; });
+}
+function doneMaikaefer() {
+  gmk.phase = 'done'; $('abtn').hidden = true; const s = gmk.n, stars = s >= 20 ? 3 : s >= 12 ? 2 : 1;
+  miniEnde({key: 'hossingen-maikaefer', s, a: `${s} Maikäfer${gmk.herz < 3 ? `, ${3 - gmk.herz}× gstocha` : ''}`, stars, icon: '🪲', again: () => { askTilt(); startMaikaefer(); }, titel: 'Die besten Maikäferfänger auf diesem Handy',
+    h2: stars === 3 ? 'Dr Schuhkarton brummt!' : stars === 2 ? 'A schöne Sammlung' : 'A paar Käfer',
+    text: `${s} Maikäfer im Schuhkarton${gmk.weg ? `, ${gmk.weg} sind davongflogen` : ''}${gmk.herz < 3 ? `, ${3 - gmk.herz}× von dr Wespe gstocha` : ''}.<br>D’Kinder: „${stars === 3 ? 'So viel hot no koiner gfanga!' : stars === 2 ? 'Dürfet mir die morga mit in d’Schul nehma?' : 'Mir hättet meh gfanga!'}“`});
+}
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
