@@ -2391,8 +2391,8 @@ function doneMaus() {
 
 /* ---------- Minispiel: Stadtratssitzung im Rathaus ---------- */
 // Der Bürgermeister redet mit ganz hoher Stimme. Wer dazwischenruft (rot), wird angetippt und muss sich setzen. Wer zustimmt (grün), darf reden.
-const RAT_TOPS = ['Neie Bänkle am Dorfplatz', 'D’ Glock vo dr Dorfkirch', 'Dr Kanal in dr Hirtengass', 'Parkplätz am Adler', 'Verschiedenes'];
-const RAT_TOP_T = 15, RAT_MAX_UNRUH = 5;
+const RAT_TOPS = ['Neie Bänkle am Dorfplatz', 'D’ Glock vo dr Dorfkirch', 'Parkplätz am Adler', 'Verschiedenes'];
+const RAT_TOP_T = 12, RAT_MAX_UNRUH = 5;
 const RAT_RUF = ['Des goht so ned!', 'Wer soll des zahla?', 'Des hemmr scho immer so gmacht!', 'So a Schmarra!', 'Zur Gschäftsordnung!', 'I will au ebbes saga!', 'Des koscht bloß Geld!', 'Do ben i drgega!', 'Hanoi!', 'So a Glump!', 'Erst amol a Vesper!', 'Lauter!', 'Des glaubsch doch selber ned!', 'Mir sen doch ned z’ Lautlinga!'];
 const RAT_JA = ['Jawoll!', 'Genau!', 'Recht hot er!', 'Bravo!', 'So isch’s!'];
 const RAT_SILB = ['bla', 'bi', 'dü', 'ri', 'wa', 'schni', 'pfo', 'lü', 'dä', 'gro', 'mi', 'tschi', 'wu', 'zi', 'bä'];
@@ -2460,7 +2460,7 @@ function startRat() {
   nextTopRat();
 }
 function hudRat() {
-  $('mthrows').textContent = `TOP ${Math.max(1, gr.top + 1)}/${RAT_TOPS.length} · Unruh ${'●'.repeat(gr.unruh)}${'○'.repeat(RAT_MAX_UNRUH - gr.unruh)}`;
+  $('mthrows').textContent = `TOP ${Math.max(1, gr.top + 1)}/${RAT_TOPS.length}${gr.phase === 'talk' ? ` · ⏱ ${Math.max(0, Math.ceil(RAT_TOP_T - gr.t))} s` : ''} · Unruh ${'●'.repeat(gr.unruh)}${'○'.repeat(RAT_MAX_UNRUH - gr.unruh)}`;
   $('mscore').textContent = `${gr.pts} P`;
 }
 function nextTopRat() {
@@ -2490,6 +2490,7 @@ function ratSpawn() {
 }
 const _rv = new THREE.Vector3();
 function updRat(dt) {
+  if (mode === 'mini' && gr.phase === 'talk') hudRat();
   const b = mr, cam = b.cam; gr.t += dt;
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 70 : 46; cam.updateProjectionMatrix();
   cam.position.set(0, 4.9, 5.9); cam.lookAt(0, 1.5, -2.2);
