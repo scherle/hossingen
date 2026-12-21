@@ -1538,11 +1538,38 @@ function mapSvg() {
     <text x="357" y="352" font-size="10" font-weight="800" text-anchor="middle" fill="#7a1d14">Gasthaus Adler</text>
     ${pins}</svg><div class="mapzoom"><button data-z="1.6" aria-label="Hineinzoomen">+</button><button data-z=".625" aria-label="Herauszoomen">−</button><button data-z="0" aria-label="Ganze Karte mit Lautlingen">⤢</button></div></div>`;
 }
+// Beschriftungen der Orte so legen, dass sich keine Texte überlappen: erst direkt am Pin, sonst etwas weiter weg mit Strich, sonst ausblenden (beim Reinzoomen kommen sie wieder)
+const LBL_POS = [[0, 27, 'middle'], [0, -23, 'middle'], [19, 4, 'start'], [-19, 4, 'end'], [9, 29, 'start'], [-9, 29, 'end'], [9, -21, 'start'], [-9, -21, 'end']];
+for (const r of [36, 54, 72, 92]) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a); LBL_POS.push([Math.round(c * r), Math.round(sn * r + 4), Math.abs(c) < .3 ? 'middle' : c > 0 ? 'start' : 'end', 1]); }
+function mapLabels(svg, k0) {
+  if (!svg.getBoundingClientRect().width) return;
+  const boxes = [], hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]), pins = [...svg.querySelectorAll('.pin')], circ = [];
+  pins.forEach(p => { const x = +p.dataset.x, y = +p.dataset.y, k = +p.dataset.k || k0, r = 16 * k; circ.push([x - r, y - r, x + r, y + r]);
+    const m = p.querySelector('text[font-size="9"], text[x="11"]'); if (m) { const b = m.getBBox(); circ.push([x + b.x * k, y + b.y * k, x + (b.x + b.width) * k, y + (b.y + b.height) * k]); } });
+  boxes.push(...circ, [345, 318, 369, 342]);
+  // Namen auf der Grundkarte weichen den Pins aus
+  svg.querySelectorAll('text:not(.lbl)').forEach(t => { if (t.closest('.pin')) return; t.style.display = ''; const b = t.getBBox(); if (!b.width) return; const bb = [b.x, b.y, b.x + b.width, b.y + b.height];
+    if (circ.some(o => bb[0] < o[2] && bb[2] > o[0] && bb[1] < o[3] && bb[3] > o[1]) ) { t.style.display = 'none'; const pr = t.previousElementSibling; if (pr && pr.tagName === 'path' && /z$/.test(pr.getAttribute('d') || '')) pr.style.display = 'none'; } else boxes.push(bb); });
+  const rang = p => { const i = ORDER.indexOf(p.dataset.g); return i < 0 ? 99 : i; }; pins.sort((a, b) => (b.classList.contains('ready') - a.classList.contains('ready')) || (rang(a) - rang(b)) || (+a.dataset.y - +b.dataset.y));
+  for (const p of pins) { const l = p.querySelector('.lbl'); if (!l) continue; const x = +p.dataset.x, y = +p.dataset.y, k = k0, f = k0 / (+p.dataset.k || k0), pad = 1.5 * k;
+    let ln = p.querySelector('.ll'); if (!ln) { ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('class', 'll'); ln.setAttribute('stroke', '#7a1d14'); ln.setAttribute('stroke-width', '1'); ln.setAttribute('opacity', '.6'); p.insertBefore(ln, p.firstChild); }
+    if (!l.dataset.w) { l.style.fontSize = '15px'; l.setAttribute('x', 0); l.setAttribute('y', 27); l.setAttribute('text-anchor', 'middle'); l.style.display = ''; const b = l.getBBox(); if (!b.width) continue; l.dataset.w = b.width; l.dataset.h = b.height; }
+    const w = +l.dataset.w, h = +l.dataset.h; let ok = false;
+    for (const [lx, ly, an, weit] of LBL_POS) { const x0 = an === 'middle' ? lx - w / 2 : an === 'start' ? lx : lx - w;
+      const b = [x + x0 * k - pad, y + (ly - h * .78) * k - pad, x + (x0 + w) * k + pad, y + (ly + h * .22) * k + pad];
+      if (!hit(b)) { l.style.fontSize = (15 * f).toFixed(2) + 'px'; l.setAttribute('x', lx * f); l.setAttribute('y', ly * f); l.setAttribute('text-anchor', an); l.style.display = ''; boxes.push(b);
+        if (weit) { const d = Math.hypot(lx, ly - 4), ex = an === 'middle' ? lx : lx - (an === 'start' ? 2 : -2), ey = an === 'middle' ? (ly > 4 ? ly - h * .8 : ly + 2) : ly - h * .3;
+          ln.setAttribute('x1', lx / d * 16); ln.setAttribute('y1', (ly - 4) / d * 16); ln.setAttribute('x1', lx / d * 16); ln.setAttribute('y1', (ly - 4) / d * 16); ln.setAttribute('x2', ex * f); ln.setAttribute('y2', ey * f); ln.style.display = ''; } else ln.style.display = 'none';
+        ok = true; break; } }
+    if (!ok) { l.style.display = 'none'; ln.style.display = 'none'; } }
+}
 // Karte: mit zwei Fingern zoomen, mit einem verschieben, Mausrad oder Knöpfe + und −
 function mapZoom(svg) {
   const W = MAPW, H = MAPH, VA = 470 / 360, WMAX = Math.max(W, H / VA), pts = new Map(); let v = mapView || {...MAPV}, pinch = null;
   const set = () => { v.w = Math.max(90, Math.min(WMAX, v.w)); v.h = v.w * VA; const cl = (p, s, c) => s >= c ? (c - s) / 2 : Math.max(0, Math.min(c - s, p)); v.x = cl(v.x, v.w, W); v.y = cl(v.y, v.h, H); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); mapView = {...v};
-    const k = Math.pow(v.w / 360, .85); svg.querySelectorAll('.pin').forEach(p => p.setAttribute('transform', `translate(${p.dataset.x} ${p.dataset.y}) scale(${k.toFixed(3)})`)); }; // Orte bleiben beim Zoomen gleich groß, rücken nur auseinander
+    const k = Math.pow(v.w / 360, .85); const pl = [...svg.querySelectorAll('.pin')].map(p => [p, +p.dataset.x, +p.dataset.y]);
+    pl.forEach(([p, x, y]) => { let nn = 1e9; for (const [q, x2, y2] of pl) if (q !== p) nn = Math.min(nn, Math.hypot(x - x2, y - y2)); const kp = k * Math.max(.5, Math.min(1, nn / (32 * k))); p.dataset.k = kp; p.setAttribute('transform', `translate(${x} ${y}) scale(${kp.toFixed(3)})`); });
+    mapLabels(svg, k); }; // Orte bleiben beim Zoomen gleich groß, rücken nur auseinander
   const at = (cx, cy) => { const r = svg.getBoundingClientRect(); return [v.x + (cx - r.left) / r.width * v.w, v.y + (cy - r.top) / r.height * v.h]; };
   const zoom = (f, cx, cy) => { const [sx, sy] = at(cx, cy), nw = Math.max(90, Math.min(WMAX, v.w / f)), k = nw / v.w; v.x = sx - (sx - v.x) * k; v.y = sy - (sy - v.y) * k; v.w = nw; set(); };
   svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) mapMoved = 0; pinch = null; });
