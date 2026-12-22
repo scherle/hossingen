@@ -96,6 +96,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 body:has(#mpick:not([hidden])) #mhint{bottom:calc(92px + env(safe-area-inset-bottom))}
 body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + env(safe-area-inset-bottom))}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
+.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}
 body.abtnL #abtn{right:auto;left:16px}
@@ -902,7 +903,7 @@ function levelDone() {
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-    onlineZeigen('main', letzteSendung);
+    feedbackBox('main', st.score); onlineZeigen('main', letzteSendung);
     newGame();
   }
   snap();
@@ -3853,6 +3854,27 @@ async function onlineZeigen(spiel, sendung) { // setzt "Alle Hossinger" vor die 
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
   box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
 }
+const FB_ARTEN = [['leicht', '😴 Zu leicht'], ['passt', '👍 Passt'], ['schwer', '😤 Zu schwer'], ['unlogisch', '🤔 Unlogisch'], ['fehler', '🐞 Fehler']];
+function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, vor den Bestenlisten
+  const card = $('card'), box = document.createElement('div'); box.className = 'fb';
+  box.innerHTML = `<p><b>Wie war das Spiel?</b></p><div class="chips">${FB_ARTEN.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="mehr" hidden><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea><button type="button" class="send">Abschicka</button></div>`;
+  const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  let art = null; const mehr = box.querySelector('.mehr');
+  box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; });
+  box.querySelector('.send').onclick = async () => {
+    if (!art) return; const text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hauptspiel';
+    if (apiOk()) {
+      box.innerHTML = '<p class="small">Wird geschickt …</p>';
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, art, text, name: playerName, geraet: geraetId(), punkte})});
+      box.innerHTML = r && r.ok ? '<p><b>Merci!</b> Dein Feedback isch aakomma.</p>' : '<p class="small">Hat grad net klappt. Probier’s später nochmal.</p>';
+    } else { // ohne Server: Mail-Programm öffnen
+      const art2 = FB_ARTEN.find(a => a[0] === art)[1].replace(/^\S+ /, '');
+      location.href = `mailto:hossingen@scherle.de?subject=${encodeURIComponent(`Feedback Hossingen: ${name} – ${art2}`)}&body=${encodeURIComponent(`Spiel: ${name}\nBewertung: ${art2}\nPunkte: ${punkte ?? ''}\n\n${text}`)}`;
+      box.innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>';
+    }
+  };
+}
 function showBestenliste(sel = 'gesamt') {
   const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hauptspiel: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
@@ -3878,7 +3900,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
     <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
-  const spiel = key.replace('hossingen-', ''); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a));
+  const spiel = key.replace('hossingen-', ''); feedbackBox(spiel, s); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a));
 }
 function nameSprite(txt, h = .3) {
   const c = textCanvas([txt], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;

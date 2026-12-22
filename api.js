@@ -2,9 +2,11 @@
 // GET  /api/top?spiel=ID&geraet=…   beste 10 je Gerät für ein Spiel (+ eigener Platz)
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
+// POST /api/feedback                {spiel, art, text, name, geraet, punkte}
 
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
 const MAX_PUNKTE = 100000;
+const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler'];
 // Grober Filter für Namen; trifft Teilwörter, Groß-/Kleinschreibung egal
 const SPERRE = ['arsch', 'fick', 'fotze', 'hure', 'nazi', 'hitler', 'nutte', 'wichs', 'schwuchtel', 'neger', 'kanake', 'fuck', 'shit', 'cunt', 'bitch', 'porn', 'sieg heil'];
 
@@ -17,6 +19,7 @@ async function tabellen(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS punkte_geraet ON punkte (geraet, spiel)'),
     db.prepare('CREATE TABLE IF NOT EXISTS anfragen (wer TEXT NOT NULL, zeit INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS anfragen_wer ON anfragen (wer, zeit)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0)'),
   ]);
   bereit = true;
 }
@@ -68,6 +71,20 @@ export async function bestenliste(request, env) {
         db.prepare('DELETE FROM anfragen WHERE zeit < ?').bind(jetzt - 86400000),
         db.prepare('INSERT INTO punkte (spiel, geraet, name, punkte, sterne, info, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.geraet, name, punkte, sterne, info, jetzt),
         db.prepare('UPDATE punkte SET name = ? WHERE geraet = ?').bind(name, d.geraet), // Namensänderung gilt für alle eigenen Einträge
+      ]);
+      return antwort({ok: true});
+    }
+    if (request.method === 'POST' && weg === '/api/feedback') {
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      if (!SPIELE.includes(d.spiel) || !ARTEN.includes(d.art)) return antwort({fehler: 'Ungültig'}, 400);
+      const jetzt = Date.now(), tag = new Date().toISOString().slice(0, 10), wer = await hash((request.headers.get('cf-connecting-ip') || 'x') + tag);
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 600000).first('n');
+      if (n >= 30) return antwort({fehler: 'Zu viele Einträge, bitte später'}, 429);
+      const text = typeof d.text === 'string' ? d.text.replace(/\s+/g, ' ').trim().slice(0, 600) : '', name = typeof d.name === 'string' ? d.name.slice(0, 16) : '';
+      const geraet = geraetOk(d.geraet) ? d.geraet : '', punkte = Number.isFinite(+d.punkte) ? Math.round(+d.punkte) : null;
+      await db.batch([
+        db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
+        db.prepare('INSERT INTO feedback (spiel, art, text, name, geraet, punkte, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.art, text, name, geraet, punkte, jetzt),
       ]);
       return antwort({ok: true});
     }
