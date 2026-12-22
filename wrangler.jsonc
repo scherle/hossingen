@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: Spiel (statische Dateien) und Bestenliste (worker.js mit D1)
+  "name": "hossingen",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {"directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
+  "d1_databases": [{"binding": "DB", "database_name": "hossingen"}]
+}

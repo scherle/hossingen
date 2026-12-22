@@ -47,4 +47,4 @@ Alle 34 Dorfspiele auf der Landkarte sind spielbar.
 
 ## Online-Bestenliste (Cloudflare)
 
-Auf Cloudflare Pages läuft unter `functions/api/` eine kleine Bestenliste mit einer D1-Datenbank (Bindung `DB`). Die Tabellen legt sie beim ersten Aufruf selbst an. Gespeichert werden nur Spitzname, Punkte, Sterne und eine zufällige Geräte-Nummer. Auf GitHub Pages und als Datei bleibt es bei der Bestenliste auf dem Handy.
+Auf Cloudflare läuft eine kleine Bestenliste (`api.js`, als Worker über `worker.js` und `wrangler.jsonc`, alternativ als Pages Function unter `functions/api/`) mit einer D1-Datenbank (Bindung `DB`). Die Tabellen legt sie beim ersten Aufruf selbst an. Gespeichert werden nur Spitzname, Punkte, Sterne und eine zufällige Geräte-Nummer. Auf GitHub Pages und als Datei bleibt es bei der Bestenliste auf dem Handy.
