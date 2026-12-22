@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Es war einmal in Hossingen</title>
 <meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher und Schuhmacher: Man spielt Marcilus und steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf zum Gasthaus Adler in Hossingen, wo ein gelber Schnaps wartet, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--green:#1f4a32;--deep:#12301f;--paper:#f6ecd2;--ink:#241a10;--red:#d2332f;--gold:#f2c14e}
 [hidden]{display:none!important}
@@ -132,7 +131,7 @@ body:has(#abtn:not([hidden])) #mhint{left:152px;right:12px;transform:none;width:
 <div id="mhint" hidden>Vom Ball nach oben ins Tor wischen</div>
 <div id="ov" class="hide"><div class="card" id="card"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -861,7 +860,8 @@ function menu() {
     <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()},
-     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
+     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }},
+     {t: '§ Impressum & Datenschutz', alt: 1, f: () => showImpressum(menu)}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
@@ -1613,6 +1613,7 @@ function showMap() {
     [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
      ...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', alt: 1, f: () => showBestenliste()}] : []),
      {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => showIdee(showMap)},
+     {t: '§ Impressum & Datenschutz', alt: 1, f: () => showImpressum(showMap)},
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        return {t: `${frei ? '' : '🔒 '}${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -3887,6 +3888,20 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
     }
   };
 }
+function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
+  overlay(`<h2>Impressum</h2>
+    <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
+    <p class="small">„Es war einmal in Hossingen“ ist ein privates, kostenloses Hobbyprojekt ohne Werbung. Verantwortlich für den Inhalt: Steffen Scherle, Anschrift wie oben.</p>
+    <h3>Datenschutz</h3>
+    <p class="small"><b>Verantwortlich:</b> Steffen Scherle, Anschrift und E-Mail wie oben.</p>
+    <p class="small"><b>Hosting:</b> Das Spiel liegt bei Cloudflare (Cloudflare, Inc., USA; zertifiziert nach dem EU-US Data Privacy Framework) und als Kopie bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf verarbeiten diese Anbieter technisch nötige Daten wie IP-Adresse, Zeitpunkt und Browser, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Schriften und Programmteile kommen vom eigenen Server, es werden keine Inhalte von Google geladen.</p>
+    <p class="small"><b>Auf deinem Gerät:</b> Spielstand, Spitzname, Bestwerte und eine zufällige Geräte-Nummer werden im Speicher deines Browsers abgelegt (localStorage). Das bleibt auf deinem Gerät, bis du es löschst. Keine Cookies, kein Tracking, keine Analyse-Tools.</p>
+    <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
+    <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
+    <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
+    <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zurueck}]);
+}
 function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee oder Sage erzählen</h2>
     <p>Du hast eine Idee für ein neues Dorfspiel? Oder kennst du eine Sage, eine Legende oder eine alte Geschichte aus Hossingen und drumherum? Erzähl’s uns!</p>
@@ -3917,7 +3932,7 @@ function showBestenliste(sel = 'gesamt') {
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
     <select id="blsel" style="width:100%;font:700 16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
     <div id="blbox"><p class="small">Lädt …</p></div><!--btns-->
-    <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort.</p>`,
+    <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort. Mehr unter „Impressum &amp; Datenschutz“.</p>`,
     [{t: 'Zur Landkarte', f: showMap}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   const s = $('blsel'), box = $('blbox'); s.value = sel;
   const laden = async v => { box.innerHTML = '<p class="small">Lädt …</p>';
