@@ -107,6 +107,28 @@ body:has(#abtn:not([hidden])) #mhint{left:152px;right:12px;transform:none;width:
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
 .map{width:100%;height:auto;display:block;margin:4px 0 8px;touch-action:none;border-radius:14px}.map .pin{cursor:pointer}.map .lbl{pointer-events:none;paint-order:stroke;stroke:#fffbea;stroke-width:2.4px;stroke-linejoin:round}
 .mapwrap{position:relative}.mapzoom{position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:6px}.mapzoom button{width:40px;height:40px;border-radius:12px;border:2px solid #1f4a32;background:#fffbea;color:#1f4a32;font:800 22px Nunito,sans-serif;box-shadow:0 2px 0 #1f4a32}
+
+#vhand{position:fixed;left:0;top:0;font-size:30px;pointer-events:none;z-index:8;filter:drop-shadow(0 2px 3px #0008)}
+
+/* Großer Bildschirm (Computer, Tablet quer): Karten nutzen die volle Fläche */
+@media (min-width: 900px) and (min-height: 520px) {
+  #ov{padding:2vh 2vw}
+  .card{width:min(1280px,96vw);max-height:96vh;padding:30px 40px 26px;font-size:17px}
+  .card .btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .card .btn{min-height:56px}
+  .card .map{height:62vh;width:100%}
+  .card h1{font-size:44px}.card h2{font-size:34px}
+  .card p,.card ul,.card dl{max-width:none}
+  #mpick{left:50%;right:auto;transform:translateX(-50%);width:min(760px,90vw)}
+}
+/* Computer: Tastenhinweise */
+body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1c4a70}
+#keyhint{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 24px);background:#12301fe6;color:#fff;font:700 14px/1.35 Nunito,sans-serif;padding:6px 12px;border-radius:12px;text-align:center;pointer-events:none;z-index:7;box-shadow:0 2px 8px #0005}
+#keyhint kbd,.keyhow kbd{display:inline-block;min-width:1.6em;padding:0 5px;margin:0 1px;border-radius:5px;background:#fff;color:#241a10;font:800 12px/1.6 Nunito,sans-serif;box-shadow:0 2px 0 #999}
+body.desk #abtn::after,body.desk #jump::after,body.desk #fire::after,body.desk #mrun button::after{display:block;font:800 11px Nunito,sans-serif;opacity:.75;margin-top:2px}
+body.desk #abtn::after,body.desk #jump::after{content:'Leertaste'}body.desk #fire::after{content:'Taste F'}
+body.desk #rl::after{content:'← oder →'}body.desk #rj::after{content:'↑ / Leertaste'}body.desk #rd::after{content:'↓'}body.desk #rc::after{content:'Enter'}
+body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}body.desk #mpick button::before{counter-increment:taste;content:counter(taste);position:absolute;left:6px;top:4px;font:800 11px/16px Nunito,sans-serif;min-width:16px;border-radius:4px;background:#fff;color:#241a10;box-shadow:0 1px 0 #999}
 </style>
 </head>
 <body>
@@ -122,7 +144,7 @@ body:has(#abtn:not([hidden])) #mhint{left:152px;right:12px;transform:none;width:
 <div id="stick"><div id="knob"></div></div>
 <button id="fire" hidden aria-label="Feuer">Feuer</button>
 <button id="jump" hidden aria-label="Springen">Hopp!</button>
-<div id="hint" hidden>Rechts wischen zum Laufen</div>
+<div id="keyhint" hidden></div><div id="hint" hidden>Rechts wischen zum Laufen</div>
 <div id="pop"></div>
 <div id="fbal" hidden><span>Stapel</span><i></i><b>👆</b></div><div id="tiltm" hidden><i></i><b></b><span>Mitte = Start</span></div><div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
 <div id="mrun" hidden><button id="rl"><span id="beat"></span>Lauf</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="rjd"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div></div>
@@ -799,13 +821,13 @@ function merkSterne(html) {
 }
 function overlay(html, buttons) {
   merkSterne(html);
-  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
+  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
   $('ov').classList.remove('hide'); $('card').scrollTop = 0; showPlayUI(false);
   $('card').querySelector('.btn')?.focus({preventScroll: true});
 }
-const hideOv = () => $('ov').classList.add('hide');
+const hideOv = () => { $('ov').classList.add('hide'); document.activeElement?.blur?.(); }; // Fokus weg, sonst löst Leertaste/Enter am Computer den versteckten Knopf aus
 function save() { try { localStorage.setItem('hossingen-best', st.best); } catch (e) {} }
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -862,7 +884,7 @@ function menu() {
     <br><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()},
-     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
+     {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
@@ -1605,16 +1627,16 @@ function showMap() {
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
-    <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
+    <p class="small">Tipp auf einen Ort. ${desk ? 'Zoomen mit + und −,' : 'Zoomen mit zwei Fingern,'} ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
     ${dorfFrei() ? '' : '<p class="lockinfo">🔒 Spiel zuerst das Hauptspiel bis zum Adler. Dann gehen die Dorfspiele auf.</p>'}
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
     ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
-    [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
-     ...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', alt: 1, f: () => showBestenliste()}] : []),
-     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => showIdee(showMap)},
+    [...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', cls: 'extra', f: () => showBestenliste()}] : []),
+     {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => showIdee(showMap)},
+     {t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        return {t: `${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -5418,8 +5440,8 @@ function doneRaubritter() {
       : `Alle drei Gulda sind weg. Lenk die Ritter mit Stoi ab, bevor du durch ihren Blick schleichsch!<br>Dr Raubritter: „Danke für dein Zoll, Bua!“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'raubritter' || e.target.closest('button')) return; rrWurf(e.clientX, e.clientY); });
-addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'raubritter') return; if (e.code === 'ArrowUp' || e.code === 'Space') { e.preventDefault(); grr.keyHold = true; } });
-addEventListener('keyup', e => { if (e.code === 'ArrowUp' || e.code === 'Space') grr.keyHold = false; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'raubritter') return; if (e.code === 'Space') { e.preventDefault(); grr.keyHold = true; } });
+addEventListener('keyup', e => { if (e.code === 'Space') grr.keyHold = false; });
 
 /* ---------- Minispiel: Dorfkirche: Ziegel, Haus, Glocke ---------- */
 // Drei Teile: grüne (bemooste) Dachziegel der Kirche austauschen, das eingestürzte Haus daneben wieder aufmauern, die Glocke in den Turm ziehen und läuten.
@@ -5556,7 +5578,7 @@ function doneKirche() {
     text: `Dach: ${gki.neu} neue Ziegel. Haus: ${gki.lage} von ${KI_LAGEN} Lagen${gki.lage >= KI_LAGEN ? ' und das Dach drauf' : ''}. Glocke: ${gki.bims}× geläutet.<br>Dr Pfarrer: „${stars === 3 ? 'Vergelt’s Gott, des war a Werk!' : stars === 2 ? 'Do freut sich dr Herrgott.' : 'Mir betet, dass es hebt.'}“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.target.closest('button')) return; kiZiegelTap(e.clientX, e.clientY); });
-addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); tapKirche(); } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); tapKirche(); } });
 
 /* ---------- Minispiel: Bier brauen im Lammbräu ---------- */
 // Erst maischen: Feuer schüren, damit die Temperatur in den Rasten bleibt. Dann abfüllen: Zapfa halten, bis das Bier am Strich steht.
@@ -6169,6 +6191,122 @@ function doneGaertnerei() {
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.target.closest('button')) return; gaTap(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); gaFuellen(); } });
 
+/* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
+let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const deskSetzen = v => { desk = v; document.body.classList.toggle('desk', v); if (!v) $('keyhint').hidden = true; };
+deskSetzen(desk); addEventListener('touchstart', () => desk && deskSetzen(false), {passive: true});
+const K = t => t.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');
+// Spiele mit eigener Tastenbelegung; alle anderen bekommen Leertaste/Enter für den runden Knopf und 1–9 für die Auswahlknöpfe
+const TASTEN = {
+  main: '[←][→][↑][↓] oder [W][A][S][D] laufen · [Leertaste] Hopp! · [F] Feuer · [Esc] Pause',
+  grenz: '[←] oder [→] im Takt laufen · [↑] oder [Leertaste] Hopp! · [↓] Duck! · [Enter] Erwischt!',
+  krone: '[Leertaste] trinken · [↑] halten zum Heben · [←][→] gerade halten',
+  ski: '[←][→] lenken · [↑][↓] Tempo', schanze: '[←][→] lenken · [Leertaste] oder [Enter]: abspringen, Telemark halten',
+  burtel: '[Leertaste] oder [↑] zuschlagen · [↓] ducken', schuh: '[Leertaste] oder [Enter] Hau! · [1]–[4] Joker',
+  feuer: '[Leertaste] oder [Enter] Hack! · [←][→] Stapel halten', reiter: '[Leertaste] oder [↑] Hopp! · [←][→] lenken',
+  weckle: '[←][→] kneten · [Leertaste] stechen · [↑][↓] rollen', hammel: '[←] oder [↓] langsamer · [→] oder [↑] schneller',
+  maibaum: '[Leertaste] Hau ruck! · [←][→] gegenhalten', kutsche: '[←][→] lenken · [Leertaste] halten: bremsen',
+  drachen: '[←][→] lenken · [Leertaste] Plumps!', fass: '[Leertaste] oder [Enter] schubsen · [←][→] zielen',
+  schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
+  kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
+  kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen',
+  '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
+  stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
+  grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
+  tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
+  maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
+};
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei']);
+const sichtbar = id => { const el = $(id); return el && !el.hidden; };
+function tastenText() {
+  if (mode === 'play') return K(TASTEN.main);
+  if (mode !== 'mini') return '';
+  const teile = [TASTEN[mini.id] || 'Maus: klicken und ziehen wie mit dem Finger'];
+  if (!EIGEN.has(mini.id) && sichtbar('abtn')) teile.push(`[Leertaste] ${$('abtn').firstChild?.textContent?.trim() || 'Knopf'}`);
+  const n = sichtbar('mpick') ? $('mpick').querySelectorAll('button').length : 0;
+  if (n && !['schuh', 'maus', 'goela', 'brunnen'].includes(mini.id)) teile.push(n === 1 ? '[1] Knopf unten' : `[1]–[${n}] Knöpfe unten`);
+  return K(teile.join(' · '));
+}
+setInterval(() => { if (!desk) return; const t = tastenText(), el = $('keyhint'); if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = t; } el.hidden = !t; }, 250);
+const tippe = (el, an) => el.dispatchEvent(new PointerEvent(an ? 'pointerdown' : 'pointerup', {bubbles: true, cancelable: true, pointerId: 77}));
+addEventListener('keydown', e => {
+  if ((mode === 'mini' || mode === 'play') && (e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button')) { e.preventDefault(); e.target.blur(); }
+  if (mode !== 'mini' || e.target.closest?.('input,textarea')) return;
+  const d = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+  if (d && sichtbar('mpick')) { const b = $('mpick').querySelectorAll('button')[+d[2] - 1]; if (b && !e.repeat) { e.preventDefault(); if (b.onclick) b.click(); else { tippe(b, 1); setTimeout(() => tippe(b, 0), 120); } } return; }
+  if ((e.code === 'Space' || e.code === 'Enter') && !EIGEN.has(mini.id) && sichtbar('abtn')) { e.preventDefault(); if (!e.repeat) tippe($('abtn'), 1); }
+});
+addEventListener('keyup', e => { if (mode === 'mini' && (e.code === 'Space' || e.code === 'Enter') && !EIGEN.has(mini.id)) tippe($('abtn'), 0); });
+/* ---------- Tastatur für die Maus- und Wisch-Spiele ---------- */
+// Die „Hand“: Pfeiltasten bewegen sie, Enter tippt (gedrückt halten = ziehen). Sie löst dieselben Ereignisse aus wie ein Finger.
+const HAND = new Set(['rat', 'grombira', 'kirche', 'gaertnerei', 'raubritter', 'museum', 'tauchen', 'maikaefer', 'most']);
+const hand = {x: 0, y: 0, an: false, auf: false, k: {}, el: null, v: 0};
+function handZeig() { if (!hand.el) { hand.el = document.createElement('div'); hand.el.id = 'vhand'; hand.el.textContent = '☝️'; document.body.append(hand.el); } hand.el.hidden = !hand.an; hand.el.style.transform = `translate(${hand.x - 12}px,${hand.y - 4}px)${hand.auf ? ' scale(.85)' : ''}`; }
+function handEvt(typ) { const ziel = document.elementFromPoint(hand.x, hand.y) || document.body; if (typ === 'pointerdown' && ziel.closest?.('button')) return;
+  ziel.dispatchEvent(new PointerEvent(typ, {bubbles: true, cancelable: true, clientX: hand.x, clientY: hand.y, pointerId: 78, pointerType: 'mouse', isPrimary: true})); }
+const ZIEH = new Set(['tauchen', 'maikaefer']);
+let handT = performance.now();
+(function handLoop() {
+  const now = performance.now(), dt = Math.min(.05, (now - handT) / 1000); handT = now;
+  const aktiv = mode === 'mini' && HAND.has(mini.id);
+  if (!aktiv && hand.an) { if (hand.auf) { handEvt('pointerup'); hand.auf = false; } hand.an = false; hand.k = {}; handZeig(); }
+  if (aktiv && hand.an) {
+    const dx = (hand.k.ArrowRight ? 1 : 0) - (hand.k.ArrowLeft ? 1 : 0), dy = ZIEH.has(mini.id) && mini.id === 'maikaefer' ? 0 : (hand.k.ArrowDown ? 1 : 0) - (hand.k.ArrowUp ? 1 : 0);
+    if (dx || dy) {
+      hand.v = Math.min(1100, (hand.v || 350) + dt * 1400); hand.x = Math.max(4, Math.min(innerWidth - 4, hand.x + dx * hand.v * dt)); hand.y = Math.max(4, Math.min(innerHeight - 4, hand.y + dy * hand.v * dt));
+      if (ZIEH.has(mini.id) && !hand.auf) { hand.auf = true; handEvt('pointerdown'); }
+      handZeig(); if (hand.auf) handEvt('pointermove');
+    } else { hand.v = 0; if (ZIEH.has(mini.id) && hand.auf && !hand.k.Enter) { hand.auf = false; handEvt('pointerup'); handZeig(); } }
+  }
+  requestAnimationFrame(handLoop);
+})();
+addEventListener('keydown', e => {
+  if (mode !== 'mini' || !HAND.has(mini.id) || e.target.closest?.('input,textarea')) return;
+  if (/^Arrow/.test(e.code) || e.code === 'Enter') { if (!hand.an) { hand.an = true; hand.x = innerWidth / 2; hand.y = innerHeight * (mini.id === 'maikaefer' ? .8 : .5); } e.preventDefault(); }
+  if (/^Arrow/.test(e.code)) hand.k[e.code] = true;
+  if (e.code === 'Enter' && !e.repeat) { initAudio(); hand.k.Enter = true; if (!hand.auf) { hand.auf = true; handEvt('pointerdown'); } }
+  handZeig();
+}, true);
+addEventListener('keyup', e => { if (/^Arrow/.test(e.code)) hand.k[e.code] = false;
+  if (e.code === 'Enter' && hand.k.Enter) { hand.k.Enter = false; if (hand.auf) { hand.auf = false; handEvt('pointerup'); handZeig(); } } });
+
+// 7m-Schießen: Pfeiltasten zielen, Leertaste gedrückt halten für Wucht, loslassen wirft
+const k7 = {x: null, y: null, k: {}, lade: null};
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== '7m') return;
+  if (/^Arrow/.test(e.code)) { e.preventDefault(); k7.k[e.code] = true; }
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat && g7.phase === 'wait' && k7.lade === null) { initAudio(); k7.lade = performance.now(); $('mhint').hidden = false; } } });
+addEventListener('keyup', e => { if (/^Arrow/.test(e.code)) k7.k[e.code] = false;
+  if ((e.code === 'Space' || e.code === 'Enter') && mode === 'mini' && mini.id === '7m' && k7.lade !== null) {
+    const w = Math.min(1, (performance.now() - k7.lade) / 700); k7.lade = null; const p = k7.x === null ? null : aimAt(k7.x, k7.y);
+    $('mhint').hidden = true; if (p && g7.phase === 'wait') { g7.phase = 'aim'; m7.aim.visible = false; throw7m(p, 15 + w * 9); k7.x = null; } } });
+(function loop7() {
+  if (mode === 'mini' && mini.id === '7m' && g7.phase === 'wait' && !g7.drag) {
+    if (k7.x === null) { k7.x = innerWidth / 2; k7.y = innerHeight * .47; }
+    const dx = (k7.k.ArrowRight ? 1 : 0) - (k7.k.ArrowLeft ? 1 : 0), dy = (k7.k.ArrowDown ? 1 : 0) - (k7.k.ArrowUp ? 1 : 0);
+    k7.x = Math.max(0, Math.min(innerWidth, k7.x + dx * 6)); k7.y = Math.max(0, Math.min(innerHeight * .7, k7.y + dy * 6));
+    if (desk || k7.lade !== null || dx || dy) { const p = aimAt(k7.x, k7.y); m7.aim.visible = !!p && p.y < 3.2; if (p) m7.aim.position.copy(p).setZ(.02); }
+    if (k7.lade !== null) $('mhint').textContent = 'Wucht: ' + '▮'.repeat(Math.round(Math.min(1, (performance.now() - k7.lade) / 700) * 10)).padEnd(10, '▯');
+  } else if (!(mode === 'mini' && mini.id === '7m')) k7.x = null;
+  requestAnimationFrame(loop7);
+})();
+
+// Kegeln: Pfeiltasten wählen Stelle und Drall, Leertaste halten für Wucht, loslassen schiebt die Kugel
+const kk = {x: .5, r: 0, lade: null};
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kegeln') return;
+  if (e.code === 'ArrowLeft') kk.x = Math.max(.1, kk.x - .03); if (e.code === 'ArrowRight') kk.x = Math.min(.9, kk.x + .03);
+  if (e.code === 'ArrowUp') kk.r = Math.min(.5, kk.r + .05); if (e.code === 'ArrowDown') kk.r = Math.max(-.5, kk.r - .05);
+  if (/^Arrow/.test(e.code)) { e.preventDefault(); $('mhint').hidden = false; $('mhint').textContent = `Stelle ${Math.round(kk.x * 100)} % · Drall ${kk.r > 0 ? '→' : kk.r < 0 ? '←' : 'gerade'}`; }
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && kk.lade === null) { e.preventDefault(); initAudio(); kk.lade = performance.now(); } });
+addEventListener('keyup', e => { if ((e.code === 'Space' || e.code === 'Enter') && mode === 'mini' && mini.id === 'kegeln' && kk.lade !== null) {
+  const w = Math.min(1, (performance.now() - kk.lade) / 800); kk.lade = null; const x0 = kk.x * innerWidth, y0 = innerHeight * .85, len = 260;
+  wurfKegeln(x0, y0, x0 + kk.r * len, y0 - len, 420 - w * 330); } });
+
+// Stockkampf: Pfeiltaste in Richtung des Angreifers blockt, Leertaste haut den Benommenen um
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'stock' || e.repeat) return;
+  const r = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.code];
+  if (r) { e.preventDefault(); initAudio(); const [hx, hy] = stockScreen({x: 0, z: 0}, 1); stockSwipe(hx, hy, hx + r[0] * 100, hy + r[1] * 100); }
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); initAudio(); const k = mk2.pool.find(k => k.st === 'stun'); if (k) { const [x, y] = stockScreen(k, 1); stockTap(x, y); } else stockTap(-9999, -9999); } });
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
 function start(d) {
