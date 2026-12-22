@@ -8,6 +8,10 @@
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Hossingen"><meta name="application-name" content="Hossingen"><meta name="theme-color" content="#1f4a32">
+<meta name="description" content="Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen und befrei die Schmalzköpf aus den Fässern. Dazu 34 Spiele im Dorf.">
+<meta property="og:title" content="Es war einmal in Hossingen"><meta property="og:description" content="Die Sage von der Schwäbischen Alb: ein Spiel mit 34 Dorfspielen.">
+<meta property="og:image" content="https://hossingen.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hossingen.com/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Ein düsteres 3D-Jump-and-Run fürs Handy im Märchenstil mit Bestenliste, schwäbischer Musik und Schimpfwörtern, Ortsvorsteher und Schuhmacher: Man spielt Marcilus und steigt von Lautlingen durch ein felsiges Bachtal mit Wasserfall und Kletterleiter hinauf zum Gasthaus Adler in Hossingen, wo ein gelber Schnaps wartet, vorbei an Bauern, Ziegen und Kühen, kämpft mit Feuerbällen gegen schwarze Kämpfer und einen kopflosen Ritter, während ein strenger Ortsvorsteher Fässer hinunterrollen lässt. In jedem Fass steckt ein zu Unrecht Verurteilter; wer von oben auf das Fass springt, rettet ihn und bekommt einen Punkt. Low-Poly-Landschaft mit Felswänden, Bach, Dorf und Kirche, drei Abschnitte von Nebel über Gewitter bis Mondnacht, Steuerung per Joystick und Sprungtaste.">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -57,6 +61,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pname:focus{outline:3px solid var(--gold);outline-offset:1px}
 .err{color:var(--red);font-weight:800;font-size:15px;margin:6px 0 0}
 .card .btns{margin:14px 0 18px}
+.card .cover{display:block;width:100%;max-width:calc(42vh * 16 / 9);height:auto;border-radius:12px;margin:0 auto 14px;box-shadow:0 4px 14px #0004}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .card h3{font:800 18px Nunito,sans-serif;color:var(--green);margin:6px 0 8px}
 .board{list-style:none;padding:0;margin:0 0 14px}
 .board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.6em;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;font-size:16px}
@@ -888,7 +893,7 @@ function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.tota
 function menu() {
   mode = 'menu';
   const cont = st.level > 0;
-  overlay(`<h1>Es war einmal in Hossingen</h1>
+  overlay(`<img class="cover" src="cover.jpg" alt="Es war einmal in Hossingen" width="1280" height="720"><h1 class="sr">Es war einmal in Hossingen</h1>
     <p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzköpf aus den Fässern.</p>
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
