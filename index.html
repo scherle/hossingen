@@ -497,7 +497,7 @@ function person({body = 0x2f6fb5, legs = 0x3b2f25, skin = 0xf1c7a0, hat = null, 
   r.armL = new THREE.Group(); r.armR = new THREE.Group();
   for (const [ar, sx] of [[r.armL, -.36], [r.armR, .36]]) { const m = mesh(new THREE.BoxGeometry(.15, .56, .16), bm); m.position.y = -.25; ar.add(m); const hd = mesh(new THREE.SphereGeometry(.09, 6, 5), M(skin)); hd.position.y = -.56; ar.add(hd); ar.position.set(sx, 1.25, 0); g.add(ar); }
   const head = mesh(new THREE.SphereGeometry(.22, 10, 8), M(skin)); head.position.y = 1.5; g.add(head);
-  const hr = mesh(new THREE.SphereGeometry(.235, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(hair)); hr.position.y = 1.53; hr.rotation.x = -.25; g.add(hr);
+  const hr = mesh(new THREE.SphereGeometry(.235, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(hair)); hr.position.y = 1.53; hr.rotation.x = .25; g.add(hr);
   const em = new THREE.MeshBasicMaterial({color: 0x1a1a1a});
   for (const sx of [-.08, .08]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.03, 5, 4), em); e.position.set(sx, 1.53, -.2); g.add(e); }
   if (hat) { const h1 = mesh(new THREE.CylinderGeometry(.2, .24, .16, 10), M(hat)); h1.position.y = 1.72; g.add(h1); const h2 = mesh(new THREE.CylinderGeometry(.3, .3, .03, 10), M(hat)); h2.position.set(0, 1.65, -.08); h2.scale.z = 1.3; g.add(h2); }
@@ -505,14 +505,16 @@ function person({body = 0x2f6fb5, legs = 0x3b2f25, skin = 0xf1c7a0, hat = null, 
 }
 const hero = person({body: 0xe2ad86, legs: 0x5f84bd, hair: 0x5a4030});
 { // Marcilus: Latzhose, nackter Oberkörper, grauer Spitzhut, lange Haare, Bart
-  const denim = M(0x5f84bd), g = hero.g;
+  const denim = M(0x7f9fd0), g = hero.g; hero.legL.children[0].material = hero.legR.children[0].material = denim;
   const bib = mesh(new THREE.BoxGeometry(.58, .4, .35), denim); bib.position.y = .83; g.add(bib);
   const latz = mesh(new THREE.BoxGeometry(.3, .22, .05), denim); latz.position.set(0, 1.12, -.17); g.add(latz);
   for (const sx of [-.15, .15]) { const st = mesh(new THREE.BoxGeometry(.06, .4, .34), denim); st.position.set(sx, 1.12, 0); g.add(st); }
   const felt = M(0x878d94);
-  const brim = mesh(new THREE.CylinderGeometry(.42, .44, .03, 14), felt); brim.position.y = 1.67; brim.rotation.x = .12; g.add(brim);
+  const brim = mesh(new THREE.CylinderGeometry(.27, .47, .1, 20, 1, true), felt); brim.material = felt.clone(); brim.material.side = THREE.DoubleSide; brim.position.y = 1.66; brim.rotation.x = .12; g.add(brim); // weiche, nach unten hängende Krempe wie im Film
   const crown = mesh(new THREE.ConeGeometry(.24, .62, 10), felt); crown.position.set(0, 2.0, .04); crown.rotation.set(.18, 0, .12); g.add(crown);
-  const band = mesh(new THREE.CylinderGeometry(.215, .24, .06, 10), M(0x8a4426)); band.position.set(0, 1.76, .01); g.add(band);
+  const band = mesh(new THREE.CylinderGeometry(.215, .24, .07, 10), M(0xc4532a)); band.position.set(0, 1.76, .01); g.add(band); // geflochtenes orange-rotes Hutband
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, k = mesh(new THREE.BoxGeometry(.05, .03, .02), M(i % 2 ? 0xe8c27a : 0x7a2a18), false); k.position.set(Math.sin(a) * .235, 1.76, .01 + Math.cos(a) * .235); k.rotation.set(0, a, i % 2 ? .6 : -.6); g.add(k); }
+  const badge = mesh(new THREE.CircleGeometry(.045, 12), M(0xdedad0), false); badge.position.set(.2, 1.84, -.1); badge.rotation.y = -2.1; g.add(badge); // Abzeichen vorne am Hut
   const hairB = mesh(new THREE.BoxGeometry(.38, .16, .1), M(0x5a4030)); hairB.position.set(0, 1.56, .17); g.add(hairB);
   const beard = mesh(new THREE.BoxGeometry(.26, .17, .1), M(0x8c7f70)); beard.position.set(0, 1.35, -.17); g.add(beard);
 }
@@ -1075,6 +1077,7 @@ function hooded(opts = {}) {
   const cap = mesh(new THREE.SphereGeometry(.29, 10, 8, 0, Math.PI * 2, 0, Math.PI * .55), blk); cap.position.set(0, 1.53, .03); g.add(cap);
   const back = mesh(new THREE.BoxGeometry(.5, .46, .14), blk); back.position.set(0, 1.42, .16); g.add(back);
   for (const sx of [-.25, .25]) { const sd = mesh(new THREE.BoxGeometry(.06, .4, .36), blk); sd.position.set(sx, 1.45, 0); g.add(sd); }
+  if (opts.stripes) for (const ar of [f.armL, f.armR]) for (const dx of [-.04, .04]) { const st = mesh(new THREE.BoxGeometry(.02, .5, .165), M(0x6a6f7a), false); st.position.set(dx, -.25, 0); ar.add(st); } // Streifen an den Ärmeln wie im Film
   if (opts.stripes) for (const dy of [0, .07]) { const st = mesh(new THREE.TorusGeometry(.28, .012, 4, 14, Math.PI), M(0x6a6f7a)); st.position.set(0, 1.5 + dy, -.02); st.rotation.y = Math.PI / 2; st.rotation.z = Math.PI / 2; g.add(st); }
   return f;
 }
