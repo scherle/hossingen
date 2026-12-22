@@ -858,15 +858,15 @@ function menu() {
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>`,
+    <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>
+    <br><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()},
-     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }},
-     {t: '§ Impressum & Datenschutz', alt: 1, f: () => showImpressum(menu)}]
+     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
-  $('card').querySelector('.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); };
+  $('card').querySelector('.snd.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); }; $('card').querySelector('.implink').onclick = () => showImpressum(menu);
 }
 function takeName() {
   const v = $('pname').value.trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -1610,15 +1610,15 @@ function showMap() {
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
-    ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}`,
+    ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
+    <button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
     [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
      ...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', alt: 1, f: () => showBestenliste()}] : []),
      {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => showIdee(showMap)},
-     {t: '§ Impressum & Datenschutz', alt: 1, f: () => showImpressum(showMap)},
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        return {t: `${frei ? '' : '🔒 '}${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  mapZoom($('card').querySelector('svg.map'));
+  mapZoom($('card').querySelector('svg.map')); $('card').querySelector('.implink').onclick = () => showImpressum(showMap);
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
     if (mapMoved > 8) return; // war ein Verschieben, kein Tippen
     initAudio(); const id = el.dataset.g, g = GAMES.find(x => x.id === id);
