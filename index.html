@@ -37,6 +37,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
 #hint{position:fixed;right:calc(18px + env(safe-area-inset-right));text-align:right;bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
+#pop.gut,#pop.schlecht{top:25%;width:auto;max-width:min(92vw,560px);padding:8px 16px;border-radius:14px;text-shadow:0 2px 3px #0008}#pop.gut{background:#2f8a3ae6}#pop.schlecht{background:#c62828e6}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
 #ov.hide{display:none}
@@ -62,12 +63,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .err{color:var(--red);font-weight:800;font-size:15px;margin:6px 0 0}
 .card .btns{margin:14px 0 18px}
 input,select,textarea{color:#221a12;color-scheme:light}
+.shot{display:block;margin:8px 0 0;padding:9px 12px;border:2px dashed #c9b48a;border-radius:10px;background:#fffaf0;font:700 15px Nunito,sans-serif;color:#1f4a32;cursor:pointer;text-align:center}
+.shotv{position:relative;margin:8px 0 0}.shotv img{display:block;max-width:100%;max-height:180px;border-radius:10px;border:2px solid #c9b48a}
+.shotv .weg{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;cursor:pointer}
 .card .cover{display:block;width:100%;max-width:calc(42vh * 16 / 9);height:auto;border-radius:12px;margin:0 auto 14px;box-shadow:0 4px 14px #0004}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .card h3{font:800 18px Nunito,sans-serif;color:var(--green);margin:6px 0 8px}
 .board{list-style:none;padding:0;margin:0 0 14px}
 .board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.6em;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;font-size:16px}
 .board li:nth-child(odd){background:#0000000d}.board li.me{background:#f2c14e88}
-.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board em{font-size:14px;opacity:.85;font-style:normal}.board strong{text-align:right;color:var(--green);font-size:17px}
+.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board em{font-size:14px;opacity:.85;font-style:normal}.board strong{text-align:right;white-space:nowrap;color:var(--green);font-size:17px}
 details{border-top:1px solid #0002;padding:2px 0}
 summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .linkbtn{background:none;border:0;color:var(--green);font:700 15px Nunito,sans-serif;min-height:44px;padding:0;margin-top:6px;cursor:pointer;text-decoration:underline}
@@ -107,10 +111,10 @@ body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + en
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 .fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
-#abtn{left:16px;right:auto;transform:none;width:124px;height:124px;font-size:21px}
+#abtn{right:16px;left:auto;transform:none;width:124px;height:124px;font-size:21px} /* Aktionsknopf rechts; nur wenn der rechte Daumen lenkt, wandert er nach links */
 body.abtnL #abtn{right:auto;left:16px}
-body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px}
-body:has(#abtn:not([hidden])) #mhint{left:152px;right:12px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
+body:has(#abtn:not([hidden])) #mhint{left:12px;right:152px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal}
+body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
@@ -836,7 +840,7 @@ function updHud() {
   $('score').textContent = 'Gerettet: ' + st.score;
 }
 let popT = 0;
-function pop(t) { const p = $('pop'); p.textContent = t; p.style.opacity = 1; popT = 1.1; }
+function pop(t, art = '') { const p = $('pop'); p.textContent = t; p.className = art; p.style.opacity = 1; popT = 1.1; } // art: 'gut' = grün hinterlegt, 'schlecht' = rot
 function showPlayUI(on) { $('hud').hidden = $('jump').hidden = $('fire').hidden = !on; $('hint').hidden = !on || st.level > 0; }
 // Beste Sterne je Spiel; 3 Sterne = gemeistert. Das Hauptspiel bis zum Adler schaltet die Dorfspiele frei.
 function meister() { try { return JSON.parse(localStorage.getItem('hossingen-meister')) || {}; } catch (e) { return {}; } }
@@ -852,6 +856,7 @@ function overlay(html, buttons) {
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
   $('ov').classList.remove('hide'); $('card').scrollTop = 0; showPlayUI(false);
   $('card').querySelector('.btn')?.focus({preventScroll: true});
+  setTimeout(() => { if (mode === 'minidone' && mini.id && $('card').querySelector('.stars')) feedbackBox(mini.id); }, 0); // jedes Dorfspiel bekommt den Feedback-Kasten
 }
 const hideOv = () => { $('ov').classList.add('hide'); document.activeElement?.blur?.(); }; // Fokus weg, sonst löst Leertaste/Enter am Computer den versteckten Knopf aus
 function save() { try { localStorage.setItem('hossingen-best', st.best); } catch (e) {} }
@@ -2750,13 +2755,15 @@ function startSki() {
   if (ms) { ms.sc.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } ms = buildSki();
   Object.assign(gs, {phase: 'count', t: 0, x: 0, z: 2, vx: 0, v: 0, pen: 0, miss: 0, time: 0, crash: 0, gi: 0, ori0: null});
   skiIn.x = null; mini.on = true; mini.id = 'ski'; mini.sc = ms.sc; mini.cam = ms.cam; mini.upd = updSki; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Handy kippen oder Finger ziehen'; hudSki();
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Kippen: links/rechts lenken · vor = schneller · zurück = bremsen'; hudSki();
 }
-function hudSki() { $('mthrows').textContent = `Tor ${Math.min(gs.gi + 1, SKI_GATES)}/${SKI_GATES}${gs.miss ? ` · ✗${gs.miss}` : ''}`; $('mscore').textContent = `${(gs.time + gs.pen).toFixed(1)} s`; }
+function hudSki() { $('mthrows').textContent = `Tor ${Math.min(gs.gi + 1, SKI_GATES)}/${SKI_GATES}${gs.miss ? ` · ✗${gs.miss}` : ''} · ${Math.round((gs.v || 0) * 3.6)} km/h`; $('mscore').textContent = `${(gs.time + gs.pen).toFixed(1)} s`; }
 // Lenkung −1…1 und Tempo −1…1 aus Neigung, Finger oder Tasten
 function skiSteer(st) {
   let s = 0, f = 0; st._sT = performance.now();
-  if (tiltLive()) { if (!st.ori0) st.ori0 = {b: ori.b, g: ori.g}; s = (ori.g - st.ori0.g) / 22; f = (st.ori0.b - ori.b) / 22; }
+  if (tiltLive()) { if (!st.ori0) st.ori0 = {b: ori.b, g: ori.g}; // sanfter: kleine Wackler zählen nicht, kleine Neigung lenkt fein, starke Neigung voll
+    const weich = (v, tot, voll) => { const a = Math.max(0, Math.abs(v) - tot) / (voll - tot); return Math.sign(v) * Math.min(1, a) ** 1.5; };
+    s = weich(ori.g - st.ori0.g, 2.5, 30); f = weich(st.ori0.b - ori.b, 3, 20); }
   if (skiIn.x !== null) { if (st === gs) { s = (skiIn.x - (skiIn.x0 ?? innerWidth / 2)) / 55; f = ((skiIn.y0 ?? 0) - (skiIn.y ?? 0)) / 55; } else s = (skiIn.x - innerWidth / 2) / (innerWidth * .28); }
   if (skiIn.keyL || skiIn.keyR) s = skiIn.keyR - skiIn.keyL; if (skiIn.keyU || skiIn.keyD) f = skiIn.keyU - skiIn.keyD;
   if (st === gku && skiIn.x === null && !tiltLive()) { // Kutsche mit Tasten: weich einlenken statt Vollausschlag, ohne Taste hält sie sanft die Straßenmitte
@@ -2799,7 +2806,7 @@ function doneSki() {
     <p>Deine Zeit: <b>${t.toFixed(2)} s</b>${gs.pen ? ` (mit ${gs.pen} s Strafe)` : ''}${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
     <p>${fan}: „${stars === 3 ? 'Du fährsch jo wie dr Wind!' : stars === 2 ? 'Ned schlecht, aber d’Tore send zum Durchfahra do!' : 'Bisch du bsoffa, oder was?'}“</p><!--btns-->
     <h3>Schnellste Abfahrer auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s.toFixed(2))} s</strong></li>`).join('')}</ol>`,
-    [{t: '⛷️ Nochmal', f: () => { askTilt(); startSki(); }}, {t: '🎿 Zur Skischanze', alt: 1, f: introSchanze}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: '⛷️ Nochmal', f: () => { askTilt(); startSki(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 /* --- Skischanze --- */
 // Anlauf, im richtigen Moment abspringen, im Flug das Gleichgewicht halten, mit Telemark landen. Drei Sprünge.
@@ -2942,6 +2949,9 @@ addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowLeft') skiIn.
 $('abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('abtn').classList.add('on'); if (mini.id === 'schanze') tapSchanze(); else if (abtnHandler) abtnHandler(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('abtn').addEventListener(ev, () => $('abtn').classList.remove('on'));
 let abtnHandler = null;
+// Spiele, in denen der rechte Daumen lenkt oder läuft: dort sitzt der Aktionsknopf links, sonst rechts
+const LENK_SPIELE = new Set(['schanze', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'kelten', 'bagger']);
+new MutationObserver(() => document.body.classList.toggle('abtnL', mini.on && LENK_SPIELE.has(mini.id))).observe($('abtn'), {attributes: true, attributeFilter: ['hidden']});
 
 
 /* ---------- Minispiel: Dem Burtales-Bua den Kopf abschlagen ---------- */
@@ -3921,19 +3931,36 @@ function turnstile(ziel) { // Bot-Prüfung von Cloudflare; meist unsichtbar, sel
   return () => token ? Promise.resolve(token) : Promise.race([warte, new Promise(r => setTimeout(() => r(''), 8000))]);
 }
 const FB_ARTEN = [['leicht', '😴 Zu leicht'], ['passt', '👍 Passt'], ['schwer', '😤 Zu schwer'], ['unlogisch', '🤔 Unlogisch'], ['fehler', '🐞 Fehler']];
+const SHOT_HTML = '<label class="shot">📷 Screenshot anhängen (freiwillig)<input type="file" accept="image/*" hidden></label><div class="shotv" hidden><img alt="Screenshot"><button type="button" class="weg" aria-label="Screenshot entfernen">✕</button></div>';
+function shotWahl(root) { // gibt eine Funktion zurück, die den verkleinerten Screenshot (Base64-JPEG) oder null liefert
+  let bild = null; const inp = root.querySelector('.shot input'), lab = root.querySelector('.shot'), v = root.querySelector('.shotv');
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return; lab.firstChild.textContent = 'Bild wird vorbereitet …';
+    try {
+      const url = URL.createObjectURL(f), img = new Image(); img.src = url; await img.decode();
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let q = .75, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > .3) { q -= .15; d = c.toDataURL('image/jpeg', q); }
+      bild = d.split(',')[1]; v.querySelector('img').src = d; v.hidden = false; lab.hidden = true;
+    } catch (e) { bild = null; lab.firstChild.textContent = 'Das Bild ging nicht. Anderes probieren?'; }
+  };
+  v.querySelector('.weg').onclick = () => { bild = null; inp.value = ''; v.hidden = true; lab.hidden = false; lab.firstChild.textContent = '📷 Screenshot anhängen (freiwillig)'; };
+  return () => bild;
+}
 function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, vor den Bestenlisten
+  if ($('card').querySelector('.fb')) return;
   const card = $('card'), box = document.createElement('div'); box.className = 'fb';
   box.innerHTML = `<p><b>Wie war das Spiel?</b></p><div class="chips">${FB_ARTEN.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="mehr" hidden><div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea><button type="button" class="send">Abschicka</button></div>`;
+    <div class="mehr" hidden><div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea>${SHOT_HTML}<button type="button" class="send">Abschicka</button></div>`;
   const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
-  let art = null; const mehr = box.querySelector('.mehr'), start = Date.now();
+  let art = null; const mehr = box.querySelector('.mehr'), start = Date.now(), shot = shotWahl(box);
   let tsToken = null; box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; if (!tsToken) tsToken = turnstile(box.querySelector('.ts')); });
   box.querySelector('.send').onclick = async () => {
     if (!art) return; const hp = box.querySelector('.hp').value, text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hauptspiel';
     if (apiOk()) {
       box.querySelector('.send').disabled = true; box.querySelector('.send').textContent = 'Wird geschickt …'; const ts = await tsToken();
       box.innerHTML = '<p class="small">Wird geschickt …</p>';
-      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, dauer: Date.now() - start})});
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, bild: shot(), dauer: Date.now() - start})});
       box.innerHTML = r && r.ok ? '<p><b>Merci!</b> Dein Feedback isch aakomma.</p>' : '<p class="small">Hat grad net klappt. Probier’s später nochmal.</p>';
     } else { // ohne Server: Mail-Programm öffnen
       const art2 = FB_ARTEN.find(a => a[0] === art)[1].replace(/^\S+ /, '');
@@ -3951,7 +3978,7 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
     <p class="small"><b>Hosting:</b> Das Spiel liegt bei Cloudflare (Cloudflare, Inc., USA; zertifiziert nach dem EU-US Data Privacy Framework) und als Kopie bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf verarbeiten diese Anbieter technisch nötige Daten wie IP-Adresse, Zeitpunkt und Browser, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Schriften und Programmteile kommen vom eigenen Server, es werden keine Inhalte von Google geladen.</p>
     <p class="small"><b>Auf deinem Gerät:</b> Spielstand, Spitzname, Bestwerte und eine zufällige Geräte-Nummer werden im Speicher deines Browsers abgelegt (localStorage). Das bleibt auf deinem Gerät, bis du es löschst. Keine Cookies, kein Tracking, keine Analyse-Tools.</p>
     <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
-    <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
+    <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
@@ -3961,19 +3988,22 @@ function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hos
     <p>Du hast eine Idee für ein neues Dorfspiel? Oder kennst du eine Sage, eine Legende oder eine alte Geschichte aus Hossingen und drumherum? Erzähl’s uns!</p>
     <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
+    ${SHOT_HTML}
     <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
+    <input id="idspitz" maxlength="40" placeholder="Dein Spitzname im Dorf (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
+    <p class="small" style="margin:6px 0 0">Mit Name und Spitzname können wir dich nennen, wenn deine Idee oder Sage ins Spiel kommt.</p>
     <p class="small" style="margin:6px 0 0">Bitte keine Telefonnummern oder Adressen von anderen Leuten. Wir lesen alles und bauen die besten Ideen ins Spiel ein. Gegen Spam-Bots prüft Cloudflare Turnstile kurz dein Gerät.</p>
     <button type="button" class="send" id="idsend">Abschicka</button><p id="idmsg" class="small" style="margin:8px 0 0"></p></div><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
   let art = 'idee'; const card = $('card'), start = Date.now();
   card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
     $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
-  $('idname').value = playerName || ''; const tsToken = turnstile($('idts'));
+  $('idname').value = playerName || ''; const tsToken = turnstile($('idts')), shot = shotWahl(card);
   $('idsend').onclick = async () => {
-    const text = $('idtext').value.trim(), name = $('idname').value.trim(), msg = $('idmsg');
-    if (text.length < 5) { msg.textContent = 'Schreib bitte noch ein bissle mehr.'; return; }
+    const spitz = $('idspitz').value.trim(), name0 = $('idname').value.trim(), name = (name0 + (spitz ? ` „${spitz}“` : '')).slice(0, 40), text = $('idtext').value.trim() + (name0 || spitz ? `\n\nName: ${name0 || '–'}\nSpitzname: ${spitz || '–'}` : ''), msg = $('idmsg');
+    if ($('idtext').value.trim().length < 5) { msg.textContent = 'Schreib bitte noch ein bissle mehr.'; return; }
     if (apiOk()) { msg.textContent = 'Wird geschickt …'; $('idsend').disabled = true; const ts = await tsToken();
-      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId(), hp: card.querySelector('.hp').value, ts, dauer: Date.now() - start})});
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId(), hp: card.querySelector('.hp').value, ts, bild: shot(), dauer: Date.now() - start})});
       if (r && r.ok) { card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Deine Nachricht isch aakomma. Vielleicht findest du sie bald im Spiel wieder.</p>'; }
       else { msg.textContent = 'Hat grad net klappt. Probier’s später nochmal.'; $('idsend').disabled = false; } }
     else { const t = {idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Nachricht'}[art];
@@ -4509,7 +4539,17 @@ function buildDrachen() {
   const kopf = mesh(new THREE.BoxGeometry(.5, .45, .9), gruen); kopf.position.set(0, .75, -2.1); dr.add(kopf);
   for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.08, .4, 5), M(0xf2e8c8)); h.position.set(s * .15, 1.05, -1.95); h.rotation.x = -.6; dr.add(h); const a = mesh(new THREE.SphereGeometry(.06, 5, 4), new THREE.MeshBasicMaterial({color: 0xffd020})); a.position.set(s * .2, .85, -2.4); dr.add(a); }
   const schw = mesh(new THREE.ConeGeometry(.35, 2.6, 6), gruen); schw.rotation.x = Math.PI / 2 + .2; schw.position.set(0, -.1, 2.2); dr.add(schw);
-  const fl = []; for (const s of [-1, 1]) { const f = new THREE.Group(); f.position.set(s * .5, .3, -.2); const m = mesh(new THREE.BoxGeometry(2.6, .05, 1.6), hell); m.position.x = s * 1.3; f.add(m); dr.add(f); fl.push({f, s}); }
+  // Fledermaus-Flügel: Knochen-Vorderkante, Fingerstreben und eine Flughaut mit gebogenen Zacken an der Hinterkante
+  const haut = new THREE.Shape(); haut.moveTo(0, .45); haut.quadraticCurveTo(1.2, .95, 2.9, .35); // Vorderkante bis zur Spitze
+  [[2.9, .35, 2.35, -.55], [2.35, -.55, 1.55, -.85], [1.55, -.85, .75, -.95], [.75, -.95, 0, -.7]].forEach(([x0, y0, x1, y1]) => haut.quadraticCurveTo((x0 + x1) / 2 - .12, (y0 + y1) / 2 + .28, x1, y1));
+  haut.lineTo(0, .45); const hautG = new THREE.ShapeGeometry(haut, 16), hautM = new THREE.MeshLambertMaterial({color: 0x8fbf55, side: THREE.DoubleSide, transparent: true, opacity: .93}), knoM = M(0x2f5f2c);
+  const fl = []; for (const s of [-1, 1]) { const f = new THREE.Group(); f.position.set(s * .45, .35, -.3); f.scale.x = s;
+    const h = new THREE.Mesh(hautG, hautM); h.rotation.x = -Math.PI / 2; f.add(h);
+    const stab = (x0, z0, x1, z1, r) => { const l = Math.hypot(x1 - x0, z1 - z0), c = mesh(new THREE.CylinderGeometry(r * .6, r, l, 6), knoM); c.position.set((x0 + x1) / 2, .02, (z0 + z1) / 2); c.rotation.set(Math.PI / 2, 0, 0); c.rotation.order = 'YXZ'; c.rotation.y = Math.atan2(x1 - x0, z1 - z0); f.add(c); };
+    stab(0, -.45, 1.2, -.78, .07); stab(1.2, -.78, 2.9, -.35, .05); // Arm, Vorderkante
+    [[2.35, .55], [1.55, .85], [.75, .95]].forEach(([x, z]) => stab(1.2, -.78, x, z, .035)); // Finger
+    const kralle = mesh(new THREE.ConeGeometry(.05, .22, 5), M(0xf2e8c8)); kralle.position.set(1.2, .05, -.9); kralle.rotation.x = -Math.PI / 2; f.add(kralle);
+    dr.add(f); fl.push({f, s}); }
   const ziel = mesh(new THREE.RingGeometry(.7, .9, 24), new THREE.MeshBasicMaterial({color: 0xd2332f, transparent: true, opacity: .6, side: THREE.DoubleSide})); ziel.rotation.x = -Math.PI / 2; ziel.position.y = .05; sc.add(ziel);
   const bomben = []; for (let i = 0; i < 8; i++) { const m = mesh(new THREE.SphereGeometry(.25, 7, 6), M(0x6a4a2a)); m.visible = false; sc.add(m); bomben.push({m, on: false}); }
   // Gräbelesberg: bewaldeter Buckel hinter dem Start, oben die Drachenhöhle
@@ -4579,15 +4619,15 @@ function updDrachen(dt) {
   b.bomben.forEach(o => { if (!o.on) return; o.vy -= DR_G * dt; o.m.position.x += o.vx * dt; o.m.position.y += o.vy * dt; o.m.position.z -= DR_V * dt;
     if (o.m.position.y <= .2) { o.on = false; o.m.visible = false; let tr = null; for (const l of b.leute) { if (l.hit) continue; const d = Math.hypot(l.p.g.position.x - o.m.position.x, l.p.g.position.z - o.m.position.z); if (d < 1.2 && (!tr || d < tr.d)) { tr = l; tr.d = d; } }
       if (tr && tr.art) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo = 0; gdr.falsch = (gdr.falsch || 0) + 1; gdr.pts = Math.max(0, gdr.pts - 30);
-        const fl = drFluch(tr); pop(`${DR_ART[tr.art].name}: „${fl}“ −30 Strafpunkte!`); tone(150, .35, 'sawtooth', 80, .08); hudDrachen(); }
-      else if (tr) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo++; gdr.hits++; const p = 10 * Math.min(4, gdr.combo); gdr.pts += p; const fl = drFluch(tr); pop(`Laufener: „${fl}“ +${p}`); tone(700 + gdr.combo * 100, .1, 'square', 400, .06); hudDrachen(); }
+        const fl = drFluch(tr); pop(`${DR_ART[tr.art].name}: „${fl}“ −30 Strafpunkte!`, 'schlecht'); tone(150, .35, 'sawtooth', 80, .08); hudDrachen(); }
+      else if (tr) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo++; gdr.hits++; const p = 10 * Math.min(4, gdr.combo); gdr.pts += p; const fl = drFluch(tr); pop(`Laufener: „${fl}“ +${p}`, 'gut'); tone(700 + gdr.combo * 100, .1, 'square', 400, .06); hudDrachen(); }
       else { gdr.combo = 0; tone(120, .08, 'triangle', null, .03); } } });
   // Zielring: wo es landen würde
   const tf = Math.sqrt(2 * (DR_H - .8) / DR_G); b.ziel.position.set(gdr.x + gdr.vx * .5 * tf, .05, gdr.z - DR_V * tf); b.ziel.visible = gdr.phase === 'flug';
   // Drache
   if (gdr.phase === 'start') { const k = Math.max(0, (gdr.t - 1.1) / 1.5), e = k * k * (3 - 2 * k); b.dr.position.set(0, 7.9 + (DR_H - 7.9) * e + Math.sin(k * Math.PI) * 1.6, 16.4 - 16.4 * e); b.dr.rotation.set(-.35 * Math.sin(k * Math.PI), 0, 0); }
   else { b.dr.position.set(gdr.x, DR_H + Math.sin(gdr.t * 3) * .25, gdr.z); b.dr.rotation.set(0, 0, -gdr.vx * .06); } b.dr.visible = gdr.hitT <= 0 || Math.floor(gdr.t * 12) % 2 === 0;
-  b.fl.forEach(({f, s}) => f.rotation.z = s * Math.sin(gdr.t * 7) * .6);
+  b.fl.forEach(({f, s}) => { const w = Math.sin(gdr.t * 6); f.rotation.z = s * w * .55; f.rotation.y = s * w * .08; });
   b.gr.position.z = gdr.z - 100; b.str.position.z = gdr.z - 100;
   if (gdr.phase === 'start') { const k = Math.min(1, gdr.t / 2.6), e = k * k * (3 - 2 * k), d = b.dr.position;
     cam.position.set(4 * (1 - e), (DR_H + 8) * e + 14.5 * (1 - e), 11 + 17 * (1 - e)); cam.lookAt(d.x * (1 - e), d.y * (1 - e), (d.z - 3) * (1 - e) + (gdr.z - 13) * e); }

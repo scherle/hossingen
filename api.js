@@ -22,8 +22,9 @@ async function tabellen(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS punkte_geraet ON punkte (geraet, spiel)'),
     db.prepare('CREATE TABLE IF NOT EXISTS anfragen (wer TEXT NOT NULL, zeit INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS anfragen_wer ON anfragen (wer, zeit)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0, bild TEXT)'),
   ]);
+  await db.prepare('ALTER TABLE feedback ADD COLUMN bild TEXT').run().catch(() => {}); // ältere Datenbank: Spalte für Screenshots nachrüsten
   bereit = true;
 }
 const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
@@ -95,16 +96,18 @@ export async function bestenliste(request, env, ctx) {
       const lang = d.spiel === 'allgemein' ? 4000 : 600, text = typeof d.text === 'string' ? d.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, lang) : '', name = typeof d.name === 'string' ? d.name.slice(0, 40) : '';
       if (d.spiel === 'allgemein' && text.length < 5) return antwort({fehler: 'Zu kurz'}, 422);
       const geraet = geraetOk(d.geraet) ? d.geraet : '', punkte = Number.isFinite(+d.punkte) ? Math.round(+d.punkte) : null;
+      // Freiwilliger Screenshot: im Handy verkleinertes JPEG als Base64, höchstens ca. 600 KB
+      const bild = typeof d.bild === 'string' && d.bild.length <= 800000 && /^[A-Za-z0-9+/]+=*$/.test(d.bild) && d.bild.startsWith('/9j/') ? d.bild : null;
       await db.batch([
         db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
-        db.prepare('INSERT INTO feedback (spiel, art, text, name, geraet, punkte, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.art, text, name, geraet, punkte, jetzt),
+        db.prepare('INSERT INTO feedback (spiel, art, text, name, geraet, punkte, zeit, bild) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.art, text, name, geraet, punkte, jetzt, bild),
       ]);
       // Mail an feedback@hossingen.com, ohne den Spieler warten zu lassen
       const titel = typeof d.spielname === 'string' ? d.spielname.slice(0, 60) : d.spiel, artT = ART_TEXT[d.art];
       const betreff = d.spiel === 'allgemein' ? `Hossingen: ${artT}${name ? ' von ' + name : ''}` : `Hossingen Feedback: ${titel} – ${artT}`;
       const inhalt = [d.spiel === 'allgemein' ? `Art: ${artT}` : `Spiel: ${titel}\nBewertung: ${artT}${punkte !== null ? `\nPunkte: ${punkte}` : ''}`,
-        `Name: ${name || '(keiner)'}`, `Zeit: ${new Date(jetzt).toLocaleString('de-DE', {timeZone: 'Europe/Berlin'})}`, '', text || '(kein Text)'].join('\n');
-      const mail = mailSenden(env, betreff, inhalt).then(ok => ok && db.prepare('UPDATE feedback SET gemailt = 1 WHERE zeit = ? AND spiel = ? AND art = ?').bind(jetzt, d.spiel, d.art).run());
+        `Name: ${name || '(keiner)'}`, ...(bild ? ['Screenshot: im Anhang'] : []), `Zeit: ${new Date(jetzt).toLocaleString('de-DE', {timeZone: 'Europe/Berlin'})}`, '', text || '(kein Text)'].join('\n');
+      const mail = mailSenden(env, betreff, inhalt, bild ? {name: `screenshot-${jetzt}.jpg`, typ: 'image/jpeg', base64: bild} : null).then(ok => ok && db.prepare('UPDATE feedback SET gemailt = 1 WHERE zeit = ? AND spiel = ? AND art = ?').bind(jetzt, d.spiel, d.art).run());
       if (ctx && ctx.waitUntil) ctx.waitUntil(mail); else await mail;
       return antwort({ok: true});
     }
