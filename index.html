@@ -96,7 +96,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 body:has(#mpick:not([hidden])) #mhint{bottom:calc(92px + env(safe-area-inset-bottom))}
 body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + env(safe-area-inset-bottom))}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
-.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
+.fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{left:16px;right:auto;transform:none;width:124px;height:124px;font-size:21px}
 body.abtnL #abtn{right:auto;left:16px}
@@ -3856,19 +3856,29 @@ async function onlineZeigen(spiel, sendung) { // setzt "Alle Hossinger" vor die 
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
   box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
 }
+const TS_KEY = '0x4AAAAAAG8m4P-ZFOgXX-3J'; let tsLaden = null;
+function turnstile(ziel) { // Bot-Prüfung von Cloudflare; meist unsichtbar, selten ein Häkchen. Gibt eine Funktion zurück, die das Token liefert.
+  let token = '', fertig; const warte = new Promise(r => fertig = r);
+  if (!apiOk()) { fertig(''); return () => warte; }
+  tsLaden = tsLaden || new Promise(r => { window.tsBereit = r; const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tsBereit&render=explicit'; sc.async = true; sc.onerror = () => r(); document.head.append(sc); });
+  tsLaden.then(() => { if (!window.turnstile || !ziel.isConnected) return fertig('');
+    window.turnstile.render(ziel, {sitekey: TS_KEY, appearance: 'interaction-only', language: 'de', callback: t => { token = t; fertig(t); }, 'error-callback': () => fertig('')}); });
+  return () => token ? Promise.resolve(token) : Promise.race([warte, new Promise(r => setTimeout(() => r(''), 8000))]);
+}
 const FB_ARTEN = [['leicht', '😴 Zu leicht'], ['passt', '👍 Passt'], ['schwer', '😤 Zu schwer'], ['unlogisch', '🤔 Unlogisch'], ['fehler', '🐞 Fehler']];
 function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, vor den Bestenlisten
   const card = $('card'), box = document.createElement('div'); box.className = 'fb';
   box.innerHTML = `<p><b>Wie war das Spiel?</b></p><div class="chips">${FB_ARTEN.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="mehr" hidden><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea><button type="button" class="send">Abschicka</button></div>`;
+    <div class="mehr" hidden><div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea><button type="button" class="send">Abschicka</button></div>`;
   const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
   let art = null; const mehr = box.querySelector('.mehr'), start = Date.now();
-  box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; });
+  let tsToken = null; box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; if (!tsToken) tsToken = turnstile(box.querySelector('.ts')); });
   box.querySelector('.send').onclick = async () => {
     if (!art) return; const hp = box.querySelector('.hp').value, text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hauptspiel';
     if (apiOk()) {
+      box.querySelector('.send').disabled = true; box.querySelector('.send').textContent = 'Wird geschickt …'; const ts = await tsToken();
       box.innerHTML = '<p class="small">Wird geschickt …</p>';
-      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, dauer: Date.now() - start})});
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, dauer: Date.now() - start})});
       box.innerHTML = r && r.ok ? '<p><b>Merci!</b> Dein Feedback isch aakomma.</p>' : '<p class="small">Hat grad net klappt. Probier’s später nochmal.</p>';
     } else { // ohne Server: Mail-Programm öffnen
       const art2 = FB_ARTEN.find(a => a[0] === art)[1].replace(/^\S+ /, '');
@@ -3881,20 +3891,20 @@ function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hos
   overlay(`<h2>💡 Idee oder Sage erzählen</h2>
     <p>Du hast eine Idee für ein neues Dorfspiel? Oder kennst du eine Sage, eine Legende oder eine alte Geschichte aus Hossingen und drumherum? Erzähl’s uns!</p>
     <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
     <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
-    <p class="small" style="margin:6px 0 0">Bitte keine Telefonnummern oder Adressen von anderen Leuten. Wir lesen alles und bauen die besten Ideen ins Spiel ein.</p>
+    <p class="small" style="margin:6px 0 0">Bitte keine Telefonnummern oder Adressen von anderen Leuten. Wir lesen alles und bauen die besten Ideen ins Spiel ein. Gegen Spam-Bots prüft Cloudflare Turnstile kurz dein Gerät.</p>
     <button type="button" class="send" id="idsend">Abschicka</button><p id="idmsg" class="small" style="margin:8px 0 0"></p></div><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
   let art = 'idee'; const card = $('card'), start = Date.now();
   card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
     $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
-  $('idname').value = playerName || '';
+  $('idname').value = playerName || ''; const tsToken = turnstile($('idts'));
   $('idsend').onclick = async () => {
     const text = $('idtext').value.trim(), name = $('idname').value.trim(), msg = $('idmsg');
     if (text.length < 5) { msg.textContent = 'Schreib bitte noch ein bissle mehr.'; return; }
-    if (apiOk()) { msg.textContent = 'Wird geschickt …'; $('idsend').disabled = true;
-      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId(), hp: card.querySelector('.hp').value, dauer: Date.now() - start})});
+    if (apiOk()) { msg.textContent = 'Wird geschickt …'; $('idsend').disabled = true; const ts = await tsToken();
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId(), hp: card.querySelector('.hp').value, ts, dauer: Date.now() - start})});
       if (r && r.ok) { card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Deine Nachricht isch aakomma. Vielleicht findest du sie bald im Spiel wieder.</p>'; }
       else { msg.textContent = 'Hat grad net klappt. Probier’s später nochmal.'; $('idsend').disabled = false; } }
     else { const t = {idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Nachricht'}[art];

@@ -86,6 +86,12 @@ export async function bestenliste(request, env, ctx) {
       // Bot-Fallen: verstecktes Feld ausgefüllt, zu schnell abgeschickt oder viele Links. Bots bekommen ein „ok“, es wird aber nichts gespeichert.
       const roh = typeof d.text === 'string' ? d.text : '', links = (roh.match(/https?:\/\/|www\./gi) || []).length;
       if ((d.hp && String(d.hp).trim()) || !(+d.dauer >= 3000) || links > 2) return antwort({ok: true});
+      // Cloudflare Turnstile: Ist ein Schlüssel hinterlegt, muss das Häkchen-Token gültig sein
+      if (env.TURNSTILE_SECRET) {
+        const f = new FormData(); f.append('secret', env.TURNSTILE_SECRET); f.append('response', String(d.ts || '')); f.append('remoteip', request.headers.get('cf-connecting-ip') || '');
+        const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {method: 'POST', body: f}).then(r => r.json()).catch(() => ({success: false}));
+        if (!v.success) return antwort({fehler: 'Bot-Prüfung fehlgeschlagen'}, 403);
+      }
       const lang = d.spiel === 'allgemein' ? 4000 : 600, text = typeof d.text === 'string' ? d.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, lang) : '', name = typeof d.name === 'string' ? d.name.slice(0, 40) : '';
       if (d.spiel === 'allgemein' && text.length < 5) return antwort({fehler: 'Zu kurz'}, 422);
       const geraet = geraetOk(d.geraet) ? d.geraet : '', punkte = Number.isFinite(+d.punkte) ? Math.round(+d.punkte) : null;
