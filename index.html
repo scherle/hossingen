@@ -1490,19 +1490,19 @@ const GAMES = [
   {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118, ready: true},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79, ready: true},
   {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485, ready: true},
-  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537},
+  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537, ready: true},
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542, ready: true},
   {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 330, y: 502, ready: true},
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 244, y: 372, ready: true},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433, ready: true},
-  {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292},
+  {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1587,9 +1587,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -5793,6 +5793,244 @@ function doneGoela() {
     h2: stars === 3 ? 'Dr beschte Färber in dr Göla!' : stars === 2 ? 'Schöne Farba' : 'A bissle kunterbunt',
     text: `${ggo.n} Stoffe gefärbt, ${ggo.exakt} davon genau wie das Muster.<br>Dr Meister: „${stars === 3 ? 'Di stell i glei ei!' : stars === 2 ? 'Do ka mr was draus näha.' : 'Des verkaufet mir als Kunscht.'}“`});
 }
+
+/* ---------- Minispiel: Bagger fahren beim Graf ---------- */
+// Wischen dreht den Bagger, "Schaufel" halten senkt den Arm. Über dem Erdhaufen füllt sich die Schaufel, über dem Laster wird sie ausgekippt.
+const BG_ZEIT = 60, BG_HAUF = 1.0, BG_LKW = -1.0, BG_VOLL = 6;
+let mbg = null; const gbg = {};
+function buildBagger() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8cce8); sc.fog = new THREE.Fog(0xa8cce8, 30, 80);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x7a6a4a, .85)); const l = new THREE.DirectionalLight(0xfff0d8, .7); l.position.set(-5, 10, 6); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(80, 60), M(0x9a7a52), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const wiese = mesh(new THREE.PlaneGeometry(80, 30), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.set(0, .01, -28); sc.add(wiese);
+  for (let i = 0; i < 9; i++) tanneGruen(sc, -16 + i * 4 + Math.random(), -18 - Math.random() * 4, 1 + Math.random() * .5);
+  const schild = textCanvas(['Graf Bau'], {bg: '#e0a020', fg: '#1a1a1a', size: 44, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(2.4, 2.4 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(0, 2.6, -9); sc.add(sm);
+  for (const x of [-1, 1]) { const p = mesh(new THREE.BoxGeometry(.12, 2.6, .12), M(0x5a5a5a)); p.position.set(x, 1.3, -9.05); sc.add(p); }
+  // Erdhaufen links
+  const hauf = new THREE.Group(), hp = new THREE.Vector3(-Math.sin(BG_HAUF) * 3.9, 0, -Math.cos(BG_HAUF) * 3.9); hauf.position.copy(hp); sc.add(hauf);
+  const hk = mesh(new THREE.ConeGeometry(1.9, 1.2, 10), M(0x6a4a2a)); hk.position.y = .5; hauf.add(hk);
+  for (let i = 0; i < 8; i++) { const s = mesh(new THREE.DodecahedronGeometry(.2 + Math.random() * .2), M(0x5a3e22)); const a = Math.random() * 6; s.position.set(Math.cos(a) * 1.5, .15, Math.sin(a) * 1.5); hauf.add(s); }
+  // Laster rechts
+  const lkw = new THREE.Group(); sc.add(lkw); const lp = new THREE.Vector3(-Math.sin(BG_LKW) * 3.9, 0, -Math.cos(BG_LKW) * 3.9);
+  const rot = M(0xc0392b);
+  const fahr = mesh(new THREE.BoxGeometry(1.6, 1.5, 1.4), rot); fahr.position.set(0, 1.25, -2.1); lkw.add(fahr);
+  const sch = mesh(new THREE.PlaneGeometry(1.3, .6), M(0x9ac8e8), false); sch.position.set(0, 1.55, -2.81); sch.rotation.y = Math.PI; lkw.add(sch);
+  const chassis = mesh(new THREE.BoxGeometry(1.7, .3, 4.6), M(0x2a2a2a)); chassis.position.set(0, .55, -.3); lkw.add(chassis);
+  for (const [x, z] of [[-.85, -1.9], [.85, -1.9], [-.85, .8], [.85, .8], [-.85, 1.6], [.85, 1.6]]) { const r = mesh(new THREE.CylinderGeometry(.42, .42, .3, 12), M(0x1a1a1a)); r.rotation.z = Math.PI / 2; r.position.set(x, .42, z); lkw.add(r); }
+  const mul = M(0xe0a020); const bodenM = mesh(new THREE.BoxGeometry(2, .12, 2.8), mul); bodenM.position.set(0, .8, .5); lkw.add(bodenM);
+  for (const [x, z, w, d] of [[-1, .5, .1, 2.8], [1, .5, .1, 2.8], [0, -.9, 2, .1], [0, 1.9, 2, .1]]) { const wd = mesh(new THREE.BoxGeometry(w, .8, d), mul); wd.position.set(x, 1.25, z); lkw.add(wd); }
+  const ladung = mesh(new THREE.BoxGeometry(1.9, 1, 2.7), M(0x6a4a2a)); ladung.position.set(0, .86, .5); ladung.scale.y = .001; lkw.add(ladung);
+  // Bagger: Ketten, Oberwagen, Ausleger, Stiel, Schaufel
+  const bag = new THREE.Group(); sc.add(bag); const gelb = M(0xf0b818), dunkel = M(0x2a2a2a);
+  for (const x of [-.9, .9]) { const k = mesh(new THREE.BoxGeometry(.6, .7, 3), dunkel); k.position.set(x, .35, 0); bag.add(k); }
+  const ober = new THREE.Group(); ober.position.y = .8; bag.add(ober);
+  const wanne = mesh(new THREE.BoxGeometry(2, .7, 2.4), gelb); wanne.position.set(0, .35, .2); ober.add(wanne);
+  const gegen = mesh(new THREE.BoxGeometry(2, .6, .6), M(0x4a4a4a)); gegen.position.set(0, .4, 1.5); ober.add(gegen);
+  const kab = mesh(new THREE.BoxGeometry(.95, 1.2, 1.1), gelb); kab.position.set(-.5, 1.3, -.4); ober.add(kab);
+  const fen = mesh(new THREE.PlaneGeometry(.75, .8), M(0x9ac8e8), false); fen.position.set(-.5, 1.4, -.96); fen.rotation.y = Math.PI; ober.add(fen);
+  const fahrer = makeHannes(); fahrer.g.scale.setScalar(.6); fahrer.g.position.set(-.5, .7, -.4); ober.add(fahrer.g);
+  const boom = new THREE.Group(); boom.position.set(.35, 1, -.6); ober.add(boom);
+  const bm = mesh(new THREE.BoxGeometry(.3, .35, 3), gelb); bm.position.z = -1.5; boom.add(bm);
+  const stiel = new THREE.Group(); stiel.position.z = -3; boom.add(stiel);
+  const sm2 = mesh(new THREE.BoxGeometry(.22, .25, 2.4), gelb); sm2.position.z = -1.2; stiel.add(sm2);
+  const schaufel = new THREE.Group(); schaufel.position.z = -2.4; stiel.add(schaufel);
+  const sb = mesh(new THREE.BoxGeometry(.8, .08, .6), dunkel); sb.position.set(0, -.25, -.2); schaufel.add(sb);
+  const sr = mesh(new THREE.BoxGeometry(.8, .55, .08), dunkel); sr.position.set(0, 0, .1); schaufel.add(sr);
+  for (const x of [-.4, .4]) { const ss = mesh(new THREE.BoxGeometry(.06, .5, .6), dunkel); ss.position.set(x, -.02, -.2); schaufel.add(ss); }
+  const erde = mesh(new THREE.BoxGeometry(.7, .4, .5), M(0x6a4a2a)); erde.position.set(0, 0, -.2); erde.scale.y = .001; schaufel.add(erde);
+  const kruemel = []; for (let i = 0; i < 8; i++) { const k = mesh(new THREE.DodecahedronGeometry(.1), M(0x6a4a2a)); k.visible = false; sc.add(k); kruemel.push({m: k, v: new THREE.Vector3()}); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ober, boom, stiel, schaufel, erde, lkw, lp, ladung, hk, kruemel, fahrer};
+}
+function introBagger() {
+  overlay(`<h2>Bagger fahren beim Graf</h2>
+    <p>Dr Graf braucht en Baggerfahrer: Die Erde vom Haufen muss auf den Laster.</p>
+    <ul><li><b>Wischen</b> links und rechts dreht den Bagger.</li>
+    <li><b>⛏️ Schaufel</b> halten senkt den Arm. Über dem <b>Erdhaufen</b> schaufelt er, dann loslassen und hoch.</li>
+    <li>Zum <b>Laster</b> drehen und wieder <b>Schaufel</b> halten: dann wird ausgekippt. Daneben verschüttet!</li>
+    <li>Ist der Laster voll, fährt er weg und der nächste kommt. ${BG_ZEIT} Sekunden.</li></ul><!--btns-->`,
+    [{t: '🚜 Nauf auf da Bagger', f: startBagger}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startBagger() {
+  if (!mbg) mbg = buildBagger();
+  Object.assign(gbg, {phase: 'count', t: 0, lastN: 4, pts: 0, ang: 0, ziel: 0, a: 0, fill: 0, last: 0, lkwN: 0, schaufeln: 0, versch: 0, kipp: 0, fahrt: 0, ende: 0, ht: -1, keyHold: false, kd: 0, pid: null});
+  mbg.ladung.scale.y = .001; mbg.lkw.position.copy(mbg.lp); mbg.lkw.rotation.y = 0;
+  mini.on = true; mini.id = 'bagger'; mini.sc = mbg.sc; mini.cam = mbg.cam; mini.upd = updBagger; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Wischa: drehen. Schaufel halten: Arm runter.';
+  const k = $('abtn'); k.hidden = false; k.textContent = '⛏️ Schaufel'; abtnHandler = () => initAudio(); hudBagger();
+}
+function hudBagger() { $('mthrows').textContent = `🚛 ${gbg.lkwN} · ${Math.round(gbg.last / BG_VOLL * 100)} % · ${Math.max(0, Math.ceil(BG_ZEIT - (gbg.phase === 'bau' ? gbg.t : 0)))} s`; $('mscore').textContent = `${gbg.pts} P`; }
+function bgSchaufelPos() { mbg.schaufel.updateWorldMatrix(true, false); return mbg.schaufel.getWorldPosition(new THREE.Vector3()); }
+function bgKruemel(p, n) { for (const k of mbg.kruemel.slice(0, n)) { k.m.visible = true; k.m.position.copy(p).add(_sp.set((Math.random() - .5) * .5, -.1, (Math.random() - .5) * .5)); k.v.set((Math.random() - .5) * 1.5, Math.random() * 1.5, (Math.random() - .5) * 1.5); } }
+function updBagger(dt) {
+  const b = mbg, cam = b.cam, T = performance.now() / 1000, p = gbg.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect; cam.position.set(0, 7.8, Math.max(5, 4.9 / tf - 5)); cam.lookAt(0, .6, -2.1);
+  const halt = $('abtn').classList.contains('on') || gbg.keyHold;
+  if (p === 'count') { gbg.t += dt; const n = 3 - Math.floor(gbg.t); if (n !== gbg.lastN) { gbg.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Baggra!'); tone(1320, .25, 'square', null, .06); gbg.phase = 'bau'; gbg.t = 0; } } }
+  else if (p === 'bau') { gbg.t += dt;
+    if (gbg.kd) gbg.ziel = Math.max(-1.4, Math.min(1.4, gbg.ziel + gbg.kd * dt * 1.6));
+    const d = gbg.ziel - gbg.ang; gbg.ang += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8);
+    const amH = Math.abs(gbg.ang - BG_HAUF) < .3, amL = Math.abs(gbg.ang - BG_LKW) < .3 && gbg.fahrt <= 0;
+    const amax = amL ? .45 : 1; // über dem Laster bleibt die Schaufel über der Bordwand
+    if (gbg.kipp > 0) gbg.kipp -= dt; else gbg.a += (halt ? 1.3 : -1.1) * dt; gbg.a = Math.max(0, Math.min(amax, gbg.a));
+    if (amH && gbg.a > .9 && gbg.fill < 1) { gbg.fill = Math.min(1, gbg.fill + dt * 1.4); if (Math.random() < dt * 8) tone(90 + Math.random() * 40, .05, 'sawtooth', null, .02); if (gbg.fill >= 1 && !gbg.vollPop) { gbg.vollPop = true; pop('Voll! Hoch damit!'); } }
+    if (amL && gbg.a >= .44 && gbg.fill > .1 && gbg.kipp <= 0) { const pp = Math.round(gbg.fill * 30); gbg.pts += pp; gbg.last += gbg.fill; gbg.schaufeln++; gbg.kipp = .7; bgKruemel(bgSchaufelPos(), 8);
+      pop(gbg.fill > .9 ? `Rumms! +${pp}` : `A halbe Schaufel. +${pp}`); tone(140, .25, 'sawtooth', 80, .06); gbg.fill = 0; gbg.vollPop = false;
+      if (gbg.last >= BG_VOLL) { gbg.lkwN++; gbg.pts += 50; gbg.fahrt = 3; pop('Dr Laster isch voll! +50'); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } hudBagger(); }
+    else if (!amL && !amH && gbg.a > .85 && gbg.fill > .1) { gbg.versch++; gbg.pts = Math.max(0, gbg.pts - 5); bgKruemel(bgSchaufelPos(), 8); gbg.fill = 0; gbg.vollPop = false; pop(pick(['Danebe! Verschüttet −5', 'Des ghört auf da Laster, du Grasdaggl! −5'])); tone(160, .15, 'sawtooth', 110, .05); hudBagger(); }
+    if (gbg.t >= BG_ZEIT) { gbg.phase = 'ende'; gbg.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend beim Graf!'); }
+    if (Math.floor(gbg.t * 4) !== gbg.ht) { gbg.ht = Math.floor(gbg.t * 4); hudBagger(); } }
+  else if (p === 'ende') { gbg.ende += dt; gbg.a = Math.max(0, gbg.a - dt); if (gbg.ende > 2) { doneBagger(); return; } }
+  // Laster fährt weg und ein leerer kommt
+  if (gbg.fahrt > 0) { gbg.fahrt -= dt; const q = 1 - gbg.fahrt / 3;
+    if (q < .5) b.lkw.position.set(b.lp.x + q * 2 * 14, 0, b.lp.z); else { if (gbg.last >= BG_VOLL) { gbg.last = 0; hudBagger(); } b.lkw.position.set(b.lp.x + (1 - q) * 2 * 14, 0, b.lp.z); }
+    if (gbg.fahrt <= 0) b.lkw.position.copy(b.lp); }
+  b.ladung.scale.y = Math.max(.001, Math.min(1, gbg.last / BG_VOLL)); b.ladung.position.y = .86 + b.ladung.scale.y * .5;
+  // Bagger-Kinematik
+  b.ober.rotation.y = gbg.ang; const a = gbg.a; b.boom.rotation.x = .75 - a * .5; b.stiel.rotation.x = -1.45 + a * .25; b.schaufel.rotation.x = .2 - a * .3 + (gbg.kipp > 0 ? Math.sin((.7 - gbg.kipp) / .7 * Math.PI) * 1.6 : 0) - gbg.fill * .4;
+  b.erde.scale.y = Math.max(.001, gbg.fill); b.hk.scale.y = 1 - Math.min(.3, gbg.schaufeln * .015);
+  for (const k of b.kruemel) if (k.m.visible) { k.v.y -= 9 * dt; k.m.position.addScaledVector(k.v, dt); if (k.m.position.y < .05) k.m.visible = false; }
+  b.fahrer.armL.rotation.x = b.fahrer.armR.rotation.x = 1.2 + (halt ? .3 : 0);
+}
+function doneBagger() {
+  gbg.phase = 'done'; const s = gbg.pts, stars = s >= 420 ? 3 : s >= 240 ? 2 : 1;
+  miniEnde({key: 'hossingen-bagger', s, a: `${gbg.lkwN} Laster, ${gbg.schaufeln} Schaufeln`, stars, icon: '🚜', again: startBagger, titel: 'Die besten Baggerfahrer auf diesem Handy',
+    h2: stars === 3 ? 'Dr Graf stellt di ei!' : stars === 2 ? 'A ordentlicher Baggerfahrer' : 'Übung macht da Meischter',
+    text: `${gbg.schaufeln} Schaufeln auf den Laster, ${gbg.lkwN} Laster voll gemacht, ${gbg.versch}× verschüttet.<br>Dr Graf: „${stars === 3 ? 'Morga um siebne fangsch a!' : stars === 2 ? 'Des goht scho.' : 'Do grab i ja mit dr Schaufel schneller.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'bagger' || e.target.closest('button')) return; initAudio(); gbg.pid = e.pointerId; gbg.x0 = e.clientX; gbg.z0 = gbg.ziel; });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'bagger' && gbg.pid === e.pointerId) gbg.ziel = Math.max(-1.4, Math.min(1.4, gbg.z0 - (e.clientX - gbg.x0) / innerWidth * 3.4)); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (gbg.pid === e.pointerId) gbg.pid = null; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'bagger') return; const k = e.code; if (k === 'Space') { e.preventDefault(); initAudio(); gbg.keyHold = true; } if (k === 'ArrowLeft') gbg.kd = 1; if (k === 'ArrowRight') gbg.kd = -1; });
+addEventListener('keyup', e => { const k = e.code; if (k === 'Space') gbg.keyHold = false; if (k === 'ArrowLeft' || k === 'ArrowRight') gbg.kd = 0; });
+
+/* ---------- Minispiel: Pflanzen gießen in der alten Gärtnerei ---------- */
+// Neun Pflanzen trocknen unterschiedlich schnell aus. Antippen gießt, aber nicht ersäufen. Die Kanne am Hahn auffüllen. Schnecken antippen, bevor sie fressen.
+const GA_ZEIT = 60, GA_KANNE = 8;
+let mga = null; const gga = {};
+function gaPflanze(farbe) {
+  const g = new THREE.Group();
+  const topf = mesh(new THREE.CylinderGeometry(.32, .24, .45, 12), M(0xc0643a)); topf.position.y = .22; g.add(topf);
+  const erde = mesh(new THREE.CylinderGeometry(.3, .3, .04, 12), M(0x4a3020)); erde.position.y = .44; g.add(erde);
+  const kraut = new THREE.Group(); kraut.position.y = .45; g.add(kraut);
+  const stM = new THREE.MeshLambertMaterial({color: 0x3a8a2a}), blM = new THREE.MeshLambertMaterial({color: 0x4aa83a});
+  const stg = mesh(new THREE.CylinderGeometry(.03, .04, .6, 5), stM); stg.position.y = .3; kraut.add(stg);
+  const blaetter = []; for (let i = 0; i < 5; i++) { const pv = new THREE.Group(); pv.position.y = .15 + i * .1; pv.rotation.y = i * 2.4; kraut.add(pv); const bl = mesh(new THREE.SphereGeometry(.16, 8, 6), blM); bl.scale.set(1.5, .25, .7); bl.position.x = .2; pv.add(bl); blaetter.push(pv); }
+  const bluete = new THREE.Group(); bluete.position.y = .64; kraut.add(bluete); bluete.visible = false;
+  for (let i = 0; i < 5; i++) { const b = mesh(new THREE.SphereGeometry(.08, 6, 5), M(farbe)); b.position.set(Math.cos(i * 1.26) * .1, 0, Math.sin(i * 1.26) * .1); bluete.add(b); } const mi = mesh(new THREE.SphereGeometry(.06, 6, 5), M(0xf4cc10)); mi.position.y = .03; bluete.add(mi);
+  // Wasseranzeige vor dem Topf
+  const bg = mesh(new THREE.PlaneGeometry(.6, .1), new THREE.MeshBasicMaterial({color: 0x2a2a2a}), false); bg.position.set(0, .22, .33); g.add(bg);
+  const wm = new THREE.MeshBasicMaterial({color: 0x3a8ae0}), w = mesh(new THREE.PlaneGeometry(.56, .07), wm, false); w.position.set(0, .22, .335); g.add(w);
+  const ok = mesh(new THREE.PlaneGeometry(.02, .1), new THREE.MeshBasicMaterial({color: 0xffffff}), false); ok.position.set(-.28 + .56 * .35 / 1.2, .22, .34); g.add(ok);
+  const tropf = nameSprite('💧', .3); tropf.position.y = 1.35; tropf.visible = false; g.add(tropf);
+  return {g, kraut, blaetter, bluete, stM, blM, bar: w, wm, tropf};
+}
+function buildGaertnerei() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xcfe6d8);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a7a5a, .9)); const l = new THREE.DirectionalLight(0xfffbe8, .6); l.position.set(-3, 10, 5); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(30, 20), M(0x9a8a72), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  // Gewächshaus: Rahmen und Glas
+  const glas = new THREE.MeshLambertMaterial({color: 0xdff0ff, transparent: true, opacity: .25, side: THREE.DoubleSide}), rahmen = M(0xf4f4f0);
+  const rw = mesh(new THREE.PlaneGeometry(10, 4), glas, false); rw.position.set(0, 2, -3.6); sc.add(rw);
+  for (let i = -5; i <= 5; i += 1.25) { const s = mesh(new THREE.BoxGeometry(.08, 4, .08), rahmen); s.position.set(i, 2, -3.6); sc.add(s); }
+  const dach = mesh(new THREE.PlaneGeometry(10, 4.2), glas, false); dach.position.set(0, 4.6, -1.8); dach.rotation.x = -1.1; sc.add(dach);
+  const schild = textCanvas(['Alte Gärtnerei'], {bg: '#2a5a2a', fg: '#ffffff', size: 40, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(2.4, 2.4 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(0, 3.5, -3.55); sc.add(sm);
+  // Stufen-Tisch mit drei Reihen
+  const holz = M(0x8a6a42), reihen = [{z: -2.3, y: 1.55}, {z: -.7, y: 1.05}, {z: .9, y: .6}];
+  for (const r of reihen) { const t = mesh(new THREE.BoxGeometry(5, .1, 1), holz); t.position.set(0, r.y - .05, r.z); sc.add(t); for (const x of [-2.3, 2.3]) { const b = mesh(new THREE.BoxGeometry(.1, r.y, .1), holz); b.position.set(x, r.y / 2, r.z); sc.add(b); } }
+  const farben = [0xe84a5a, 0xf4a020, 0xb05ad8, 0xffffff, 0xe84a5a, 0x4a8ae8, 0xf4a020, 0xff7ab0, 0xb05ad8], pflanzen = [];
+  reihen.forEach((r, j) => { for (let i = 0; i < 3; i++) { const pf = gaPflanze(farben[j * 3 + i]); pf.g.position.set(-1.5 + i * 1.5, r.y, r.z); pf.g.scale.setScalar(1.25); sc.add(pf.g); pflanzen.push(pf); } });
+  // Wasserhahn mit Becken rechts
+  const becken = mesh(new THREE.BoxGeometry(.9, .7, .7), M(0x8a9098)); becken.position.set(2.9, .35, .9); sc.add(becken);
+  const rohr = mesh(new THREE.CylinderGeometry(.05, .05, 1.4, 6), M(0x7a7a80)); rohr.position.set(2.9, 1.4, .6); sc.add(rohr);
+  const hahn = mesh(new THREE.BoxGeometry(.1, .1, .35), M(0xd4a838)); hahn.position.set(2.9, 2, .75); sc.add(hahn);
+  const hstr = mesh(new THREE.CylinderGeometry(.03, .03, 1, 6), new THREE.MeshLambertMaterial({color: 0x7ab8f0, transparent: true, opacity: .8})); hstr.visible = false; sc.add(hstr);
+  // Gießkanne
+  const kanne = new THREE.Group(); sc.add(kanne); const kM = M(0x3a8a5a);
+  const kk = mesh(new THREE.CylinderGeometry(.22, .25, .4, 12), kM); kanne.add(kk); const tl = mesh(new THREE.CylinderGeometry(.03, .045, .55, 6), kM); tl.position.set(.3, .12, 0); tl.rotation.z = -1.0; kanne.add(tl);
+  const brause = mesh(new THREE.CylinderGeometry(.08, .04, .08, 8), kM); brause.position.set(.53, .28, 0); brause.rotation.z = -1.0; kanne.add(brause);
+  const griff = mesh(new THREE.TorusGeometry(.15, .025, 4, 10, Math.PI), kM); griff.position.y = .22; kanne.add(griff);
+  const tropfen = []; for (let i = 0; i < 8; i++) { const t = mesh(new THREE.SphereGeometry(.035, 5, 4), new THREE.MeshLambertMaterial({color: 0x6ab0f0}), false); t.visible = false; sc.add(t); tropfen.push({m: t, v: new THREE.Vector3()}); }
+  const schnecken = []; for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const h = mesh(new THREE.SphereGeometry(.13, 8, 6), M(0xb07a3a)); h.scale.set(1, 1, .7); h.position.y = .13; g.add(h);
+    const kr = mesh(new THREE.BoxGeometry(.12, .06, .38), M(0x9a9a7a)); kr.position.set(0, .03, .02); g.add(kr); for (const x of [-.04, .04]) { const f = mesh(new THREE.CylinderGeometry(.01, .01, .12, 4), M(0x9a9a7a)); f.position.set(x, .1, -.18); g.add(f); }
+    g.visible = false; sc.add(g); schnecken.push({g}); }
+  const han = makeHannes(); han.g.position.set(-3.2, 0, 1.4); han.g.rotation.y = -2.6; sc.add(han.g);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), pflanzen, kanne, tropfen, hstr, schnecken, han};
+}
+function introGaertnerei() {
+  overlay(`<h2>Pflanzen gießen in der alten Gärtnerei</h2>
+    <p>D’Gärtnere isch fort, und du passt auf ihre Pflanzen auf.</p>
+    <ul><li><b>Pflanze antippen</b> gießt sie. Der blaue Balken zeigt, wie viel Wasser sie hat. Rechts vom weißen Strich ist gut.</li>
+    <li>Nicht zu viel gießen, sonst <b>ersäuft</b> sie! Pflanzen, die lang gut stehen, fangen an zu blühen.</li>
+    <li>Die Kanne hat ${GA_KANNE} Güsse. Mit <b>🚰 Fülla</b> am Hahn wieder auffüllen.</li>
+    <li><b>Schnecken</b> antippen, bevor sie an die Blätter gehen. ${GA_ZEIT} Sekunden.</li></ul><!--btns-->`,
+    [{t: '🪴 Ab in d’Gärtnerei', f: startGaertnerei}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startGaertnerei() {
+  if (!mga) mga = buildGaertnerei();
+  Object.assign(gga, {phase: 'count', t: 0, lastN: 4, pts: 0, kanne: GA_KANNE, fuell: 0, giess: null, nextS: 5, schneck: 0, tot: 0, ersoff: 0, blueten: 0, ende: 0, ht: -1, gutT: 0});
+  mga.pflanzen.forEach(p => Object.assign(p, {w: .45 + Math.random() * .4, rate: .035 + Math.random() * .04, gut: 0, bluehT: 0, tot: false, nass: 0}));
+  mga.pflanzen.forEach(p => { p.bluete.visible = false; p.stM.color.set(0x3a8a2a); p.blM.color.set(0x4aa83a); });
+  mga.schnecken.forEach(s => { s.on = false; s.g.visible = false; });
+  mini.on = true; mini.id = 'gaertnerei'; mini.sc = mga.sc; mini.cam = mga.cam; mini.upd = updGaertnerei; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Durschtige Pflanza antippa';
+  const k = $('abtn'); k.hidden = false; k.textContent = '🚰 Fülla'; abtnHandler = gaFuellen; hudGaertnerei();
+}
+function hudGaertnerei() { $('mthrows').textContent = `🪣 ${gga.kanne}/${GA_KANNE} · ${Math.max(0, Math.ceil(GA_ZEIT - (gga.phase === 'spiel' ? gga.t : 0)))} s`; $('mscore').textContent = `${Math.round(gga.pts)} P`; }
+function gaFuellen() { if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel' || gga.fuell > 0 || gga.kanne >= GA_KANNE) return; initAudio(); gga.fuell = 1; gga.giess = null; tone(300, .8, 'sine', 500, .03); }
+function gaTap(x, y) {
+  if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel') return; initAudio();
+  const v = new THREE.Vector3(), scr = o => { o.getWorldPosition(v); v.project(mga.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+  for (const s of mga.schnecken) { if (!s.on) continue; const [sx, sy] = scr(s.g); if (Math.hypot(sx - x, sy - y) < Math.max(40, innerWidth * .08)) { s.on = false; s.g.visible = false; gga.schneck++; gga.pts += 10; pop(pick(['Weg mit dr Schneck! +10', 'Schneck verjagt! +10'])); tone(900, .06, 'triangle', 1200, .04); hudGaertnerei(); return; } }
+  let best = null, bd = Math.max(60, innerWidth * .13);
+  for (const p of mga.pflanzen) { const [px, py] = scr(p.kraut); const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = p; } }
+  if (!best) return; if (best.tot) { pop('Die isch hee.'); return; }
+  if (gga.fuell > 0) return; if (gga.kanne <= 0) { pop('D’Kanne isch leer! Fülla!'); tone(160, .1, 'sawtooth', null, .04); return; }
+  gga.kanne--; best.w += .4; gga.giess = {p: best, t: .55}; tone(500, .25, 'sine', 300, .03);
+  if (best.w > 1.25) { best.nass = 1.5; gga.ersoff++; gga.pts = Math.max(0, gga.pts - 15); best.w = 1.1; pop(pick(['Z’viel! Die ersäuft jo! −15', 'Des isch koi Pflanz, des isch a Weiher! −15'])); }
+  hudGaertnerei();
+}
+function updGaertnerei(dt) {
+  const b = mga, cam = b.cam, T = performance.now() / 1000, p = gga.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 60 : 48; cam.updateProjectionMatrix();
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect; cam.position.set(.4, 7.4, Math.max(4, 2.75 / tf - 2.6)); cam.lookAt(.4, .7, -.8);
+  if (p === 'count') { gga.t += dt; const n = 3 - Math.floor(gga.t); if (n !== gga.lastN) { gga.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Gieß!'); tone(1320, .25, 'square', null, .06); gga.phase = 'spiel'; gga.t = 0; } } }
+  else if (p === 'spiel') { gga.t += dt;
+    for (const pf of b.pflanzen) { if (pf.tot) continue; pf.w -= pf.rate * (1 + gga.t / GA_ZEIT * .6) * dt; pf.nass = Math.max(0, pf.nass - dt);
+      const gut = pf.w >= .35 && pf.w <= 1.05; if (gut) { gga.pts += dt * 1.2; pf.bluehT += dt; if (pf.bluehT > 10 && !pf.bluete.visible) { pf.bluete.visible = true; gga.blueten++; gga.pts += 20; pop('Sie blüht! +20'); tone(1046, .15, 'triangle'); } }
+      if (pf.w <= 0) { pf.tot = true; pf.w = 0; gga.tot++; pf.bluete.visible = false; pf.stM.color.set(0x7a5a2a); pf.blM.color.set(0x8a6a3a); pop('Vertrocknet! Schad.'); tone(120, .4, 'sawtooth', 80, .06); } }
+    // Schnecken
+    gga.nextS -= dt; if (gga.nextS <= 0) { gga.nextS = 4.5 + Math.random() * 3 - gga.t / GA_ZEIT * 2; const s = b.schnecken.find(s => !s.on), ziele = b.pflanzen.filter(q => !q.tot);
+      if (s && ziele.length) { const z = pick(ziele); s.on = true; s.ziel = z; const sd = z.g.position.x < 0 ? -1 : 1; s.g.position.set(sd * 2.4, z.g.position.y, z.g.position.z); s.g.visible = true; s.g.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; } }
+    for (const s of b.schnecken) { if (!s.on) continue; const zp = s.ziel.g.position, d = zp.x - s.g.position.x; s.g.position.x += Math.sign(d) * dt * .3; s.g.scale.z = 1 + Math.sin(T * 6) * .1;
+      if (Math.abs(d) < .3) { s.on = false; s.g.visible = false; s.ziel.w = Math.max(0, s.ziel.w - .35); s.ziel.bluehT = 0; if (s.ziel.bluete.visible) { s.ziel.bluete.visible = false; gga.blueten--; } pop('D’Schneck frisst d’Blätter!'); tone(140, .2, 'sawtooth', 100, .05); } }
+    if (gga.t >= GA_ZEIT) { gga.phase = 'ende'; gga.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('D’Gärtnere kommt hoim!'); }
+    if (Math.floor(gga.t * 4) !== gga.ht) { gga.ht = Math.floor(gga.t * 4); hudGaertnerei(); } }
+  else if (p === 'ende') { gga.ende += dt; if (gga.ende > 2) { doneGaertnerei(); return; } }
+  // Pflanzen: welken, Balken, Tropfen-Zeichen
+  for (const pf of b.pflanzen) { const w = Math.max(0, Math.min(1.2, pf.w)), welk = pf.tot ? 1 : Math.max(0, (.35 - w) / .35);
+    pf.blaetter.forEach((bl, i) => { bl.rotation.z = -welk * .9 - (pf.nass > 0 ? .3 : 0) + Math.sin(T * 1.5 + i) * .03; }); pf.kraut.rotation.z = welk * .35;
+    if (!pf.tot) { pf.blM.color.setRGB(.29 + welk * .4, .66 - welk * .2, .23 - welk * .1); }
+    pf.wm.color.set(w > 1.05 ? 0x2a4ab0 : w < .35 ? 0xe05a3a : 0x3a8ae0); const ww = Math.max(.001, Math.min(1, w / 1.2)); pf.bar.scale.x = ww; pf.bar.position.x = -.28 + .28 * ww;
+    pf.tropf.visible = !pf.tot && w < .3 && Math.floor(T * 3) % 2 === 0; }
+  // Kanne: beim Hahn auffüllen oder über der Pflanze gießen
+  const k = b.kanne; b.hstr.visible = false;
+  if (gga.fuell > 0) { gga.fuell -= dt; k.position.set(2.9, .95, .8); k.rotation.z = 0; b.hstr.visible = true; b.hstr.scale.y = .8; b.hstr.position.set(2.9, 1.55, .8); if (gga.fuell <= 0) { gga.kanne = GA_KANNE; pop('Kanne voll!'); hudGaertnerei(); } }
+  else if (gga.giess) { const g = gga.giess; g.t -= dt; const pp = g.p.g.position; k.position.set(pp.x - .6, pp.y + 1.5, pp.z); k.rotation.z = -.7;
+    if (Math.random() < dt * 30) { const t = b.tropfen.find(t => !t.m.visible); if (t) { t.m.visible = true; t.m.position.set(pp.x - .12, pp.y + 1.35, pp.z); t.v.set((Math.random() - .5) * .4, -1, (Math.random() - .5) * .4); } }
+    if (g.t <= 0) gga.giess = null; }
+  else { k.position.set(2.1, .2, 1.9); k.rotation.z = 0; }
+  for (const t of b.tropfen) if (t.m.visible) { t.v.y -= 9 * dt; t.m.position.addScaledVector(t.v, dt); if (t.m.position.y < .4) t.m.visible = false; }
+  b.han.armR.rotation.x = .4 + Math.sin(T * 2) * .1;
+}
+function doneGaertnerei() {
+  gga.phase = 'done'; const s = Math.round(gga.pts), stars = s >= 700 ? 3 : s >= 430 ? 2 : 1;
+  miniEnde({key: 'hossingen-gaertnerei', s, a: `${gga.blueten} Blüten, ${gga.tot} vertrocknet`, stars, icon: '🪴', again: startGaertnerei, titel: 'Die besten Gärtner auf diesem Handy',
+    h2: stars === 3 ? 'Alles blüht in dr Gärtnerei!' : stars === 2 ? 'D’Pflanza send zfrieda' : 'Do hängt manches Blättle',
+    text: `${gga.blueten} Pflanzen blühen, ${gga.tot} sind vertrocknet, ${gga.ersoff}× zu viel gegossen, ${gga.schneck} Schnecken verjagt.<br>D’Gärtnere: „${stars === 3 ? 'Du hosch en grüna Daume!' : stars === 2 ? 'Des hosch ordentlich gmacht.' : 'Nächstes Mol gieß i selber.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.target.closest('button')) return; gaTap(e.clientX, e.clientY); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); gaFuellen(); } });
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }

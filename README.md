@@ -40,5 +40,7 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Bier brauen im Lammbräu** – Beim Maischen das Feuer so schüren, dass die Temperatur in den Rasten bleibt, dann Flaschen bis zum Strich abfüllen.
 - **Gold aus dem Keltengrab** – Im dunklen Grabhügel Goldmünzen und den Goldkessel holen, die Keltengeister mit der Laterne verscheuchen und wieder raus.
 - **Textil färben bei Göla** – Aus Rot, Gelb und Blau die bestellte Farbe mischen und den Stoff eintunken.
+- **Bagger fahren beim Graf** – Den Bagger drehen, am Erdhaufen schaufeln und die Erde auf den Laster kippen.
+- **Pflanzen gießen in der alten Gärtnerei** – Neun Pflanzen richtig gießen, nicht ersäufen, Kanne am Hahn füllen und Schnecken verjagen.
 
-Weitere Dorfspiele folgen.
+Alle 34 Dorfspiele auf der Landkarte sind spielbar.
