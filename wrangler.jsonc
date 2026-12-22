@@ -4,5 +4,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {"directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
-  "d1_databases": [{"binding": "DB", "database_name": "hossingen"}]
+  "d1_databases": [{"binding": "DB", "database_name": "hossingen"}],
+  // Feedback-Mails über Strato; das Passwort SMTP_PASS liegt nur als Secret bei Cloudflare
+  "vars": {"SMTP_USER": "feedback@hossingen.com"}
 }
