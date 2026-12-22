@@ -22,9 +22,10 @@ async function tabellen(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS punkte_geraet ON punkte (geraet, spiel)'),
     db.prepare('CREATE TABLE IF NOT EXISTS anfragen (wer TEXT NOT NULL, zeit INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS anfragen_wer ON anfragen (wer, zeit)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0, bild TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0, bild TEXT, erledigt INTEGER NOT NULL DEFAULT 0)'),
   ]);
   await db.prepare('ALTER TABLE feedback ADD COLUMN bild TEXT').run().catch(() => {}); // ältere Datenbank: Spalte für Screenshots nachrüsten
+  await db.prepare('ALTER TABLE feedback ADD COLUMN erledigt INTEGER NOT NULL DEFAULT 0').run().catch(() => {}); // abgehakt, wenn das Feedback bearbeitet ist
   bereit = true;
 }
 const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
