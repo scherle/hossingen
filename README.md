@@ -37,5 +37,8 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Aufräumen im Heimatmuseum** – Die Stücke an ihren Umriss im Regal ziehen, bevor der Ortsvorsteher kommt.
 - **Die Raubritter vom Schlössle veräppeln** – Leise vorbeischleichen und die Wachen mit Steinwürfen ablenken, damit man keinen Zoll zahlt.
 - **Dorfkirche** – Grüne Dachziegel austauschen, das eingestürzte Haus daneben wieder aufmauern und die Glocke hochziehen und läuten.
+- **Bier brauen im Lammbräu** – Beim Maischen das Feuer so schüren, dass die Temperatur in den Rasten bleibt, dann Flaschen bis zum Strich abfüllen.
+- **Gold aus dem Keltengrab** – Im dunklen Grabhügel Goldmünzen und den Goldkessel holen, die Keltengeister mit der Laterne verscheuchen und wieder raus.
+- **Textil färben bei Göla** – Aus Rot, Gelb und Blau die bestellte Farbe mischen und den Stoff eintunken.
 
 Weitere Dorfspiele folgen.

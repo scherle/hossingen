@@ -94,6 +94,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
 .btn.lock{opacity:.55;filter:grayscale(.7)}.btn .mst{font-size:.85em;color:#f2c14e;letter-spacing:1px}.lockinfo{background:#fff3cf;border:2px solid #f2c14e;border-radius:12px;padding:8px 10px;font-weight:800;font-size:15px}
 body:has(#mpick:not([hidden])) #mhint{bottom:calc(92px + env(safe-area-inset-bottom))}
+body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + env(safe-area-inset-bottom))}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}
@@ -1485,10 +1486,10 @@ const GAMES = [
   {id: 'museum', icon: '🏺', name: 'Aufräumen im Heimatmuseum', x: 320, y: 373, ready: true},
   {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 326, y: 592, ready: true},
   {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 305, y: 393, ready: true},
-  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 297, y: 296},
-  {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118},
+  {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 297, y: 296, ready: true},
+  {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118, ready: true},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79, ready: true},
-  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485},
+  {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485, ready: true},
   {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537},
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542, ready: true},
   {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 330, y: 502, ready: true},
@@ -1501,7 +1502,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela};
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1586,14 +1587,14 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
-  mode = 'menu'; mini.on = false; stick.style.display = 'none'; $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
+  mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
@@ -5430,6 +5431,368 @@ function doneKirche() {
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.target.closest('button')) return; kiZiegelTap(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); tapKirche(); } });
+
+/* ---------- Minispiel: Bier brauen im Lammbräu ---------- */
+// Erst maischen: Feuer schüren, damit die Temperatur in den Rasten bleibt. Dann abfüllen: Zapfa halten, bis das Bier am Strich steht.
+const LA_RAST = [{t: 52, n: 'Eiweißrast'}, {t: 63, n: 'Verzuckerung'}, {t: 72, n: 'Abmaischen'}], LA_RZEIT = 8, LA_ABF = 25;
+let mla = null; const gla = {};
+function hBar(id, label) { // Leiste oben unter dem HUD, Hintergrund setzt jedes Spiel selbst
+  let el = $(id); if (!el) { el = document.createElement('div'); el.id = id; el.className = 'hbar'; el.innerHTML = `<span>${label}</span><div><i></i></div>`;
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));width:min(78vw,320px);z-index:30;pointer-events:none;font:800 13px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:center';
+    const d = el.querySelector('div'); d.style.cssText = 'position:relative;height:18px;border-radius:9px;margin-top:3px;background:#6a7a8a;border:2px solid #fff;overflow:hidden';
+    const i = el.querySelector('i'); i.style.cssText = 'position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #222;left:0'; document.body.appendChild(el); }
+  el.style.display = ''; return el;
+}
+function hBarAus() { document.querySelectorAll('.hbar').forEach(e => e.style.display = 'none'); }
+function buildLamm() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a1e16);
+  sc.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, .75)); const l = new THREE.DirectionalLight(0xffe2b0, .6); l.position.set(-4, 8, 6); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(30, 20), M(0x6a5a4a), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const wand = mesh(new THREE.PlaneGeometry(30, 12), M(0x8a4a32), false); wand.position.set(0, 6, -3.2); sc.add(wand);
+  for (let i = 0; i < 6; i++) { const f = mesh(new THREE.BoxGeometry(30, .05, .05), M(0x6a3a26)); f.position.set(0, .8 + i * 1.1, -3.15); sc.add(f); }
+  const schild = textCanvas(['Lammbräu Hossingen'], {bg: '#2a3a22', fg: '#f4c542', size: 40, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(3.6, 3.6 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(.4, 4.9, -3.1); sc.add(sm);
+  // Sudpfanne aus Kupfer auf gemauertem Ofen
+  const kes = new THREE.Group(); kes.position.set(-1.6, 0, -.8); sc.add(kes);
+  const ofen = mesh(new THREE.BoxGeometry(2.6, 1, 2.6), M(0x9a5a3a)); ofen.position.y = .5; kes.add(ofen);
+  const loch = mesh(new THREE.PlaneGeometry(1.2, .6), M(0x140c08), false); loch.position.set(0, .4, 1.31); kes.add(loch);
+  const flammen = []; for (let i = 0; i < 5; i++) { const f = mesh(new THREE.ConeGeometry(.13, .5, 6), new THREE.MeshBasicMaterial({color: i % 2 ? 0xffb020 : 0xff6a10}), false); f.position.set(-.44 + i * .22, .25, 1.33); kes.add(f); flammen.push(f); }
+  const kupfer = new THREE.MeshLambertMaterial({color: 0xc87533, emissive: 0x2a1004});
+  const topf = mesh(new THREE.CylinderGeometry(1.05, .95, 1.3, 20), kupfer); topf.position.y = 1.65; kes.add(topf);
+  const haube = mesh(new THREE.SphereGeometry(1.05, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), kupfer); haube.position.y = 2.3; kes.add(haube);
+  const rohr = mesh(new THREE.CylinderGeometry(.16, .2, 3, 10), kupfer); rohr.position.y = 4.4; kes.add(rohr);
+  const dampf = []; for (let i = 0; i < 7; i++) { const d = mesh(new THREE.SphereGeometry(.25, 8, 6), new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: 0}), false); d.position.set(0, 5.9, 0); kes.add(d); dampf.push({m: d, t: i / 7}); }
+  const thermo = mesh(new THREE.BoxGeometry(.16, .7, .06), M(0xeeeeee)); thermo.position.set(.75, 1.7, .78); thermo.rotation.y = .6; kes.add(thermo);
+  const quecks = mesh(new THREE.BoxGeometry(.06, .6, .07), new THREE.MeshBasicMaterial({color: 0xd02020})); quecks.position.set(.75, 1.4, .79); quecks.rotation.y = .6; kes.add(quecks);
+  // Abfüllung: Band, Zapfhahn, Flasche
+  const band = mesh(new THREE.BoxGeometry(6, .5, 1), M(0x4a4a50)); band.position.set(3.4, .35, -.6); sc.add(band);
+  const tank = mesh(new THREE.CylinderGeometry(.6, .6, 1.6, 14), M(0xb8bcc4)); tank.position.set(3, 3.6, -1.4); sc.add(tank);
+  const ztr = mesh(new THREE.CylinderGeometry(.07, .07, 1.2, 8), M(0x9a9aa2)); ztr.position.set(3, 2.6, -1); ztr.rotation.x = Math.PI / 4; sc.add(ztr);
+  const hahn = mesh(new THREE.CylinderGeometry(.09, .06, .35, 8), M(0xd4a838)); hahn.position.set(3, 2.2, -.6); sc.add(hahn);
+  const strahl = mesh(new THREE.CylinderGeometry(.035, .035, 1, 6), new THREE.MeshLambertMaterial({color: 0xe0a020, transparent: true, opacity: .85})); strahl.visible = false; sc.add(strahl);
+  const fl = new THREE.Group(); sc.add(fl);
+  const glas = mesh(new THREE.CylinderGeometry(.24, .24, .8, 14, 1, true), new THREE.MeshLambertMaterial({color: 0x6a3a12, transparent: true, opacity: .35, side: THREE.DoubleSide}), false); glas.position.y = .4; fl.add(glas);
+  const hals = mesh(new THREE.CylinderGeometry(.09, .24, .3, 14, 1, true), new THREE.MeshLambertMaterial({color: 0x6a3a12, transparent: true, opacity: .35, side: THREE.DoubleSide}), false); hals.position.y = .95; fl.add(hals);
+  const bier = mesh(new THREE.CylinderGeometry(.22, .22, 1, 14), M(0xd89a20)); bier.scale.y = .001; fl.add(bier);
+  const schaum = mesh(new THREE.CylinderGeometry(.22, .22, .1, 14), M(0xfff8e8)); schaum.visible = false; fl.add(schaum);
+  const strich = mesh(new THREE.TorusGeometry(.245, .018, 4, 20), new THREE.MeshBasicMaterial({color: 0xffffff})); strich.rotation.x = Math.PI / 2; strich.position.y = .72; fl.add(strich);
+  const etik = mesh(new THREE.PlaneGeometry(.34, .22), M(0xf4ecd0), false); etik.position.set(0, .32, .245); fl.add(etik);
+  const kasten = new THREE.Group(); kasten.position.set(5.6, .6, -.6); sc.add(kasten); const kb = mesh(new THREE.BoxGeometry(1.2, .3, .9), M(0x2a6a3a)); kb.position.y = .15; kasten.add(kb);
+  const voll = []; for (let i = 0; i < 12; i++) { const v = mesh(new THREE.CylinderGeometry(.08, .08, .4, 8), M(0x6a3a12)); v.position.set(-.45 + (i % 4) * .3, .4, -.3 + Math.floor(i / 4) * .3); v.visible = false; kasten.add(v); voll.push(v); }
+  const han = makeHannes(); sc.add(han.g); const paddel = mesh(new THREE.BoxGeometry(.08, 1.8, .2), M(0x8a6a42)); sc.add(paddel);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), flammen, dampf, quecks, strahl, fl, bier, schaum, voll, han, paddel};
+}
+function introLamm() {
+  overlay(`<h2>Bier brauen im Lammbräu</h2>
+    <p>Dr Braumeister braucht Hilfe. Zwei Arbeiten:</p>
+    <ul><li><b>Maischen:</b> Halt <b>🔥 Schüra</b>, dann wird’s heißer. Loslassen kühlt ab. Bleib im <b style="color:#2e7d32">grünen Bereich</b>: erst 52 °C, dann 63 °C, dann 72 °C.</li>
+    <li><b>Abfüllen:</b> Halt <b>🍺 Zapfa</b>, bis das Bier am weißen Strich steht, dann loslassen. Zu viel und es lauft über!</li></ul><!--btns-->`,
+    [{t: '🍺 Ab ins Lamm', f: startLamm}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startLamm() {
+  if (!mla) mla = buildLamm();
+  Object.assign(gla, {phase: 'count', t: 0, lastN: 4, pts: 0, temp: 40, heat: 0, rast: 0, inZone: 0, mP: 0, fill: 0, fl: 0, n: 0, gut: 0, ueber: 0, wech: 0, keyHold: false, ende: 0, ht: -1, warn: 0});
+  mla.voll.forEach(v => v.visible = false); mla.fl.position.set(3, .6, -.6); mla.fl.scale.setScalar(1.3); mla.bier.scale.y = .001; mla.schaum.visible = false;
+  mini.on = true; mini.id = 'lamm'; mini.sc = mla.sc; mini.cam = mla.cam; mini.upd = updLamm; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = '🔥 Schüra halten: heißer. Loslassen: kälter.';
+  const k = $('abtn'); k.hidden = false; k.textContent = '🔥 Schüra'; abtnHandler = () => initAudio(); hudLamm();
+}
+function hudLamm() {
+  const p = gla.phase, m = p === 'count' || p === 'maisch';
+  $('mthrows').textContent = m ? `🌡️ ${LA_RAST[Math.min(gla.rast, 2)].n} · ${Math.max(0, Math.ceil(LA_RZEIT * 3 - gla.t))} s` : `🍺 ${gla.n} Flascha · ${Math.max(0, Math.ceil(LA_ABF - (p === 'abf' ? gla.t : 0)))} s`;
+  $('mscore').textContent = `${gla.pts} P`;
+}
+function laHalt() { return $('abtn').classList.contains('on') || gla.keyHold; }
+function laLos() { // Flasche fertig: Bewertung nach Füllhöhe
+  const f = gla.fill; let pp, t;
+  if (gla.ueber) { pp = 0; t = 'Überlaufa! Schad drum.'; }
+  else if (Math.abs(f - .9) < .06) { pp = 40; t = pick(['Grad recht! +40', 'Wie vom Braumeister! +40']); gla.gut++; }
+  else if (Math.abs(f - .9) < .15) { pp = 20; t = f < .9 ? 'A bissle wenig. +20' : 'A bissle viel. +20'; }
+  else if (f > .05) { pp = 5; t = 'Des isch jo a Pfützle! +5'; } else return;
+  gla.pts += pp; gla.n++; pop(t); tone(pp >= 40 ? 880 : pp ? 600 : 180, .1, pp ? 'triangle' : 'sawtooth', null, .05);
+  if (pp) { const v = mla.voll[Math.min(11, gla.n - 1)]; if (v) v.visible = true; }
+  gla.wech = .7; gla.fill = 0; gla.ueber = 0; hudLamm();
+}
+function updLamm(dt) {
+  const b = mla, cam = b.cam, T = performance.now() / 1000, p = gla.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, abf = p === 'abf' || p === 'ende' || p === 'pause';
+  const ck = abf ? [3.4, 2.3, Math.max(4.2, 1.75 / tf), 3.4, 1.35, -.6] : [-.6, 3.2, Math.max(6, 3.2 / tf), -.6, 2.1, -.8];
+  if (p === 'count') cam.position.set(ck[0], ck[1], ck[2]); else cam.position.lerp(_sp.set(ck[0], ck[1], ck[2]), Math.min(1, dt * 2.5)); cam.lookAt(ck[3], ck[4], ck[5]);
+  const halt = laHalt();
+  if (p === 'count') { gla.t += dt; const n = 3 - Math.floor(gla.t); if (n !== gla.lastN) { gla.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Maischa!'); tone(1320, .25, 'square', null, .06); gla.phase = 'maisch'; gla.t = 0; } } }
+  else if (p === 'maisch') { gla.t += dt;
+    gla.heat += ((halt ? 1 : 0) - gla.heat) * Math.min(1, dt * 1.6); gla.temp += (gla.heat * 9 - (gla.temp - 15) * .045) * dt; gla.temp = Math.max(15, Math.min(98, gla.temp));
+    const r = Math.min(2, Math.floor(gla.t / LA_RZEIT)); if (r !== gla.rast) { gla.rast = r; pop(`${LA_RAST[r].n}: ${LA_RAST[r].t} °C!`); tone(990, .15, 'triangle'); }
+    const z = LA_RAST[r].t, d = gla.temp - z, drin = Math.abs(d) < 3;
+    if (drin) { gla.inZone += dt; gla.mP += dt * 10; } gla.pts = Math.round(gla.mP);
+    gla.warn -= dt; if (!drin && gla.warn <= 0 && gla.t % LA_RZEIT > 2.5) { gla.warn = 2.2; pop(d > 0 ? pick(['Z’hoiß! Loslassa!', 'Des kocht jo glei!']) : pick(['Z’kalt! Schüra!', 'Do muass mehr Feuer na!'])); }
+    const bar = hBar('labar', 'Temperatur'), lo = 30, hi = 90, pc = v => (v - lo) / (hi - lo) * 100;
+    bar.querySelector('div').style.background = `linear-gradient(90deg,#5a7aa8 0 ${pc(z - 3)}%,#2e9d42 ${pc(z - 3)}% ${pc(z + 3)}%,#c0392b ${pc(z + 3)}%)`;
+    bar.querySelector('i').style.left = Math.max(0, Math.min(100, pc(gla.temp))) + '%'; bar.querySelector('span').textContent = `Temperatur ${Math.round(gla.temp)} °C · Ziel ${z} °C`;
+    if (gla.t >= LA_RZEIT * 3) { gla.phase = 'pause'; gla.t = 0; hBarAus(); pop(`Maische fertig! ${Math.round(gla.inZone)} s im Grüna`); $('abtn').hidden = true; $('mhint').hidden = true; }
+    if (Math.floor(gla.t * 4) !== gla.ht) { gla.ht = Math.floor(gla.t * 4); hudLamm(); } }
+  else if (p === 'pause') { gla.t += dt; gla.heat *= Math.pow(.3, dt); if (gla.t > 2) { gla.phase = 'abf'; gla.t = 0; const k = $('abtn'); k.hidden = false; k.textContent = '🍺 Zapfa'; $('mhint').hidden = false; $('mhint').textContent = 'Zapfa halten, bis zum weißen Strich'; pop('Jetzt abfülla!'); hudLamm(); } }
+  else if (p === 'abf') { gla.t += dt;
+    if (gla.wech > 0) { gla.wech -= dt; const q = 1 - gla.wech / .7; b.fl.position.x = q < .5 ? 3 + q * 2 * 2.4 : 3 - (1 - q) * 2 * 2.4; if (gla.wech <= 0) b.fl.position.x = 3; }
+    else if (halt && !gla.ueber) { gla.fill += dt * (.42 + gla.n * .03); gla.zapft = true; if (gla.fill >= 1.08) { gla.ueber = 1; laLos(); } }
+    else if (gla.zapft) { gla.zapft = false; laLos(); }
+    if (gla.t >= LA_ABF) { if (gla.zapft && gla.fill > .05) laLos(); gla.phase = 'ende'; gla.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(`${gla.n} Flascha abgfüllt!`); }
+    if (Math.floor(gla.t * 4) !== gla.ht) { gla.ht = Math.floor(gla.t * 4); hudLamm(); } }
+  else if (p === 'ende') { gla.ende += dt; if (gla.ende > 2) { doneLamm(); return; } }
+  // Feuer, Dampf, Thermometer
+  const h = p === 'maisch' || p === 'pause' ? gla.heat : 0;
+  b.flammen.forEach((f, i) => { const s = .25 + h * 1.4 + Math.sin(T * 13 + i * 2) * .12 * (h + .2); f.scale.set(1, s, 1); f.position.y = .1 + s * .25; });
+  const heiss = Math.max(0, (gla.temp - 45) / 40); b.dampf.forEach(d => { d.t = (d.t + dt * .35) % 1; d.m.position.set(Math.sin(d.t * 9) * .2, 5.9 + d.t * 2.2, 0); d.m.scale.setScalar(.6 + d.t * 1.6); d.m.material.opacity = heiss * .5 * (1 - d.t); });
+  const qh = Math.max(.05, Math.min(1, (gla.temp - 20) / 80)); b.quecks.scale.y = qh; b.quecks.position.y = 1.4 - .3 + qh * .3;
+  // Flasche und Strahl
+  const f = Math.min(1.08, gla.fill); b.bier.scale.y = Math.max(.001, f * .8); b.bier.position.y = b.bier.scale.y / 2; b.schaum.visible = f > .02; b.schaum.position.y = f * .8 + .05;
+  b.strahl.visible = p === 'abf' && gla.zapft && gla.wech <= 0; if (b.strahl.visible) { const top = 2.05, bot = .6 + (f * .8 + .1) * 1.3; b.strahl.scale.y = top - bot; b.strahl.position.set(3, (top + bot) / 2, -.6); }
+  // Marcilus rührt mit dem Paddel oder schaut beim Abfüllen zu
+  const hn = b.han; if (!abf) { hn.g.position.set(-.1, 0, .9); hn.g.rotation.y = -2.2; hn.armL.rotation.x = hn.armR.rotation.x = 2 + Math.sin(T * 3) * .35; b.paddel.visible = true; b.paddel.position.set(-1.1 + Math.sin(T * 3) * .3, 2.6, -.4); b.paddel.rotation.z = .4 + Math.sin(T * 3) * .2; }
+  else { hn.g.position.set(1.7, 0, .4); hn.g.rotation.y = -1.9; hn.armL.rotation.x = .3; hn.armR.rotation.x = gla.zapft ? 1.4 : .3; b.paddel.visible = false; }
+}
+function doneLamm() {
+  gla.phase = 'done'; hBarAus(); const s = gla.pts, stars = s >= 480 ? 3 : s >= 300 ? 2 : 1;
+  miniEnde({key: 'hossingen-lamm', s, a: `${gla.n} Flascha, ${Math.round(gla.inZone)} s im Grüna`, stars, icon: '🍺', again: startLamm, titel: 'Die besten Bierbrauer auf diesem Handy',
+    h2: stars === 3 ? 'A Bier wie vom Lamm!' : stars === 2 ? 'Des ka mr trinka' : 'Eher a Dünnbier',
+    text: `Maischen: ${Math.round(gla.inZone)} von ${LA_RZEIT * 3} Sekunden im grünen Bereich. Abfüllen: ${gla.n} Flaschen, ${gla.gut} davon genau am Strich.<br>Dr Braumeister: „${stars === 3 ? 'Du kasch bei mir aafanga!' : stars === 2 ? 'Net schlecht für en Schmalzkepf.' : 'Do hol i lieber a Kischt aus em Lädle.'}“`});
+}
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'lamm' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); initAudio(); gla.keyHold = true; } });
+addEventListener('keyup', e => { if (e.code === 'Space') gla.keyHold = false; });
+
+/* ---------- Minispiel: Gold aus dem Keltengrab ---------- */
+// Im dunklen Grabhügel Goldmünzen und den Keltenschatz holen und wieder raus. Keltengeister jagen einen, mit der Laterne (Öl!) verscheucht man sie.
+const KE_ZEIT = 75, KE_MUENZEN = 12;
+let mke2 = null; const gke2 = {};
+function keGeist() {
+  const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({color: 0xcfe8ff, emissive: 0x3a5a7a, transparent: true, opacity: .75});
+  const kopf = mesh(new THREE.SphereGeometry(.42, 12, 10), mat, false); kopf.position.y = .55; g.add(kopf);
+  const leib = mesh(new THREE.ConeGeometry(.45, 1.1, 12, 1, true), mat, false); leib.position.y = -.05; leib.rotation.x = Math.PI; g.add(leib);
+  for (const x of [-.14, .14]) { const a = mesh(new THREE.SphereGeometry(.08, 6, 5), new THREE.MeshBasicMaterial({color: 0x10202a}), false); a.position.set(x, .62, .36); g.add(a); }
+  const mund = mesh(new THREE.CircleGeometry(.09, 8), new THREE.MeshBasicMaterial({color: 0x10202a}), false); mund.position.set(0, .4, .41); g.add(mund);
+  const torq = mesh(new THREE.TorusGeometry(.3, .04, 5, 14, Math.PI * 1.6), M(0xd4a838), false); torq.rotation.set(Math.PI / 2, 0, Math.PI * .7); torq.position.y = .2; g.add(torq); // Keltenring um den Hals
+  return {g, mat};
+}
+function buildKelten() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x07070c); sc.fog = new THREE.Fog(0x07070c, 8, 22);
+  const amb = new THREE.AmbientLight(0x404a66, .55); sc.add(amb);
+  const boden = mesh(new THREE.PlaneGeometry(18, 26), M(0x4a4034), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  for (let i = 0; i < 60; i++) { const s = mesh(new THREE.DodecahedronGeometry(.15 + Math.random() * .2), M(0x5a5044)); s.position.set((Math.random() - .5) * 15, .05, (Math.random() - .5) * 22); sc.add(s); }
+  const wm = M(0x5e5446); for (const [x, z, w, d] of [[-8, 0, .6, 24], [8, 0, .6, 24], [0, -12, 16, .6], [-5, 11, 6, .6], [5, 11, 6, .6]]) { const m = mesh(new THREE.BoxGeometry(w, 2.4, d), wm); m.position.set(x, 1.2, z); sc.add(m); }
+  // Eingang mit Tageslicht
+  const tor = mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.MeshBasicMaterial({color: 0xfff0c0}), false); tor.position.set(0, 1.2, 11.3); tor.rotation.y = Math.PI; sc.add(tor);
+  const tl = new THREE.PointLight(0xfff0c0, 1, 7); tl.position.set(0, 2, 10); sc.add(tl);
+  const pfeiler = []; for (const [x, z] of [[-4, 5], [4, 5], [-4, -1], [4, -1], [-4, -7], [4, -7], [0, -4.5]]) { const m = mesh(new THREE.CylinderGeometry(.55, .65, 1.3, 8), M(0x6a5e4e)); m.position.set(x, .65, z); sc.add(m); pfeiler.push({x, z}); }
+  // Fürstengrab hinten: Liege, Kessel mit Gold
+  const liege = mesh(new THREE.BoxGeometry(2.6, .5, 1), M(0x6a4a2a)); liege.position.set(0, .25, -10.2); sc.add(liege);
+  const kessel = new THREE.Group(); kessel.position.set(0, 0, -8.6); sc.add(kessel);
+  const kb = mesh(new THREE.SphereGeometry(.6, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshLambertMaterial({color: 0xc8902a, emissive: 0x3a2400, side: THREE.DoubleSide})); kb.position.y = .6; kessel.add(kb);
+  const kg = mesh(new THREE.CircleGeometry(.56, 14), new THREE.MeshLambertMaterial({color: 0xffd040, emissive: 0x6a4a00}), false); kg.rotation.x = -Math.PI / 2; kg.position.y = .55; kessel.add(kg);
+  const kl = new THREE.PointLight(0xffc040, .8, 4); kl.position.set(0, 1.2, -8.6); sc.add(kl);
+  const gm = new THREE.MeshLambertMaterial({color: 0xffd040, emissive: 0x5a3c00}), muenzen = [];
+  for (let i = 0; i < KE_MUENZEN; i++) { const m = mesh(new THREE.CylinderGeometry(.2, .2, .05, 12), gm); sc.add(m); muenzen.push({m}); }
+  const oel = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); const k = mesh(new THREE.SphereGeometry(.22, 8, 6), M(0x9a6a3a)); k.position.y = .22; g.add(k); const h = mesh(new THREE.CylinderGeometry(.07, .09, .18, 6), M(0x9a6a3a)); h.position.y = .48; g.add(h); sc.add(g); oel.push({g}); }
+  const geister = []; for (let i = 0; i < 5; i++) { const gs = keGeist(); sc.add(gs.g); geister.push(gs); }
+  const han = makeHannes(); sc.add(han.g);
+  const lat = new THREE.Group(); han.g.add(lat); lat.position.set(.35, .95, -.25); const lg = mesh(new THREE.BoxGeometry(.18, .26, .18), new THREE.MeshBasicMaterial({color: 0xffd070}), false); lat.add(lg);
+  const licht = new THREE.PointLight(0xffc870, 1.4, 7, 1.6); sc.add(licht);
+  const ziel = mesh(new THREE.RingGeometry(.25, .35, 16), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .5}), false); ziel.rotation.x = -Math.PI / 2; ziel.visible = false; sc.add(ziel);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 60), muenzen, oel, geister, han, licht, lg, kessel, kg, kl, pfeiler, ziel};
+}
+function introKelten() {
+  overlay(`<h2>Gold aus dem Keltengrab</h2>
+    <p>Im Grabhügel liegt das Gold vom Keltenfürsten. Aber d’Keltengeister passet drauf auf!</p>
+    <ul><li>Finger auf den Boden halten: Marcilus läuft dorthin.</li>
+    <li>Sammle die <b>Goldmünzen</b> und hinten den <b>Goldkessel</b>, dann <b>raus zum Eingang</b>.</li>
+    <li>Kommt ein Geist, halt <b>🏮 Leuchta</b>: das helle Licht verscheucht ihn. Das kostet Öl. Ölkrügle füllen nach.</li>
+    <li>Erwischt dich ein Geist, verlierst du Gold. Nach ${KE_ZEIT} Sekunden wird’s ganz dunkel.</li></ul><!--btns-->`,
+    [{t: '💀 Nei ins Grab', f: startKelten}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startKelten() {
+  if (!mke2) mke2 = buildKelten();
+  const b = mke2; Object.assign(gke2, {phase: 'count', t: 0, lastN: 4, x: 0, z: 9.5, ziel: null, gold: 0, schatz: false, oel: 1, inv: 0, erwischt: 0, ende: 0, raus: false, ht: -1, keyHold: false, kx: 0, kz: 0, pid: null});
+  const frei = (x, z) => !b.pfeiler.some(q => Math.hypot(q.x - x, q.z - z) < 1.3) && Math.abs(z - 9.5) > 2;
+  for (const m of b.muenzen) { let x, z; do { x = (Math.random() - .5) * 13; z = -10 + Math.random() * 18; } while (!frei(x, z)); m.x = x; m.z = z; m.weg = false; m.m.visible = true; m.m.position.set(x, .4, z); }
+  for (const o of b.oel) { let x, z; do { x = (Math.random() - .5) * 13; z = -9 + Math.random() * 16; } while (!frei(x, z)); o.x = x; o.z = z; o.weg = false; o.g.visible = true; o.g.position.set(x, 0, z); }
+  b.geister.forEach((g, i) => { g.x = [-5, 5, -2, 3, 0][i]; g.z = [2, -3, -8, -10, -4][i]; g.hx = g.x; g.hz = g.z; g.ph = Math.random() * 6; g.flieh = 0; g.g.visible = true; });
+  b.kg.visible = true; b.kl.intensity = .8;
+  mini.on = true; mini.id = 'kelten'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updKelten; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger auf den Boden halten zum Laufen';
+  const k = $('abtn'); k.hidden = false; k.textContent = '🏮 Leuchta'; abtnHandler = () => initAudio(); hudKelten();
+}
+function hudKelten() { $('mthrows').textContent = `🪙 ${gke2.gold}${gke2.schatz ? ' + 🏺' : ''} · ${Math.max(0, Math.ceil(KE_ZEIT - (gke2.phase === 'lauf' ? gke2.t : 0)))} s`; $('mscore').textContent = `${keWert()} P`; }
+function keWert() { return gke2.gold * 25 + (gke2.schatz ? 100 : 0); }
+function keZiel(cx, cy) { // Bildschirm → Boden
+  const c = mke2.cam, v = new THREE.Vector3((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(c).sub(c.position).normalize(); if (v.y >= -.01) return;
+  const t = -c.position.y / v.y; gke2.ziel = {x: c.position.x + v.x * t, z: c.position.z + v.z * t};
+}
+function updKelten(dt) {
+  const b = mke2, cam = b.cam, T = performance.now() / 1000, p = gke2.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 50; cam.updateProjectionMatrix();
+  const port = camera.aspect < .85; cam.position.set(gke2.x * .8, port ? 9.5 : 8, gke2.z + (port ? 7.5 : 6.5)); cam.lookAt(gke2.x * .8, 0, gke2.z - 1.6);
+  const halt = ($('abtn').classList.contains('on') || gke2.keyHold) && gke2.oel > 0 && p === 'lauf';
+  if (p === 'count') { gke2.t += dt; const n = 3 - Math.floor(gke2.t); if (n !== gke2.lastN) { gke2.lastN = n; if (n > 0) { pop(String(n)); tone(330, .15, 'sine', null, .05); } else { pop('Nei ins Grab!'); tone(220, .4, 'sine', 160, .06); gke2.phase = 'lauf'; gke2.t = 0; } } }
+  else if (p === 'lauf') { gke2.t += dt; gke2.inv = Math.max(0, gke2.inv - dt);
+    // Laufen: zum Finger oder mit Pfeiltasten
+    let vx = gke2.kx, vz = gke2.kz; if (gke2.ziel && !vx && !vz) { const dx = gke2.ziel.x - gke2.x, dz = gke2.ziel.z - gke2.z, d = Math.hypot(dx, dz); if (d > .2) { vx = dx / d; vz = dz / d; } }
+    const vl = Math.hypot(vx, vz); if (vl > 0) { gke2.x += vx / vl * 3.3 * dt; gke2.z += vz / vl * 3.3 * dt; b.han.g.rotation.y = Math.atan2(-vx, -vz); }
+    gke2.x = Math.max(-7.2, Math.min(7.2, gke2.x)); gke2.z = Math.max(-11.2, Math.min(10.4, gke2.z)); gke2.geht = vl > 0;
+    for (const q of b.pfeiler) { const dx = gke2.x - q.x, dz = gke2.z - q.z, d = Math.hypot(dx, dz); if (d < 1) { gke2.x = q.x + dx / d * 1; gke2.z = q.z + dz / d * 1; } }
+    if (Math.abs(gke2.z + 10.2) < .9 && Math.abs(gke2.x) < 1.6) gke2.z = gke2.z < -10.2 ? -11.2 : -9.3; // Liege
+    // Sammeln
+    for (const m of b.muenzen) if (!m.weg && Math.hypot(m.x - gke2.x, m.z - gke2.z) < .8) { m.weg = true; m.m.visible = false; gke2.gold++; tone(1320, .08, 'triangle', 1760, .05); pop(`🪙 ${gke2.gold}`); hudKelten(); }
+    for (const o of b.oel) if (!o.weg && Math.hypot(o.x - gke2.x, o.z - gke2.z) < .8) { o.weg = true; o.g.visible = false; gke2.oel = Math.min(1, gke2.oel + .45); tone(500, .1, 'triangle', 700, .05); pop('Ölkrügle! Mehr Licht'); }
+    if (!gke2.schatz && Math.hypot(gke2.x, gke2.z + 8.6) < 1.1) { gke2.schatz = true; b.kg.visible = false; b.kl.intensity = .15; pop('Dr Goldkessel vom Keltenfürst! +100'); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .15, 'triangle'), j * 90)); hudKelten(); }
+    if ((gke2.gold > 0 || gke2.schatz) && gke2.z > 9.6 && Math.abs(gke2.x) < 2) { gke2.raus = true; gke2.phase = 'ende'; gke2.ende = 0; pop('Draußa! Mit em Gold!'); tone(1046, .3, 'triangle'); }
+    // Öl
+    if (halt) { gke2.oel = Math.max(0, gke2.oel - dt * .17); if (gke2.oel <= 0) pop('S’Öl isch leer!'); }
+    // Geister
+    for (const g of b.geister) { const dx = gke2.x - g.x, dz = gke2.z - g.z, d = Math.hypot(dx, dz);
+      if (halt && d < 6.5) { g.flieh = 1.5; }
+      g.flieh = Math.max(0, g.flieh - dt);
+      let sx, sz, sp; if (g.flieh > 0) { sx = -dx; sz = -dz; sp = 3.4; } else if (d < 6.5 && gke2.inv <= 0) { sx = dx; sz = dz; sp = 2.5 + gke2.t / KE_ZEIT * .9; } else { g.ph += dt * .6; sx = g.hx + Math.cos(g.ph) * 2 - g.x; sz = g.hz + Math.sin(g.ph * 1.3) * 2 - g.z; sp = .9; }
+      const sl = Math.hypot(sx, sz); if (sl > .05) { g.x += sx / sl * sp * dt; g.z += sz / sl * sp * dt; g.g.rotation.y = Math.atan2(sx, sz); }
+      g.x = Math.max(-7.4, Math.min(7.4, g.x)); g.z = Math.max(-11.4, Math.min(8.6, g.z));
+      if (d < .85 && gke2.inv <= 0 && g.flieh <= 0) { const v = Math.min(gke2.gold, 2); gke2.gold -= v; gke2.erwischt++; gke2.inv = 1.8; gke2.z = Math.min(10, gke2.z + 1.5); g.x = g.hx; g.z = g.hz; g.flieh = 2;
+        pop(v ? `Huuuh! ${v} Münza weg!` : 'Huuuh! Dr Geischt lacht di aus!'); tone(150, .5, 'sine', 90, .08); hudKelten(); }
+      g.g.position.set(g.x, 1.1 + Math.sin(T * 2.4 + g.ph) * .18, g.z); g.mat.opacity = g.flieh > 0 ? .35 : .75; }
+    if (gke2.t >= KE_ZEIT) { gke2.phase = 'ende'; gke2.ende = 0; pop('Z’spät! D’Laterne isch aus.'); tone(110, .6, 'sine', 70, .08); }
+    if (Math.floor(gke2.t * 4) !== gke2.ht) { gke2.ht = Math.floor(gke2.t * 4); hudKelten(); }
+    const bar = hBar('kebar', 'Öl in dr Laterne'); bar.querySelector('div').style.background = `linear-gradient(90deg,#e0a020 0 ${gke2.oel * 100}%,#3a3a3a ${gke2.oel * 100}%)`; bar.querySelector('i').style.left = gke2.oel * 100 + '%'; }
+  else if (p === 'ende') { gke2.ende += dt; hBarAus(); $('abtn').hidden = true; $('mhint').hidden = true; if (gke2.ende > 2) { doneKelten(); return; } }
+  // Figur, Licht, Münzen drehen
+  const h = b.han; h.g.position.set(gke2.x, 0, gke2.z); h.g.visible = gke2.inv <= 0 || Math.floor(T * 10) % 2 === 0;
+  const sw = gke2.geht && p === 'lauf' ? Math.sin(T * 11) * .6 : 0; h.legL.rotation.x = sw; h.legR.rotation.x = -sw; h.armL.rotation.x = -sw * .6; h.armR.rotation.x = 1.1;
+  b.licht.position.set(gke2.x, 2.4, gke2.z + .4); b.licht.intensity = halt ? 3.2 : 1.3 + Math.sin(T * 17) * .08; b.licht.distance = halt ? 11 : 7; b.lg.material.color.set(halt ? 0xffffff : 0xffd070);
+  b.muenzen.forEach((m, i) => { m.m.rotation.set(Math.PI / 2, 0, T * 3 + i); m.m.position.y = .4 + Math.sin(T * 3 + i) * .06; });
+  b.ziel.visible = !!gke2.ziel && p === 'lauf'; if (gke2.ziel) b.ziel.position.set(gke2.ziel.x, .03, gke2.ziel.z);
+}
+function doneKelten() {
+  gke2.phase = 'done'; hBarAus(); let s = keWert(); if (gke2.raus) s += Math.round((KE_ZEIT - gke2.t) * 3); else s = Math.round(s / 2);
+  const stars = s >= 450 ? 3 : s >= 220 ? 2 : 1;
+  miniEnde({key: 'hossingen-kelten', s, a: `${gke2.gold} Münzen${gke2.schatz ? ' + Goldkessel' : ''}${gke2.raus ? '' : ', nicht rausgekommen'}`, stars, icon: '💀', again: startKelten, titel: 'Die mutigsten Schatzsucher auf diesem Handy',
+    h2: !gke2.raus ? 'D’Geischter hen di eigsperrt!' : stars === 3 ? 'Dr Keltenschatz isch gholt!' : stars === 2 ? 'A schöns Säckle Gold' : 'Grad no rauskomma',
+    text: `${gke2.gold} Goldmünzen${gke2.schatz ? ' und der Goldkessel vom Keltenfürsten' : ''}. ${gke2.erwischt}× hat dich ein Keltengeist erwischt.${gke2.raus ? ' Zeitbonus für den schnellen Rückweg.' : ' Weil du nicht rausgekommen bist, zählt nur die Hälfte.'}`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kelten' || e.target.closest('button')) return; initAudio(); gke2.pid = e.pointerId; keZiel(e.clientX, e.clientY); });
+addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'kelten' && gke2.pid === e.pointerId) keZiel(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (gke2.pid === e.pointerId) { gke2.pid = null; gke2.ziel = null; } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kelten') return; const k = e.code;
+  if (k === 'Space') { e.preventDefault(); initAudio(); gke2.keyHold = true; } if (k === 'ArrowLeft') gke2.kx = -1; if (k === 'ArrowRight') gke2.kx = 1; if (k === 'ArrowUp') gke2.kz = -1; if (k === 'ArrowDown') gke2.kz = 1; });
+addEventListener('keyup', e => { const k = e.code; if (k === 'Space') gke2.keyHold = false; if (k === 'ArrowLeft' || k === 'ArrowRight') gke2.kx = 0; if (k === 'ArrowUp' || k === 'ArrowDown') gke2.kz = 0; });
+
+/* ---------- Minispiel: Textil färben bei Göla ---------- */
+// Bestellung zeigt eine Farbe. Aus Rot, Gelb und Blau die richtige Mischung schöpfen, dann den Stoff eintunken. Fertige Stoffe hängen zum Trocknen.
+const GO_ZEIT = 60;
+const GO_FARBEN = [{n: 'Orange', r: [1, 1, 0]}, {n: 'Grasgrün', r: [0, 1, 1]}, {n: 'Lila', r: [1, 0, 1]}, {n: 'Braun', r: [1, 1, 1]}, {n: 'Zitronagelb', r: [0, 1, 0]}, {n: 'Himmelblau', r: [0, 0, 1]},
+  {n: 'Weinrot', r: [2, 0, 1]}, {n: 'Maigrün', r: [0, 2, 1]}, {n: 'Goldgelb', r: [1, 2, 0]}, {n: 'Tannagrün', r: [0, 1, 2]}, {n: 'Feuerrot', r: [1, 0, 0]}, {n: 'Veilchablau', r: [1, 0, 2]}];
+let mgo = null; const ggo = {};
+function goRgb(r, y, b) { // RYB-Mischung → RGB (Farbwürfel nach Gossett/Chen), Verhältnis zählt
+  const m = Math.max(r, y, b); if (!m) return new THREE.Color(0xf4f0e6); r /= m; y /= m; b /= m;
+  const C = [[1, 1, 1], [1, 0, 0], [1, 1, 0], [1, .5, 0], [.163, .373, .6], [.5, 0, .5], [0, .66, .2], [.2, .094, 0]], o = [0, 0, 0];
+  for (let k = 0; k < 3; k++) { const w = (i, j, l) => C[i + 2 * j + 4 * l][k] * (i ? r : 1 - r) * (j ? y : 1 - y) * (l ? b : 1 - b); let s = 0; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let l = 0; l < 2; l++) s += w(i, j, l); o[k] = s; }
+  return new THREE.Color(o[0], o[1], o[2]);
+}
+function goAbst(a, b) { const sa = a[0] + a[1] + a[2] || 1, sb = b[0] + b[1] + b[2] || 1; return (Math.abs(a[0] / sa - b[0] / sb) + Math.abs(a[1] / sa - b[1] / sb) + Math.abs(a[2] / sa - b[2] / sb)) / 2; }
+function buildGoela() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xd8dce0);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x6a6a6a, .85)); const l = new THREE.DirectionalLight(0xffffff, .55); l.position.set(3, 9, 6); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(30, 20), M(0x8a8c90), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const wand = mesh(new THREE.PlaneGeometry(30, 12), M(0xe8e2d4), false); wand.position.set(0, 6, -4); sc.add(wand);
+  for (let i = -2; i <= 2; i++) { const f = mesh(new THREE.PlaneGeometry(1.6, 2), M(0x9ab8d8), false); f.position.set(i * 3.4, 5.2, -3.95); sc.add(f); }
+  const schild = textCanvas(['Göla Textil'], {bg: '#1e3a5a', fg: '#ffffff', size: 40, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(2.6, 2.6 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(0, 6.85, -3.9); sc.add(sm);
+  const bott = (x, z, r, farbe) => { const g = new THREE.Group(); g.position.set(x, 0, z); sc.add(g);
+    const w = mesh(new THREE.CylinderGeometry(r, r * .9, 1, 18, 1, true), new THREE.MeshLambertMaterial({color: 0x7a5a3a, side: THREE.DoubleSide})); w.position.y = .5; g.add(w);
+    for (const y of [.2, .8]) { const ri = mesh(new THREE.TorusGeometry(r * (y < .5 ? .93 : .99), .03, 4, 20), M(0x3a3a3a)); ri.rotation.x = Math.PI / 2; ri.position.y = y; g.add(ri); }
+    const f = mesh(new THREE.CircleGeometry(r * .96, 18), new THREE.MeshLambertMaterial({color: farbe}), false); f.rotation.x = -Math.PI / 2; f.position.y = .85; g.add(f); return {g, f}; };
+  const toepfe = [bott(-2.6, 1.2, .55, 0xd8261c), bott(-1.3, 1.9, .55, 0xf4cc10), bott(1.3, 1.9, .55, 0x2a5ab0)];
+  const misch = bott(.9, -.2, .95, 0xf4f0e6); misch.g.position.x = 0;
+  // Stoffbahn an der Laufkatze über dem Mischbottich
+  const schiene = mesh(new THREE.BoxGeometry(14, .12, .12), M(0x5a5a60)); schiene.position.set(2, 4.4, -.2); sc.add(schiene);
+  const stoff = new THREE.Group(); sc.add(stoff); const st2 = mesh(new THREE.CylinderGeometry(.04, .04, 1.5, 6), M(0x5a4a3a)); st2.rotation.z = Math.PI / 2; stoff.add(st2);
+  const tuchM = new THREE.MeshLambertMaterial({color: 0xf4f0e6, side: THREE.DoubleSide}), tuch = mesh(new THREE.PlaneGeometry(1.3, 1.6, 6, 6), tuchM, false); tuch.position.y = -.82; stoff.add(tuch);
+  const seil = mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), M(0x333333)); sc.add(seil);
+  // Trockenleine rechts hinten
+  const leine = mesh(new THREE.CylinderGeometry(.02, .02, 7, 4), M(0xeeeeee)); leine.rotation.z = Math.PI / 2; leine.position.set(4.2, 3.2, -2.6); sc.add(leine);
+  const tuecher = []; for (let i = 0; i < 10; i++) { const t = mesh(new THREE.PlaneGeometry(.6, .9), new THREE.MeshLambertMaterial({color: 0xffffff, side: THREE.DoubleSide}), false); t.position.set(1.2 + i * .66, 2.72, -2.6); t.visible = false; sc.add(t); tuecher.push(t); }
+  // Muster-Tafel links
+  const tafel = mesh(new THREE.BoxGeometry(1.5, 1.9, .1), M(0x3a2a1a)); tafel.position.set(-3.8, 2.6, -2.2); sc.add(tafel);
+  const muster = mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({color: 0xffffff}), false); muster.position.set(-3.8, 2.45, -2.14); sc.add(muster);
+  const mt = textCanvas(['Muster'], {bg: '#3a2a1a', fg: '#ffffff', size: 34, pad: 6, radius: 0}), mtt = new THREE.CanvasTexture(mt); mtt.encoding = THREE.sRGBEncoding;
+  const mts = mesh(new THREE.PlaneGeometry(1, mt.height / mt.width), new THREE.MeshBasicMaterial({map: mtt}), false); mts.position.set(-3.8, 3.3, -2.14); sc.add(mts);
+  const kelle = new THREE.Group(); sc.add(kelle); const ks = mesh(new THREE.CylinderGeometry(.03, .03, 1.2, 5), M(0x8a6a42)); ks.position.y = .6; kelle.add(ks);
+  const kk = mesh(new THREE.SphereGeometry(.2, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshLambertMaterial({color: 0xb8bcc4, side: THREE.DoubleSide})); kelle.add(kk);
+  const kinh = mesh(new THREE.CircleGeometry(.18, 10), new THREE.MeshLambertMaterial({color: 0xffffff}), false); kinh.rotation.x = -Math.PI / 2; kinh.position.y = -.02; kelle.add(kinh);
+  const han = makeHannes(); han.g.position.set(-3.5, 0, 1.6); han.g.rotation.y = -2.3; sc.add(han.g);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), toepfe, misch, stoff, tuch, tuchM, seil, tuecher, muster, kelle, kinh, han};
+}
+function introGoela() {
+  overlay(`<h2>Textil färben bei Göla</h2>
+    <p>In dr Göla kommen die Bestellungen rein: Jede will eine andere Farbe.</p>
+    <ul><li>Schau auf das <b>Muster</b> und den Namen oben.</li>
+    <li>Tipp <b>Rot</b>, <b>Gelb</b> und <b>Blau</b> an, um je eine Kelle Farbe in den großen Bottich zu schöpfen. Es kommt aufs Verhältnis an: 1× Rot und 1× Gelb gibt Orange, 2× Gelb und 1× Blau ein helles Grün.</li>
+    <li>Passt die Farbe im Bottich, tipp <b>Eitunka!</b>. Du hast ${GO_ZEIT} Sekunden.</li></ul><!--btns-->`,
+    [{t: '🧵 Ab in d’Göla', f: startGoela}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startGoela() {
+  if (!mgo) mgo = buildGoela();
+  Object.assign(ggo, {phase: 'count', t: 0, lastN: 4, pts: 0, mix: [0, 0, 0], auftrag: null, at: 0, n: 0, exakt: 0, dip: 0, kelle: null, ende: 0, ht: -1, letzte: -1});
+  mgo.tuecher.forEach(t => t.visible = false); goNeu();
+  mini.on = true; mini.id = 'goela'; mini.sc = mgo.sc; mini.cam = mgo.cam; mini.upd = updGoela; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Kelle für Kelle mischa, dann eitunka';
+  const box = $('mpick'); box.hidden = false;
+  box.innerHTML = '<button data-a="0" style="background:#d8261c;color:#fff;box-shadow:0 4px 0 #8b1b18">Rot</button><button data-a="1" style="background:#f4cc10;box-shadow:0 4px 0 #a58a0a">Gelb</button><button data-a="2" style="background:#2a5ab0;color:#fff;box-shadow:0 4px 0 #1a3a70">Blau</button><button data-a="dip" style="background:#fff;box-shadow:0 4px 0 #999">🧵 Eitunka!</button>';
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); bt.classList.add('on'); setTimeout(() => bt.classList.remove('on'), 120); goTap(bt.dataset.a); });
+  hudGoela();
+}
+function goNeu() { let i; do { i = Math.floor(Math.random() * GO_FARBEN.length); } while (i === ggo.letzte); ggo.letzte = i; ggo.auftrag = GO_FARBEN[i]; ggo.at = 0; ggo.mix = [0, 0, 0]; if (mgo) { mgo.muster.material.color.copy(goRgb(...ggo.auftrag.r)); mgo.misch.f.material.color.set(0xf4f0e6); } }
+function hudGoela() {
+  const c = '#' + goRgb(...ggo.auftrag.r).getHexString(), m = ggo.mix;
+  $('mthrows').innerHTML = `<span style="display:inline-block;width:16px;height:16px;border-radius:4px;border:2px solid #fff;background:${c};vertical-align:-3px"></span> ${ggo.auftrag.n} · ${Math.max(0, Math.ceil(GO_ZEIT - (ggo.phase === 'faerb' ? ggo.t : 0)))} s`;
+  $('mscore').textContent = `${ggo.pts} P`;
+  $('mhint').textContent = m[0] + m[1] + m[2] ? `Im Bottich: ${[m[0] ? m[0] + '× Rot' : '', m[1] ? m[1] + '× Gelb' : '', m[2] ? m[2] + '× Blau' : ''].filter(Boolean).join(', ')}` : 'Kelle für Kelle mischa, dann eitunka';
+}
+function goTap(a) {
+  if (mode !== 'mini' || mini.id !== 'goela' || ggo.phase !== 'faerb' || ggo.dip > 0) return; initAudio();
+  if (a === 'dip') { if (!(ggo.mix[0] + ggo.mix[1] + ggo.mix[2])) { pop('Erscht Farb nei!'); return; } ggo.dip = 2.2; ggo.bew = false; tone(300, .12, 'triangle', 200, .04); return; }
+  const i = +a; if (ggo.mix[0] + ggo.mix[1] + ggo.mix[2] >= 6) { pop('Dr Bottich isch voll!'); return; }
+  ggo.mix[i]++; ggo.kelle = {i, t: 0}; mgo.kinh.material.color.set([0xd8261c, 0xf4cc10, 0x2a5ab0][i]); tone([520, 660, 440][i], .07, 'triangle', null, .04); hudGoela();
+}
+function goBewerte() {
+  const d = goAbst(ggo.mix, ggo.auftrag.r); let pp, t;
+  if (d < .02) { pp = 50 + (ggo.at < 7 ? 10 : 0); ggo.exakt++; t = pick(['Genau die Farb! ', 'Wie’s Muster! ', 'Dr Chef isch zfrieda! ']) + `+${pp}`; }
+  else if (d < .2) { pp = 25; t = `Fascht! +${pp}`; } else if (d < .4) { pp = 10; t = 'Hmm, so ungefähr. +10'; } else { pp = 0; t = pick(['Des isch jo Kraut und Rüaba!', 'Do lacht dr Göla!', 'Ganz falsch, du Grasdaggl!']); }
+  ggo.pts += pp; ggo.n++; pop(t); tone(pp >= 50 ? 988 : pp ? 700 : 150, .12, pp ? 'triangle' : 'sawtooth', null, .05);
+  const tu = mgo.tuecher[(ggo.n - 1) % mgo.tuecher.length]; tu.visible = true; tu.material.color.copy(goRgb(...ggo.mix));
+}
+function updGoela(dt) {
+  const b = mgo, cam = b.cam, T = performance.now() / 1000, p = ggo.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect; cam.position.set(-.4, 5, Math.max(6, 3.5 / tf)); cam.lookAt(-.4, 1.4, -.4);
+  if (p === 'count') { ggo.t += dt; const n = 3 - Math.floor(ggo.t); if (n !== ggo.lastN) { ggo.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Färba!'); tone(1320, .25, 'square', null, .06); ggo.phase = 'faerb'; ggo.t = 0; } } }
+  else if (p === 'faerb') { ggo.t += dt; ggo.at += dt;
+    if (ggo.t >= GO_ZEIT && ggo.dip <= 0) { ggo.phase = 'ende'; ggo.ende = 0; $('mpick').hidden = true; $('mhint').hidden = true; pop('Feierabend in dr Göla!'); }
+    if (Math.floor(ggo.t * 4) !== ggo.ht) { ggo.ht = Math.floor(ggo.t * 4); hudGoela(); } }
+  else if (p === 'ende') { ggo.ende += dt; if (ggo.ende > 2) { doneGoela(); return; } }
+  // Mischbottich nimmt langsam die Farbe an
+  b.misch.f.material.color.lerp(goRgb(...ggo.mix), Math.min(1, dt * 4)); b.misch.f.rotation.z += dt * .8;
+  // Kelle: vom Farbtopf in den Mischbottich
+  if (ggo.kelle) { const k = ggo.kelle; k.t += dt * 2.6; const q = Math.min(1, k.t), tp = b.toepfe[k.i].g.position, x = tp.x + (0 - tp.x) * q, z = tp.z + (-.2 - tp.z) * q;
+    b.kelle.position.set(x, 1.1 + Math.sin(q * Math.PI) * .9, z); b.kelle.rotation.z = q > .85 ? (q - .85) * 8 : 0; b.kelle.visible = true; if (k.t >= 1.2) { ggo.kelle = null; tone(260, .06, 'sine', 180, .03); } } else b.kelle.visible = false;
+  // Stoff: runter, eintunken, rauf, zur Leine
+  let sy = 3.6, sx = 0; if (ggo.dip > 0) { ggo.dip -= dt; const q = 1 - ggo.dip / 2.2;
+    if (q < .3) sy = 3.6 - q / .3 * 2.6; else if (q < .55) { sy = 1 + Math.sin(T * 12) * .05; if (!ggo.gef) { ggo.gef = true; b.tuchM.color.copy(goRgb(...ggo.mix)); tone(180, .2, 'sine', 120, .04); } } else if (q < .8) sy = 1 + (q - .55) / .25 * 2.6; else sx = (q - .8) / .2 * 5;
+    if (ggo.dip <= 0) { ggo.gef = false; goBewerte(); b.tuchM.color.set(0xf4f0e6); goNeu(); hudGoela(); } }
+  b.stoff.position.set(sx, sy, -.2); b.tuch.rotation.y = Math.sin(T * 1.5) * .08; b.seil.scale.y = 4.4 - sy; b.seil.position.set(sx, (4.4 + sy) / 2, -.2);
+  // Tücher an der Leine wehen
+  b.tuecher.forEach((t, i) => { t.rotation.y = Math.sin(T * 1.3 + i) * .25; });
+  const h = b.han; h.armR.rotation.x = ggo.kelle ? 2 : .3 + Math.sin(T * 2) * .1; h.armL.rotation.x = ggo.dip > 0 ? 1.4 : .3;
+}
+function doneGoela() {
+  ggo.phase = 'done'; const s = ggo.pts, stars = s >= 400 ? 3 : s >= 220 ? 2 : 1;
+  miniEnde({key: 'hossingen-goela', s, a: `${ggo.n} Stoffe, ${ggo.exakt} genau`, stars, icon: '🧵', again: startGoela, titel: 'Die besten Färber auf diesem Handy',
+    h2: stars === 3 ? 'Dr beschte Färber in dr Göla!' : stars === 2 ? 'Schöne Farba' : 'A bissle kunterbunt',
+    text: `${ggo.n} Stoffe gefärbt, ${ggo.exakt} davon genau wie das Muster.<br>Dr Meister: „${stars === 3 ? 'Di stell i glei ei!' : stars === 2 ? 'Do ka mr was draus näha.' : 'Des verkaufet mir als Kunscht.'}“`});
+}
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
