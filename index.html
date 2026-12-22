@@ -183,9 +183,23 @@ const terrainH = (x, z) => {
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rr = (a, b) => a + Math.random() * (b - a);
 
+/* ---------- Bildqualität ---------- */
+// Starke Geräte (Computer, neuere Handys): doppelt so feine Rundungen, schärfere Schatten und Schriften; schwächere Geräte etwas weniger
+const STARK = (navigator.hardwareConcurrency || 4) >= 6 && !((navigator.deviceMemory || 8) < 4), FEIN = STARK ? 2 : 1.5;
+(() => { // runde Formen mit mehr Kanten; kleine Kantenzahlen (Dächer, Pyramiden, Sechsecke) bleiben absichtlich kantig
+  const mehr = (n, d) => { n = n ?? d; return n >= 8 ? Math.min(64, Math.round(n * FEIN)) : n; };
+  const C = THREE.CylinderGeometry, Ko = THREE.ConeGeometry, Ku = THREE.SphereGeometry, T = THREE.TorusGeometry, Ci = THREE.CircleGeometry;
+  THREE.CylinderGeometry = class extends C { constructor(a, b, h, rs, ...r) { super(a, b, h, mehr(rs, 8), ...r); } };
+  THREE.ConeGeometry = class extends Ko { constructor(a, h, rs, ...r) { super(a, h, mehr(rs, 8), ...r); } };
+  THREE.SphereGeometry = class extends Ku { constructor(a, ws, hs, ...r) { super(a, mehr(ws, 32), mehr(hs, 16), ...r); } };
+  THREE.TorusGeometry = class extends T { constructor(a, b, rs, ts, ...r) { super(a, b, mehr(rs, 8), mehr(ts, 6), ...r); } };
+  THREE.CircleGeometry = class extends Ci { constructor(a, sg, ...r) { super(a, mehr(sg, 8), ...r); } };
+  const CT = THREE.CanvasTexture; THREE.CanvasTexture = class extends CT { constructor(...a) { super(...a); this.anisotropy = 8; } }; // Schrift auch schräg gesehen scharf
+})();
+
 /* ---------- Renderer & Szene ---------- */
-const renderer = new THREE.WebGLRenderer({canvas: $('c'), antialias: true});
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({canvas: $('c'), antialias: true, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, STARK && matchMedia('(pointer: fine)').matches ? 1.5 : 1), STARK ? 2.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -193,7 +207,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, .1, 400);
 const hemi = new THREE.HemisphereLight(0xb8c4d4, 0x232b1c, .55); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3d6, 1.05);
-sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+sun.castShadow = true; sun.shadow.mapSize.set(STARK ? 2048 : 1024, STARK ? 2048 : 1024);
 Object.assign(sun.shadow.camera, {left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80});
 scene.add(sun, sun.target);
 scene.fog = new THREE.Fog(0x66717d, 24, 120);
@@ -378,12 +392,13 @@ function tagsImBild(sc, cam) {
 
 /* Texte als Sprite oder Tafel */
 function textCanvas(lines, {bg = '#ffffff', fg = '#221a12', size = 44, pad = 22, border = null, radius = 22, alpha = 1} = {}) {
+  size *= 2; pad *= 2; radius *= 2; // doppelte Auflösung: scharfe Schilder und Namen
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `800 ${size}px Nunito, sans-serif`;
   const w = Math.ceil(Math.max(...lines.map(l => x.measureText(l).width))) + pad * 2, h = lines.length * size * 1.2 + pad * 1.4;
   c.width = w; c.height = h;
   x.globalAlpha = alpha; x.fillStyle = bg; x.beginPath(); x.moveTo(radius, 0); x.arcTo(w, 0, w, h, radius); x.arcTo(w, h, 0, h, radius); x.arcTo(0, h, 0, 0, radius); x.arcTo(0, 0, w, 0, radius); x.fill();
-  if (border) { x.strokeStyle = border; x.lineWidth = 8; x.stroke(); }
+  if (border) { x.strokeStyle = border; x.lineWidth = 16; x.stroke(); }
   x.globalAlpha = 1;
   x.font = `800 ${size}px Nunito, sans-serif`; x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   if (alpha < 1) { x.strokeStyle = bg; x.lineWidth = size * .18; x.lineJoin = 'round'; lines.forEach((l, i) => x.strokeText(l, w / 2, pad * .7 + size * .6 + i * size * 1.2)); } // Kontur, damit die Schrift auf halbdurchsichtigem Grund lesbar bleibt
@@ -1668,7 +1683,7 @@ function build7m() {
   const sc = new THREE.Scene(), sky = 0x9cc0e2; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 45, 140);
   const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
   sc.add(new THREE.HemisphereLight(0xe4f0ff, 0x4a6b2e, .8));
-  const sl = new THREE.DirectionalLight(0xfff1d6, 1); sl.position.set(-8, 18, 14); sl.castShadow = true; sl.shadow.mapSize.set(1024, 1024);
+  const sl = new THREE.DirectionalLight(0xfff1d6, 1); sl.position.set(-8, 18, 14); sl.castShadow = true; sl.shadow.mapSize.set(STARK ? 2048 : 1024, STARK ? 2048 : 1024);
   Object.assign(sl.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60}); sl.target.position.set(0, 0, 3); sc.add(sl, sl.target);
   // Spielfeld mit Linien
   const fc = document.createElement('canvas'); fc.width = fc.height = 1024; const c = fc.getContext('2d'), k = 25.6, px = x => (x + 20) * k, pz = z => (z + 8) * k;
@@ -1909,7 +1924,7 @@ function buildGrenz() {
   const sc = new THREE.Scene(), sky = 0xa9c6e0; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 60, 170);
   const cam = new THREE.PerspectiveCamera(55, 1, .1, 300);
   sc.add(new THREE.HemisphereLight(0xd8e6f5, 0x3a5a24, .5));
-  const sl = new THREE.DirectionalLight(0xfff1d6, .85); sl.castShadow = true; sl.shadow.mapSize.set(1024, 1024);
+  const sl = new THREE.DirectionalLight(0xfff1d6, .85); sl.castShadow = true; sl.shadow.mapSize.set(STARK ? 2048 : 1024, STARK ? 2048 : 1024);
   Object.assign(sl.shadow.camera, {left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 70}); sc.add(sl, sl.target);
   const meadow = mesh(new THREE.PlaneGeometry(140, 120), M(0x79a650), false); meadow.rotation.x = -Math.PI / 2; meadow.position.z = -40; sc.add(meadow);
   const cliff = mesh(new THREE.BoxGeometry(140, CLIFF, 100), M(0x8d8577)); cliff.position.set(0, CLIFF / 2, LADZ - .3 - 50); sc.add(cliff);
@@ -2732,6 +2747,10 @@ function skiSteer(st) {
   if (tiltLive()) { if (!st.ori0) st.ori0 = {b: ori.b, g: ori.g}; s = (ori.g - st.ori0.g) / 22; f = (st.ori0.b - ori.b) / 22; }
   if (skiIn.x !== null) { if (st === gs) { s = (skiIn.x - (skiIn.x0 ?? innerWidth / 2)) / 55; f = ((skiIn.y0 ?? 0) - (skiIn.y ?? 0)) / 55; } else s = (skiIn.x - innerWidth / 2) / (innerWidth * .28); }
   if (skiIn.keyL || skiIn.keyR) s = skiIn.keyR - skiIn.keyL; if (skiIn.keyU || skiIn.keyD) f = skiIn.keyU - skiIn.keyD;
+  if (st === gku && skiIn.x === null && !tiltLive()) { // Kutsche mit Tasten: weich einlenken statt Vollausschlag, ohne Taste hält sie sanft die Straßenmitte
+    const dt = Math.min(.05, (performance.now() - (st._kT || performance.now())) / 1000); st._kT = performance.now(); const ziel = skiIn.keyR - skiIn.keyL;
+    st._ks = (st._ks || 0) + (ziel * .7 - (st._ks || 0)) * Math.min(1, dt * 4); s = st._ks;
+    if (!ziel) s += Math.max(-.5, Math.min(.5, (kuX(st.z - 3) - st.x) * .35)); }
   return [Math.max(-1, Math.min(1, s)), Math.max(-1, Math.min(1, f))];
 }
 function updSki(dt) {
