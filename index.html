@@ -383,7 +383,7 @@ function house(x, z, w, dpt, h, wall, roof, ry = 0) {
 }
 
 // Typische Hossinger Namen für Figuren in den Spielen
-const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck']};
+const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck', 'Locke', 'Gome', 'Franky', 'Schorch', 'Junior', 'Knolle', 'Kiale', 'Esche']};
 // Nie Vor- und Nachname kombinieren: Nachnamen nur als „Eppler Bua“ oder „Bodmer Mädle“
 const HOSS_NUR_BUA = ['Scherle']; // a Scherle Mädle gibt’s ned
 const hossName = () => { const r = Math.random(); if (r < .4) return pick(HOSS.spitz); if (r < .7) return pick(HOSS.vor); const n = pick(HOSS.nach); return `${n} ${HOSS_NUR_BUA.includes(n) ? 'Bua' : pick(['Bua', 'Mädle'])}`; };
@@ -1757,10 +1757,17 @@ function build7m() {
   const kp = person({body: 0xf2c14e, legs: 0x222831, hair: 0x2a1d12, s: 1.12}), kw = new THREE.Group(); kp.g.rotation.y = Math.PI; kw.add(kp.g); kw.position.set(0, 0, .55); sc.add(kw);
   const gl = M(0x2f2f2f); for (const a of [kp.armL, kp.armR]) { const gv = mesh(new THREE.BoxGeometry(.2, .14, .2), gl); gv.position.y = -.58; a.add(gv); }
   const han = makeHannes(); han.g.position.set(-.5, 0, 7.25); sc.add(han.g);
-  const ballC = document.createElement('canvas'); ballC.width = 128; ballC.height = 64; const bc = ballC.getContext('2d');
-  for (let i = 0; i < 8; i++) { bc.fillStyle = i % 2 ? '#f2c14e' : '#1f5fae'; bc.fillRect(i * 16, 0, 16, 64); }
+  // Handball: weißes Leder mit geschwungenen roten und blauen Feldern, dunkle Nähte
+  const ballC = document.createElement('canvas'); ballC.width = 512; ballC.height = 256; const bc = ballC.getContext('2d');
+  bc.fillStyle = '#f4f1ea'; bc.fillRect(0, 0, 512, 256);
+  const welle = (y0, amp, ph, dicke, farbe) => { bc.beginPath(); for (let x = 0; x <= 512; x += 8) bc.lineTo(x, y0 + Math.sin(x / 512 * Math.PI * 4 + ph) * amp); for (let x = 512; x >= 0; x -= 8) bc.lineTo(x, y0 + dicke + Math.sin(x / 512 * Math.PI * 4 + ph + .6) * amp); bc.closePath(); bc.fillStyle = farbe; bc.fill(); };
+  welle(58, 26, 0, 34, '#d2332f'); welle(150, 26, Math.PI, 34, '#1f3f8a'); welle(104, 14, Math.PI / 2, 10, '#f2c14e');
+  bc.strokeStyle = '#3a3a3a'; bc.lineWidth = 3; // Nähte zwischen den Lederfeldern
+  for (const [y0, ph] of [[40, .3], [128, 1.9], [212, 3.5]]) { bc.beginPath(); for (let x = 0; x <= 512; x += 8) bc.lineTo(x, y0 + Math.sin(x / 512 * Math.PI * 6 + ph) * 18); bc.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = i * 512 / 6 + 20; bc.beginPath(); bc.moveTo(x, 0); bc.bezierCurveTo(x + 40, 80, x - 40, 170, x, 256); bc.stroke(); }
+  bc.fillStyle = '#1f3f8a'; bc.font = '800 22px Nunito, sans-serif'; bc.fillText('HOSSINGEN', 300, 112);
   const bt = new THREE.CanvasTexture(ballC); bt.encoding = THREE.sRGBEncoding;
-  const ball = mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshStandardMaterial({map: bt, roughness: .6})); sc.add(ball);
+  const ball = mesh(new THREE.SphereGeometry(.11, 24, 16), new THREE.MeshStandardMaterial({map: bt, roughness: .78})); sc.add(ball);
   const aim = new THREE.Mesh(new THREE.RingGeometry(.14, .24, 24), new THREE.MeshBasicMaterial({color: 0xffd23a, transparent: true, opacity: .95, depthTest: false})); aim.renderOrder = 30;
   const dot = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), new THREE.MeshBasicMaterial({color: 0xd2332f, depthTest: false})); dot.renderOrder = 31; aim.add(dot);
   const rim = new THREE.Mesh(new THREE.RingGeometry(.24, .28, 24), new THREE.MeshBasicMaterial({color: 0x222222, transparent: true, opacity: .6, depthTest: false})); rim.renderOrder = 30; aim.add(rim); aim.visible = false; sc.add(aim);
@@ -1771,7 +1778,14 @@ const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', '
 const FANGOAL = ['Jaaa, Marcilus!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
 const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Marcilus, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
 let fanNow = -1;
-const fanSay = l => { fanNow = Math.floor(Math.random() * FANS.length); return `\n${FANS[fanNow]}: „${pick(l)}“`; };
+const fanSay = l => { fanNow = Math.floor(Math.random() * m7.fans.length); return `\n${m7.fans[fanNow].nm}: „${pick(l)}“`; };
+// Publikum wechselt bei jedem Spiel: Zuschauerinnen plus Hossinger Vornamen und Spitznamen
+const FAN_POOL = [...new Set(FANS.concat(HOSS.vor, HOSS.spitz))];
+function fansMischen() {
+  const pool = FAN_POOL.slice().sort(() => Math.random() - .5);
+  m7.fans.forEach((f, i) => { const nm = pool[i]; f.nm = nm; const c = textCanvas([nm], {bg: '#ffffff', fg: '#222', size: 40, pad: 14, radius: 14, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    f.tag.material.map?.dispose(); f.tag.material.map = t; f.tag.material.needsUpdate = true; const th = .42; f.tag.scale.set(c.width / c.height * th, th, 1); });
+}
 const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Marcilus!', 'Do hosch ihn agschossa!'];
 // Junior: stark mit den Füßen, kommt mit dem Bein bis in die Ecke. Heiko: blitzschnell, mit der Hand sofort am Boden.
 const KEEPERS = {junior: {n: 'Junior', t: 'Junior dr Fuaßlupfer', col: 0x2f8fd8, guess: .08, react: .01, err: .05, vk: -.1, side: .15, low: 0, top: 0},
@@ -1792,6 +1806,7 @@ function intro7m() {
 }
 function start7m() {
   if (!m7) m7 = build7m();
+  fansMischen();
   m7.kp.g.traverse(o => { if (o.material && o.userData.jersey === undefined) o.userData.jersey = o.material.color.getHex() === 0xf2c14e; if (o.userData.jersey) o.material.color.setHex(KEEPERS[keeper].col); });
   Object.assign(g7, {n: 0, goals: 0, pts: 0, res: [], phase: 'wait', t: 0, drag: null});
   mini.on = true; mini.id = '7m'; mini.sc = m7.sc; mini.cam = m7.cam; mini.upd = upd7m; mode = 'mini';
@@ -1803,10 +1818,12 @@ function hud7m() {
 }
 function next7m() {
   const b = m7;
-  Object.assign(g7, {phase: 'wait', t: 0, kH: new THREE.Vector2(0, 1.2), kG: null, kStart: 0, drag: null, out: null});
+  Object.assign(g7, {phase: 'harz', t: 0, kH: new THREE.Vector2(0, 1.2), kG: null, kStart: 0, drag: null, out: null});
+  if (!b.harz) { b.harz = []; for (let i = 0; i < 10; i++) { const h = mesh(new THREE.SphereGeometry(.025, 6, 4), new THREE.MeshBasicMaterial({color: 0xf6e7b0, transparent: true, opacity: 0})); b.sc.add(h); b.harz.push(h); } }
+  pop(g7.n === 0 ? 'Erst amol Harz an d’Händ, damit’s so richtig bebbt!' : pick(['Harz druff!', 'No a bissle Harz …', 'Bebbt scho!', 'Harz macht’s Händle griffig!'])); $('mhint').textContent = 'Harz druff …';
   b.kw.position.set(0, 0, .55); b.kw.rotation.z = 0; b.back.position.z = -1; b.aim.visible = false;
   b.han.armR.rotation.x = 0; b.han.armR.rotation.z = 0;
-  tone(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160);
+  setTimeout(() => { if (g7.phase !== 'wait') return; tone(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160); }, 1450); // Pfiff erst nach dem Harz
 }
 const _ray = new THREE.Raycaster(), _nd = new THREE.Vector2(), _hv = new THREE.Vector3();
 function aimAt(cx, cy) {
@@ -1844,7 +1861,7 @@ function upd7m(dt) {
   cam.position.set(.6, portrait ? 2.9 : 2.7, portrait ? 12.6 : 12); cam.lookAt(0, portrait ? .75 : .95, 0);
   // Torwart
   const kw = b.kw, kp = b.kp, H = g7.kH;
-  if (g7.phase === 'wait' || g7.phase === 'aim') { H.set(Math.sin(g7.t * 2.2) * .35, 1.2); }
+  if (g7.phase === 'wait' || g7.phase === 'aim' || g7.phase === 'harz') { H.set(Math.sin(g7.t * 2.2) * .35, 1.2); }
   else if (g7.phase === 'fly' && g7.t > g7.kStart && g7.kG) { const dx = g7.kG.x - H.x, dy = g7.kG.y - H.y, d = Math.hypot(dx, dy), s = Math.min(d, g7.vk * dt); if (d > 1e-3) { H.x += dx / d * s; H.y += dy / d * s; } }
   const off = H.x * .55; kw.position.x += (off - kw.position.x) * Math.min(1, dt * 20);
   kw.position.y = Math.max(0, H.y - 1.55) * .9; kw.rotation.z = -Math.max(-1.25, Math.min(1.25, (H.x - kw.position.x) * 1.4 * (H.y < .8 ? 1.2 : 1)));
@@ -1854,10 +1871,17 @@ function upd7m(dt) {
   const kd = H.x - kw.position.x, act = g7.phase === 'fly' || g7.phase === 'after';
   if (act && keeper === 'junior' && Math.abs(H.x) > .12) { const leg = H.x > 0 ? kp.legL : kp.legR, k = Math.min(1, (g7.t - g7.kStart) * 5); leg.rotation.z = -Math.sign(H.x) * k * Math.min(1.75, .7 + Math.abs(H.x) * .5 + H.y * .45); leg.rotation.x = -.25 * k; } // Junior: Bein bis in die Ecke
   if (act && keeper === 'heiko' && H.y < .8) { kp.armL.rotation.z = .35; kp.armR.rotation.z = -.35; } // Heiko: Hände an den Boden
-  if (g7.phase === 'wait' || g7.phase === 'aim') { kp.legL.rotation.z = .25 + Math.sin(g7.t * 4.4) * .08; kp.legR.rotation.z = -kp.legL.rotation.z; }
-  if ((g7.phase === 'wait' || g7.phase === 'aim') && keeper === 'junior') { const st = Math.sin(g7.t * 7); kp.legL.rotation.x = Math.max(0, st) * -.6; kp.legR.rotation.x = Math.max(0, -st) * -.6; kw.position.y = Math.abs(st) * .06; } // Junior tippelt auf der Linie
+  if (g7.phase === 'wait' || g7.phase === 'aim' || g7.phase === 'harz') { kp.legL.rotation.z = .25 + Math.sin(g7.t * 4.4) * .08; kp.legR.rotation.z = -kp.legL.rotation.z; }
+  if ((g7.phase === 'wait' || g7.phase === 'aim' || g7.phase === 'harz') && keeper === 'junior') { const st = Math.sin(g7.t * 7); kp.legL.rotation.x = Math.max(0, st) * -.6; kp.legR.rotation.x = Math.max(0, -st) * -.6; kw.position.y = Math.abs(st) * .06; } // Junior tippelt auf der Linie
   // Hannes und Ball
   const arm = b.han.armR;
+  if (g7.phase === 'harz') { // Hände mit Harz einreiben: Arme vor den Bauch, Handflächen reiben gegeneinander, Harzstaub staubt
+    const r = Math.sin(g7.t * 22) * .22, h = b.han; h.armR.rotation.x = 1.25; h.armL.rotation.x = 1.25; h.armR.rotation.z = -.5 + r; h.armL.rotation.z = .5 + r;
+    b.ball.position.set(h.g.position.x + .75, .11, h.g.position.z - .35);
+    b.harz.forEach((p, i) => { const q = (g7.t * 1.6 + i / b.harz.length) % 1; p.position.set(h.g.position.x + Math.sin(i * 2.3) * .35 * q, 1.15 + q * 1.3, h.g.position.z - .45 + Math.cos(i * 1.7) * .12 * q); p.material.opacity = (1 - q) * .8; p.scale.setScalar(1 + q * 2.5); });
+    if (Math.floor(g7.t * 11) !== Math.floor((g7.t - dt) * 11)) tone(rr(1800, 2600), .03, 'triangle', null, .015);
+    if (g7.t > 1.45) { g7.phase = 'wait'; g7.t = 0; h.armL.rotation.set(0, 0, 0); h.armR.rotation.set(-.3, 0, 0); b.harz.forEach(p => p.material.opacity = 0); $('mhint').textContent = 'Zieh und lass los, um zu werfen'; }
+  }
   if (g7.phase === 'aim') arm.rotation.x += (-2.4 - arm.rotation.x) * Math.min(1, dt * 14);
   else if (g7.phase === 'fly' || g7.phase === 'after') arm.rotation.x += (-4.3 - arm.rotation.x) * Math.min(1, dt * 18);
   else arm.rotation.x += (-.3 - arm.rotation.x) * Math.min(1, dt * 8);
@@ -2216,7 +2240,7 @@ function askTilt() {
 }
 // Kommen keine Neigungsdaten an, fragt jeder Tipp in einem Neigungsspiel die Erlaubnis noch mal an (iOS braucht dafür einen Tipp)
 let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
-const TILT_IDS = ['ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
+const TILT_IDS = ['bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
   const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
@@ -2949,8 +2973,8 @@ addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowLeft') skiIn.
 $('abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('abtn').classList.add('on'); if (mini.id === 'schanze') tapSchanze(); else if (abtnHandler) abtnHandler(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('abtn').addEventListener(ev, () => $('abtn').classList.remove('on'));
 let abtnHandler = null;
-// Spiele, in denen der rechte Daumen lenkt oder läuft: dort sitzt der Aktionsknopf links, sonst rechts
-const LENK_SPIELE = new Set(['schanze', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'kelten', 'bagger']);
+// Aktionsknopf immer rechts, außer in Spielen, in denen man läuft (dort lenkt der rechte Daumen)
+const LENK_SPIELE = new Set(['kelten']); // nur wo man mit dem Joystick geht
 new MutationObserver(() => document.body.classList.toggle('abtnL', mini.on && LENK_SPIELE.has(mini.id))).observe($('abtn'), {attributes: true, attributeFilter: ['hidden']});
 
 
@@ -6053,43 +6077,81 @@ function buildBagger() {
   const ladung = mesh(new THREE.BoxGeometry(1.9, 1, 2.7), M(0x6a4a2a)); ladung.position.set(0, .86, .5); ladung.scale.y = .001; lkw.add(ladung);
   // Bagger: Ketten, Oberwagen, Ausleger, Stiel, Schaufel
   const bag = new THREE.Group(); sc.add(bag); const gelb = M(0xf0b818), dunkel = M(0x2a2a2a);
-  for (const x of [-.9, .9]) { const k = mesh(new THREE.BoxGeometry(.6, .7, 3), dunkel); k.position.set(x, .35, 0); bag.add(k); }
+  for (const x of [-.9, .9]) { const k = mesh(new THREE.BoxGeometry(.6, .5, 2.6), dunkel); k.position.set(x, .35, 0); bag.add(k);
+    for (const z of [-1.3, 1.3]) { const r = mesh(new THREE.CylinderGeometry(.35, .35, .62, 16), dunkel); r.rotation.z = Math.PI / 2; r.position.set(x, .35, z); bag.add(r); const nabe = mesh(new THREE.CylinderGeometry(.16, .16, .64, 10), M(0x6a6a6a)); nabe.rotation.z = Math.PI / 2; nabe.position.set(x, .35, z); bag.add(nabe); }
+    for (let i = 0; i < 4; i++) { const rl = mesh(new THREE.CylinderGeometry(.1, .1, .64, 8), M(0x5a5a5a)); rl.rotation.z = Math.PI / 2; rl.position.set(x, .14, -.75 + i * .5); bag.add(rl); }
+    for (let i = 0; i < 14; i++) { const pl = mesh(new THREE.BoxGeometry(.64, .05, .1), M(0x3a3a3a)); pl.position.set(x, .72, -1.3 + i * .2); bag.add(pl); } } // Kettenglieder oben
+  const dreh = mesh(new THREE.CylinderGeometry(.7, .7, .15, 20), M(0x3a3a3a)); dreh.position.y = .72; bag.add(dreh);
   const ober = new THREE.Group(); ober.position.y = .8; bag.add(ober);
   const wanne = mesh(new THREE.BoxGeometry(2, .7, 2.4), gelb); wanne.position.set(0, .35, .2); ober.add(wanne);
   const gegen = mesh(new THREE.BoxGeometry(2, .6, .6), M(0x4a4a4a)); gegen.position.set(0, .4, 1.5); ober.add(gegen);
   const kab = mesh(new THREE.BoxGeometry(.95, 1.2, 1.1), gelb); kab.position.set(-.5, 1.3, -.4); ober.add(kab);
-  const fen = mesh(new THREE.PlaneGeometry(.75, .8), M(0x9ac8e8), false); fen.position.set(-.5, 1.4, -.96); fen.rotation.y = Math.PI; ober.add(fen);
+  const glas = new THREE.MeshLambertMaterial({color: 0x9ac8e8, transparent: true, opacity: .55, side: THREE.DoubleSide});
+  const fen = mesh(new THREE.PlaneGeometry(.75, .8), glas, false); fen.position.set(-.5, 1.4, -.96); ober.add(fen);
+  for (const sx of [-.985, -.015]) { const sf = mesh(new THREE.PlaneGeometry(.85, .7), glas, false); sf.position.set(sx, 1.45, -.4); sf.rotation.y = Math.PI / 2; ober.add(sf); }
+  const dach = mesh(new THREE.BoxGeometry(1.05, .08, 1.2), M(0x3a3a3a)); dach.position.set(-.5, 1.94, -.4); ober.add(dach);
+  const rund = mesh(new THREE.CylinderGeometry(.09, .1, .14, 10), new THREE.MeshBasicMaterial({color: 0xff9a10})); rund.position.set(-.3, 2.05, -.1); ober.add(rund); // Rundumleuchte
+  const auspuff = mesh(new THREE.CylinderGeometry(.05, .05, .6, 8), M(0x2a2a2a)); auspuff.position.set(.7, 1.0, 1.0); ober.add(auspuff);
+  const motor = mesh(new THREE.BoxGeometry(1.0, .45, .9), gelb); motor.position.set(.45, .9, .8); ober.add(motor);
+  for (let i = 0; i < 4; i++) { const g = mesh(new THREE.BoxGeometry(.8, .03, .06), dunkel); g.position.set(.45, 1.13, .5 + i * .18); ober.add(g); } // Lüftungsgitter
+  const gel = M(0xd8d8d8); for (const [x, z, l] of [[.98, -.1, 1.6], [-.02, .9, 1.4]]) { const h = mesh(new THREE.BoxGeometry(.04, .04, l), gel); h.position.set(x, 1.15, z); ober.add(h); } // Geländer
+  const logoC = textCanvas(['GRAF'], {bg: '#f0b818', fg: '#1a1a1a', size: 40, pad: 6, radius: 2}), logoT = new THREE.CanvasTexture(logoC); logoT.encoding = THREE.sRGBEncoding;
+  const logo = mesh(new THREE.PlaneGeometry(.9, .9 * logoC.height / logoC.width), new THREE.MeshBasicMaterial({map: logoT}), false); logo.position.set(1.01, .4, .3); logo.rotation.y = Math.PI / 2; ober.add(logo);
+  const streifen = mesh(new THREE.BoxGeometry(2.02, .12, .62), M(0x1a1a1a)); streifen.position.set(0, .55, 1.5); ober.add(streifen);
   const fahrer = makeHannes(); fahrer.g.scale.setScalar(.6); fahrer.g.position.set(-.5, .7, -.4); ober.add(fahrer.g);
   const boom = new THREE.Group(); boom.position.set(.35, 1, -.6); ober.add(boom);
   const bm = mesh(new THREE.BoxGeometry(.3, .35, 3), gelb); bm.position.z = -1.5; boom.add(bm);
+  const zyl = M(0x8a8a8a), chrom = M(0xdcdcdc);
+  for (const sx of [-.2, .2]) { const z1 = mesh(new THREE.CylinderGeometry(.07, .07, 1.3, 10), zyl); z1.rotation.x = Math.PI / 2; z1.position.set(sx, -.28, -.8); boom.add(z1); const k1 = mesh(new THREE.CylinderGeometry(.04, .04, .9, 8), chrom); k1.rotation.x = Math.PI / 2; k1.position.set(sx, -.28, -1.9); boom.add(k1); } // Hubzylinder
+  const z2 = mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 10), zyl); z2.rotation.x = Math.PI / 2; z2.position.set(0, .26, -1.6); boom.add(z2); const k2 = mesh(new THREE.CylinderGeometry(.035, .035, .9, 8), chrom); k2.rotation.x = Math.PI / 2; k2.position.set(0, .26, -2.6); boom.add(k2);
+  for (const sx of [-.17, .17]) { const sch = mesh(new THREE.CylinderGeometry(.025, .025, 2.9, 6), M(0x1a1a1a)); sch.rotation.x = Math.PI / 2; sch.position.set(sx, .2, -1.5); boom.add(sch); } // Hydraulikschläuche
   const stiel = new THREE.Group(); stiel.position.z = -3; boom.add(stiel);
   const sm2 = mesh(new THREE.BoxGeometry(.22, .25, 2.4), gelb); sm2.position.z = -1.2; stiel.add(sm2);
+  const z3 = mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 10), zyl); z3.rotation.x = Math.PI / 2; z3.position.set(0, .22, -.8); stiel.add(z3); const k3 = mesh(new THREE.CylinderGeometry(.03, .03, .8, 8), chrom); k3.rotation.x = Math.PI / 2; k3.position.set(0, .22, -1.7); stiel.add(k3);
+  for (const zz of [0, -2.4]) { const bolzen = mesh(new THREE.CylinderGeometry(.09, .09, .34, 10), M(0x5a5a5a)); bolzen.rotation.z = Math.PI / 2; bolzen.position.z = zz; stiel.add(bolzen); }
   const schaufel = new THREE.Group(); schaufel.position.z = -2.4; stiel.add(schaufel);
   const sb = mesh(new THREE.BoxGeometry(.8, .08, .6), dunkel); sb.position.set(0, -.25, -.2); schaufel.add(sb);
   const sr = mesh(new THREE.BoxGeometry(.8, .55, .08), dunkel); sr.position.set(0, 0, .1); schaufel.add(sr);
   for (const x of [-.4, .4]) { const ss = mesh(new THREE.BoxGeometry(.06, .5, .6), dunkel); ss.position.set(x, -.02, -.2); schaufel.add(ss); }
-  const erde = mesh(new THREE.BoxGeometry(.7, .4, .5), M(0x6a4a2a)); erde.position.set(0, 0, -.2); erde.scale.y = .001; schaufel.add(erde);
+  for (let i = 0; i < 5; i++) { const z = mesh(new THREE.ConeGeometry(.05, .16, 5), M(0x8a8a8a)); z.rotation.x = -Math.PI / 2; z.position.set(-.32 + i * .16, -.25, -.55); schaufel.add(z); } // Zähne
+  // Füllung: Erde wächst vom Schaufelboden nach oben, ab ca. 70 % wölbt sich ein Haufen über den Rand
+  const erde = new THREE.Group(); erde.position.set(0, -.21, -.2); schaufel.add(erde);
+  const erdeK = mesh(new THREE.BoxGeometry(.72, 1, .52), M(0x6a4a2a)); erdeK.position.y = .5; erde.add(erdeK);
+  const erdeH = mesh(new THREE.SphereGeometry(.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x5e4024)); erdeH.scale.set(.9, .6, .65); erde.add(erdeH);
+  for (let i = 0; i < 4; i++) { const st = mesh(new THREE.DodecahedronGeometry(.07), M(0x5a3e22)); st.position.set(-.2 + i * .14, .12, (i % 2 - .5) * .15); erdeH.add(st); }
   const kruemel = []; for (let i = 0; i < 8; i++) { const k = mesh(new THREE.DodecahedronGeometry(.1), M(0x6a4a2a)); k.visible = false; sc.add(k); kruemel.push({m: k, v: new THREE.Vector3()}); }
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ober, boom, stiel, schaufel, erde, lkw, lp, ladung, hk, kruemel, fahrer};
+  // Baustelle: Pylonen, Bauzaun, Bauwagen
+  for (const [x, z] of [[-3.2, 2.6], [3.2, 2.6], [-1.6, 3.4], [1.6, 3.4]]) { const pk = mesh(new THREE.ConeGeometry(.18, .5, 10), M(0xf06a10)); pk.position.set(x, .25, z); sc.add(pk); const ws = mesh(new THREE.CylinderGeometry(.12, .14, .08, 10), M(0xffffff)); ws.position.set(x, .3, z); sc.add(ws); }
+  for (let i = 0; i < 6; i++) { const zx = -7 + i * 2.1; const f = mesh(new THREE.BoxGeometry(2, 1.1, .04), new THREE.MeshLambertMaterial({color: 0xb0b0b0, transparent: true, opacity: .55})); f.position.set(zx, .6, -7); sc.add(f); const fu = mesh(new THREE.BoxGeometry(.3, .12, .5), M(0xd23a2a)); fu.position.set(zx - 1, .06, -7); sc.add(fu); }
+  const bw = new THREE.Group(); bw.position.set(7, 0, -4); bw.rotation.y = -.5; sc.add(bw);
+  const bwk = mesh(new THREE.BoxGeometry(3.4, 1.6, 1.8), M(0x2f6a3a)); bwk.position.y = 1.2; bw.add(bwk); const bwd = mesh(new THREE.BoxGeometry(3.6, .12, 2), M(0x3a3a3a)); bwd.position.y = 2.06; bw.add(bwd);
+  for (const x of [-1, 1]) { const r = mesh(new THREE.CylinderGeometry(.3, .3, .2, 12), dunkel); r.rotation.x = Math.PI / 2; r.position.set(x, .3, .95); bw.add(r); }
+  // Laster: Kühlergrill, Scheinwerfer, Spiegel
+  const grill = mesh(new THREE.BoxGeometry(1.1, .45, .05), M(0x3a3a3a)); grill.position.set(0, .85, -2.82); lkw.add(grill);
+  for (const x of [-.6, .6]) { const sw = mesh(new THREE.CircleGeometry(.12, 12), new THREE.MeshBasicMaterial({color: 0xfff4c0}), false); sw.position.set(x, .85, -2.83); sw.rotation.y = Math.PI; lkw.add(sw); const sp = mesh(new THREE.BoxGeometry(.06, .3, .15), M(0x2a2a2a)); sp.position.set(x * 1.5, 1.6, -2.6); lkw.add(sp); }
+  // Füllanzeige über der Schaufel
+  const fC = document.createElement('canvas'); fC.width = 160; fC.height = 40; const fT = new THREE.CanvasTexture(fC); fT.encoding = THREE.sRGBEncoding;
+  const fS = new THREE.Sprite(new THREE.SpriteMaterial({map: fT, transparent: true, depthTest: false})); fS.scale.set(1.2, .3, 1); fS.renderOrder = 9; sc.add(fS);
+  return {fC, fT, fS, fStufe: -1, sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ober, boom, stiel, schaufel, erde, erdeK, erdeH, lkw, lp, ladung, hk, kruemel, fahrer, rund};
 }
 function introBagger() {
   overlay(`<h2>Bagger fahren beim Graf</h2>
     <p>Dr Graf braucht en Baggerfahrer: Die Erde vom Haufen muss auf den Laster.</p>
-    <ul><li><b>Wischen</b> links und rechts dreht den Bagger.</li>
+    <ul><li><b>Handy kippen</b> (oder wischen) links und rechts dreht den Bagger.</li>
     <li><b>⛏️ Schaufel</b> halten senkt den Arm. Über dem <b>Erdhaufen</b> schaufelt er, dann loslassen und hoch.</li>
     <li>Zum <b>Laster</b> drehen und wieder <b>Schaufel</b> halten: dann wird ausgekippt. Daneben verschüttet!</li>
     <li>Ist der Laster voll, fährt er weg und der nächste kommt. ${BG_ZEIT} Sekunden.</li></ul><!--btns-->`,
-    [{t: '🚜 Nauf auf da Bagger', f: startBagger}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: '🚜 Nauf auf da Bagger', f: () => { askTilt(); startBagger(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startBagger() {
   if (!mbg) mbg = buildBagger();
-  Object.assign(gbg, {phase: 'count', t: 0, lastN: 4, pts: 0, ang: 0, ziel: 0, a: 0, fill: 0, last: 0, lkwN: 0, schaufeln: 0, versch: 0, kipp: 0, fahrt: 0, ende: 0, ht: -1, keyHold: false, kd: 0, pid: null});
+  Object.assign(gbg, {ori0: null, phase: 'count', t: 0, lastN: 4, pts: 0, ang: 0, ziel: 0, a: 0, fill: 0, last: 0, lkwN: 0, schaufeln: 0, versch: 0, kipp: 0, fahrt: 0, ende: 0, ht: -1, keyHold: false, kd: 0, pid: null});
   mbg.ladung.scale.y = .001; mbg.lkw.position.copy(mbg.lp); mbg.lkw.rotation.y = 0;
   mini.on = true; mini.id = 'bagger'; mini.sc = mbg.sc; mini.cam = mbg.cam; mini.upd = updBagger; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Wischa: drehen. Schaufel halten: Arm runter.';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Kippen oder wischa: drehen. Schaufel halten: Arm runter.';
   const k = $('abtn'); k.hidden = false; k.textContent = '⛏️ Schaufel'; abtnHandler = () => initAudio(); hudBagger();
 }
-function hudBagger() { $('mthrows').textContent = `🚛 ${gbg.lkwN} · ${Math.round(gbg.last / BG_VOLL * 100)} % · ${Math.max(0, Math.ceil(BG_ZEIT - (gbg.phase === 'bau' ? gbg.t : 0)))} s`; $('mscore').textContent = `${gbg.pts} P`; }
+function hudBagger() { $('mthrows').textContent = `🪣 ${Math.round(gbg.fill * 100)} % · 🚛 ${gbg.lkwN} · ${Math.round(gbg.last / BG_VOLL * 100)} % · ${Math.max(0, Math.ceil(BG_ZEIT - (gbg.phase === 'bau' ? gbg.t : 0)))} s`; $('mscore').textContent = `${gbg.pts} P`; }
 function bgSchaufelPos() { mbg.schaufel.updateWorldMatrix(true, false); return mbg.schaufel.getWorldPosition(new THREE.Vector3()); }
 function bgKruemel(p, n) { for (const k of mbg.kruemel.slice(0, n)) { k.m.visible = true; k.m.position.copy(p).add(_sp.set((Math.random() - .5) * .5, -.1, (Math.random() - .5) * .5)); k.v.set((Math.random() - .5) * 1.5, Math.random() * 1.5, (Math.random() - .5) * 1.5); } }
 function updBagger(dt) {
@@ -6099,11 +6161,13 @@ function updBagger(dt) {
   if (p === 'count') { gbg.t += dt; const n = 3 - Math.floor(gbg.t); if (n !== gbg.lastN) { gbg.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Baggra!'); tone(1320, .25, 'square', null, .06); gbg.phase = 'bau'; gbg.t = 0; } } }
   else if (p === 'bau') { gbg.t += dt;
     if (gbg.kd) gbg.ziel = Math.max(-1.4, Math.min(1.4, gbg.ziel + gbg.kd * dt * 1.6));
+    else if (gbg.pid === null && tiltLive()) { if (!gbg.ori0) gbg.ori0 = {g: ori.g}; // Handy seitlich kippen dreht den Bagger, Mitte = geradeaus
+      const v = ori.g - gbg.ori0.g, a = Math.max(0, Math.abs(v) - 3) / 25; gbg.ziel = -Math.sign(v) * Math.min(1, a) * 1.4; }
     const d = gbg.ziel - gbg.ang; gbg.ang += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8);
     const amH = Math.abs(gbg.ang - BG_HAUF) < .3, amL = Math.abs(gbg.ang - BG_LKW) < .3 && gbg.fahrt <= 0;
     const amax = amL ? .45 : 1; // über dem Laster bleibt die Schaufel über der Bordwand
     if (gbg.kipp > 0) gbg.kipp -= dt; else gbg.a += (halt ? 1.3 : -1.1) * dt; gbg.a = Math.max(0, Math.min(amax, gbg.a));
-    if (amH && gbg.a > .9 && gbg.fill < 1) { gbg.fill = Math.min(1, gbg.fill + dt * 1.4); if (Math.random() < dt * 8) tone(90 + Math.random() * 40, .05, 'sawtooth', null, .02); if (gbg.fill >= 1 && !gbg.vollPop) { gbg.vollPop = true; pop('Voll! Hoch damit!'); } }
+    if (amH && gbg.a > .9 && gbg.fill < 1) { gbg.fill = Math.min(1, gbg.fill + dt * 1.4); if (Math.floor(gbg.fill * 10) !== Math.floor((gbg.fill - dt * 1.4) * 10)) hudBagger(); if (Math.random() < dt * 8) tone(90 + Math.random() * 40, .05, 'sawtooth', null, .02); if (gbg.fill >= 1 && !gbg.vollPop) { gbg.vollPop = true; pop('Voll! Hoch damit!'); } }
     if (amL && gbg.a >= .44 && gbg.fill > .1 && gbg.kipp <= 0) { const pp = Math.round(gbg.fill * 30); gbg.pts += pp; gbg.last += gbg.fill; gbg.schaufeln++; gbg.kipp = .7; bgKruemel(bgSchaufelPos(), 8);
       pop(gbg.fill > .9 ? `Rumms! +${pp}` : `A halbe Schaufel. +${pp}`); tone(140, .25, 'sawtooth', 80, .06); gbg.fill = 0; gbg.vollPop = false;
       if (gbg.last >= BG_VOLL) { gbg.lkwN++; gbg.pts += 50; gbg.fahrt = 3; pop('Dr Laster isch voll! +50'); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } hudBagger(); }
@@ -6118,7 +6182,11 @@ function updBagger(dt) {
   b.ladung.scale.y = Math.max(.001, Math.min(1, gbg.last / BG_VOLL)); b.ladung.position.y = .86 + b.ladung.scale.y * .5;
   // Bagger-Kinematik
   b.ober.rotation.y = gbg.ang; const a = gbg.a; b.boom.rotation.x = .75 - a * .5; b.stiel.rotation.x = -1.45 + a * .25; b.schaufel.rotation.x = .2 - a * .3 + (gbg.kipp > 0 ? Math.sin((.7 - gbg.kipp) / .7 * Math.PI) * 1.6 : 0) - gbg.fill * .4;
-  b.erde.scale.y = Math.max(.001, gbg.fill); b.hk.scale.y = 1 - Math.min(.3, gbg.schaufeln * .015);
+  const fu = gbg.fill; b.erde.visible = fu > .02; b.erdeK.scale.y = Math.min(.42, fu * .5); b.erdeK.position.y = b.erdeK.scale.y / 2; b.erdeH.position.y = b.erdeK.scale.y; b.erdeH.scale.y = Math.max(.05, (fu - .55) * 1.4); b.erdeH.visible = fu > .55;
+  const stufe = Math.round(fu * 10); if (stufe !== b.fStufe) { b.fStufe = stufe; const c = b.fC.getContext('2d'); c.clearRect(0, 0, 160, 40); c.fillStyle = '#1a1a1acc'; c.beginPath(); c.roundRect(0, 0, 160, 40, 10); c.fill();
+    c.fillStyle = stufe >= 10 ? '#4caf50' : '#c8873a'; c.beginPath(); c.roundRect(5, 5, 150 * stufe / 10, 30, 7); c.fill(); c.fillStyle = '#fff'; c.font = '800 22px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(stufe >= 10 ? 'VOLL' : stufe * 10 + ' %', 80, 28); b.fT.needsUpdate = true; }
+  b.schaufel.getWorldPosition(b.fS.position); b.fS.position.y += .9; b.fS.visible = gbg.phase === 'bau';
+  b.rund.material.color.setHSL(.08, 1, .45 + Math.max(0, Math.sin(T * 8)) * .25); // Rundumleuchte blinkt b.hk.scale.y = 1 - Math.min(.3, gbg.schaufeln * .015);
   for (const k of b.kruemel) if (k.m.visible) { k.v.y -= 9 * dt; k.m.position.addScaledVector(k.v, dt); if (k.m.position.y < .05) k.m.visible = false; }
   b.fahrer.armL.rotation.x = b.fahrer.armR.rotation.x = 1.2 + (halt ? .3 : 0);
 }
