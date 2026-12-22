@@ -496,7 +496,7 @@ const vogt = new THREE.Group();
   const band = mesh(new THREE.CylinderGeometry(.305, .305, .1, 10), M(0xf2c14e)); band.position.y = 2.0; vogt.add(band);
   vogt.arm = new THREE.Group(); const am = mesh(new THREE.BoxGeometry(.18, .7, .18), M(0x1d1d24)); am.position.y = -.33; vogt.arm.add(am); vogt.arm.position.set(.45, 1.35, 0); vogt.add(vogt.arm);
   vogt.position.set(0, 1.2, 0); vogt.scale.setScalar(1.5); og.add(vogt);
-  const vb = bubble('Ab ins Fass, ihr Schmalzkepf!', {bg: '#1d1d24', fg: '#f2c14e'}); vb.position.set(0, 4.2, 0); vb.scale.multiplyScalar(1 / 1.5); vogt.add(vb);
+  const vb = bubble('Ab ins Fass, ihr Schmalzköpf!', {bg: '#1d1d24', fg: '#f2c14e'}); vb.position.set(0, 4.2, 0); vb.scale.multiplyScalar(1 / 1.5); vogt.add(vb);
   // Fassstapel
   for (const [x, y, z] of [[-1.5, .55, -.6], [1.6, .55, -.8], [-1.5, .55, .8]]) { const b = barrelMesh(false); b.position.set(x, 1.2 + y, z); og.add(b); }
   og.position.set(VX, topY, TOPZ - 4); og.rotation.y = .9; scene.add(og);
@@ -827,10 +827,10 @@ function boardHtml(hi = -1) {
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
 const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzkepf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
+  <p>Doch keiner der Schmalzköpf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
   <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
   <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</p>`;
-const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
+const WORTE = [['Schmalzköpf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
   <li><b>Laufen:</b> rechter Daumen: Finger rechts auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
@@ -847,7 +847,7 @@ function menu() {
   mode = 'menu';
   const cont = st.level > 0;
   overlay(`<h1>Es war einmal in Hossingen</h1>
-    <p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzkepf aus den Fässern.</p>
+    <p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen. Unterwegs befreist du die Schmalzköpf aus den Fässern.</p>
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
@@ -887,7 +887,7 @@ function levelDone() {
   const got = st.score - st.levelStartScore;
   tone(523, .12, 'triangle'); setTimeout(() => tone(659, .12, 'triangle'), 120); setTimeout(() => tone(784, .25, 'triangle'), 240);
   if (st.level < 2) {
-    overlay(`<h2>Abschnitt ${st.level + 1} geschafft!</h2><p><b>${got}</b> Schmalzkepf befreit, insgesamt <b>${st.score}</b>.</p><p>${levelTexts[st.level]}</p><!--btns-->`,
+    overlay(`<h2>Abschnitt ${st.level + 1} geschafft!</h2><p><b>${got}</b> Schmalzköpf befreit, insgesamt <b>${st.score}</b>.</p><p>${levelTexts[st.level]}</p><!--btns-->`,
       [{t: `▶ Weiter: ${LEVELS[st.level + 1].name}`, f: () => { st.level++; startLevel(); }}]);
   } else {
     const ratio = stats.totalSpawned ? st.score / stats.totalSpawned : 0, stars = ratio > .5 ? 3 : ratio > .25 ? 2 : 1;
@@ -896,12 +896,12 @@ function levelDone() {
     const rank = addScore(4, stars);
     overlay(`<h1>Ende gut, alles gut</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       ${neuFrei ? `<p class="lockinfo">🔓 Die ${ORDER.length} Dorfspiele auf der Landkarte sind jetzt frei!</p>` : ''}
-      <p><b>${esc(playerName)}</b>, du hast <b>${st.score}</b> Schmalzkepf gerettet und im Adler deinen Hossinger getrunken${rank >= 0 ? ` und bist auf <b>Platz ${rank + 1}</b> der Bestenliste` : ''}.</p>
+      <p><b>${esc(playerName)}</b>, du hast <b>${st.score}</b> Schmalzköpf gerettet und im Adler deinen Hossinger getrunken${rank >= 0 ? ` und bist auf <b>Platz ${rank + 1}</b> der Bestenliste` : ''}.</p>
       <!--btns-->
       <h3>Bestenliste auf diesem Handy</h3>${boardHtml(rank)}
       <details><summary>Wie die Geschichte ausgeht</summary>
-      <p>Am Ende saß Marcilus vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzkepf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Marcilus!“ Er trank ihn in einem Zug.</p>
-      <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
+      <p>Am Ende saß Marcilus vor dem Gasthaus Adler in Hossingen, hinter ihm ${st.score} befreite Schmalzköpf. Die Wirtin stellte ihm ein Gläsle gelben Schnaps hin, den Hossinger. „Zum Wohl, Marcilus!“ Er trank ihn in einem Zug.</p>
+      <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzköpf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
     feedbackBox('main', st.score); onlineZeigen('main', letzteSendung);
@@ -5666,7 +5666,7 @@ function doneLamm() {
   gla.phase = 'done'; hBarAus(); const s = gla.pts, stars = s >= 480 ? 3 : s >= 300 ? 2 : 1;
   miniEnde({key: 'hossingen-lamm', s, a: `${gla.n} Flascha, ${Math.round(gla.inZone)} s im Grüna`, stars, icon: '🍺', again: startLamm, titel: 'Die besten Bierbrauer auf diesem Handy',
     h2: stars === 3 ? 'A Bier wie vom Lamm!' : stars === 2 ? 'Des ka mr trinka' : 'Eher a Dünnbier',
-    text: `Maischen: ${Math.round(gla.inZone)} von ${LA_RZEIT * 3} Sekunden im grünen Bereich. Abfüllen: ${gla.n} Flaschen, ${gla.gut} davon genau am Strich.<br>Dr Braumeister: „${stars === 3 ? 'Du kasch bei mir aafanga!' : stars === 2 ? 'Net schlecht für en Schmalzkepf.' : 'Do hol i lieber a Kischt aus em Lädle.'}“`});
+    text: `Maischen: ${Math.round(gla.inZone)} von ${LA_RZEIT * 3} Sekunden im grünen Bereich. Abfüllen: ${gla.n} Flaschen, ${gla.gut} davon genau am Strich.<br>Dr Braumeister: „${stars === 3 ? 'Du kasch bei mir aafanga!' : stars === 2 ? 'Net schlecht für en Schmalzköpf.' : 'Do hol i lieber a Kischt aus em Lädle.'}“`});
 }
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'lamm' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); initAudio(); gla.keyHold = true; } });
 addEventListener('keyup', e => { if (e.code === 'Space') gla.keyHold = false; });
