@@ -5508,11 +5508,14 @@ function buildLamm() {
   const ofen = mesh(new THREE.BoxGeometry(2.6, 1, 2.6), M(0x9a5a3a)); ofen.position.y = .5; kes.add(ofen);
   const loch = mesh(new THREE.PlaneGeometry(1.2, .6), M(0x140c08), false); loch.position.set(0, .4, 1.31); kes.add(loch);
   const flammen = []; for (let i = 0; i < 5; i++) { const f = mesh(new THREE.ConeGeometry(.13, .5, 6), new THREE.MeshBasicMaterial({color: i % 2 ? 0xffb020 : 0xff6a10}), false); f.position.set(-.44 + i * .22, .25, 1.33); kes.add(f); flammen.push(f); }
-  const kupfer = new THREE.MeshLambertMaterial({color: 0xc87533, emissive: 0x2a1004});
-  const topf = mesh(new THREE.CylinderGeometry(1.05, .95, 1.3, 20), kupfer); topf.position.y = 1.65; kes.add(topf);
-  const haube = mesh(new THREE.SphereGeometry(1.05, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), kupfer); haube.position.y = 2.3; kes.add(haube);
-  const rohr = mesh(new THREE.CylinderGeometry(.16, .2, 3, 10), kupfer); rohr.position.y = 4.4; kes.add(rohr);
-  const dampf = []; for (let i = 0; i < 7; i++) { const d = mesh(new THREE.SphereGeometry(.25, 8, 6), new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: 0}), false); d.position.set(0, 5.9, 0); kes.add(d); dampf.push({m: d, t: i / 7}); }
+  const kupfer = new THREE.MeshLambertMaterial({color: 0xc87533, emissive: 0x2a1004, side: THREE.DoubleSide});
+  const topf = mesh(new THREE.CylinderGeometry(1.05, .95, 1.3, 20, 1, true), kupfer); topf.position.y = 1.65; kes.add(topf);
+  // offene Sudpfanne mit Rand und Maische, Kamin hinter dem Ofen
+  const rand = mesh(new THREE.TorusGeometry(1.05, .07, 6, 24), kupfer); rand.rotation.x = Math.PI / 2; rand.position.y = 2.3; kes.add(rand);
+  const innen = mesh(new THREE.CylinderGeometry(1, 1, .1, 20, 1, true), new THREE.MeshLambertMaterial({color: 0x8a4a1a, side: THREE.BackSide})); innen.position.y = 2.25; kes.add(innen);
+  const maisch = mesh(new THREE.CircleGeometry(1, 20), M(0x5a3a1a), false); maisch.rotation.x = -Math.PI / 2; maisch.position.y = 2.2; kes.add(maisch);
+  const kamin = mesh(new THREE.CylinderGeometry(.18, .22, 4.6, 10), M(0x7a3a26)); kamin.position.set(-1.05, 3.3, -1.05); kes.add(kamin);
+  const dampf = []; for (let i = 0; i < 7; i++) { const d = mesh(new THREE.SphereGeometry(.25, 8, 6), new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: 0}), false); d.position.set(0, 2.3, 0); kes.add(d); dampf.push({m: d, t: i / 7}); }
   const thermo = mesh(new THREE.BoxGeometry(.16, .7, .06), M(0xeeeeee)); thermo.position.set(.75, 1.7, .78); thermo.rotation.y = .6; kes.add(thermo);
   const quecks = mesh(new THREE.BoxGeometry(.06, .6, .07), new THREE.MeshBasicMaterial({color: 0xd02020})); quecks.position.set(.75, 1.4, .79); quecks.rotation.y = .6; kes.add(quecks);
   // Abfüllung: Band, Zapfhahn, Flasche
@@ -5530,7 +5533,12 @@ function buildLamm() {
   const etik = mesh(new THREE.PlaneGeometry(.34, .22), M(0xf4ecd0), false); etik.position.set(0, .32, .245); fl.add(etik);
   const kasten = new THREE.Group(); kasten.position.set(5.6, .6, -.6); sc.add(kasten); const kb = mesh(new THREE.BoxGeometry(1.2, .3, .9), M(0x2a6a3a)); kb.position.y = .15; kasten.add(kb);
   const voll = []; for (let i = 0; i < 12; i++) { const v = mesh(new THREE.CylinderGeometry(.08, .08, .4, 8), M(0x6a3a12)); v.position.set(-.45 + (i % 4) * .3, .4, -.3 + Math.floor(i / 4) * .3); v.visible = false; kasten.add(v); voll.push(v); }
-  const han = makeHannes(); sc.add(han.g); const paddel = mesh(new THREE.BoxGeometry(.08, 1.8, .2), M(0x8a6a42)); sc.add(paddel);
+  const han = makeHannes(); sc.add(han.g);
+  const podest = mesh(new THREE.BoxGeometry(1, .8, 1.1), M(0x8a6a42)); podest.position.set(.05, .4, -.6); sc.add(podest);
+  const tritt = mesh(new THREE.BoxGeometry(.6, .4, .8), M(0x7a5a38)); tritt.position.set(.85, .2, -.6); sc.add(tritt);
+  // Maischpaddel: Stiel zwischen den Händen und der Maische, Blatt unten
+  const paddel = new THREE.Group(); sc.add(paddel); const stiel = mesh(new THREE.CylinderGeometry(.05, .05, 1, 6), M(0xd8b070)); stiel.position.y = .5; paddel.add(stiel);
+  const blatt = mesh(new THREE.BoxGeometry(.24, .4, .05), M(0xb08a5a)); blatt.position.y = .2; paddel.add(blatt);
   return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), flammen, dampf, quecks, strahl, fl, bier, schaum, voll, han, paddel};
 }
 function introLamm() {
@@ -5567,7 +5575,7 @@ function laLos() { // Flasche fertig: Bewertung nach Füllhöhe
 function updLamm(dt) {
   const b = mla, cam = b.cam, T = performance.now() / 1000, p = gla.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
   const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, abf = p === 'abf' || p === 'ende' || p === 'pause';
-  const ck = abf ? [3.4, 2.3, Math.max(4.2, 1.75 / tf), 3.4, 1.35, -.6] : [-.6, 3.2, Math.max(6, 3.2 / tf), -.6, 2.1, -.8];
+  const ck = abf ? [3.4, 2.3, Math.max(4.2, 1.75 / tf), 3.4, 1.35, -.6] : [-.6, 5, Math.max(4.8, 2.5 / tf), -.6, 1.7, -.8];
   if (p === 'count') cam.position.set(ck[0], ck[1], ck[2]); else cam.position.lerp(_sp.set(ck[0], ck[1], ck[2]), Math.min(1, dt * 2.5)); cam.lookAt(ck[3], ck[4], ck[5]);
   const halt = laHalt();
   if (p === 'count') { gla.t += dt; const n = 3 - Math.floor(gla.t); if (n !== gla.lastN) { gla.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Maischa!'); tone(1320, .25, 'square', null, .06); gla.phase = 'maisch'; gla.t = 0; } } }
@@ -5593,13 +5601,16 @@ function updLamm(dt) {
   // Feuer, Dampf, Thermometer
   const h = p === 'maisch' || p === 'pause' ? gla.heat : 0;
   b.flammen.forEach((f, i) => { const s = .25 + h * 1.4 + Math.sin(T * 13 + i * 2) * .12 * (h + .2); f.scale.set(1, s, 1); f.position.y = .1 + s * .25; });
-  const heiss = Math.max(0, (gla.temp - 45) / 40); b.dampf.forEach(d => { d.t = (d.t + dt * .35) % 1; d.m.position.set(Math.sin(d.t * 9) * .2, 5.9 + d.t * 2.2, 0); d.m.scale.setScalar(.6 + d.t * 1.6); d.m.material.opacity = heiss * .5 * (1 - d.t); });
+  const heiss = Math.max(0, (gla.temp - 45) / 40); b.dampf.forEach(d => { d.t = (d.t + dt * .35) % 1; d.m.position.set(Math.sin(d.t * 29) * .5, 2.3 + d.t * 2.4, Math.cos(d.t * 7) * .3); d.m.scale.setScalar(.6 + d.t * 1.6); d.m.material.opacity = heiss * .45 * (1 - d.t); });
   const qh = Math.max(.05, Math.min(1, (gla.temp - 20) / 80)); b.quecks.scale.y = qh; b.quecks.position.y = 1.4 - .3 + qh * .3;
   // Flasche und Strahl
   const f = Math.min(1.08, gla.fill); b.bier.scale.y = Math.max(.001, f * .8); b.bier.position.y = b.bier.scale.y / 2; b.schaum.visible = f > .02; b.schaum.position.y = f * .8 + .05;
   b.strahl.visible = p === 'abf' && gla.zapft && gla.wech <= 0; if (b.strahl.visible) { const top = 2.05, bot = .6 + (f * .8 + .1) * 1.3; b.strahl.scale.y = top - bot; b.strahl.position.set(3, (top + bot) / 2, -.6); }
   // Marcilus rührt mit dem Paddel oder schaut beim Abfüllen zu
-  const hn = b.han; if (!abf) { hn.g.position.set(-.1, 0, .9); hn.g.rotation.y = -2.2; hn.armL.rotation.x = hn.armR.rotation.x = 2 + Math.sin(T * 3) * .35; b.paddel.visible = true; b.paddel.position.set(-1.1 + Math.sin(T * 3) * .3, 2.6, -.4); b.paddel.rotation.z = .4 + Math.sin(T * 3) * .2; }
+  const hn = b.han; if (!abf) { // Marcilus steht auf dem Podest, schaut zur Pfanne und rührt
+    const st = T * 2.2; hn.g.position.set(.05, .8, -.6); hn.g.rotation.y = Math.PI / 2; hn.armL.rotation.x = 1.55 + Math.sin(st) * .15; hn.armR.rotation.x = 1.4 + Math.sin(st) * .15; hn.legL.rotation.x = hn.legR.rotation.x = 0;
+    const unten = _sp.set(-1.6 + Math.sin(st) * .45, 1.75, -.8 + Math.cos(st) * .45), oben = new THREE.Vector3(-.42 + Math.sin(st) * .08, 2.55, -.6), dir = oben.clone().sub(unten), len = dir.length() + .35;
+    b.paddel.visible = true; b.paddel.position.copy(unten); b.paddel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); b.paddel.children[0].scale.y = len; b.paddel.children[0].position.y = len / 2; }
   else { hn.g.position.set(1.7, 0, .4); hn.g.rotation.y = -1.9; hn.armL.rotation.x = .3; hn.armR.rotation.x = gla.zapft ? 1.4 : .3; b.paddel.visible = false; }
 }
 function doneLamm() {
