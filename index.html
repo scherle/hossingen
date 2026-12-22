@@ -98,6 +98,8 @@ body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + en
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}
+body.abtnL #abtn{right:auto;left:16px}
+body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px}
 body:has(#abtn:not([hidden])) #mhint{left:12px;right:152px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
@@ -1594,7 +1596,7 @@ function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class=
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
-  mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
+  mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>
     <p class="small">Tipp auf einen Ort. Zoomen mit zwei Fingern, ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
@@ -3820,6 +3822,7 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hammel') 
 addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = false; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = false; });
 /* ---------- Gemeinsames Ende für die neuen Dorfspiele ---------- */
 function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
+  document.body.classList.remove('abtnL');
   mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
   const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
@@ -5602,9 +5605,9 @@ function buildKelten() {
 function introKelten() {
   overlay(`<h2>Gold aus dem Keltengrab</h2>
     <p>Im Grabhügel liegt das Gold vom Keltenfürsten. Aber d’Keltengeister passet drauf auf!</p>
-    <ul><li>Finger auf den Boden halten: Marcilus läuft dorthin.</li>
+    <ul><li><b>Rechter Finger</b> auf den Boden halten: Marcilus läuft dorthin.</li>
     <li>Sammle die <b>Goldmünzen</b> und hinten den <b>Goldkessel</b>, dann <b>raus zum Eingang</b>.</li>
-    <li>Kommt ein Geist, halt <b>🏮 Leuchta</b>: das helle Licht verscheucht ihn. Das kostet Öl. Ölkrügle füllen nach.</li>
+    <li>Kommt ein Geist, halt mit dem <b>linken Daumen</b> <b>🏮 Leuchta</b> unten links: das helle Licht verscheucht ihn. Das kostet Öl. Ölkrügle füllen nach.</li>
     <li>Erwischt dich ein Geist, verlierst du Gold. Nach ${KE_ZEIT} Sekunden wird’s ganz dunkel.</li></ul><!--btns-->`,
     [{t: '💀 Nei ins Grab', f: startKelten}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -5617,8 +5620,8 @@ function startKelten() {
   b.geister.forEach((g, i) => { g.x = [-5, 5, -2, 3, 0][i]; g.z = [2, -3, -8, -10, -4][i]; g.hx = g.x; g.hz = g.z; g.ph = Math.random() * 6; g.flieh = 0; g.g.visible = true; });
   b.kg.visible = true; b.kl.intensity = .8;
   mini.on = true; mini.id = 'kelten'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updKelten; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger auf den Boden halten zum Laufen';
-  const k = $('abtn'); k.hidden = false; k.textContent = '🏮 Leuchta'; abtnHandler = () => initAudio(); hudKelten();
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Rechter Finger auf den Boden: laufa. Links: Leuchta';
+  document.body.classList.add('abtnL'); const k = $('abtn'); k.hidden = false; k.textContent = '🏮 Leuchta'; abtnHandler = () => initAudio(); hudKelten();
 }
 function hudKelten() { $('mthrows').textContent = `🪙 ${gke2.gold}${gke2.schatz ? ' + 🏺' : ''} · ${Math.max(0, Math.ceil(KE_ZEIT - (gke2.phase === 'lauf' ? gke2.t : 0)))} s`; $('mscore').textContent = `${keWert()} P`; }
 function keWert() { return gke2.gold * 25 + (gke2.schatz ? 100 : 0); }
