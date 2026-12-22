@@ -4,7 +4,9 @@
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
 
+import {mailSenden} from './mail.js';
 const SPIELE_FB = ['allgemein'];
+const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Sonstiges'};
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
 const MAX_PUNKTE = 100000;
 const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'sonst'];
@@ -34,7 +36,7 @@ function nameSauber(n) {
 }
 async function hash(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
 
-export async function bestenliste(request, env) {
+export async function bestenliste(request, env, ctx) {
   if (!env.DB) return antwort({fehler: 'Keine Datenbank verbunden (Bindung DB fehlt).'}, 503);
   const db = env.DB, url = new URL(request.url), weg = url.pathname.replace(/\/+$/, '');
   try {
@@ -81,6 +83,9 @@ export async function bestenliste(request, env) {
       const jetzt = Date.now(), tag = new Date().toISOString().slice(0, 10), wer = await hash((request.headers.get('cf-connecting-ip') || 'x') + tag);
       const n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 600000).first('n');
       if (n >= 30) return antwort({fehler: 'Zu viele Einträge, bitte später'}, 429);
+      // Bot-Fallen: verstecktes Feld ausgefüllt, zu schnell abgeschickt oder viele Links. Bots bekommen ein „ok“, es wird aber nichts gespeichert.
+      const roh = typeof d.text === 'string' ? d.text : '', links = (roh.match(/https?:\/\/|www\./gi) || []).length;
+      if ((d.hp && String(d.hp).trim()) || !(+d.dauer >= 3000) || links > 2) return antwort({ok: true});
       const lang = d.spiel === 'allgemein' ? 4000 : 600, text = typeof d.text === 'string' ? d.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, lang) : '', name = typeof d.name === 'string' ? d.name.slice(0, 40) : '';
       if (d.spiel === 'allgemein' && text.length < 5) return antwort({fehler: 'Zu kurz'}, 422);
       const geraet = geraetOk(d.geraet) ? d.geraet : '', punkte = Number.isFinite(+d.punkte) ? Math.round(+d.punkte) : null;
@@ -88,6 +93,13 @@ export async function bestenliste(request, env) {
         db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
         db.prepare('INSERT INTO feedback (spiel, art, text, name, geraet, punkte, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.art, text, name, geraet, punkte, jetzt),
       ]);
+      // Mail an feedback@hossingen.com, ohne den Spieler warten zu lassen
+      const titel = typeof d.spielname === 'string' ? d.spielname.slice(0, 60) : d.spiel, artT = ART_TEXT[d.art];
+      const betreff = d.spiel === 'allgemein' ? `Hossingen: ${artT}${name ? ' von ' + name : ''}` : `Hossingen Feedback: ${titel} – ${artT}`;
+      const inhalt = [d.spiel === 'allgemein' ? `Art: ${artT}` : `Spiel: ${titel}\nBewertung: ${artT}${punkte !== null ? `\nPunkte: ${punkte}` : ''}`,
+        `Name: ${name || '(keiner)'}`, `Zeit: ${new Date(jetzt).toLocaleString('de-DE', {timeZone: 'Europe/Berlin'})}`, '', text || '(kein Text)'].join('\n');
+      const mail = mailSenden(env, betreff, inhalt).then(ok => ok && db.prepare('UPDATE feedback SET gemailt = 1 WHERE zeit = ? AND spiel = ? AND art = ?').bind(jetzt, d.spiel, d.art).run());
+      if (ctx && ctx.waitUntil) ctx.waitUntil(mail); else await mail;
       return antwort({ok: true});
     }
     return antwort({fehler: 'Nicht gefunden'}, 404);
