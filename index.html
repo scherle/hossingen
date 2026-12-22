@@ -860,7 +860,8 @@ function menu() {
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
     <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
-     {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
+     {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()},
+     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
@@ -1611,6 +1612,7 @@ function showMap() {
     ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}`,
     [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
      ...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', alt: 1, f: () => showBestenliste()}] : []),
+     {t: '💡 Spielidee oder Sage erzählen', alt: 1, f: () => showIdee(showMap)},
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        return {t: `${frei ? '' : '🔒 '}${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -3873,6 +3875,31 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
       location.href = `mailto:hossingen@scherle.de?subject=${encodeURIComponent(`Feedback Hossingen: ${name} – ${art2}`)}&body=${encodeURIComponent(`Spiel: ${name}\nBewertung: ${art2}\nPunkte: ${punkte ?? ''}\n\n${text}`)}`;
       box.innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>';
     }
+  };
+}
+function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
+  overlay(`<h2>💡 Idee oder Sage erzählen</h2>
+    <p>Du hast eine Idee für ein neues Dorfspiel? Oder kennst du eine Sage, eine Legende oder eine alte Geschichte aus Hossingen und drumherum? Erzähl’s uns!</p>
+    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
+    <textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
+    <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
+    <p class="small" style="margin:6px 0 0">Bitte keine Telefonnummern oder Adressen von anderen Leuten. Wir lesen alles und bauen die besten Ideen ins Spiel ein.</p>
+    <button type="button" class="send" id="idsend">Abschicka</button><p id="idmsg" class="small" style="margin:8px 0 0"></p></div><!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zurueck}]);
+  let art = 'idee'; const card = $('card');
+  card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
+    $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
+  $('idname').value = playerName || '';
+  $('idsend').onclick = async () => {
+    const text = $('idtext').value.trim(), name = $('idname').value.trim(), msg = $('idmsg');
+    if (text.length < 5) { msg.textContent = 'Schreib bitte noch ein bissle mehr.'; return; }
+    if (apiOk()) { msg.textContent = 'Wird geschickt …'; $('idsend').disabled = true;
+      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId()})});
+      if (r && r.ok) { card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Deine Nachricht isch aakomma. Vielleicht findest du sie bald im Spiel wieder.</p>'; }
+      else { msg.textContent = 'Hat grad net klappt. Probier’s später nochmal.'; $('idsend').disabled = false; } }
+    else { const t = {idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Nachricht'}[art];
+      location.href = `mailto:hossingen@scherle.de?subject=${encodeURIComponent('Hossingen: ' + t)}&body=${encodeURIComponent(text + (name ? '\n\n' + name : ''))}`;
+      card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>'; }
   };
 }
 function showBestenliste(sel = 'gesamt') {
