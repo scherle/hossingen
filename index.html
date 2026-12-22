@@ -20,8 +20,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #prog{flex:1;height:12px;background:#12301fcc;border-radius:99px;overflow:hidden;border:2px solid #fff6}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff1b8);border-radius:99px}
 #pause,#snd{pointer-events:auto;border:0;background:#12301fcc;color:#fff;font:800 16px Nunito,sans-serif;border-radius:99px;width:44px;height:44px}
-#jump{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:4px solid #fff;background:var(--red);color:#fff;font:800 17px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18,0 10px 20px #0006;touch-action:none}
-#fire{position:fixed;right:calc(36px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 60%,#ffd27a,#ff7a1a 55%,#c2410c);color:#fff;font:800 14px Nunito,sans-serif;text-shadow:0 1px 2px #0008;box-shadow:0 5px 0 #7c2d12,0 8px 16px #0006;touch-action:none}
+#jump{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:4px solid #fff;background:var(--red);color:#fff;font:800 17px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18,0 10px 20px #0006;touch-action:none}
+#fire{position:fixed;left:calc(36px + env(safe-area-inset-left));bottom:calc(146px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 60%,#ffd27a,#ff7a1a 55%,#c2410c);color:#fff;font:800 14px Nunito,sans-serif;text-shadow:0 1px 2px #0008;box-shadow:0 5px 0 #7c2d12,0 8px 16px #0006;touch-action:none}
 #fire:active,#fire.on{transform:translateY(3px);box-shadow:0 2px 0 #7c2d12}
 #fire.pulse{animation:pulse .7s ease-in-out infinite alternate}
 @keyframes pulse{to{box-shadow:0 5px 0 #7c2d12,0 0 0 10px #ff7a1a66,0 0 30px #ffb03a}}
@@ -29,7 +29,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #jump:active,#jump.on{transform:translateY(4px);box-shadow:0 2px 0 #8b1b18}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
-#hint{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
+#hint{position:fixed;right:calc(18px + env(safe-area-inset-right));text-align:right;bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
 #ov.hide{display:none}
@@ -80,7 +80,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mthrows i.g{background:#4caf50;border-color:#fff}#mthrows i.w{background:var(--gold);border-color:#fff}#mthrows i.x{background:#d2332f;border-color:#fff}
 #mquit{margin-left:auto;pointer-events:auto;border:0;background:#12301fcc;color:#fff;font:800 18px Nunito,sans-serif;border-radius:99px;width:44px;height:44px}
 #mhint{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-weight:800;font-size:16px;text-shadow:0 2px 3px #000b;background:#12301fb3;padding:8px 14px;border-radius:12px;pointer-events:none;max-width:calc(100vw - 24px);width:max-content;text-align:center}
-#mrun{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 18px}
+#mrun{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:row-reverse;gap:10px;justify-content:center;padding:0 18px}
 #mrun button{flex:1;max-width:170px;height:96px;border-radius:22px;border:4px solid #fff;background:var(--red);color:#fff;font:800 22px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18;touch-action:none}
 #mrun button#rl{position:relative;flex:1.2;height:150px;align-self:flex-end;border-radius:50%;max-width:160px}
 #rjd{flex:1;max-width:150px;display:flex;flex-direction:column;gap:12px}
@@ -98,10 +98,10 @@ body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + en
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 .fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
-#abtn{left:auto;right:16px;transform:none;width:124px;height:124px;font-size:21px}
+#abtn{left:16px;right:auto;transform:none;width:124px;height:124px;font-size:21px}
 body.abtnL #abtn{right:auto;left:16px}
 body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px}
-body:has(#abtn:not([hidden])) #mhint{left:12px;right:152px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
+body:has(#abtn:not([hidden])) #mhint{left:152px;right:12px;transform:none;width:auto;max-width:none;text-align:left;white-space:normal} /* Hinweis nie unter dem runden Knopf */#abtn.on{transform:translateY(5px)}
 #kbtn.on{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #a57a12}
 #beat{position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 18px #f2c14e;pointer-events:none}
 #mrun button.on{transform:translateY(4px);box-shadow:0 2px 0 #0006}
@@ -122,7 +122,7 @@ body:has(#abtn:not([hidden])) #mhint{left:12px;right:152px;transform:none;width:
 <div id="stick"><div id="knob"></div></div>
 <button id="fire" hidden aria-label="Feuer">Feuer</button>
 <button id="jump" hidden aria-label="Springen">Hopp!</button>
-<div id="hint" hidden>Links wischen zum Laufen</div>
+<div id="hint" hidden>Rechts wischen zum Laufen</div>
 <div id="pop"></div>
 <div id="fbal" hidden><span>Stapel</span><i></i><b>👆</b></div><div id="tiltm" hidden><i></i><b></b><span>Mitte = Start</span></div><div id="mhud" hidden><span class="chip" id="mthrows"></span><span class="chip" id="mscore">Punkte: 0</span><button id="mquit" aria-label="Zurück zur Landkarte">✕</button></div>
 <div id="mrun" hidden><button id="rl"><span id="beat"></span>Lauf</button><div id="rmid"><button id="rc" hidden>👀 Erwischt!</button></div><div id="rjd"><button id="rj">Hopp!</button><button id="rd">Duck!</button></div></div>
@@ -833,8 +833,8 @@ const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Al
 const WORTE = [['Schmalzkepf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
-  <li><b>Laufen:</b> Finger links auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
-  <li><b>Hopp!</b> springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
+  <li><b>Laufen:</b> rechter Daumen: Finger rechts auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
+  <li><b>Hopp!</b> (linker Daumen, unten links) springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
   <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
   <li><b>Schuhmacher</b> (auf dem Schuhmacherfelsen, links): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
@@ -928,7 +928,7 @@ let stickId = null, sx0 = 0, sy0 = 0;
 const stick = $('stick'), knob = $('knob');
 addEventListener('pointerdown', e => {
   if (mode !== 'play' || e.target.closest('button')) return;
-  if (e.clientX < innerWidth * .6 && stickId === null) {
+  if (e.clientX > innerWidth * .4 && stickId === null) {
     stickId = e.pointerId; sx0 = e.clientX; sy0 = e.clientY;
     stick.style.left = sx0 + 'px'; stick.style.top = sy0 + 'px'; stick.style.display = 'block'; knob.style.transform = '';
     $('hint').hidden = true;
@@ -1992,9 +1992,9 @@ function introGrenz() {
   overlay(`<h2>Grenzwettlauf</h2>
     <p>Wo die Grenze zwischen Hossingen und Lautlingen verläuft, entscheidet ein Wettlauf: Du startest oben in Hossingen, der Kübele Hannes unten in Lautlingen. Wo ihr euch trefft, kommt der Grenzstein hin.</p>
     <p>Der Hannes ist aber ein Schlitzohr: Unterwegs bleibt er stehen und schaufelt sich Lautlinger Erde in die Schuhe. Dann kann er schwören: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“ Erwischst du ihn dabei, muss er die Erde ausleeren und verliert Zeit.</p>
-    <ul><li><b>Laufen:</b> Tippe den roten <b>Lauf</b>-Knopf links <b>im Takt</b>, immer wenn der goldene Kreis aufleuchtet. Aus dem Takt wirst du langsamer. Am Computer: Pfeil links oder rechts.</li>
-    <li><b>Springen:</b> Knopf <b>Hopp!</b> rechts oben, über Baumstämme, Kuhfladen, Wildsau und Fuchs. Am Computer: Pfeil hoch.</li>
-    <li><b>Ducken:</b> Knopf <b>Duck!</b> rechts unten, unter hohen Stämmen, Fledermäusen, dem Weidezaun, dem Reh und dem Stecken vom Wanderer durch. Am Computer: Pfeil runter.</li>
+    <ul><li><b>Laufen:</b> Tippe mit dem rechten Daumen den roten <b>Lauf</b>-Knopf rechts <b>im Takt</b>, immer wenn der goldene Kreis aufleuchtet. Aus dem Takt wirst du langsamer. Am Computer: Pfeil links oder rechts.</li>
+    <li><b>Springen:</b> linker Daumen, Knopf <b>Hopp!</b> links oben, über Baumstämme, Kuhfladen, Wildsau und Fuchs. Am Computer: Pfeil hoch.</li>
+    <li><b>Ducken:</b> Knopf <b>Duck!</b> links unten, unter hohen Stämmen, Fledermäusen, dem Weidezaun, dem Reh und dem Stecken vom Wanderer durch. Am Computer: Pfeil runter.</li>
     <li><b>Hossinger Leiter und Stege:</b> Auch hier im Takt tippen, sonst rutschst du ab.</li>
     <li><b>Erwischt!</b> Sobald der Hannes schaufelt, erscheint der Knopf <b>👀 Erwischt!</b>. Schnell drauftippen!</li>
     <li><b>Punkte:</b> jeder Meter Weg, der zu Hossingen gehört.</li></ul><!--btns-->`,
