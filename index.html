@@ -2976,8 +2976,8 @@ addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowLeft') skiIn.
 $('abtn').addEventListener('pointerdown', e => { e.preventDefault(); $('abtn').classList.add('on'); if (mini.id === 'schanze') tapSchanze(); else if (abtnHandler) abtnHandler(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('abtn').addEventListener(ev, () => $('abtn').classList.remove('on'));
 let abtnHandler = null;
-// Aktionsknopf immer rechts, außer in Spielen, in denen man läuft (dort lenkt der rechte Daumen)
-const LENK_SPIELE = new Set(['kelten']); // nur wo man mit dem Joystick geht
+// Aktionsknopf rechts, außer in Spielen, in denen man läuft oder lenkt (dort lenkt der rechte Daumen)
+const LENK_SPIELE = new Set(['kelten', 'maikaefer', 'fass', 'reiter', 'kutsche', 'drachen', 'feuer', 'bagger']); // überall, wo man läuft oder lenkt
 new MutationObserver(() => document.body.classList.toggle('abtnL', mini.on && LENK_SPIELE.has(mini.id))).observe($('abtn'), {attributes: true, attributeFilter: ['hidden']});
 
 
