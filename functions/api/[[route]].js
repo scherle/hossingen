@@ -1,0 +1,76 @@
+// Bestenliste für "Es war einmal in Hossingen" (Cloudflare Pages Function mit D1-Datenbank, Bindung "DB").
+// GET  /api/top?spiel=ID&geraet=…   beste 10 je Gerät für ein Spiel (+ eigener Platz)
+// GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
+// POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
+
+const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
+const MAX_PUNKTE = 100000;
+// Grober Filter für Namen; trifft Teilwörter, Groß-/Kleinschreibung egal
+const SPERRE = ['arsch', 'fick', 'fotze', 'hure', 'nazi', 'hitler', 'nutte', 'wichs', 'schwuchtel', 'neger', 'kanake', 'fuck', 'shit', 'cunt', 'bitch', 'porn', 'sieg heil'];
+
+let bereit = false;
+async function tabellen(db) {
+  if (bereit) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS punkte (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, geraet TEXT NOT NULL, name TEXT NOT NULL, punkte INTEGER NOT NULL, sterne INTEGER NOT NULL, info TEXT, zeit INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS punkte_spiel ON punkte (spiel, punkte DESC)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS punkte_geraet ON punkte (geraet, spiel)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS anfragen (wer TEXT NOT NULL, zeit INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS anfragen_wer ON anfragen (wer, zeit)'),
+  ]);
+  bereit = true;
+}
+const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
+const geraetOk = g => typeof g === 'string' && /^[a-z0-9]{12,40}$/.test(g);
+function nameSauber(n) {
+  if (typeof n !== 'string') return null;
+  n = n.normalize('NFC').replace(/[^\p{L}\p{N} .\-_'’]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (!n) return null; const k = n.toLowerCase().replace(/[\s.\-_]/g, '');
+  return SPERRE.some(w => k.includes(w.replace(/\s/g, ''))) ? null : n;
+}
+async function hash(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+export async function onRequest({request, env}) {
+  if (!env.DB) return antwort({fehler: 'Keine Datenbank verbunden (Bindung DB fehlt).'}, 503);
+  const db = env.DB, url = new URL(request.url), weg = url.pathname.replace(/\/+$/, '');
+  try {
+    await tabellen(db);
+    if (request.method === 'GET' && weg === '/api/top') {
+      const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '';
+      if (!SPIELE.includes(spiel)) return antwort({fehler: 'Unbekanntes Spiel'}, 400);
+      const {results} = await db.prepare(`WITH b AS (SELECT geraet, name, MAX(punkte) AS punkte, info, zeit FROM punkte WHERE spiel = ?1 GROUP BY geraet),
+        r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY punkte DESC, zeit ASC) AS platz FROM b)
+        SELECT platz, name, punkte, info, geraet = ?2 AS ich FROM r WHERE platz <= 10 OR geraet = ?2 ORDER BY platz`).bind(spiel, ich).all();
+      return antwort({spiel, liste: results.map(x => ({...x, ich: !!x.ich}))});
+    }
+    if (request.method === 'GET' && weg === '/api/gesamt') {
+      const ich = url.searchParams.get('geraet') || '';
+      const {results} = await db.prepare(`WITH s AS (SELECT geraet, spiel, MAX(sterne) AS st FROM punkte GROUP BY geraet, spiel),
+        g AS (SELECT geraet, SUM(st) AS sterne, COUNT(*) AS spiele FROM s GROUP BY geraet),
+        n AS (SELECT geraet, name, MAX(zeit) AS z FROM punkte GROUP BY geraet),
+        r AS (SELECT g.geraet, n.name, g.sterne, g.spiele, ROW_NUMBER() OVER (ORDER BY g.sterne DESC, g.spiele DESC, n.z ASC) AS platz FROM g JOIN n ON n.geraet = g.geraet)
+        SELECT platz, name, sterne, spiele, geraet = ?1 AS ich FROM r WHERE platz <= 20 OR geraet = ?1 ORDER BY platz`).bind(ich).all();
+      return antwort({maxSterne: SPIELE.length * 3, liste: results.map(x => ({...x, ich: !!x.ich}))});
+    }
+    if (request.method === 'POST' && weg === '/api/score') {
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      const name = nameSauber(d.name), punkte = Math.round(+d.punkte), sterne = Math.round(+d.sterne);
+      if (!SPIELE.includes(d.spiel) || !geraetOk(d.geraet)) return antwort({fehler: 'Ungültig'}, 400);
+      if (!name) return antwort({fehler: 'Name nicht erlaubt'}, 422);
+      if (!(punkte >= 0 && punkte <= MAX_PUNKTE) || !(sterne >= 0 && sterne <= 3)) return antwort({fehler: 'Ungültige Punkte'}, 422);
+      // Höchstens 30 Einträge in 10 Minuten je Anschluss; IP wird nur als Tages-Hash gespeichert
+      const jetzt = Date.now(), tag = new Date().toISOString().slice(0, 10), wer = await hash((request.headers.get('cf-connecting-ip') || 'x') + tag);
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 600000).first('n');
+      if (n >= 30) return antwort({fehler: 'Zu viele Einträge, bitte später'}, 429);
+      const info = typeof d.info === 'string' ? d.info.slice(0, 60) : '';
+      await db.batch([
+        db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
+        db.prepare('DELETE FROM anfragen WHERE zeit < ?').bind(jetzt - 86400000),
+        db.prepare('INSERT INTO punkte (spiel, geraet, name, punkte, sterne, info, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.geraet, name, punkte, sterne, info, jetzt),
+        db.prepare('UPDATE punkte SET name = ? WHERE geraet = ?').bind(name, d.geraet), // Namensänderung gilt für alle eigenen Einträge
+      ]);
+      return antwort({ok: true});
+    }
+    return antwort({fehler: 'Nicht gefunden'}, 404);
+  } catch (e) { return antwort({fehler: 'Serverfehler'}, 500); }
+}

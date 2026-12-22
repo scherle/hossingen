@@ -44,3 +44,7 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Pflanzen gießen in der alten Gärtnerei** – Neun Pflanzen richtig gießen, nicht ersäufen, Kanne am Hahn füllen und Schnecken verjagen.
 
 Alle 34 Dorfspiele auf der Landkarte sind spielbar.
+
+## Online-Bestenliste (Cloudflare)
+
+Auf Cloudflare Pages läuft unter `functions/api/` eine kleine Bestenliste mit einer D1-Datenbank (Bindung `DB`). Die Tabellen legt sie beim ersten Aufruf selbst an. Gespeichert werden nur Spitzname, Punkte, Sterne und eine zufällige Geräte-Nummer. Auf GitHub Pages und als Datei bleibt es bei der Bestenliste auf dem Handy.

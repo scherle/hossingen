@@ -813,7 +813,8 @@ const SCHIMPF = ['Grasdaggl', 'Gscheidle', 'Seggl', 'Halbdaggl', 'Lellabebbel', 
 let playerName = '';
 try { playerName = localStorage.getItem('hossingen-name') || ''; } catch (e) {}
 function getBoard() { try { return JSON.parse(localStorage.getItem('hossingen-board')) || []; } catch (e) { return []; } }
-function addScore(reached) {
+function addScore(reached, sterne = 0) {
+  onlineSenden('main', st.score, sterne, reached > 3 ? 'Ziel' : 'Abschn. ' + reached);
   const e = {n: playerName || 'Unbekannt', s: st.score, a: reached, d: Date.now()}, b = getBoard();
   b.push(e); b.sort((x, y) => y.s - x.s || y.a - x.a || x.d - y.d);
   const top = b.slice(0, 10); try { localStorage.setItem('hossingen-board', JSON.stringify(top)); } catch (err) {}
@@ -849,6 +850,7 @@ function menu() {
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
+    ${apiOk() ? '<p class="small" style="margin-top:4px">Dein Name erscheint in der Bestenliste für alle. Nimm am besten einen Spitznamen.</p>' : ''}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 Auf der Landkarte warten ${ORDER.length} Dorfspiele. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
     <h3>Bestenliste auf diesem Handy</h3>${boardHtml()}
@@ -889,7 +891,7 @@ function levelDone() {
     const ratio = stats.totalSpawned ? st.score / stats.totalSpawned : 0, stars = ratio > .5 ? 3 : ratio > .25 ? 2 : 1;
     const neuFrei = !dorfFrei();
     if (st.score > st.best) { st.best = st.score; save(); }
-    const rank = addScore(4);
+    const rank = addScore(4, stars);
     overlay(`<h1>Ende gut, alles gut</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       ${neuFrei ? `<p class="lockinfo">🔓 Die ${ORDER.length} Dorfspiele auf der Landkarte sind jetzt frei!</p>` : ''}
       <p><b>${esc(playerName)}</b>, du hast <b>${st.score}</b> Schmalzkepf gerettet und im Adler deinen Hossinger getrunken${rank >= 0 ? ` und bist auf <b>Platz ${rank + 1}</b> der Bestenliste` : ''}.</p>
@@ -900,6 +902,7 @@ function levelDone() {
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzkepf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+    onlineZeigen('main', letzteSendung);
     newGame();
   }
   snap();
@@ -1604,8 +1607,9 @@ function showMap() {
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
-    <details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>`,
+    ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}`,
     [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
+     ...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', alt: 1, f: () => showBestenliste()}] : []),
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        return {t: `${frei ? '' : '🔒 '}${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -3821,6 +3825,49 @@ function doneHammel() {
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hammel') return; if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = true; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = true; });
 addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') gha.keyS = false; if (e.code === 'ArrowUp' || e.code === 'ArrowRight') gha.keyF = false; });
 /* ---------- Gemeinsames Ende für die neuen Dorfspiele ---------- */
+/* ---------- Online-Bestenliste: nur wenn das Spiel bei Cloudflare mit /api läuft ---------- */
+let ONLINE = null, letzteSendung = null; // ONLINE: null = noch unbekannt
+function geraetId() {
+  let g = ''; try { g = localStorage.getItem('hossingen-geraet') || ''; } catch (e) {}
+  if (!/^[a-z0-9]{12,40}$/.test(g)) { g = ((crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 32); try { localStorage.setItem('hossingen-geraet', g); } catch (e) {} }
+  return g;
+}
+function apiOk() { return /^https?:$/.test(location.protocol) && !/github\.io$|claude|anthropic/.test(location.hostname) && ONLINE !== false; }
+async function api(pfad, opt) {
+  if (!apiOk()) return null;
+  try { const r = await fetch('/api/' + pfad, opt); if (r.status === 404 || r.status === 503 || !(r.headers.get('content-type') || '').includes('json')) { ONLINE = false; return null; } ONLINE = true; return r.ok ? await r.json() : null; }
+  catch (e) { return null; }
+}
+function onlineSenden(spiel, punkte, sterne, info) {
+  if (!apiOk() || !playerName) return null;
+  return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || '')})});
+}
+function onlineListe(liste, sternWertung) {
+  return '<ol class="board">' + liste.map(x => `<li class="${x.ich ? 'me' : ''}"><span>${x.platz}.</span><b>${esc(x.name)}</b><em>${esc(sternWertung ? x.spiele + (x.spiele === 1 ? ' Spiel' : ' Spiele') : x.info || '')}</em><strong>${sternWertung ? esc(x.sterne) + ' ★' : esc(x.punkte)}</strong></li>`).join('') + '</ol>';
+}
+async function onlineZeigen(spiel, sendung) { // setzt "Alle Hossinger" vor die Handy-Bestenliste der aktuellen Karte
+  if (!apiOk()) return; const card = $('card'), box = document.createElement('div'); box.innerHTML = '<h3>🌍 Alle Hossinger</h3><p class="small">Lädt …</p>';
+  const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  if (sendung) await sendung;
+  const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}`);
+  if (!box.isConnected) return; if (!d) { box.remove(); return; }
+  box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
+}
+function showBestenliste(sel = 'gesamt') {
+  const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hauptspiel: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
+  overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
+    <select id="blsel" style="width:100%;font:700 16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
+    <div id="blbox"><p class="small">Lädt …</p></div><!--btns-->
+    <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort.</p>`,
+    [{t: 'Zur Landkarte', f: showMap}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  const s = $('blsel'), box = $('blbox'); s.value = sel;
+  const laden = async v => { box.innerHTML = '<p class="small">Lädt …</p>';
+    if (!apiOk()) { box.innerHTML = '<p class="small">Die gemeinsame Bestenliste gibt es nur, wenn das Spiel online bei Cloudflare läuft.</p>'; return; }
+    const d = await api(v === 'gesamt' ? `gesamt?geraet=${geraetId()}` : `top?spiel=${v}&geraet=${geraetId()}`); if (s.value !== v) return;
+    box.innerHTML = !d ? '<p class="small">Gerade keine Verbindung. Probier’s später nochmal.</p>' : !d.liste.length ? '<p class="small">Noch keine Einträge. Sei der Erste!</p>'
+      : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt'); };
+  s.onchange = () => laden(s.value); laden(sel);
+}
 function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
   document.body.classList.remove('abtnL');
   mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
@@ -3831,6 +3878,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
     <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+  const spiel = key.replace('hossingen-', ''); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a));
 }
 function nameSprite(txt, h = .3) {
   const c = textCanvas([txt], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
