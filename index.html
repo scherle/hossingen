@@ -1686,7 +1686,7 @@ let last = performance.now(), menuT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
+  if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } kulisseCheck(); tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
   if (!$('tiltm').hidden) $('tiltm').hidden = true;
   if (mode === 'play') { update(dt); frameCam(dt); }
   else if (mode === 'menu') { // ruhiger Kameraflug
@@ -6925,11 +6925,11 @@ function kkTex(farbe, aufschrift, oben) {
   } else {
     x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, 0, 256, 10); x.fillRect(0, 110, 256, 10);
     x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect ? x.roundRect(88, 18, 80, 24, 12) : x.rect(88, 18, 80, 24); x.fill(); // Griffloch
-    x.fillStyle = '#fff'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText(aufschrift, 128, 86);
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 24px Georgia, serif'; x.fillText('Lammbräu', 128, 72); x.font = 'bold 15px sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(aufschrift.toUpperCase(), 128, 96);
   }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
-const KK_ARTEN = [['#c0302a', 'Lammbräu'], ['#e0b020', 'Sprudel'], ['#2a5aa8', 'Wasser'], ['#2a7a3a', 'Apfelsaft'], ['#6a4426', 'Adler-Bräu']];
+const KK_ARTEN = [['#c0302a', 'Helles'], ['#e0b020', 'Zitronenlimo'], ['#2a5aa8', 'Sprudel'], ['#2a7a3a', 'Radler'], ['#6a4426', 'Dunkles']];
 function kkMats() { return KK_ARTEN.map(([f, a]) => { const s = new THREE.MeshStandardMaterial({map: kkTex(f, a), roughness: .8}), o = new THREE.MeshStandardMaterial({map: kkTex(f, a, 1), roughness: .8}), u = M(new THREE.Color(f).getHex()); return [s, s, o, u, s, s]; }); }
 function buildKisten() {
   const sc = new THREE.Scene(), sky = 0x9ec6ea; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 30, 90);
@@ -6960,7 +6960,7 @@ function buildKisten() {
 }
 function introKisten() {
   overlay(`<h2>Getränkekisten klettern mit Arthur</h2>
-    <p>Am oberen Dorfrand stapelt Arthur Getränkekisten und steigt jedes Mal oben drauf. Wie hoch traust du dich?</p>
+    <p>Am oberen Dorfrand stapelt Arthur Kisten vom Lammbräu und steigt jedes Mal oben drauf. Wie hoch traust du dich?</p>
     <ul><li>Arthur hält die nächste Kiste und schwenkt sie hin und her. <b>Tippen</b> stellt sie ab, genau da, wo sie gerade ist.</li>
     <li>Steht sie <b>genau über der unteren</b>, gibt es Extrapunkte, und mehrere hintereinander zählen immer mehr.</li>
     <li>Hängt zu viel Gewicht über der Kante, <b>kippt der Turm</b>. Keine Sorge, Arthur hängt am Seil.</li>
@@ -7971,6 +7971,16 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'party' ||
 // Ringsum fangen Häuser und Scheunen Feuer. Mit dem Finger den Wasserstrahl lenken und löschen, bevor eins abbrennt.
 const FW_WINKEL = [-46, -23, 0, 23, 46], FW_R = 11;
 let mfw = null; const gfw = {};
+// Gemalter Himmel und Fernsicht als Hintergrund der Szene (bild/kulisse/<id>.jpg), zugeschnitten wie object-fit: cover
+const KULISSEN = new Set(['7m', 'burtel', 'schuh', 'feuer', 'reiter', 'stock', 'kegeln', 'maibaum', 'grombira', 'schmuggler', 'fass', 'most', 'grenz', 'schanze', 'brunnen', 'raubritter', 'kirche', 'drachen', 'bagger', 'kutsche', 'hammel', 'sack', 'maikaefer', 'kisten', 'hockete', 'neubau', 'laterne', 'pommes', 'schaefer', 'holz', 'schlitten', 'loben', 'ski']);
+function kulisseCheck() {
+  const sc = mini.sc; if (!sc) return;
+  if (KULISSEN.has(mini.id) && !sc.userData.kul) { sc.userData.kul = 1; new THREE.TextureLoader().load(`bild/kulisse/${mini.id}.jpg`, t => { t.encoding = THREE.sRGBEncoding; t.kulBild = 1; sc.background = t;
+    try { const c = document.createElement('canvas'); c.width = 32; c.height = 18; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 32, 18); const d = g.getImageData(0, 11, 32, 3).data; let r = 0, gr = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; if (sc.fog) sc.fog.color.lerp(new THREE.Color(r / n / 255, gr / n / 255, b / n / 255), .6); } catch (e) {} }); }
+  const bg = sc.background; if (bg && bg.kulBild && bg.image) { const ca = renderer.domElement.width / renderer.domElement.height, ia = bg.image.width / bg.image.height;
+    if (ca < ia) { bg.repeat.set(ca / ia, 1); bg.offset.set((1 - ca / ia) / 2, 0); } else { bg.repeat.set(1, ia / ca); bg.offset.set(0, (1 - ia / ca) * .4); } }
+}
 // Gemalte Kulisse hinter einer 3D-Szene: ein großes Bild aus bild/kulisse/, ohne Nebel und Licht
 function kulisse(sc, name, {x = 0, y = 0, z = -30, w = 64, h = 36, ry = 0} = {}) {
   const mat = new THREE.MeshBasicMaterial({color: 0xffffff, fog: false, transparent: true, opacity: 0});
@@ -7980,18 +7990,59 @@ function buildFeuerwehr() {
   const sc = new THREE.Scene(), sky = 0xdfe8ee; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(0xd8dcc8, 30, 80);
   kulisse(sc, 'feuerwehr', {y: 15, z: -36, w: 92, h: 51.75});
   sc.add(new THREE.HemisphereLight(0xffffff, 0x5a6a3a, .8)); const l = new THREE.DirectionalLight(0xfff0d8, .7); l.position.set(-6, 14, 8); sc.add(l);
-  const boden = mesh(new THREE.PlaneGeometry(120, 72), M(0xb8ac98), false); boden.rotation.x = -Math.PI / 2; boden.position.z = 0; sc.add(boden);
-  const platz = mesh(new THREE.CircleGeometry(9, 32), M(0xa8a098), false); platz.rotation.x = -Math.PI / 2; platz.position.y = .02; sc.add(platz);
+  const pc = document.createElement('canvas'); pc.width = pc.height = 256; const px = pc.getContext('2d'); px.fillStyle = '#8a8276'; px.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 9; c++) { const v = 150 + Math.random() * 40 | 0; px.fillStyle = `rgb(${v},${v - 8},${v - 20})`; px.beginPath(); px.roundRect ? px.roundRect(c * 32 - (r % 2) * 16 + 2, r * 32 + 2, 28, 28, 7) : px.rect(c * 32 - (r % 2) * 16 + 2, r * 32 + 2, 28, 28); px.fill(); }
+  const ptex = new THREE.CanvasTexture(pc); ptex.wrapS = ptex.wrapT = THREE.RepeatWrapping; ptex.repeat.set(60, 36); ptex.encoding = THREE.sRGBEncoding;
+  const boden = mesh(new THREE.PlaneGeometry(120, 72), new THREE.MeshLambertMaterial({map: ptex, color: 0xc0b8a8}), false); boden.rotation.x = -Math.PI / 2; boden.position.z = 0; sc.add(boden);
+  // Hydrant, an dem der Schlauch hängt
+  const hy = new THREE.Group(); hy.position.set(-3.2, 0, 4.4); sc.add(hy); const hk = mesh(new THREE.CylinderGeometry(.18, .22, .8, 10), M(0xd2232a)); hk.position.y = .4; hy.add(hk);
+  const hd = mesh(new THREE.SphereGeometry(.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xd2232a)); hd.position.y = .8; hy.add(hd); for (const sx of [-1, 1]) { const st = mesh(new THREE.CylinderGeometry(.07, .07, .2, 8), M(0xc8a040)); st.rotation.z = Math.PI / 2; st.position.set(sx * .25, .55, 0); hy.add(st); }
+  const platz = mesh(new THREE.CircleGeometry(9, 32), new THREE.MeshLambertMaterial({map: ptex, color: 0xd8d0c0}), false); platz.rotation.x = -Math.PI / 2; platz.position.y = .02; sc.add(platz);
   const haeuser = FW_WINKEL.map((w, i) => { const a = w * Math.PI / 180, g = new THREE.Group(); g.position.set(Math.sin(a) * FW_R, 0, -Math.cos(a) * FW_R); g.rotation.y = -a; sc.add(g);
-    const scheune = i % 2 === 1, wf = scheune ? 0x9a5a30 : pick([0xf0e4c8, 0xe8d0b0, 0xf4ece0]);
-    const wandM = M(wf), k = mesh(new THREE.BoxGeometry(3.6, scheune ? 3.4 : 3, 3), wandM); k.position.y = k.geometry.parameters.height / 2; g.add(k);
-    const dachM = M(scheune ? 0x5a4a3a : 0xa83a26), d = mesh(new THREE.ConeGeometry(2.9, 1.8, 4), dachM); d.rotation.y = Math.PI / 4; d.scale.z = .75; d.position.y = k.geometry.parameters.height + .9; g.add(d);
-    if (!scheune) for (const fx of [-.9, .9]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({color: 0x6a90b0})); f.position.set(fx, 1.8, 1.51); g.add(f); }
-    else { const t = mesh(new THREE.BoxGeometry(1.6, 2, .05), M(0x6a3a1a)); t.position.set(0, 1, 1.52); g.add(t); }
-    const flammen = []; for (let j = 0; j < 7; j++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.35, 1.2, 6), new THREE.MeshBasicMaterial({color: j % 2 ? 0xff8a1a : 0xffd03a, transparent: true, opacity: .9})); f.position.set(-1.4 + j * .47, k.geometry.parameters.height + .4, .6); g.add(f); flammen.push(f); }
+    const scheune = i % 2 === 1, wf = scheune ? 0x8a5430 : pick([0xf0e4c8, 0xe8d6b4, 0xf4ece0, 0xeedcc0]), h = scheune ? 3.2 : 3, B = 3.6, T = 3, gh = 1.6;
+    const wandM = M(wf), dachM = M(scheune ? 0x6a4a3a : pick([0xa83a26, 0x9a3020, 0xb84a2e])), balkenM = M(scheune ? 0x4a2a14 : 0x5a3418), weissM = M(0xf4f0e8);
+    // Sockel, Wände und Giebeldreieck vorne/hinten
+    const sockel = mesh(new THREE.BoxGeometry(B + .1, .35, T + .1), M(0x9a948a)); sockel.position.y = .17; g.add(sockel);
+    const k = mesh(new THREE.BoxGeometry(B, h, T), wandM); k.position.y = h / 2; g.add(k);
+    const giebel = new THREE.Shape([new THREE.Vector2(-B / 2, 0), new THREE.Vector2(B / 2, 0), new THREE.Vector2(0, gh)]);
+    const gw = mesh(new THREE.ExtrudeGeometry(giebel, {depth: T, bevelEnabled: false}), wandM); gw.position.set(0, h, -T / 2); g.add(gw);
+    // Satteldach mit Überstand, Ziegelreihen, First und Kamin
+    const sl = Math.hypot(B / 2, gh) + .35, neig = Math.atan2(gh, B / 2);
+    for (const sx of [-1, 1]) { const d = mesh(new THREE.BoxGeometry(sl, .12, T + .6), dachM); d.rotation.z = -sx * neig; d.position.set(sx * (B / 4 + .05), h + gh / 2 + .08, 0); g.add(d);
+      for (let r = 1; r < 5; r++) { const z = mesh(new THREE.BoxGeometry(.05, .05, T + .6), M(0x6a2018)); const t = r / 5 - .5; z.position.set(sx * (B / 4 + .05) + Math.cos(neig) * t * sl * sx, h + gh / 2 + .16 - Math.sin(neig) * t * sl, 0); g.add(z); } }
+    const first = mesh(new THREE.BoxGeometry(.2, .14, T + .6), M(0x5a2018)); first.position.set(0, h + gh + .12, 0); g.add(first);
+    if (!scheune) { const ka = mesh(new THREE.BoxGeometry(.4, 1, .4), M(0x8a5a4a)); ka.position.set(.8, h + gh - .1, -.5); g.add(ka); const kd = mesh(new THREE.BoxGeometry(.5, .08, .5), M(0x4a4a4a)); kd.position.set(.8, h + gh + .42, -.5); g.add(kd); }
+    const vz = T / 2 + .02, balken = (x, y, w, hh, rz = 0) => { const m = mesh(new THREE.BoxGeometry(w, hh, .06), balkenM); m.position.set(x, y, vz); m.rotation.z = rz; g.add(m); };
+    if (!scheune) {
+      // Fachwerk vorne: Schwellen, Ständer, Streben, Giebelbalken
+      for (const y of [.4, h / 2 + .1, h - .05]) balken(0, y, B, .12);
+      for (const x of [-B / 2 + .06, -.6, .6, B / 2 - .06]) balken(x, (h + .4) / 2, .12, h - .4);
+      const dl = Math.hypot(1.1, h / 2 - .3); balken(-1.2, h * .73, .1, dl, Math.atan2(1.1, h / 2 - .3)); balken(1.2, h * .73, .1, dl, -Math.atan2(1.1, h / 2 - .3));
+      balken(0, h + gh / 2, .12, gh - .1); balken(0, h + gh * .35, B * .55, .1);
+      // Fenster mit Rahmen, Sprossen, Läden und Blumenkasten; Tür mit Stufe
+      const laden = pick([0x2f6a3a, 0x3a5a8a, 0x8a2a2a]);
+      for (const [fx, fy] of [[-1.2, h * .72], [0, h * .72], [1.2, h * .72], [-1.2, 1.3], [1.2, 1.3], [0, h + .55]]) {
+        const r = mesh(new THREE.BoxGeometry(.66, .78, .05), weissM); r.position.set(fx, fy, vz + .02); g.add(r);
+        const gl = new THREE.Mesh(new THREE.PlaneGeometry(.52, .64), new THREE.MeshLambertMaterial({color: 0x5a7fa0, emissive: 0x101820})); gl.position.set(fx, fy, vz + .05); g.add(gl);
+        const s1 = mesh(new THREE.BoxGeometry(.04, .64, .02), weissM); s1.position.set(fx, fy, vz + .06); g.add(s1); const s2 = mesh(new THREE.BoxGeometry(.52, .04, .02), weissM); s2.position.set(fx, fy, vz + .06); g.add(s2);
+        if (fy < h) { for (const sx of [-1, 1]) { const l = mesh(new THREE.BoxGeometry(.3, .76, .04), M(laden)); l.position.set(fx + sx * .5, fy, vz + .03); g.add(l); }
+          const kasten = mesh(new THREE.BoxGeometry(.66, .14, .16), M(0x7a4a24)); kasten.position.set(fx, fy - .46, vz + .1); g.add(kasten);
+          for (let j = 0; j < 4; j++) { const bl = mesh(new THREE.SphereGeometry(.07, 6, 4), M(pick([0xd2232a, 0xe84a8a, 0xf0c030]))); bl.position.set(fx - .24 + j * .16, fy - .34, vz + .12); g.add(bl); } } }
+      const tuer = mesh(new THREE.BoxGeometry(.8, 1.5, .06), M(0x6a3a1a)); tuer.position.set(0, 1.1, vz + .02); g.add(tuer);
+      const tg = mesh(new THREE.SphereGeometry(.04, 6, 4), M(0xd8b040)); tg.position.set(.28, 1.1, vz + .07); g.add(tg);
+      const stufe = mesh(new THREE.BoxGeometry(1.1, .18, .4), M(0x9a948a)); stufe.position.set(0, .09, vz + .2); g.add(stufe);
+    } else {
+      // Scheune: Bretter, großes Tor mit Kreuzstreben, Heuluke
+      for (let x = -B / 2 + .15; x < B / 2; x += .3) balken(x, h / 2, .03, h);
+      const tor = mesh(new THREE.BoxGeometry(2, 2.3, .06), M(0x5a3018)); tor.position.set(0, 1.15, vz + .03); g.add(tor);
+      for (const rz of [.85, -.85]) { const st = mesh(new THREE.BoxGeometry(.12, 2.9, .05), M(0x3a1a08)); st.position.set(0, 1.15, vz + .07); st.rotation.z = rz; g.add(st); }
+      const lu = mesh(new THREE.BoxGeometry(.8, .7, .05), M(0x2a1a0a)); lu.position.set(0, h + .5, vz + .02); g.add(lu);
+      for (let j = 0; j < 5; j++) { const heu = mesh(new THREE.BoxGeometry(.18, .1, .1), M(0xe0c060)); heu.position.set(-.3 + j * .15, h + .22, vz + .08); heu.rotation.z = j - 2; g.add(heu); }
+    }
+    const flammen = []; for (let j = 0; j < 9; j++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.35, 1.2, 6), new THREE.MeshBasicMaterial({color: j % 2 ? 0xff8a1a : 0xffd03a, transparent: true, opacity: .9})); f.position.set(-1.6 + j * .4, h + .4, .6); g.add(f); flammen.push(f); }
     const rauch = []; for (let j = 0; j < 6; j++) { const r = new THREE.Mesh(new THREE.SphereGeometry(.5, 7, 5), new THREE.MeshBasicMaterial({color: 0x4a4a4a, transparent: true, opacity: .45})); g.add(r); rauch.push(r); }
     const glut = new THREE.PointLight(0xff7a2a, 0, 8); glut.position.set(0, 3, 2); g.add(glut);
-    return {g, a: w, flammen, rauch, glut, wandM, dachM, wf, df: dachM.color.getHex(), h: k.geometry.parameters.height, f: 0, an: false, schwarz: 0}; });
+    return {g, a: w, flammen, rauch, glut, wandM, dachM, wf, df: dachM.color.getHex(), h: h + gh * .5, f: 0, an: false, schwarz: 0}; });
   // Löschfahrzeug, Marcilus mit Schlauch, Zuschauer
   const auto = new THREE.Group(); auto.position.set(-5.6, 0, 5.2); auto.rotation.y = .5; sc.add(auto);
   const ak = mesh(new THREE.BoxGeometry(2.2, 1.6, 4.4), M(0xd2232a)); ak.position.y = 1.2; auto.add(ak); const ka = mesh(new THREE.BoxGeometry(2.2, 1, 1.4), M(0xd2232a)); ka.position.set(0, 2.4, -1.4); auto.add(ka);
@@ -8001,11 +8052,15 @@ function buildFeuerwehr() {
   const lei = mesh(new THREE.BoxGeometry(.5, .12, 4), M(0xc8c8c8)); lei.position.set(0, 2.1, .6); auto.add(lei);
   const mar = makeHannes(); mar.g.position.set(0, 0, 2.2); sc.add(mar.g);
   const helm = mesh(new THREE.SphereGeometry(.27, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xe8e8e8)); helm.position.y = 1.62; mar.g.add(helm);
-  const rohr = mesh(new THREE.CylinderGeometry(.06, .09, .9, 8), M(0xc8a040)); rohr.rotation.x = Math.PI / 2; rohr.position.set(0, 1.05, -.5); mar.g.add(rohr);
+  // Strahlrohr in beiden Händen: hängt am rechten Arm und zeigt mit dem Arm nach vorne
+  const rohr = new THREE.Group(); const rk = mesh(new THREE.CylinderGeometry(.07, .07, .22, 10), M(0xd2232a)); rk.position.y = -.1; rohr.add(rk);
+  const rr = mesh(new THREE.CylinderGeometry(.045, .07, .55, 10), M(0xc8a040)); rr.position.y = -.45; rohr.add(rr); const rg = mesh(new THREE.BoxGeometry(.05, .16, .05), M(0x2a2a2a)); rg.position.set(0, -.3, .08); rohr.add(rg);
+  const spitze = new THREE.Object3D(); spitze.position.y = -.75; rohr.add(spitze); rohr.position.set(.12, -.55, 0); mar.armR.add(rohr);
+  const kupp = mesh(new THREE.CylinderGeometry(.07, .07, .9, 8), M(0xd8d0b8)); kupp.position.set(0, -.35, .2); kupp.rotation.x = -.5; mar.armR.add(kupp);
   const schlauch = mesh(new THREE.CylinderGeometry(.07, .07, 5, 6), M(0xd8d0b8)); schlauch.position.set(-1.6, .07, 2.9); schlauch.rotation.set(Math.PI / 2, 0, 1.1); sc.add(schlauch);
   const leute = []; for (let i = 0; i < 6; i++) { const p = person({body: pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8]), legs: 0x3a3a4a, hair: pick([0x2a1a10, 0xd8b060, 0x9a9a9a])}); p.g.position.set(2.5 + (i % 3) * .8, 0, 3.2 + Math.floor(i / 3) * .9); p.g.rotation.y = .3; sc.add(p.g); leute.push(p); }
   const tropfen = []; for (let i = 0; i < 46; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.17, 6, 5), new THREE.MeshBasicMaterial({color: 0x2a8aff, transparent: true, opacity: .85})); t.visible = false; sc.add(t); tropfen.push({m: t, t: 0}); }
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 150), haeuser, mar, tropfen, blau, leute};
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 150), haeuser, mar, tropfen, blau, leute, spitze};
 }
 function introFeuerwehr() {
   overlay(`<h2>Die Feuerwehr löscht</h2>
@@ -8046,11 +8101,11 @@ function updFeuerwehr(dt) {
     h.rauch.forEach((r, j) => { const sicht = f > .02 || h.schwarz > 0; r.visible = sicht; if (!sicht) return; const ph = (T * .4 + j / 6) % 1; r.position.set(Math.sin(j * 3 + T * .5) * .8, h.h + 1 + ph * 6, .2); r.scale.setScalar(.6 + ph * 2.2 * Math.max(.4, f)); r.material.opacity = .5 * (1 - ph); });
     h.glut.intensity = f * 2.4 * (1 + Math.sin(T * 20 + i) * .15); });
   // Wasserstrahl aus Tropfen
-  const a = gfw.aim * Math.PI / 180, start = new THREE.Vector3(Math.sin(a) * .9, 1.1, 2.2 - Math.cos(a) * .9), weit = FW_R - 1.5;
+  const a = gfw.aim * Math.PI / 180, start = b.spitze.getWorldPosition(new THREE.Vector3()), weit = FW_R - 1.5;
   gfw.quelle = spritzt ? gfw.quelle + dt * 42 : 0;
   b.tropfen.forEach((d, i) => { if (!d.m.visible && gfw.quelle >= 1) { gfw.quelle--; d.m.visible = true; d.t = 0; d.a = a + (Math.random() - .5) * .04; } if (!d.m.visible) return; d.t += dt * 1.6; const t = d.t;
     if (t >= 1) { d.m.visible = false; return; } const dist = weit * t; d.m.position.set(Math.sin(d.a) * dist + start.x * (1 - t), start.y + t * 4.5 - t * t * 2.5, start.z * (1 - t) - Math.cos(d.a) * dist + 2.2 * t * 0); d.m.scale.setScalar(.6 + t * 1.2); });
-  b.mar.g.rotation.y = -a; b.mar.armL.rotation.x = b.mar.armR.rotation.x = -1.3;
+  b.mar.g.rotation.y = -a; b.mar.armL.rotation.x = b.mar.armR.rotation.x = 1.35; b.mar.armL.rotation.z = -.35; b.mar.armR.rotation.z = .1;
   b.blau.material.color.setHex(Math.floor(T * 4) % 2 ? 0x3a6aff : 0x0a1a6a);
   b.leute.forEach((pp, i) => { pp.armR.rotation.x = b.haeuser.some(h => h.an) ? -2.6 + Math.sin(T * 8 + i) * .4 : -.2; });
 }
