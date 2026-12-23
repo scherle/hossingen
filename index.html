@@ -1686,7 +1686,7 @@ let last = performance.now(), menuT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } kulisseCheck(); tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
+  if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } kulisseCheck(); feinschliff(mini.sc); detailTick(mini.sc, dt); tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
   if (!$('tiltm').hidden) $('tiltm').hidden = true;
   if (mode === 'play') { update(dt); frameCam(dt); }
   else if (mode === 'menu') { // ruhiger Kameraflug
@@ -7971,6 +7971,348 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'party' ||
 // Ringsum fangen Häuser und Scheunen Feuer. Mit dem Finger den Wasserstrahl lenken und löschen, bevor eins abbrennt.
 const FW_WINKEL = [-46, -23, 0, 23, 46], FW_R = 11;
 let mfw = null; const gfw = {};
+// Deko-Bausteine für mehr Details in den Spielen
+const dG = (sc, x, y, z, ry = 0, s = 1) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); sc.add(g); return g; };
+const dBox = (g, w, h, d, c, x, y, z) => { const m = mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); g.add(m); return m; };
+const dCyl = (g, r1, r2, h, c, x, y, z, seg = 8) => { const m = mesh(new THREE.CylinderGeometry(r1, r2, h, seg), M(c)); m.position.set(x, y, z); g.add(m); return m; };
+const dBall = (g, r, c, x, y, z, seg = 7) => { const m = mesh(new THREE.IcosahedronGeometry(r, 0), M(c)); m.position.set(x, y, z); g.add(m); return m; };
+function dBaum(sc, x, z, s = 1, c = 0x4a8a3a) { const g = dG(sc, x, 0, z, Math.random() * 6, s); dCyl(g, .16, .24, 1.8, 0x6a4a2a, 0, .9, 0, 6);
+  dBall(g, 1.1, c, 0, 2.4, 0); dBall(g, .8, new THREE.Color(c).offsetHSL(0, 0, .06).getHex(), .5, 2.9, .2); dBall(g, .75, new THREE.Color(c).offsetHSL(0, 0, -.05).getHex(), -.5, 2.7, -.3); return g; }
+function dObstbaum(sc, x, z, s = 1, frucht = 0xd8332a) { const g = dBaum(sc, x, z, s, 0x5a9a42); for (let i = 0; i < 8; i++) { const a = i * .8; dBall(g, .09, frucht, Math.cos(a) * .9, 2.2 + (i % 3) * .35, Math.sin(a) * .9); } return g; }
+function dTanne(sc, x, z, s = 1) { return tanneGruen(sc, x, z, s * 1.4); }
+function dBusch(sc, x, z, s = 1, c = 0x3f7a32, bluete = 0) { const g = dG(sc, x, 0, z, Math.random() * 6, s); dBall(g, .5, c, 0, .35, 0); dBall(g, .38, new THREE.Color(c).offsetHSL(0, 0, .05).getHex(), .4, .3, .1); dBall(g, .35, c, -.35, .28, -.1);
+  if (bluete) for (let i = 0; i < 7; i++) dBall(g, .07, bluete, Math.cos(i) * .45, .45 + (i % 2) * .2, Math.sin(i) * .45); return g; }
+function dStein(sc, x, z, s = 1, c = 0x8a8a84) { const g = dG(sc, x, 0, z, Math.random() * 6, s); const m = dBall(g, .35, c, 0, .12, 0); m.scale.set(1.3, .6, 1); return g; }
+function dZaun(sc, x1, z1, x2, z2, c = 0x8a6a42) { const L = Math.hypot(x2 - x1, z2 - z1), g = dG(sc, (x1 + x2) / 2, 0, (z1 + z2) / 2, -Math.atan2(z2 - z1, x2 - x1));
+  for (let i = 0, n = Math.max(1, Math.round(L / 1.4)); i <= n; i++) dBox(g, .1, .9, .1, c, -L / 2 + i * L / n, .45, 0);
+  for (const y of [.35, .72]) dBox(g, L, .07, .05, c, 0, y, 0); return g; }
+function dLattenzaun(sc, x1, z1, x2, z2, c = 0xf0ece0) { const L = Math.hypot(x2 - x1, z2 - z1), g = dG(sc, (x1 + x2) / 2, 0, (z1 + z2) / 2, -Math.atan2(z2 - z1, x2 - x1));
+  for (let i = 0, n = Math.round(L / .25); i <= n; i++) dBox(g, .1, .7, .04, c, -L / 2 + i * L / n, .35, 0); dBox(g, L, .06, .04, c, 0, .5, -.04); return g; }
+function dBank(sc, x, z, ry = 0, c = 0x7a5232) { const g = dG(sc, x, 0, z, ry); dBox(g, 1.6, .08, .4, c, 0, .45, 0); dBox(g, 1.6, .3, .06, c, 0, .7, -.2); for (const sx of [-.7, .7]) dBox(g, .08, .45, .4, 0x3a3a3a, sx, .22, 0); return g; }
+function dBiertisch(sc, x, z, ry = 0) { const g = dG(sc, x, 0, z, ry); dBox(g, 2.2, .06, .6, 0x9a7048, 0, .75, 0); for (const sx of [-.9, .9]) dBox(g, .06, .75, .5, 0x4a4a4a, sx, .37, 0);
+  for (const sz of [-.65, .65]) { dBox(g, 2.2, .05, .25, 0x9a7048, 0, .45, sz); for (const sx of [-.9, .9]) dBox(g, .05, .45, .2, 0x4a4a4a, sx, .22, sz); }
+  for (let i = 0; i < 3; i++) { dCyl(g, .06, .05, .18, 0xf0e0b0, -.6 + i * .6, .87, .1 * (i % 2 ? 1 : -1)); dCyl(g, .062, .062, .05, 0xffffff, -.6 + i * .6, .98, .1 * (i % 2 ? 1 : -1)); } return g; }
+function dFass(sc, x, z, s = 1, y = 0) { const g = dG(sc, x, y, z, 0, s); dCyl(g, .38, .38, .9, 0x8a5a2a, 0, .45, 0, 10).scale.set(1, 1, 1); dCyl(g, .42, .42, .9, 0x8a5a2a, 0, .45, 0, 10).scale.set(1, .6, 1);
+  for (const yy of [.12, .78]) dCyl(g, .41, .41, .05, 0x3a3a3a, 0, yy, 0, 10); return g; }
+function dHeu(sc, x, z, s = 1) { const g = dG(sc, x, 0, z, Math.random() * 6, s); const m = dCyl(g, .6, .6, 1, 0xd8b850, 0, .6, 0, 12); m.rotation.z = Math.PI / 2; return g; }
+function dHolzstoss(sc, x, z, ry = 0, n = 5) { const g = dG(sc, x, 0, z, ry); for (let r = 0; r < 3; r++) for (let i = 0; i < n - r; i++) { const m = dCyl(g, .16, .16, 1.2, 0x9a6a3a, (i - (n - r - 1) / 2) * .34, .17 + r * .3, 0); m.rotation.x = Math.PI / 2; dCyl(g, .12, .12, .01, 0xd8b078, (i - (n - r - 1) / 2) * .34, .17 + r * .3, .61).rotation.x = Math.PI / 2; } return g; }
+function dLaterne(sc, x, z, licht = false) { const g = dG(sc, x, 0, z); dCyl(g, .06, .09, 3, 0x2a2a2a, 0, 1.5, 0); dBox(g, .3, .4, .3, 0x2a2a2a, 0, 3.15, 0);
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .24), new THREE.MeshBasicMaterial({color: licht ? 0xffe8a0 : 0xe8e0c8})); gl.position.y = 3.12; g.add(gl); if (licht) { const p = new THREE.PointLight(0xffd890, .8, 7); p.position.y = 3; g.add(p); } return g; }
+function dSchirm(sc, x, z, c = 0xd2232a) { const g = dG(sc, x, 0, z); dCyl(g, .04, .04, 2.4, 0xe0e0e0, 0, 1.2, 0); const d = dCyl(g, 0, 1.3, .5, c, 0, 2.3, 0, 8); return g; }
+function dBlumentopf(sc, x, z, y = 0, c = 0xe84a6a) { const g = dG(sc, x, y, z); dCyl(g, .16, .12, .26, 0xb8643a, 0, .13, 0); dBall(g, .17, 0x4a8a3a, 0, .32, 0); for (let i = 0; i < 4; i++) dBall(g, .06, c, Math.cos(i * 1.6) * .12, .4, Math.sin(i * 1.6) * .12); return g; }
+function dSchubkarre(sc, x, z, ry = 0) { const g = dG(sc, x, 0, z, ry); dBox(g, .7, .3, 1, 0x2f7a4a, 0, .55, 0).rotation.x = .1; const rad = dCyl(g, .2, .2, .08, 0x2a2a2a, 0, .2, .6); rad.rotation.z = Math.PI / 2;
+  for (const sx of [-.3, .3]) { dBox(g, .05, .05, 1, 0x6a4a2a, sx, .5, -.4); dBox(g, .05, .4, .05, 0x3a3a3a, sx, .2, -.2); } return g; }
+function dKorb(sc, x, z, inhalt = 0xc8a060) { const g = dG(sc, x, 0, z); dCyl(g, .3, .24, .32, 0xb8884a, 0, .16, 0, 10); for (let i = 0; i < 5; i++) dBall(g, .1, inhalt, Math.cos(i * 1.3) * .14, .34, Math.sin(i * 1.3) * .14); return g; }
+function dSack(sc, x, z) { const g = dG(sc, x, 0, z, Math.random()); const m = dBall(g, .35, 0xc8b088, 0, .35, 0); m.scale.set(1, 1.2, .8); dCyl(g, .08, .12, .2, 0xc8b088, 0, .8, 0); return g; }
+function dVogelscheuche(sc, x, z) { const g = dG(sc, x, 0, z, .3); dCyl(g, .05, .05, 2.2, 0x6a4a2a, 0, 1.1, 0); dBox(g, 1.6, .06, .06, 0x6a4a2a, 0, 1.6, 0); dBox(g, .6, .8, .3, 0x3a6aa8, 0, 1.5, 0);
+  dBall(g, .2, 0xe8d0a0, 0, 2.1, 0); dCyl(g, .35, .35, .04, 0xd8b850, 0, 2.28, 0); dCyl(g, .14, .18, .2, 0xd8b850, 0, 2.38, 0); for (const sx of [-.8, .8]) dBall(g, .1, 0xd8b850, sx, 1.55, 0); return g; }
+function dLeiterwagen(sc, x, z, ry = 0, ladung = 0) { const g = dG(sc, x, 0, z, ry); dBox(g, 1.2, .1, 2.4, 0x8a6a42, 0, .6, 0); for (const sx of [-.6, .6]) dBox(g, .05, .4, 2.4, 0x8a6a42, sx, .8, 0);
+  for (const [sx, sz] of [[-.65, -.8], [.65, -.8], [-.65, .8], [.65, .8]]) { const w = dCyl(g, .35, .35, .08, 0x5a3a1e, sx, .35, sz, 10); w.rotation.z = Math.PI / 2; } dBox(g, .06, .06, 1.4, 0x5a3a1e, 0, .4, 1.8);
+  if (ladung) for (let i = 0; i < 12; i++) dBall(g, .14, ladung, (Math.random() - .5) * .9, .78 + Math.random() * .2, (Math.random() - .5) * 2); return g; }
+function dBriefkasten(sc, x, z, ry = 0) { const g = dG(sc, x, 0, z, ry); dCyl(g, .04, .04, 1, 0x3a3a3a, 0, .5, 0); dBox(g, .4, .3, .25, 0xf0c020, 0, 1.1, 0); return g; }
+function dGartenzwerg(sc, x, z, ry = 0) { const g = dG(sc, x, 0, z, ry, .8); dCyl(g, .12, .16, .3, 0x2a5aa8, 0, .15, 0); dBall(g, .12, 0xf1c7a0, 0, .4, 0); dCyl(g, 0, .13, .3, 0xd2232a, 0, .62, 0); dBall(g, .09, 0xf4f4f4, 0, .32, .08); return g; }
+function dSchild(sc, x, z, text, ry = 0, bg = '#f4efe0', fg = '#3a2a1a') { const g = dG(sc, x, 0, z, ry); for (const sx of [-.5, .5]) dCyl(g, .04, .04, 1.4, 0x6a4a2a, sx, .7, 0);
+  const t = new THREE.CanvasTexture(textCanvas([text], {bg, fg, size: 34, pad: 10, radius: 4})); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .45), new THREE.MeshBasicMaterial({map: t})); m.position.set(0, 1.25, .05); g.add(m); return g; }
+function dWimpel(sc, x1, y1, z1, x2, y2, z2, n = 12) { const g = dG(sc, 0, 0, 0), cols = [0xd2232a, 0xf0c020, 0x2a6ad8, 0x2a9a4a, 0xf4f4f4];
+  for (let i = 0; i <= n; i++) { const t = i / n, y = y1 + (y2 - y1) * t - Math.sin(t * Math.PI) * .5; const w = new THREE.Mesh(new THREE.ConeGeometry(.12, .3, 3), new THREE.MeshLambertMaterial({color: cols[i % 5]})); w.rotation.x = Math.PI; w.position.set(x1 + (x2 - x1) * t, y - .15, z1 + (z2 - z1) * t); g.add(w); } return g; }
+function dLichterkette(sc, x1, y1, z1, x2, y2, z2, n = 14) { const g = dG(sc, 0, 0, 0);
+  for (let i = 0; i <= n; i++) { const t = i / n, y = y1 + (y2 - y1) * t - Math.sin(t * Math.PI) * .45; const b = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), new THREE.MeshBasicMaterial({color: [0xffe08a, 0xffb060, 0xfff4c8][i % 3]})); b.position.set(x1 + (x2 - x1) * t, y, z1 + (z2 - z1) * t); g.add(b); } return g; }
+function dKatze(sc, x, z, ry = 0, c = 0x3a3a3a, y = 0) { const g = dG(sc, x, y, z, ry, .8); const k = dBall(g, .2, c, 0, .2, 0); k.scale.set(1, .9, 1.4); dBall(g, .14, c, 0, .4, .22);
+  for (const sx of [-.07, .07]) dCyl(g, 0, .05, .1, c, sx, .55, .22, 4); const sw = dCyl(g, .03, .03, .4, c, 0, .35, -.3, 5); sw.rotation.x = -.6; return g; }
+function dHuhn(sc, x, z) { const g = dG(sc, x, 0, z, Math.random() * 6, .8); const k = dBall(g, .18, 0xf4f0e8, 0, .25, 0); k.scale.set(.9, .9, 1.2); dBall(g, .1, 0xf4f0e8, 0, .42, .15); dBox(g, .04, .07, .03, 0xd2232a, 0, .52, .15); dBox(g, .04, .03, .08, 0xf0b020, 0, .42, .27); g.userData.huhn = 1; return g; }
+function dVoegel(sc, x, y, z, n = 5) { const g = dG(sc, x, y, z); const m = new THREE.MeshBasicMaterial({color: 0x3a3a44, side: THREE.DoubleSide});
+  for (let i = 0; i < n; i++) { const v = new THREE.Group(); for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.35, .08), m); f.position.x = sx * .17; f.userData.sx = sx; v.add(f); } v.userData.ph = Math.random() * 6; v.userData.r = 2 + Math.random() * 3; v.userData.h = Math.random(); g.add(v); }
+  (sc.userData.anim = sc.userData.anim || []).push({art: 'voegel', g}); return g; }
+function dFalter(sc, x, z, n = 4, r = 3) { const g = dG(sc, x, 0, z), cols = [0xf0d030, 0xf4f4f4, 0xe87aa8, 0x6a9ae8];
+  for (let i = 0; i < n; i++) { const v = new THREE.Group(); for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.12, .1), new THREE.MeshBasicMaterial({color: cols[i % 4], side: THREE.DoubleSide})); f.position.x = sx * .06; f.userData.sx = sx; v.add(f); } v.userData.ph = Math.random() * 6; v.userData.r = r * (.4 + Math.random() * .6); g.add(v); }
+  (sc.userData.anim = sc.userData.anim || []).push({art: 'falter', g}); return g; }
+function dRauch(sc, x, y, z, c = 0xd8d8d8) { const g = dG(sc, x, y, z); for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(.25, 6, 5), new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: .5})); p.userData.ph = i / 6; g.add(p); }
+  (sc.userData.anim = sc.userData.anim || []).push({art: 'rauch', g}); return g; }
+function dMensch(sc, x, z, ry = 0, opt = {}) { const p = person(Object.assign({body: pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8, 0x6a6a6a]), legs: pick([0x3a3a4a, 0x2a3a5a, 0x5a4a3a]), hair: pick([0x2a1a10, 0xd8b060, 0x9a9a9a, 0x6a3a1a])}, opt));
+  p.g.position.set(x, 0, z); p.g.rotation.y = ry; sc.add(p.g); (sc.userData.anim = sc.userData.anim || []).push({art: 'mensch', p, ph: Math.random() * 6}); return p; }
+function detailTick(sc, dt) {
+  const A = sc && sc.userData.anim; if (!A) return; const T = performance.now() / 1000;
+  for (const a of A) {
+    if (a.art === 'voegel') a.g.children.forEach((v, i) => { const w = T * .5 + v.userData.ph; v.position.set(Math.cos(w) * v.userData.r, Math.sin(w * 2) * .4 + v.userData.h, Math.sin(w) * v.userData.r); v.rotation.y = -w; v.children.forEach(f => f.rotation.z = f.userData.sx * Math.sin(T * 9 + i) * .6); });
+    else if (a.art === 'falter') a.g.children.forEach((v, i) => { const w = T * .7 + v.userData.ph; v.position.set(Math.cos(w) * v.userData.r, .6 + Math.sin(w * 3) * .3, Math.sin(w * 1.3) * v.userData.r); v.rotation.y = -w; v.children.forEach(f => f.rotation.y = f.userData.sx * Math.sin(T * 16 + i) * 1.1); });
+    else if (a.art === 'gluehw') a.g.children.forEach(f => { const w = T * .8 + f.userData.ph; f.position.set(f.userData.x + Math.sin(w) * .6, 1 + Math.sin(w * 1.7) * .5, f.userData.z + Math.cos(w * .8) * .6); f.visible = Math.sin(w * 3) > -.3; });
+    else if (a.art === 'rad') { a.g.rotation.z = T * .15; a.g.children.forEach(c => { if (c.userData.gondel) c.rotation.z = -a.g.rotation.z; }); }
+    else if (a.art === 'dreh') a.g.rotation.y = T * .8;
+    else if (a.art === 'fische') a.g.children.forEach(f => { const w = T * .6 + f.userData.ph; const h = typeof taHalb === 'function' ? taHalb(-f.userData.z) * .7 : 2; f.position.set(Math.sin(w) * h, f.userData.y + Math.sin(w * 2) * .15, f.userData.z + Math.cos(w) * .8); f.rotation.y = w + Math.PI / 2 * (Math.cos(w) > 0 ? 1 : -1) * 0 + Math.atan2(Math.cos(w) * h, -Math.sin(w) * .8); });
+    else if (a.art === 'rauch') a.g.children.forEach(p => { const t = (T * .25 + p.userData.ph) % 1; p.position.set(Math.sin(t * 5) * .2, t * 3, 0); p.scale.setScalar(.5 + t * 1.6); p.material.opacity = .55 * (1 - t); });
+    else if (a.art === 'mensch') { const p = a.p; if (p.armL) p.armL.rotation.x = Math.sin(T * 1.5 + a.ph) * .15; if (p.armR) p.armR.rotation.x = -Math.sin(T * 1.3 + a.ph) * .15; p.g.position.y = Math.max(0, Math.sin(T * 2 + a.ph)) * .02; }
+  }
+}
+// Details pro Spiel (Positionen passend zum Aufbau der jeweiligen Szene)
+const DEKO = {
+  neubau(sc) {
+    for (let i = 0; i < 9; i++) { const x = -6 + i * 7; dBaum(sc, x + 2.5, -9 - (i % 2) * 3, 1.1); dBusch(sc, x - 1, -5.5, 1, 0x4a8a3a, i % 2 ? 0xf0f0f0 : 0); }
+    for (let i = 0; i < 6; i++) dTanne(sc, -10 + i * 12, -16, 1.3);
+    dZaun(sc, -8, -4, 60, -4, 0xd8d0c0);
+    const mischer = dG(sc, -2.5, 0, -2.6, .4); dCyl(mischer, .5, .35, .9, 0xd2232a, 0, 1, 0).rotation.z = .6; dBox(mischer, .8, .5, .6, 0x3a3a3a, 0, .3, 0);
+    dSchubkarre(sc, -1.2, -2.8, 2.2); const sand = dBall(dG(sc, 1.6, 0, -3.2), 1, 0xd8c08a, 0, 0, 0); sand.scale.set(1.4, .6, 1);
+    const klo = dG(sc, -6.8, 0, -2.4, .3); dBox(klo, 1, 2.2, 1, 0x2a6ad8, 0, 1.1, 0); dBox(klo, 1.1, .1, 1.1, 0xf4f4f4, 0, 2.25, 0);
+    for (let i = 0; i < 3; i++) dBox(dG(sc, 2.8 + i * .2, 0, -2.4 + i * .1, i * .2), 1.2, .15, .8, 0xb8946a, 0, .08 + i * .16, 0);
+    dSchild(sc, -8.5, 1, 'Neubaugebiet', .3); dVoegel(sc, 6, 9, -12);
+  },
+  kisten(sc) {
+    dLattenzaun(sc, -9, -4.2, -4.5, -4.2); dLattenzaun(sc, -1, -5, 9, -4.6);
+    dBiertisch(sc, 5.6, -2.2, .1); dSchirm(sc, 5.6, -2.2, 0xc0302a);
+    for (const [x, z] of [[-6, -5.6], [-1.8, -7.5], [3.6, -7], [8, -5]]) { dBlumentopf(sc, x, z); dBlumentopf(sc, x + .5, z, 0, 0xf0c020); }
+    dBriefkasten(sc, -4.8, -3.8); dKatze(sc, 7.2, -4.4, -.5, 0xd88a3a); dBusch(sc, -8.5, -3.2, 1.1, 0x3f7a32, 0xe84a6a); dBusch(sc, 9.4, -3, 1.2);
+    dObstbaum(sc, 12, -9, 1.3); dBaum(sc, -13, -10, 1.4); dRauch(sc, 3.4, 5.4, -8.6); dVoegel(sc, 0, 11, -10);
+  },
+  grombira(sc) {
+    dZaun(sc, -6, -7, 6, -7); dZaun(sc, -6, -7, -6, 5); dZaun(sc, 6, -7, 6, 5);
+    dLeiterwagen(sc, -7.6, -2.5, .2, 0xc8a060); for (let i = 0; i < 4; i++) dSack(sc, -7.8 + (i % 2) * .7, 1 + i * .6);
+    dKorb(sc, 5.2, 2.6); dKorb(sc, 5.6, 3.4); dVogelscheuche(sc, 6.8, -4.6);
+    for (let i = 0; i < 7; i++) dBaum(sc, -16 + i * 5.5, -15 - (i % 3) * 2, 1.2); dObstbaum(sc, -9.5, -9, 1.2); dObstbaum(sc, 10, -8.5, 1.1, 0xf0c020);
+    for (let i = 0; i < 5; i++) dStein(sc, -6.5 + i * 3, 5.5 + (i % 2), .8); dVoegel(sc, 0, 8, -8, 6); dFalter(sc, -7, 2, 3, 2);
+  },
+  kegeln(sc) {
+    for (let i = 0; i < 5; i++) dLichterkette(sc, -4.6, 2.3, -6 - i * 2.6, 4.6, 2.3, -6 - i * 2.6, 16);
+    dBiertisch(sc, -4.2, 1.4, Math.PI / 2); dBiertisch(sc, 4.2, 1.6, Math.PI / 2);
+    for (let i = 0; i < 4; i++) { dBlumentopf(sc, -4.9, -3 - i * 4, 0, 0xd2232a); dBlumentopf(sc, 4.9, -2 - i * 4, 0, 0xf0c020); }
+    dFass(sc, -4.6, -1.2); dFass(sc, -4.5, -.4, .8); dLaterne(sc, 4.8, -7, true); dLaterne(sc, -4.8, -13, true);
+    dKatze(sc, 4.5, -10, -1.2, 0x2a2a2a);
+  },
+  schaefer(sc) {
+    const wagen = dG(sc, -11.5, 0, 3, .5); dBox(wagen, 1.8, 1.6, 3.2, 0x3a5a8a, 0, 1.5, 0); const dach = dCyl(wagen, 1.05, 1.05, 3.3, 0x5a4a3a, 0, 2.3, 0, 12); dach.rotation.x = Math.PI / 2; dach.scale.set(1, 1, .5);
+    for (const [wx, wz] of [[-.95, -1], [.95, -1], [-.95, 1], [.95, 1]]) dCyl(wagen, .4, .4, .1, 0x5a3a1e, wx, .4, wz, 10).rotation.z = Math.PI / 2; dBox(wagen, .05, .6, .5, 0xf4efe0, .92, 1.7, 0); dRauch(sc, -11.5, 3.2, 2.2, 0xe8e8e8);
+    for (let i = 0; i < 10; i++) { const x = (i % 2 ? 1 : -1) * (9.6 + Math.random() * 3), z = -10 + i * 2.6; const w = dG(sc, x, 0, z); dCyl(w, 0, .35, 1.6, 0x2f4a2a, 0, .8, 0, 6); dStein(sc, x + 1, z + .8, .7); }
+    dHeu(sc, 4.2, -SF_D - 1.2); dHeu(sc, 5.6, -SF_D - .6, .9); dZaun(sc, 9, 11, 13, 11); dVoegel(sc, 2, 10, -6, 6);
+  },
+  hammel(sc) {
+    for (const sx of [-1, 1]) { for (let i = 0; i < 3; i++) dBiertisch(sc, sx * 6.6, -4 + i * 3.6, Math.PI / 2); dWimpel(sc, sx * 5.2, 3, -8, sx * 5.2, 3, 8, 16); for (let i = 0; i < 4; i++) dBaum(sc, sx * (11 + i % 2 * 2), -10 + i * 6, 1.3); }
+    const stand = dG(sc, -7.4, 0, -10, .6); dBox(stand, 2.4, 1, 1.2, 0x9a6a3a, 0, .5, 0); dBox(stand, 2.6, .1, 1.6, 0xd2232a, 0, 2.2, 0); for (const sx of [-1.1, 1.1]) dBox(stand, .08, 2.2, .08, 0x6a4a2a, sx, 1.1, .5); dRauch(sc, -7.4, 1.2, -10);
+    dSchild(sc, 6.4, -10, 'Hammellauf', -.4); dVoegel(sc, 0, 12, -14);
+  },
+  sack(sc) {
+    for (const sx of [-1, 1]) { dWimpel(sc, sx * 5.3, 2.6, 1, sx * 5.3, 2.6, -42, 40); for (let i = 0; i < 7; i++) { dHeu(sc, sx * 6.4, -2 - i * 6.5, .9); dBaum(sc, sx * (10 + (i % 2) * 3), -4 - i * 7, 1.3); } for (let i = 0; i < 9; i++) dCyl(dG(sc, sx * 5.3, 0, 1 - i * 5.4), .05, .05, 2.7, 0x8a6a44, 0, 1.35, 0); }
+    dBiertisch(sc, 7.6, -12, Math.PI / 2); dSchirm(sc, 7.6, -12, 0x2a6ad8); dSchild(sc, -7, -1, 'Start', .3); dVoegel(sc, 0, 10, -30);
+  },
+  maikaefer(sc) {
+    dBank(sc, -5.5, -5.5, .6); dObstbaum(sc, -9, -9, 1.3, 0xf4f0f0); dObstbaum(sc, 8, -10, 1.2, 0xf8c8d8);
+    for (let i = 0; i < 6; i++) dBusch(sc, -10 + i * 4, -13 - (i % 2) * 2, 1.2, 0x4a7a32, i % 2 ? 0xf4f4f4 : 0xe8a0c8);
+    dLattenzaun(sc, -12, -7.5, -6.5, -7.5); dLattenzaun(sc, 5, -8, 12, -8); dKatze(sc, 5.8, -7.2, -.8, 0x8a8a8a); dVoegel(sc, 4, 7, -12, 4);
+  },
+  '7m'(sc) {
+    const heim = dG(sc, -9, 0, -8, .25); dBox(heim, 6, 2.8, 4, 0xf0e8d8, 0, 1.4, 0); const d = dCyl(heim, .01, 4.4, 1.6, 0x8a3a2a, 0, 3.6, 0, 4); d.rotation.y = Math.PI / 4; d.scale.set(1, 1, .7);
+    for (const fx of [-1.8, 0, 1.8]) dBox(heim, .9, .8, .05, 0x5a7fa0, fx, 1.7, 2.02); dSchild(sc, -9.5, -5.7, 'SV Hossingen', .25, '#1f5a32', '#ffffff');
+    for (let i = 0; i < 6; i++) dBaum(sc, 3 + i * 3.2, -8.5 - (i % 2) * 2.5, 1.4); for (let i = 0; i < 4; i++) dTanne(sc, -18 + i * 3, -12, 1.4);
+    for (const [x, t] of [[-6.5, 'Lammbräu'], [6.5, 'Bäckerei Weckle']]) { const g = dG(sc, x, 0, -3.3); const tx = new THREE.CanvasTexture(textCanvas([t], {bg: x < 0 ? '#c0302a' : '#f0c020', fg: x < 0 ? '#fff' : '#3a2a10', size: 34, pad: 10, radius: 2})); tx.encoding = THREE.sRGBEncoding;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .7), new THREE.MeshBasicMaterial({map: tx})); m.position.y = .4; g.add(m); }
+    for (const x of [-12, 12]) { const f = dG(sc, x, 0, -4); dCyl(f, .05, .05, 6, 0xe0e0e0, 0, 3, 0); const tuch = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .9), new THREE.MeshLambertMaterial({color: x < 0 ? 0x2a7a3a : 0xf4f4f4, side: THREE.DoubleSide})); tuch.position.set(.7, 5.4, 0); f.add(tuch); }
+    dVoegel(sc, 0, 12, -16);
+  },
+  holz(sc) {
+    for (const [x, z] of [[-3.4, -2.6], [3.8, 1.4], [-4.2, 1.8], [1.6, -3.6]]) { const g = dG(sc, x, 0, z); dCyl(g, .35, .42, .45, 0x7a5a3a, 0, .22, 0, 10); const r = dCyl(g, .34, .34, .02, 0xc8a070, 0, .46, 0, 10); }
+    for (const [x, z] of [[-2.2, 2.2], [-2.5, 2.5], [2.2, 2.4], [4.4, -.8], [-5, -.5]]) { const g = dG(sc, x, 0, z, 0, .8 + Math.random() * .4); dCyl(g, .04, .05, .2, 0xf4f0e0, 0, .1, 0); const h = dBall(g, .14, 0xd2232a, 0, .22, 0); h.scale.y = .55; for (let i = 0; i < 4; i++) dBall(g, .025, 0xffffff, Math.cos(i * 1.6) * .08, .27, Math.sin(i * 1.6) * .08); }
+    for (let i = 0; i < 14; i++) { const a = Math.random() * 6, rr = 3.2 + Math.random() * 3, g = dG(sc, Math.cos(a) * rr, 0, Math.sin(a) * rr * .7 - 1, a); for (let k = 0; k < 5; k++) { const f = dCyl(g, 0, .07, .7, 0x3a7a2a, 0, .3, 0, 3); f.rotation.set(.7, k * 1.25, 0); } }
+    const bock = dG(sc, -3.6, 0, -.4, .4); for (const sz of [-.4, .4]) for (const r of [-.4, .4]) { const b = dBox(bock, .07, 1, .07, 0x8a6a42, 0, .45, sz); b.rotation.z = r; } dBox(bock, .07, .07, .9, 0x8a6a42, 0, .5, 0);
+    const kl = dCyl(bock, .2, .2, 1.4, 0x9a6a3a, 0, .95, 0); kl.rotation.x = Math.PI / 2; dSchubkarre(sc, 4.6, .4, -.8); dVoegel(sc, 0, 9, -8, 4);
+  },
+  schlitten(sc) {
+    if (!msl) return;
+    const neu = [];
+    for (let i = 0; i < 6; i++) { const sx = i % 2 ? 1 : -1, x = sx * (SL_B + 2.4 + Math.random() * 3), z = -8 - i * 11;
+      if (i % 3 === 0) { const h = dG(sc, x + sx * 3, 0, z, sx * .4); dBox(h, 2.6, 1.8, 2.2, 0x8a5a32, 0, .9, 0); const d = dCyl(h, .01, 2.2, 1.4, 0xf4f8ff, 0, 2.5, 0, 4); d.rotation.y = Math.PI / 4; d.scale.set(1, 1, .9);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({color: 0xffd890})); f.position.set(0, 1, 1.11); h.add(f); neu.push(h); }
+      else { const m = dG(sc, x, 0, z, -sx * .5); dBall(m, .55, 0xf8fbff, 0, .5, 0); dBall(m, .4, 0xf8fbff, 0, 1.2, 0); dBall(m, .28, 0xf8fbff, 0, 1.75, 0); const n = dCyl(m, 0, .06, .3, 0xf08a2a, 0, 1.75, .35, 5); n.rotation.x = Math.PI / 2;
+        dCyl(m, .2, .2, .3, 0x2a2a2a, 0, 2.05, 0); const sch = dBox(m, .7, .1, .1, 0xd2232a, 0, 1.45, 0); neu.push(m); } }
+    msl.rand.push(...neu);
+  },
+  krone(sc) {
+    const geweih = dG(sc, 1.6, 3.3, -4.4); dBox(geweih, .5, .6, .08, 0x6a4a2a, 0, 0, 0); for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const z = dCyl(geweih, .025, .04, .5, 0xe8dcc0, sx * (.2 + i * .12), .3 + i * .1, .05, 5); z.rotation.z = -sx * (.5 + i * .2); }
+    const uhr = dG(sc, 3.8, 3, -4.38); dBox(uhr, .6, .7, .2, 0x5a3a1e, 0, 0, 0); const dach = dCyl(uhr, .01, .5, .3, 0x3a2414, 0, .48, 0, 4); dach.rotation.y = Math.PI / 4; dach.scale.z = .5;
+    const zb = new THREE.Mesh(new THREE.CircleGeometry(.18, 16), new THREE.MeshBasicMaterial({color: 0xf4efe0})); zb.position.set(0, .05, .11); uhr.add(zb); for (const sx of [-.1, .1]) dCyl(uhr, .05, .05, .15, 0x8a6a2a, sx, -.6, 0, 8);
+    const regal = dG(sc, -1.2, 2.6, -4.3); dBox(regal, 2.2, .08, .3, 0x6a4a2a, 0, 0, 0); for (let i = 0; i < 6; i++) { dCyl(regal, .09, .08, .3, i % 2 ? 0x8a6a4a : 0xe8dcc8, -.9 + i * .36, .2, 0); }
+    for (const x of [-1.2, 1.2]) { const l = dG(sc, x, 0, -1.2); const kab = dCyl(l, .01, .01, 1.6, 0x2a2a2a, 0, 4.4, 0); dCyl(l, .1, .4, .3, 0x2f5a3a, 0, 3.5, 0, 10);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe8a0})); b.position.y = 3.35; l.add(b); const pl = new THREE.PointLight(0xffd890, .35, 6); pl.position.y = 3.3; l.add(pl); }
+    for (const x of [-3.5, -2.5]) dBlumentopf(sc, x, -4.2, 1.75, 0xd2232a); dKatze(sc, 4.2, -3.2, -.6, 0x8a5a2a);
+  },
+  rat(sc) {
+    for (const sx of [-1, 1]) { const f = dG(sc, sx * 4.2, 0, -6); dCyl(f, .04, .04, 3.4, 0xc8a040, 0, 1.7, 0); const t = new THREE.Mesh(new THREE.PlaneGeometry(.9, 1.4), new THREE.MeshLambertMaterial({color: sx < 0 ? 0xf0c020 : 0x2a2a2a, side: THREE.DoubleSide})); t.position.set(.45, 2.6, 0); f.add(t);
+      const t2 = new THREE.Mesh(new THREE.PlaneGeometry(.9, .7), new THREE.MeshLambertMaterial({color: sx < 0 ? 0x2a2a2a : 0xf0c020, side: THREE.DoubleSide})); t2.position.set(.45, 2.25, .01); f.add(t2); dBlumentopf(sc, sx * 4.4, -1.5, 0, 0x3a8a3a).scale.setScalar(2.2); }
+    for (const x of [-3, -1.3]) { const b = dG(sc, x, 3.6, -6.48); dBox(b, .9, 1.1, .06, 0xb8904a, 0, 0, 0); dBox(b, .7, .9, .07, pick([0x7a8a9a, 0x8a7a6a]), 0, 0, .01); dBall(b, .14, 0xf1c7a0, 0, .1, .05); }
+    const kl = dG(sc, 0, 5.2, -.5); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const k = new THREE.Mesh(new THREE.ConeGeometry(.08, .22, 6), new THREE.MeshBasicMaterial({color: 0xfff0c0})); k.position.set(Math.cos(a) * .7, 0, Math.sin(a) * .7); kl.add(k); }
+    const ring = dCyl(kl, .75, .75, .06, 0xc8a040, 0, -.1, 0, 16); dCyl(kl, .02, .02, 1, 0xc8a040, 0, .5, 0); const pl = new THREE.PointLight(0xfff0c0, .5, 10); kl.add(pl);
+    const uhr = dG(sc, 3.4, 4.6, -6.45); const zb = new THREE.Mesh(new THREE.CircleGeometry(.4, 24), new THREE.MeshBasicMaterial({color: 0xf8f4e8})); uhr.add(zb); dCyl(uhr, .44, .44, .05, 0x3a3a3a, 0, 0, -.02, 24).rotation.x = Math.PI / 2;
+    dBox(uhr, .03, .3, .02, 0x1a1a1a, 0, .12, .02); dBox(uhr, .22, .03, .02, 0x1a1a1a, .1, 0, .02);
+  },
+  weckle(sc) {
+    for (const sx of [-1, 1]) { const r = dG(sc, sx * 4.2, 0, -3.2); for (let y = 0; y < 3; y++) { dBox(r, 2, .08, .5, 0x8a6a42, 0, 1 + y * .7, 0); for (let i = 0; i < 4; i++) { const b = dBall(r, .2, y % 2 ? 0xc8883a : 0xd8a050, -.7 + i * .46, 1.2 + y * .7, 0); b.scale.set(1.4, .7, .9); } }
+      for (const px of [-.95, .95]) dBox(r, .08, 2.6, .5, 0x6a4a2a, px, 1.3, 0); }
+    for (let i = 0; i < 3; i++) { const sk = dSack(sc, -3.4 + i * .7, -1.6); const t = new THREE.CanvasTexture(textCanvas(['MEHL'], {bg: '#e8dcc0', fg: '#6a4a2a', size: 30, pad: 6, radius: 2})); }
+    for (let i = 0; i < 5; i++) { const g = dG(sc, -1.6 + i * .8, 3.6, -3.35); const br = new THREE.Mesh(new THREE.TorusGeometry(.18, .05, 6, 12, Math.PI * 1.6), M(0x9a5a22)); br.rotation.z = -Math.PI * .3 - Math.PI / 2; g.add(br); }
+    const lampe = dG(sc, 0, 0, 0); dCyl(lampe, .1, .5, .35, 0x3a3a3a, 0, 4.3, 0, 12); const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe8a0})); b.position.y = 4.1; lampe.add(b);
+    dKatze(sc, 3.2, -1.6, -.8, 0xe8e0d0);
+  },
+  schuh(sc) {
+    for (const [x, z, c] of [[-2.6, -1.2, 0x2a2a2a], [2.6, -1.4, 0x8a4a2a]]) { const g = dG(sc, x, -.05, z, x < 0 ? .4 : -.4); for (const sx of [-.22, .22]) { const sohle = dBox(g, .32, .12, .8, 0x3a2a1a, sx, 0, 0); const sch = dBox(g, .3, .3, .55, c, sx, .2, .1); dBox(g, .3, .45, .25, c, sx, .3, -.25); } }
+    for (let i = 0; i < 3; i++) { const r = dCyl(dG(sc, 2.4 + i * .35, 0, 1.4), .12, .12, .3, [0xd2232a, 0xf4efe0, 0x2a2a2a][i], 0, .15, 0, 10); }
+    const kiste = dG(sc, -2.4, 0, 1.4, .3); dBox(kiste, .8, .25, .5, 0x8a6a42, 0, .12, 0); for (let i = 0; i < 12; i++) dCyl(kiste, .015, .015, .2, 0x9aa0aa, -.3 + (i % 6) * .12, .3, -.1 + (i > 5 ? .2 : 0), 4);
+    const leder = dCyl(dG(sc, -2.8, 0, .2), .25, .25, 1, 0x9a5a2a, 0, .25, 0, 12); leder.rotation.x = Math.PI / 2;
+  },
+  stock(sc) {
+    for (let i = 0; i < 8; i++) { const a = Math.PI * (.1 + i * .1), r = 9 + (i % 2) * 2; dMensch(sc, Math.cos(a) * r * (i % 2 ? 1 : -1) * .9, -4 - Math.sin(a) * 3, 0); }
+    dHolzstoss(sc, -7, -7, .3, 6); dBank(sc, 7, -6, -.4); dLeiterwagen(sc, 9, -3, -.6); dFass(sc, -9, -3); dFass(sc, -8.3, -2.6, .8);
+    for (let i = 0; i < 8; i++) dStein(sc, (Math.random() - .5) * 16, -8 + Math.random() * 3, .8); dVoegel(sc, 0, 10, -14);
+  },
+  feuer(sc) {
+    for (let i = 0; i < 6; i++) { const x = (i % 2 ? 1 : -1) * (4 + Math.random() * 3), z = -4 - i * 4; dMensch(sc, x, z, x > 0 ? -1.2 : 1.2); }
+    for (let i = 0; i < 5; i++) dHolzstoss(sc, (i % 2 ? 5.5 : -5.5), -2 - i * 5, Math.PI / 2, 4);
+    for (let i = 0; i < 12; i++) dStein(sc, (i % 2 ? 1 : -1) * (2.6 + Math.random()), -i * 2.2, .7, 0x6a6a64);
+    for (let i = 0; i < 6; i++) { const g = dG(sc, (i % 2 ? 1 : -1) * 3.2, 0, -2 - i * 5); dCyl(g, .04, .05, 1.8, 0x5a3a1e, 0, .9, 0); const f = new THREE.Mesh(new THREE.ConeGeometry(.1, .3, 6), new THREE.MeshBasicMaterial({color: 0xffa030})); f.position.y = 1.95; g.add(f); }
+  },
+  reiter(sc) {
+    for (let i = 0; i < 30; i++) { const sx = i % 2 ? 1 : -1, z = -i * 10 - 4; if (i % 3 === 0) dBaum(sc, sx * (9 + Math.random() * 4), z, 1.4); else if (i % 3 === 1) dBusch(sc, sx * (7 + Math.random() * 3), z, 1.2, 0x3a6a2a); else dStein(sc, sx * (6 + Math.random() * 2), z, 1); }
+    for (let i = 0; i < 10; i++) { const g = dG(sc, (i % 2 ? 1 : -1) * 6, 0, -12 - i * 28); dCyl(g, .05, .05, 1.2, 0x6a4a2a, 0, .6, 0); const kr = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 5, 10), M(0xc8a040)); kr.position.y = 1.3; g.add(kr); }
+  },
+  fass(sc) {
+    for (let i = 0; i < 18; i++) { const sx = i % 2 ? 1 : -1, z = -i * 5.2 + 2;
+      if (i % 4 === 0) { const h = dG(sc, sx * 8.5, 0, z, sx * Math.PI / 2); dBox(h, 3.6, 3, 3, pick([0xf0e4c8, 0xe8d6b4, 0xf4ece0]), 0, 1.5, 0); const d = dCyl(h, .01, 2.8, 1.6, 0xa83a26, 0, 3.8, 0, 4); d.rotation.y = Math.PI / 4; d.scale.z = .8;
+        for (const fx of [-.9, .9]) dBox(h, .6, .7, .05, 0x5a7fa0, fx, 1.8, 1.52); dBox(h, .7, 1.3, .05, 0x6a3a1a, 0, .65, 1.52); }
+      else if (i % 4 === 1) dLattenzaun(sc, sx * 5.2, z - 2, sx * 5.2, z + 2); else if (i % 4 === 2) dBlumentopf(sc, sx * 4.2, z, 0, pick([0xd2232a, 0xf0c020, 0xe84a8a])); else dObstbaum(sc, sx * 7, z, 1.1); }
+    dWimpel(sc, -4, 3, -FA_LEN + 4, 4, 3, -FA_LEN + 4, 10); dVoegel(sc, 0, 10, -30);
+  },
+  schmuggler(sc) {
+    for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1, z = -i * 3 - 2; if (i % 4 === 0) dStein(sc, sx * (4 + Math.random() * 2), z, 1.6, 0x5a5a5a); else if (i % 4 === 1) { const g = dG(sc, sx * (3.4 + Math.random()), 0, z); for (let k = 0; k < 5; k++) { const f = dCyl(g, 0, .07, .7, 0x2a4a22, 0, .3, 0, 3); f.rotation.set(.7, k * 1.25, 0); } }
+      else if (i % 4 === 2) { const g = dG(sc, sx * (3.6 + Math.random()), 0, z, 0, .9); dCyl(g, .04, .05, .2, 0xf4f0e0, 0, .1, 0); dBall(g, .14, 0xd2232a, 0, .22, 0).scale.y = .55; } }
+    const gl = new THREE.Group(); sc.add(gl); for (let i = 0; i < 30; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.04, 4, 3), new THREE.MeshBasicMaterial({color: 0xd8ff80})); f.userData.ph = Math.random() * 6; f.userData.x = (Math.random() - .5) * 12; f.userData.z = -Math.random() * 100; gl.add(f); }
+    (sc.userData.anim = sc.userData.anim || []).push({art: 'gluehw', g: gl});
+  },
+  brunnen(sc) {
+    dBank(sc, -4, -3, .5); dBank(sc, 4.4, -2.8, -.5); dBlumentopf(sc, -2.6, -3.4, 0, 0xd2232a); dBlumentopf(sc, 3, -3.6, 0, 0xf0c020); dBlumentopf(sc, 3.5, -3.3, 0, 0xe84a8a);
+    dKatze(sc, -3.8, -2.7, .4, 0x3a3a3a, .45); dLaterne(sc, -5.6, -1.5); dLaterne(sc, 6, -1); for (let i = 0; i < 3; i++) dHuhn(sc, 2.4 + i * .6, 1.6 + (i % 2) * .5);
+    dObstbaum(sc, -7, -6, 1.3); dBaum(sc, 8, -7, 1.5); dVoegel(sc, 0, 8, -8, 4);
+  },
+  maibaum(sc) {
+    for (let i = 0; i < 4; i++) dBiertisch(sc, -7 + (i % 2) * 3.4, 3 + (i >> 1) * 2.4, 0); dSchirm(sc, -5.3, 4.2, 0x2a6ad8);
+    const bude = dG(sc, 7, 0, 4, -.6); dBox(bude, 2.6, 1, 1.2, 0x9a6a3a, 0, .5, 0); dBox(bude, 2.8, .1, 1.6, 0xf4f4f4, 0, 2.3, 0); for (const sx of [-1.2, 1.2]) dBox(bude, .08, 2.3, .08, 0x6a4a2a, sx, 1.15, .5); dRauch(sc, 7, 1.2, 4);
+    for (let i = 0; i < 6; i++) dMensch(sc, -6 + i * 2.4, 6.5 + (i % 2) * .8, Math.PI); dWimpel(sc, -9, 3, 1, 9, 3, 1, 22); dVoegel(sc, 0, 14, -10);
+  },
+  most(sc) {
+    for (let i = 0; i < 4; i++) dFass(sc, 5.8 + (i % 2) * .9, -2.4 + (i >> 1) * 1, 1); dFass(sc, 6.2, -1.9, .9, .9);
+    for (let i = 0; i < 3; i++) dKorb(sc, -6.2 + i * .7, 1.8, 0x7a3a8a); dLeiterwagen(sc, -8.4, -1.6, .3, 0x9ac040);
+    dObstbaum(sc, -9, -6, 1.3, 0xf0c020); dObstbaum(sc, 9, -6.5, 1.2); dKatze(sc, 4.2, 1.2, -.6, 0xd88a3a); dFalter(sc, 0, -2, 4, 4);
+  },  museum(sc) {
+    for (const [x, y, c] of [[-4.6, 3.6, 0x6a8aa8], [4.6, 3.8, 0x8a6a4a], [-4.4, 1.9, 0x5a7a4a], [4.8, 2, 0xa87a4a]]) { const b = dG(sc, x, y, -.3); dBox(b, 1.3, 1, .06, 0xb8904a, 0, 0, 0); dBox(b, 1.1, .8, .07, c, 0, 0, .01); dBall(b, .2, 0xe8d8a0, .2, .15, .05).scale.z = .2; }
+    const uhr = dG(sc, -3.8, 0, .4); dBox(uhr, .6, 2.2, .4, 0x5a3a1e, 0, 1.1, 0); const zb = new THREE.Mesh(new THREE.CircleGeometry(.2, 16), new THREE.MeshBasicMaterial({color: 0xf4efe0})); zb.position.set(0, 1.8, .21); uhr.add(zb); dBall(uhr, .1, 0xc8a040, 0, .9, .21);
+    const rad = dG(sc, 3.9, 0, .4, -.5); const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .03, 6, 20), M(0x8a5a2a)); r.position.y = .9; r.rotation.y = Math.PI / 2; rad.add(r); dBox(rad, .3, .6, .9, 0x8a5a2a, 0, .3, 0);
+    const tep = mesh(new THREE.PlaneGeometry(6, 2.4), M(0x9a3a2a), false); tep.rotation.x = -Math.PI / 2; tep.position.set(0, .01, 2.6); sc.add(tep); const tr = mesh(new THREE.PlaneGeometry(5.6, 2), M(0xc8a050), false); tr.rotation.x = -Math.PI / 2; tr.position.set(0, .015, 2.6); sc.add(tr);
+  },
+  raubritter(sc) {
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) { const z = -4 - i * 7, x = sx * 7.4; const f = dG(sc, x, 0, z); dCyl(f, .05, .07, .6, 0x3a2a1a, 0, 2.6, 0); const fl = new THREE.Mesh(new THREE.ConeGeometry(.12, .35, 6), new THREE.MeshBasicMaterial({color: 0xffa030})); fl.position.y = 3.05; f.add(fl);
+      if (i % 2) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.6), new THREE.MeshLambertMaterial({color: i % 4 === 1 ? 0xc0302a : 0x2a5aa8, side: THREE.DoubleSide})); b.position.set(x, 2.2, z - 3); b.rotation.y = sx * Math.PI / 2; sc.add(b); }
+      if (i % 3 === 0) dFass(sc, sx * 6.6, z - 1.5, .8); else if (i % 3 === 1) dHeu(sc, sx * 6.5, z - 2, .7); }
+  },
+  kirche(sc) {
+    dLattenzaun(sc, 4, -7, 9, -7, 0x9a9488); for (let i = 0; i < 6; i++) { const g = dG(sc, 4.8 + (i % 3) * 1.6, 0, -6 + (i >> 1) * 0 - (i > 2 ? 1.6 : 0)); dBox(g, .08, .8, .08, 0x6a6a6a, 0, .4, 0); dBox(g, .4, .08, .08, 0x6a6a6a, 0, .6, 0); const gr = mesh(new THREE.PlaneGeometry(.6, 1.2), M(0x5a7a3a), false); gr.rotation.x = -Math.PI / 2; gr.position.set(0, .02, .7); g.add(gr); dBlumentopf(sc, 4.8 + (i % 3) * 1.6, -5.2 - (i > 2 ? 1.6 : 0), 0, pick([0xd2232a, 0xf0f0f0, 0xf0c020])); }
+    dBaum(sc, 9, -9, 1.8, 0x3f7a32); dBank(sc, 5.5, -2.6, -.3); dTanne(sc, -9, -8, 1.3); dVoegel(sc, -5.8, 14, -2.6, 5);
+  },
+  lamm(sc) {
+    for (const sx of [-1, 1]) { for (let i = 0; i < 3; i++) dFass(sc, sx * (5.5 + i * .95), -2.4, 1.1); for (let i = 0; i < 2; i++) { const f = dFass(sc, sx * (6 + i * .95), -2.4, 1.1); f.position.y = 1.05; } }
+    for (let i = 0; i < 9; i++) { const h = dG(sc, -6 + i * 1.5, 3.4 - Math.sin(i / 8 * Math.PI) * .5, -3.1); for (let k = 0; k < 3; k++) dBall(h, .12, 0x9ac040, 0, -k * .2, 0).scale.y = 1.4; dBox(h, .1, .05, .05, 0x4a7a2a, 0, .12, 0); }
+    for (let i = 0; i < 3; i++) dSack(sc, -4.2 + i * .8, -1.6); const reg = dG(sc, 4.2, 2.4, -3.1); dBox(reg, 2.2, .08, .3, 0x6a3a26, 0, 0, 0); for (let i = 0; i < 6; i++) { dCyl(reg, .09, .08, .28, 0xd8d0c0, -.9 + i * .36, .18, 0); dCyl(reg, .02, .02, .1, 0xd8d0c0, -.82 + i * .36, .2, 0); }
+  },
+  kelten(sc) {
+    for (const [x, z] of [[-7.4, 6], [7.4, 6], [-7.4, -4], [7.4, -4], [-4, -11.4], [4, -11.4]]) { const f = dG(sc, x, 0, z); dCyl(f, .05, .07, .6, 0x3a2a1a, 0, 1.6, 0); const fl = new THREE.Mesh(new THREE.ConeGeometry(.12, .35, 6), new THREE.MeshBasicMaterial({color: 0xffa030})); fl.position.y = 2.05; f.add(fl); }
+    for (const [x, z] of [[-6.8, 9], [6.6, 8.6], [-6.6, -9], [6.8, 2], [-6.9, -1.5]]) { const u = dG(sc, x, 0, z, 0, .8 + Math.random() * .4); const b = dBall(u, .35, 0x8a5a3a, 0, .35, 0); b.scale.y = 1.2; dCyl(u, .15, .22, .2, 0x8a5a3a, 0, .8, 0); dBox(u, .5, .05, .05, 0x5a3a2a, 0, .5, .3); }
+    for (let i = 0; i < 4; i++) { const sp = new THREE.Mesh(new THREE.CircleGeometry(.7, 8), new THREE.MeshBasicMaterial({color: 0xd8d8d8, transparent: true, opacity: .25, side: THREE.DoubleSide, wireframe: true})); sp.position.set(i % 2 ? 7.68 : -7.68, 2, -8 + i * 5); sp.rotation.y = Math.PI / 2; sc.add(sp); }
+  },
+  goela(sc) {
+    const reg = dG(sc, 5.2, 0, -3.6); for (let y = 0; y < 3; y++) { dBox(reg, 2.4, .08, .6, 0x8a6a42, 0, .8 + y * 1, 0); for (let i = 0; i < 4; i++) { const b = dCyl(reg, .18, .18, .55, [0xd2232a, 0xf0c020, 0x2a5aa8, 0x3a9a4a, 0x8a4ab8, 0xe8a020][(i + y * 2) % 6], -.8 + i * .52, 1.05 + y, 0, 10); b.rotation.x = Math.PI / 2; } }
+    for (const sx of [-1.15, 1.15]) dBox(reg, .08, 3.2, .6, 0x6a4a2a, sx, 1.6, 0);
+    for (let i = 0; i < 5; i++) dCyl(dG(sc, -5.6 + i * .4, 0, -2.4), .1, .1, .25, [0xd2232a, 0x2a5aa8, 0xf0c020, 0x3a9a4a, 0xf4f4f4][i], 0, 1.05, 0, 10);
+    const tisch = dG(sc, -5, 0, -2.4); dBox(tisch, 2.4, .08, .8, 0x8a6a42, 0, .9, 0); for (const sx of [-1.1, 1.1]) dBox(tisch, .08, .9, .7, 0x6a4a2a, sx, .45, 0);
+    for (let i = 0; i < 5; i++) { const g = dG(sc, -6 + i * 3, 4.9, -3.9); const t = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshLambertMaterial({color: [0xd2232a, 0xf0c020, 0x2a5aa8, 0x3a9a4a, 0x8a4ab8][i]})); g.add(t); }
+  },
+  bagger(sc) {
+    for (let i = 0; i < 6; i++) { const g = dG(sc, (i % 2 ? 1 : -1) * 4.8, 0, -7 + (i >> 1) * 4); dBox(g, .5, .08, .5, 0x2a2a2a, 0, .04, 0); dCyl(g, .07, .07, 1.2, 0xd2232a, 0, .7, 0); for (let k = 0; k < 3; k++) dCyl(g, .09, .09, .15, k % 2 ? 0xf4f4f4 : 0xd2232a, 0, .4 + k * .3, 0); }
+    for (let i = 0; i < 3; i++) { const r = dCyl(dG(sc, -6.2, 0, -1 + i * .7), .3, .3, 3, 0x8a8a8a, 0, .3 + (i === 2 ? .55 : 0), 0, 12); r.rotation.z = Math.PI / 2; }
+    const tr = dG(sc, 6.2, 0, 1.6, .4); const t1 = dCyl(tr, .6, .6, .1, 0x8a5a2a, 0, .6, -.3, 14); t1.rotation.x = Math.PI / 2; const t2 = t1.clone(); t2.position.z = .3; tr.add(t2); const kern = dCyl(tr, .35, .35, .6, 0x2a2a2a, 0, .6, 0, 12); kern.rotation.x = Math.PI / 2;
+    const cont = dG(sc, -6.4, 0, -6, .3); dBox(cont, 2.4, 2.2, 5, 0x2a6ad8, 0, 1.1, 0); for (let i = -2; i <= 2; i++) dBox(cont, .05, 2.2, .05, 0x1a4a9a, 1.22, 1.1, i);
+  },
+  gaertnerei(sc) {
+    for (let i = 0; i < 6; i++) { const h = dG(sc, -4 + i * 1.6, 3.7, -2); dCyl(h, .01, .01, .6, 0x5a5a5a, 0, .3, 0); dCyl(h, .25, .18, .25, 0xb8643a, 0, 0, 0); for (let k = 0; k < 4; k++) { const b = dBall(h, .13, 0x3a8a3a, Math.cos(k) * .2, -.15 - k * .12, Math.sin(k) * .2); } dBall(h, .07, [0xd2232a, 0xe84a8a, 0xf0c020][i % 3], 0, -.05, .2); }
+    for (let i = 0; i < 4; i++) dSack(sc, 4.4 + (i % 2) * .7, -2.4 + (i >> 1) * .8); const st = dG(sc, -4.6, 0, -2.6); for (let k = 0; k < 6; k++) dCyl(st, .22, .17, .3, 0xb8643a, 0, .15 + k * .14, 0, 10);
+  },
+  hockete(sc) {
+    for (let i = 0; i < 3; i++) dLichterkette(sc, -6, 3.2, -1 - i * 2.4, 6, 3.2, -1 - i * 2.4, 14); dFass(sc, -2.4, .2, 1.1); dFass(sc, 2.4, .4, .9);
+    for (let i = 0; i < 4; i++) dBlumentopf(sc, -1.5 + i, 1.2, 1.12, pick([0xd2232a, 0xf0c020, 0xe84a8a]));
+  },
+  bauernhof(sc) {
+    for (let i = 0; i < 4; i++) dHeu(sc, 5.6 + (i % 2) * 1.3, -1.2 + (i >> 1) * 1.3, .9); const ga = dG(sc, -5.4, 0, -1.6, .2); dCyl(ga, .03, .03, 1.8, 0x8a6a42, 0, .9, 0); for (let k = 0; k < 4; k++) dCyl(ga, .012, .012, .4, 0x9a9a9a, -.12 + k * .08, 1.9, 0, 4);
+    for (let i = 0; i < 2; i++) { const k = dG(sc, -4.4 + i * .5, 0, -1.4); dCyl(k, .2, .22, .6, 0xc8ccd0, 0, .3, 0, 12); dCyl(k, .12, .2, .15, 0xc8ccd0, 0, .67, 0, 12); }
+    const hf = new THREE.Mesh(new THREE.TorusGeometry(.18, .04, 6, 12, Math.PI * 1.4), M(0x5a5a60)); hf.position.set(-2.4, 3.6, -1.94); hf.rotation.z = Math.PI * .8; sc.add(hf); dHuhn(sc, 4, 1.2); dHuhn(sc, 4.6, 1.6); dKatze(sc, -3.2, .9, .5, 0xd88a3a);
+    const la = dG(sc, 0, 4.4, 0); dCyl(la, .01, .01, .8, 0x2a2a2a, 0, .4, 0); const gl = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe8a0})); la.add(gl); const pl = new THREE.PointLight(0xffd890, .4, 7); la.add(pl);
+  },  laterne(sc) {
+    for (let i = 0; i < 50; i++) { const x = -12 + i * 6; if (i % 3 === 0) { const k = dG(sc, x, 0, 2.3, 0, .9); const b = dBall(k, .3, 0xe8782a, 0, .25, 0); b.scale.y = .8; dCyl(k, .03, .04, .15, 0x4a6a2a, 0, .5, 0);
+        const g = new THREE.Mesh(new THREE.BoxGeometry(.14, .08, .05), new THREE.MeshBasicMaterial({color: 0xffd060})); g.position.set(0, .28, .27); k.add(g); }
+      else if (i % 3 === 1) dLattenzaun(sc, x - 1.5, 2.6, x + 1.5, 2.6, 0xb8b0a0); else { const g = dG(sc, x, 0, 2.5); dCyl(g, .05, .07, 2.8, 0x2a2a2a, 0, 1.4, 0); const gl = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe0a0})); gl.position.y = 2.9; g.add(gl); } }
+  },
+  voelkerball(sc) {
+    for (const sx of [-1, 1]) { dBank(sc, sx * 6.9, 4, sx * -Math.PI / 2, 0x8a6a42); dBank(sc, sx * 6.9, 7, sx * -Math.PI / 2, 0x8a6a42); for (let i = 0; i < 3; i++) dBall(dG(sc, sx * 6.8, 0, -9 + i * .7), .28, [0x8a4a2a, 0x2a5aa8, 0xd2232a][i], 0, .28, 0); }
+    const t = new THREE.CanvasTexture(textCanvas(['TSV Hossingen'], {bg: '#1f5a32', fg: '#ffffff', size: 40, pad: 14, radius: 4})); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1), new THREE.MeshBasicMaterial({map: t})); m.position.set(-5, 6, -11.45); sc.add(m);
+    for (let i = 0; i < 8; i++) { const w = new THREE.Mesh(new THREE.ConeGeometry(.2, .4, 3), new THREE.MeshLambertMaterial({color: i % 2 ? 0xd2232a : 0x2a6ad8})); w.rotation.x = Math.PI; w.position.set(1 + i * .8, 6.6 - Math.sin(i / 7 * Math.PI) * .3, -11.4); sc.add(w); }
+  },
+  pommes(sc) {
+    const rad = dG(sc, 14, 0, -26); const rr = new THREE.Group(); rr.position.y = 7; rad.add(rr); for (const sx of [-1.6, 1.6]) { const b1 = dBox(rad, .3, 8, .3, 0x6a6a7a, sx, 3.5, -1); b1.rotation.x = .3; const b2 = dBox(rad, .3, 8, .3, 0x6a6a7a, sx, 3.5, 1); b2.rotation.x = -.3; }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(5.5, .15, 6, 32), M(0xd8d8e0)); rr.add(ring); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const sp = dBox(rr, .08, 5.5, .08, 0xd8d8e0, Math.cos(a) * 2.75, Math.sin(a) * 2.75, 0); sp.rotation.z = a + Math.PI / 2;
+      const g = new THREE.Mesh(new THREE.BoxGeometry(.9, .7, .9), M([0xd2232a, 0xf0c020, 0x2a6ad8, 0x3a9a4a, 0xe84a8a][i % 5])); g.position.set(Math.cos(a) * 5.5, Math.sin(a) * 5.5 - .5, 0); g.userData.gondel = 1; rr.add(g);
+      const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 5, 4), new THREE.MeshBasicMaterial({color: 0xfff0a0})); l.position.set(Math.cos(a) * 5.7, Math.sin(a) * 5.7, .2); rr.add(l); }
+    (sc.userData.anim = sc.userData.anim || []).push({art: 'rad', g: rr});
+    dLichterkette(sc, -6, 3.6, -3, 6, 3.6, -3, 18); dWimpel(sc, -6, 4.2, -5, 6, 4.2, -5, 16); for (let i = 0; i < 3; i++) dBiertisch(sc, -7 + i * 7, -7, 0);
+  },
+  party(sc) {
+    for (let i = 0; i < 9; i++) { const x = -5.6 + (i % 3) * .5 + (i > 5 ? 10.6 : i > 2 ? 5.3 : 0), g = dG(sc, x, 0, -7.6 + (i % 2) * .4); const b = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshLambertMaterial({color: [0xd2232a, 0xf0c020, 0x2a6ad8, 0x3a9a4a, 0xe84a8a][i % 5]})); b.scale.y = 1.15; b.position.y = 2.4 + (i % 3) * .4; g.add(b); dCyl(g, .005, .005, b.position.y - .3, 0xf4f4f4, 0, (b.position.y - .3) / 2, 0, 3); }
+    const kugel = dG(sc, 0, 6.2, -3); dCyl(kugel, .01, .01, .8, 0x8a8a8a, 0, .4, 0); const dk = new THREE.Mesh(new THREE.IcosahedronGeometry(.4, 1), new THREE.MeshStandardMaterial({color: 0xe0e4ec, metalness: .9, roughness: .2, flatShading: true})); kugel.add(dk); (sc.userData.anim = sc.userData.anim || []).push({art: 'dreh', g: dk});
+    for (const [x, z] of [[-5.4, -5], [5.4, -5.4]]) { const p = dG(sc, x, 0, z, Math.random()); dBox(p, .8, .08, .8, 0xd8b078, 0, .04, 0); for (let i = 0; i < 3; i++) { const c = dBox(p, .12, .03, .1, 0xf0c040, -.2 + i * .2, .1, .1 * i); } }
+  },
+  loben(sc) {
+    for (let i = 0; i < 40; i++) { const x = i * 9; dLichterkette(sc, x - 2.4, 3.3, -.95, x + 2.4, 3.3, -.95, 10);
+      if (i % 3 === 0) { const m = dG(sc, x + 4.5, 0, -.6, 0, .9); dBall(m, .5, 0xf8fbff, 0, .45, 0); dBall(m, .36, 0xf8fbff, 0, 1.1, 0); dBall(m, .25, 0xf8fbff, 0, 1.6, 0); const n = dCyl(m, 0, .05, .28, 0xf08a2a, 0, 1.6, .3, 5); n.rotation.x = Math.PI / 2; dCyl(m, .18, .18, .28, 0x2a2a2a, 0, 1.88, 0); dBox(m, .6, .09, .09, 0xd2232a, 0, 1.33, 0); }
+      else if (i % 3 === 1) { const t = dG(sc, x + 4.5, 0, -1.2, 0, .8); dCyl(t, .1, .12, .5, 0x5a3a1e, 0, .25, 0); for (let k = 0; k < 3; k++) dCyl(t, 0, .8 - k * .2, .8, 0x2a5a3a, 0, .8 + k * .45, 0, 7); for (let k = 0; k < 6; k++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.06, 5, 4), new THREE.MeshBasicMaterial({color: [0xffe08a, 0xd2232a][k % 2]})); l.position.set(Math.cos(k * 2) * .45, .8 + k * .2, Math.sin(k * 2) * .45); t.add(l); } }
+      else { const s = dG(sc, x + 4.5, 0, .2, .5); dBox(s, .5, .06, 1, 0x8a2a1a, 0, .2, 0); for (const sx of [-.22, .22]) dBox(s, .05, .12, 1.1, 0x5a3a1e, sx, .1, 0); } }
+  },
+  tauchen(sc) {
+    const fische = new THREE.Group(); sc.add(fische); for (let i = 0; i < 26; i++) { const f = new THREE.Group(); const k = new THREE.Mesh(new THREE.SphereGeometry(.12, 6, 4), new THREE.MeshLambertMaterial({color: [0xd8a040, 0x8aa0b0, 0xc86a3a][i % 3]})); k.scale.set(.6, .7, 1.4); f.add(k);
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(.08, .16, 3), k.material); fl.rotation.x = -Math.PI / 2; fl.position.z = .22; f.add(fl); f.userData.z = -Math.random() * TA_LEN; f.userData.ph = Math.random() * 6; f.userData.y = .5 + Math.random() * 1.6; fische.add(f); }
+    (sc.userData.anim = sc.userData.anim || []).push({art: 'fische', g: fische});
+    for (let i = 0; i < 70; i++) { const z = Math.random() * TA_LEN, h = taHalb(z) - .3, g = dG(sc, (Math.random() < .5 ? -1 : 1) * h * Math.random(), 0, -z); for (let k = 0; k < 3; k++) { const s = dCyl(g, .02, .04, .6 + Math.random() * .8, 0x3a7a3a, k * .08, .4, 0, 4); s.rotation.z = (k - 1) * .2; } }
+  },
+};
+// Feinschliff für jede Szene: Böden bekommen Struktur, Wiesen Grasbüschel und Blumen, Schnee kleine Verwehungen
+let BODEN_TEX = null;
+function bodenTex() {
+  if (BODEN_TEX) return BODEN_TEX; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) { const v = 165 + Math.random() * 90 | 0; x.fillStyle = `rgba(${v},${v},${v},.8)`; const s = 1 + Math.random() * 6; x.fillRect(Math.random() * 256, Math.random() * 256, s, s); }
+  for (let i = 0; i < 260; i++) { const v = 150 + Math.random() * 50 | 0; x.strokeStyle = `rgba(${v},${v},${v},.7)`; x.lineWidth = 1.5; x.beginPath(); const px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); x.lineTo(px + Math.random() * 4 - 2, py - 3 - Math.random() * 5); x.stroke(); }
+  for (let i = 0; i < 14; i++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 40); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.save(); x.translate(Math.random() * 256, Math.random() * 256); x.fillStyle = g; x.fillRect(-40, -40, 80, 80); x.restore(); }
+  BODEN_TEX = new THREE.CanvasTexture(c); BODEN_TEX.wrapS = BODEN_TEX.wrapT = THREE.RepeatWrapping; return BODEN_TEX;
+}
+function feinschliff(sc) {
+  if (!sc || sc.userData.fein) return; sc.userData.fein = 1; if (DEKO[mini.id]) try { DEKO[mini.id](sc); } catch (e) { console.warn('deko', e); } sc.updateMatrixWorld(true);
+  const n = new THREE.Vector3(), boeden = [];
+  sc.traverse(o => { if (!o.isMesh || !o.geometry || o.geometry.type !== 'PlaneGeometry' || Array.isArray(o.material) || o.material.map || !o.material.color || o.material.transparent) return;
+    const {width: w, height: h} = o.geometry.parameters; if (w * h < 60) return;
+    n.set(0, 0, 1).transformDirection(o.matrixWorld); if (n.y < .9) return; boeden.push(o); });
+  for (const o of boeden) {
+    const {width: w, height: h} = o.geometry.parameters, t = bodenTex().clone(); t.needsUpdate = true; t.repeat.set(w / 3.5, h / 3.5); o.material.map = t; o.material.needsUpdate = true;
+    const c = o.material.color, hsl = {}; c.getHSL(hsl); const gruen = hsl.h > .17 && hsl.h < .45 && hsl.s > .2 && hsl.l > .2, schnee = hsl.l > .82 && hsl.s < .5;
+    if (!gruen && !schnee) continue;
+    const anz = Math.min(gruen ? 3000 : 500, w * h * (gruen ? 1.1 : .2) | 0), d = new THREE.Object3D();
+    const geo = gruen ? new THREE.ConeGeometry(.1, .4, 3) : new THREE.SphereGeometry(.3, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2); geo.rotateX(Math.PI / 2); if (gruen) geo.translate(0, 0, .2);
+    const farbe = c.clone(); gruen ? farbe.offsetHSL(.01, .08, -.16) : farbe.offsetHSL(0, 0, .04);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({color: farbe}), anz);
+    for (let i = 0; i < anz; i++) { d.position.set((Math.random() - .5) * w * .96, (Math.random() - .5) * h * .96, .005); d.rotation.set(0, 0, Math.random() * 6); const sk = .6 + Math.random() * .9; d.scale.set(sk, sk, gruen ? sk : sk * .35); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+    o.add(im);
+    if (gruen) { const nb = Math.min(400, w * h * .12 | 0), bl = new THREE.InstancedMesh(new THREE.SphereGeometry(.1, 5, 4), new THREE.MeshLambertMaterial({color: 0xffffff}), nb), cols = [0xf4f0e0, 0xf0c838, 0xe87aa8, 0x9a8ae0];
+      for (let i = 0; i < nb; i++) { d.position.set((Math.random() - .5) * w * .96, (Math.random() - .5) * h * .96, .16); d.rotation.set(0, 0, 0); d.position.z = .3 + Math.random() * .15; d.scale.setScalar(1); d.updateMatrix(); bl.setMatrixAt(i, d.matrix); bl.setColorAt(i, new THREE.Color(cols[i % 4])); }
+      o.add(bl); }
+  }
+}
 // Gemalter Himmel und Fernsicht als Hintergrund der Szene (bild/kulisse/<id>.jpg), zugeschnitten wie object-fit: cover
 const KULISSEN = new Set(['7m', 'burtel', 'schuh', 'feuer', 'reiter', 'stock', 'kegeln', 'maibaum', 'grombira', 'schmuggler', 'fass', 'most', 'grenz', 'schanze', 'brunnen', 'raubritter', 'kirche', 'drachen', 'bagger', 'kutsche', 'hammel', 'sack', 'maikaefer', 'kisten', 'hockete', 'neubau', 'laterne', 'pommes', 'schaefer', 'holz', 'schlitten', 'loben', 'ski']);
 function kulisseCheck() {
@@ -8334,7 +8676,7 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'holz' || 
 let msl = null; const gsl = {};
 const SL_B = 5.2;
 function buildSchlitten() {
-  const sc = new THREE.Scene(), sky = 0xc8dcf0; sc.background = himmel(sky); sc.fog = new THREE.Fog(0xe8f0f8, 18, 55);
+  const sc = new THREE.Scene(), sky = 0xc8dcf0; sc.background = himmel(sky); sc.fog = new THREE.Fog(0xe8f0f8, 30, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb8c8e0, .95)); const l = new THREE.DirectionalLight(0xffffff, .6); l.position.set(-4, 10, 6); sc.add(l);
   const schnee = mesh(new THREE.PlaneGeometry(40, 140), M(0xe4ecf6), false); schnee.rotation.x = -Math.PI / 2; schnee.position.z = -50; sc.add(schnee);
   const spuren = []; for (let i = 0; i < 30; i++) { const s = mesh(new THREE.PlaneGeometry(.08, 2.6), M(0xdde6f2), false); s.rotation.x = -Math.PI / 2; s.position.set((i % 2 ? .3 : -.3), .01, -i * 3); sc.add(s); spuren.push(s); }
@@ -8384,7 +8726,7 @@ function slSpawn(z) { const o = msl.obj.find(q => !q.aktiv); if (!o) return; con
 function updSchlitten(dt) {
   const b = msl, cam = b.cam, T = performance.now() / 1000, p = gsl.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 72 : 58; cam.updateProjectionMatrix();
   const gx = gsl.x * (hoch ? .55 : .35);
-  if (hoch) { cam.position.set(gx, 4.6, 6.4); cam.lookAt(gx, 0, -6); } else { cam.position.set(gx, 3.8, 6); cam.lookAt(gx, .4, -7); }
+  if (hoch) { cam.position.set(gx, 4.6, 6.4); cam.lookAt(gx, 1.3, -8); } else { cam.position.set(gx, 3.8, 6); cam.lookAt(gx, 1.6, -9); }
   if (p === 'count') { gsl.t += dt; const n = 3 - Math.floor(gsl.t); if (n !== gsl.lastN) { gsl.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Bahn frei, Kartoffelbrei!'); tone(1320, .25, 'square', null, .06); gsl.phase = 'spiel'; } } }
   else if (p === 'ende') { gsl.ende += dt; gsl.v = Math.max(0, gsl.v - dt * 10); if (gsl.ende > 2.4) { doneSchlitten(); return; } }
   const lauf = p === 'spiel' || p === 'ende'; const ds = lauf ? gsl.v * dt : 0;
@@ -8656,7 +8998,7 @@ function updLoben(dt) {
   const w = Math.min(1, gcb.pegel / 100), wob = w * w; document.body.style.setProperty('--cbw', (Math.sin(T * 1.7) * wob * 4).toFixed(2) + 'deg');
   const innen = ['stube', 'schnaps', 'trinkt'].includes(p) || (p === 'ende' && gcb.wasInnen);
   if (innen) { gcb.wasInnen = true; if (hoch) { cam.position.set(-100.2, 2.4, 4.4); cam.lookAt(-100.1, 1.7, -1); } else { cam.position.set(-99.6, 2.6, 5.6); cam.lookAt(-100.1, 1.7, -1); } }
-  else { gcb.wasInnen = false; const cx = gcb.x + (hoch ? 0 : 1.5); cam.position.set(cx, hoch ? 3.6 : 3, hoch ? 12.5 : 9); cam.lookAt(cx, 1.8, -1); }
+  else { gcb.wasInnen = false; const cx = gcb.x + (hoch ? 0 : 1.5); cam.position.set(cx, hoch ? 3.6 : 3, hoch ? 12.5 : 9); cam.lookAt(cx, hoch ? 3.4 : 2.6, -1); }
   cam.position.x += Math.sin(T * 1.3) * wob * .5; cam.position.y += Math.sin(T * 2.1) * wob * .25; cam.rotateZ(Math.sin(T * 1.7) * wob * .12);
   if (p === 'count') { gcb.t += dt; const n = 3 - Math.floor(gcb.t); if (n !== gcb.lastN) { gcb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Auf zum erschta Haus!'); tone(1320, .25, 'square', null, .06); cbLaufen(); } } }
   else if (p === 'laufen') { b.glas.visible = false; const dx = gcb.ziel - gcb.x; gcb.x += Math.min(dx, dt * 4.2); b.mar.g.position.set(gcb.x, 0, 1 + Math.sin(T * 3) * wob * .4); b.mar.g.rotation.z = Math.sin(T * 3) * wob * .25;
