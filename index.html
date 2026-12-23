@@ -1045,11 +1045,11 @@ function menu() {
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
+    <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button><button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && startLevel()},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
       .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], KACHELN(menu)));
-  const inp = $('pname'); inp.value = playerName;
+  const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true);
   if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
     box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5)) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
   $('card').addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
@@ -4285,8 +4285,8 @@ let duell = null;
 try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16)}; history.replaceState(null, '', location.pathname); } } catch (e) {}
 function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand'}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
-function vorspann() {
-  try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
+function vorspann(nochmal) {
+  if (nochmal) { document.querySelector('.vs')?.remove(); initAudio(); } else try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
   const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'Marcilus rollte sein Fass …'], ['bild/graebelesberg.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
   const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
   el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
@@ -4370,7 +4370,7 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
 function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
     <p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
-    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitzname</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
+    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitznamen mitteilen</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
     ${SHOT_HTML}
     <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
