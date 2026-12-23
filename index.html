@@ -4368,29 +4368,28 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
     [{t: 'Zurück', alt: 1, f: zurueck}]);
 }
 function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
-  overlay(`<h2>💡 Idee oder Sage erzählen</h2>
-    <p>Du hast eine Idee für ein neues Dorfspiel? Oder kennst du eine Sage, eine Legende oder eine alte Geschichte aus Hossingen und drumherum? Erzähl’s uns!</p>
-    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
+  overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
+    <p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
+    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitzname</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
     ${SHOT_HTML}
     <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
-    <input id="idspitz" maxlength="40" placeholder="Dein Spitzname im Dorf (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
-    <p class="small" style="margin:6px 0 0">Mit Name und Spitzname können wir dich nennen, wenn deine Idee oder Sage ins Spiel kommt.</p>
+    <p class="small" style="margin:6px 0 0">Mit deinem Namen können wir dich nennen, wenn dein Vorschlag ins Spiel kommt.</p>
     <p class="small" style="margin:6px 0 0">Bitte keine Telefonnummern oder Adressen von anderen Leuten. Wir lesen alles und bauen die besten Ideen ins Spiel ein. Gegen Spam-Bots prüft Cloudflare Turnstile kurz dein Gerät.</p>
     <button type="button" class="send" id="idsend">Abschicka</button><p id="idmsg" class="small" style="margin:8px 0 0"></p></div><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
   let art = 'idee'; const card = $('card'), start = Date.now();
   card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
-    $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
+    $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'spitz' ? 'Welcher Spitzname? Wer heißt so, und woher kommt er? Nur was der Betroffene auch lustig findet.' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
   $('idname').value = playerName || ''; const tsToken = turnstile($('idts')), shot = shotWahl(card);
   $('idsend').onclick = async () => {
-    const spitz = $('idspitz').value.trim(), name0 = $('idname').value.trim(), name = (name0 + (spitz ? ` „${spitz}“` : '')).slice(0, 40), text = $('idtext').value.trim() + (name0 || spitz ? `\n\nName: ${name0 || '–'}\nSpitzname: ${spitz || '–'}` : ''), msg = $('idmsg');
+    const name = $('idname').value.trim().slice(0, 40), text = $('idtext').value.trim() + (name ? `\n\nName: ${name}` : ''), msg = $('idmsg');
     if ($('idtext').value.trim().length < 5) { msg.textContent = 'Schreib bitte noch ein bissle mehr.'; return; }
     if (apiOk()) { msg.textContent = 'Wird geschickt …'; $('idsend').disabled = true; const ts = await tsToken();
       const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: 'allgemein', art, text, name, geraet: geraetId(), hp: card.querySelector('.hp').value, ts, bild: shot(), dauer: Date.now() - start})});
       if (r && r.ok) { card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Deine Nachricht isch aakomma. Vielleicht findest du sie bald im Spiel wieder.</p>'; }
       else { msg.textContent = 'Hat grad net klappt. Probier’s später nochmal.'; $('idsend').disabled = false; } }
-    else { const t = {idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Nachricht'}[art];
+    else { const t = {idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Nachricht'}[art];
       location.href = `mailto:feedback@hossingen.com?subject=${encodeURIComponent('Hossingen: ' + t)}&body=${encodeURIComponent(text + (name ? '\n\n' + name : ''))}`;
       card.querySelector('.fb').innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>'; }
   };
