@@ -37,8 +37,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
 #hint{position:fixed;right:calc(18px + env(safe-area-inset-right));text-align:right;bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
-#pop .pn{display:block}#pop .blase{display:inline-block;position:relative;margin:10px auto 14px;background:#fffdf6b8;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#221a12;text-shadow:none;border-radius:16px;padding:5px 12px 6px;font-size:.66em;line-height:1.2;box-shadow:0 3px 10px #0004;max-width:min(80vw,420px);border:2px solid #221a12cc}
-#pop .blase::before,#pop .blase::after{content:'';position:absolute;border-style:solid;border-color:transparent;border-bottom:0}#pop .blase::before{left:24px;bottom:-16px;border-width:16px 14px 0;border-top-color:#221a12cc}#pop .blase::after{left:27px;bottom:-11px;border-width:12px 11px 0;border-top-color:#fffdf6b8}
+#pop .pn{display:block}#pop .blase{display:inline-block;position:relative;margin:10px auto 14px;background:#fffaf0f2;color:#221a12;text-shadow:none;border-radius:16px;padding:5px 12px 6px;font-size:.66em;line-height:1.2;box-shadow:0 3px 10px #0004;max-width:min(80vw,420px);border:2px solid #221a12}
+#pop .blase::before,#pop .blase::after{content:'';position:absolute;border-style:solid;border-color:transparent;border-bottom:0}#pop .blase::before{left:50%;margin-left:-13px;bottom:-15px;border-width:15px 13px 0;border-top-color:#221a12}#pop .blase::after{left:50%;margin-left:-10px;bottom:-10px;border-width:12px 10px 0;border-top-color:#fffaf0}
 #pop .blase i{display:block;font-style:normal;font-size:.7em;font-weight:900;color:#2f6b4a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 #pop.gut,#pop.schlecht{top:25%;width:auto;max-width:min(92vw,560px);padding:8px 16px;border-radius:14px;text-shadow:0 2px 3px #0008}#pop.gut{background:#2f8a3ae6}#pop.schlecht{background:#c62828e6}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
@@ -1093,7 +1093,7 @@ function levelDone() {
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzköpf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-    feedbackBox('main', st.score); onlineZeigen('main', letzteSendung);
+    feedbackBox('main', st.score); onlineZeigen('main', letzteSendung, st.score);
     newGame();
   }
   snap();
@@ -4113,16 +4113,32 @@ function onlineSenden(spiel, punkte, sterne, info) {
   if (!apiOk() || !playerName) return null;
   return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || '')})});
 }
-function onlineListe(liste, sternWertung) {
-  return '<ol class="board">' + liste.map(x => `<li class="${x.ich ? 'me' : ''}"><span>${x.platz}.</span><b>${esc(x.name)}</b><em>${esc(sternWertung ? x.spiele + (x.spiele === 1 ? ' Spiel' : ' Spiele') : x.info || '')}</em><strong>${sternWertung ? esc(x.sterne) + ' ★' : esc(x.punkte)}</strong></li>`).join('') + '</ol>';
+function onlineListe(liste, sternWertung, spiel) {
+  return '<ol class="board">' + liste.map(x => `<li class="${x.ich ? 'me' : ''}"><span>${x.platz}.</span><b>${esc(x.name)}</b><em>${esc(sternWertung ? x.spiele + (x.spiele === 1 ? ' Spiel' : ' Spiele') : x.info || '')}</em><strong>${sternWertung ? esc(x.sterne) + ' ★' : esc(onlineWert(spiel, x.punkte))}</strong></li>`).join('') + '</ol>';
 }
-async function onlineZeigen(spiel, sendung) { // setzt "Alle Hossinger" vor die Handy-Bestenliste der aktuellen Karte
+// Online wird alles als ganze Zahl gespeichert; Zeiten (kleiner ist besser) in Hundertstel
+const onlinePunkte = (spiel, s) => WENIGER_BESSER.includes(spiel) ? Math.round(s * 100) : Math.round(s);
+const onlineWert = (spiel, p) => WENIGER_BESSER.includes(spiel) ? (p / 100).toFixed(2) + ' s' : p;
+let onlineGezeigt = null;
+// Ersetzt "Platz N auf diesem Handy" in der Ergebnis-Karte durch den Platz über alle Hossinger
+function platzAlle(card, rang, anzahl) {
+  const txt = `Platz ${rang}`, rest = ` von ${anzahl} ${anzahl === 1 ? 'Hossinger' : 'Hossingern'}`;
+  const b = [...card.querySelectorAll('p > b')].find(x => /^Platz \d+$/.test(x.textContent) && !x.closest('.nach, .fb, .board'));
+  if (b) { b.textContent = txt; const n = b.nextSibling;
+    if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^ (auf diesem Handy|der Bestenliste)/, rest); return; }
+  const p = card.querySelector('.stars + p'); if (!p) return;
+  const l = p.lastChild; if (l && l.nodeType === 3) l.textContent = l.textContent.replace(/\.\s*$/, '');
+  p.insertAdjacentHTML('beforeend', `, <b>${txt}</b>${rest}.`);
+}
+async function onlineZeigen(spiel, sendung, wert) { // setzt "Alle Hossinger" vor die Handy-Bestenliste der aktuellen Karte
+  onlineGezeigt = spiel;
   if (!apiOk()) return; const card = $('card'), box = document.createElement('div'); box.innerHTML = '<h3>🌍 Alle Hossinger</h3><p class="small">Lädt …</p>';
   const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
   if (sendung) await sendung;
-  const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}`);
+  const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}${wert != null ? '&wert=' + onlinePunkte(spiel, wert) : ''}`);
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
-  box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
+  if (d.rang) platzAlle(card, d.rang, d.anzahl);
+  box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste, false, spiel) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
 }
 const TS_KEY = '0x4AAAAAAG8m4P-ZFOgXX-3J'; let tsLaden = null;
 function turnstile(ziel) { // Bot-Prüfung von Cloudflare; meist unsichtbar, selten ein Häkchen. Gibt eine Funktion zurück, die das Token liefert.
@@ -4333,6 +4349,8 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   box.innerHTML = html; const ref = card.querySelector('.fb') || card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
   box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
+  if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
+  onlineGezeigt = null;
 }
 function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
@@ -4402,7 +4420,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
     <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
-  const spiel = key.replace('hossingen-', ''); feedbackBox(spiel, s); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a));
+  const spiel = key.replace('hossingen-', ''); feedbackBox(spiel, s); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a), s);
 }
 function nameSprite(txt, h = .3) {
   const c = textCanvas([txt], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;

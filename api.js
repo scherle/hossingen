@@ -1,5 +1,5 @@
 // Bestenliste für "Es war einmal in Hossingen" (Cloudflare, D1-Datenbank mit Bindung "DB"). Genutzt vom Worker (worker.js) und von Pages (functions/).
-// GET  /api/top?spiel=ID&geraet=…   beste 10 je Gerät für ein Spiel (+ eigener Platz)
+// GET  /api/top?spiel=ID&geraet=…[&wert=N]   beste 10 je Gerät für ein Spiel (+ eigener Platz; mit wert: Platz dieses Ergebnisses über alle)
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
@@ -8,6 +8,7 @@ import {mailSenden} from './mail.js';
 import {zaehler} from './zaehler.js';
 const SPIELE_FB = ['allgemein'];
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Sonstiges'};
+const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
 const MAX_PUNKTE = 100000;
 const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'sonst'];
@@ -46,12 +47,20 @@ export async function bestenliste(request, env, ctx) {
     await tabellen(db);
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
-      const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '';
+      const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');
       if (!SPIELE.includes(spiel)) return antwort({fehler: 'Unbekanntes Spiel'}, 400);
-      const {results} = await db.prepare(`WITH b AS (SELECT geraet, name, MAX(punkte) AS punkte, info, zeit FROM punkte WHERE spiel = ?1 GROUP BY geraet),
-        r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY punkte DESC, zeit ASC) AS platz FROM b)
+      const wenig = WENIGER.includes(spiel), agg = wenig ? 'MIN' : 'MAX', ord = wenig ? 'ASC' : 'DESC';
+      const {results} = await db.prepare(`WITH b AS (SELECT geraet, name, ${agg}(punkte) AS punkte, info, zeit FROM punkte WHERE spiel = ?1 GROUP BY geraet),
+        r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY punkte ${ord}, zeit ASC) AS platz FROM b)
         SELECT platz, name, punkte, info, geraet = ?2 AS ich FROM r WHERE platz <= 10 OR geraet = ?2 ORDER BY platz`).bind(spiel, ich).all();
-      return antwort({spiel, liste: results.map(x => ({...x, ich: !!x.ich}))});
+      const aus = {spiel, liste: results.map(x => ({...x, ich: !!x.ich}))};
+      // Platz dieses einen Ergebnisses unter den Bestwerten aller anderen Geräte
+      if (wert !== null && wert !== '' && isFinite(+wert)) {
+        const w = Math.round(+wert), z = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN p ${wenig ? '<' : '>'} ?2 THEN 1 ELSE 0 END) AS besser
+          FROM (SELECT ${agg}(punkte) AS p FROM punkte WHERE spiel = ?1 AND geraet != ?3 GROUP BY geraet)`).bind(spiel, w, ich).first();
+        aus.rang = (z.besser || 0) + 1; aus.anzahl = (z.n || 0) + 1;
+      }
+      return antwort(aus);
     }
     if (request.method === 'GET' && weg === '/api/gesamt') {
       const ich = url.searchParams.get('geraet') || '';
