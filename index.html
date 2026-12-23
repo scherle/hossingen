@@ -114,6 +114,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #mthrows{display:flex;gap:5px;align-items:center}#mthrows i{width:13px;height:13px;border-radius:50%;border:2px solid #fff9;display:block}
 #mthrows i.g{background:#4caf50;border-color:#fff}#mthrows i.w{background:var(--gold);border-color:#fff}#mthrows i.x{background:#d2332f;border-color:#fff}
 #mquit{margin-left:auto;pointer-events:auto;border:0;background:#12301fcc;color:#fff;font:800 18px Nunito,sans-serif;border-radius:99px;width:44px;height:44px}
+#mhint.knapp{color:#ffd7d0;background:#7a1e14d9}
 #mhint{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-weight:800;font-size:16px;text-shadow:0 2px 3px #000b;background:#12301fb3;padding:8px 14px;border-radius:12px;pointer-events:none;max-width:calc(100vw - 24px);width:max-content;text-align:center}
 #mrun{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:row-reverse;gap:10px;justify-content:center;padding:0 18px}
 #mrun button{flex:1;max-width:170px;height:96px;border-radius:22px;border:4px solid #fff;background:var(--red);color:#fff;font:800 22px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18;touch-action:none}
@@ -3326,6 +3327,7 @@ function introSchuh() {
     <p>Die Sage: Der Schuhmacher bekommt eine Handvoll Nägel, nimmt aber nur <b>5</b>. Schlägt er alle in den Schuh, ist er frei. Verliert er einen, ist er schuldig.</p>
     <ul><li>Der Nagel pendelt über der Sohle. Tipp auf <b>„Hau!“</b> genau dann, wenn er über dem markierten Loch steht. Der goldene Ring zeigt den Takt: Er wird zum Loch hin kleiner.</li>
     <li>Dann noch <b>ein Schlag im Takt</b>, und der Nagel ist ganz drin. Ein getroffener Nagel bleibt stecken, auch wenn du mal aus dem Takt bist. Nur wenn du neben das Loch haust, fliegt er davon. Dann geht es mit dem nächsten Loch weiter.</li>
+    <li>⏱ <b>Zeitbonus:</b> Je schneller ein Nagel ganz drin ist, desto mehr Bonuspunkte gibt es. Aber nicht zu lang zögern: Läuft die Uhr ab, bevor der Nagel ganz drin ist, ist er weg. Jeder Nagel hat etwas weniger Zeit.</li>
     <li>Fehlt am Ende genau ein Nagel, darfst du den versteckten Ersatznagel suchen. Merk dir den Hinweis vom alten Schuhmacher!</li></ul>
     <p class="small">Der alte Schuhmacher flüstert: „${esc(gh.jok.hint)}“</p><!--btns-->`,
     [{t: '👞 Auf den Felsen', f: startSchuh}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -3336,12 +3338,13 @@ function startSchuh() {
   mh.tags.forEach((t, i) => { if (t) { mh.sc.remove(t); t.material.map.dispose(); } const c = textCanvas([names[i]], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthTest: false})); s.scale.set(.34 * c.width / c.height, .34, 1); s.position.set(mh.judges[i].g.position.x, 2.1, -4.6); s.renderOrder = 18; mh.sc.add(s); mh.tags[i] = s; });
   mh.holes.forEach(h => { h.nail.visible = false; h.nail.position.y = .19; h.nail.rotation.set(0, 0, 0); });
-  Object.assign(gh, {i: 0, h: 0, ok: [], miss: [], jokRun: false, sub: 0, beat: .85, t: 0, b0: 1.1, pts: 0, lost: 0, joker: false, phase: 'swing', fly: 0, ham: 0, lastBeat: -1, names});
+  Object.assign(gh, {i: 0, h: 0, ok: [], miss: [], jokRun: false, sub: 0, beat: .85, t: 0, b0: 1.1, pts: 0, lost: 0, joker: false, phase: 'swing', fly: 0, ham: 0, lastBeat: -1, names, nt: 1.1, zeitP: 0});
   mini.on = true; mini.id = 'schuh'; mini.sc = mh.sc; mini.cam = mh.cam; mini.upd = updSchuh; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Über dem Loch „Hau!“, dann im Takt';
   abtnHandler = tapSchuh; const k = $('abtn'); k.hidden = false; k.textContent = '🔨 Hau!'; hudSchuh(); pop(`${names[0]}: „5 Nägel, 5 Löcher. Alle nei!“`);
 }
 function hudSchuh() { $('mthrows').textContent = Array.from({length: 5}, (_, i) => gh.ok[i] ? '📌' : gh.miss.includes(i) ? '✗' : i === gh.h ? '◉' : '○').join(' '); $('mscore').textContent = `${gh.pts} P`; }
+const SCHU_ZEIT = i => Math.max(3.6, 6.5 - i * .6); // Sekunden pro Nagel
 function schuPhase() { const x = (gh.t - gh.b0) / gh.beat; return x - Math.round(x); } // Abstand zum nächsten Takt in Schlägen (−.5….5)
 function tapSchuh() {
   if (mode !== 'mini' || mini.id !== 'schuh') return; initAudio();
@@ -3354,17 +3357,18 @@ function tapSchuh() {
   } else {
     const n = Math.round((gh.t - gh.b0) / gh.beat);
     if (Math.abs(off) < Math.max(.14, .22 - gh.i * .015) && n >= gh.nextAt) { gh.sub++; gh.nextAt = n + 1; gh.nailY = .4 - (gh.sub - 1) * .2; gh.pts += 10; tone(900, .07, 'square', 600, .08);
-      if (gh.sub >= 2) { mh.holes[gh.h].nail.visible = true; mh.holes[gh.h].nail.position.y = -.12; gh.ok[gh.h] = true; gh.pts += 15; pop(pick(['Drin!', 'Sauber neigschlaga!', 'Bombafescht!'])); schuWeiter(); } }
+      if (gh.sub >= 2) { mh.holes[gh.h].nail.visible = true; mh.holes[gh.h].nail.position.y = -.12; gh.ok[gh.h] = true; gh.pts += 15; const zb = Math.round(Math.max(0, SCHU_ZEIT(gh.i) - (gh.t - gh.nt)) * 20); gh.pts += zb; gh.zeitP += zb; pop(pick(['Drin!', 'Sauber neigschlaga!', 'Bombafescht!']) + (zb ? ` +${zb} Zeitbonus` : '')); schuWeiter(); } }
     else { gh.nextAt = n + 1; pop('Aus em Takt! Dr Nagel sitzt no, nomol im Takt.'); tone(300, .08, 'triangle', 200, .05); } // getroffener Nagel bleibt drin
   }
 }
 function schuLost(msg) {
-  gh.phase = 'fly'; gh.fly = 0; gh.flyX = gh.cx; gh.lost++; if (!gh.jokRun) gh.miss.push(gh.h); pop(msg); tone(140, .3, 'sawtooth', 70, .08); $('abtn').hidden = true; hudSchuh();
+  $('mhint').classList.remove('knapp'); gh.phase = 'fly'; gh.fly = 0; gh.flyX = gh.cx; gh.lost++; if (!gh.jokRun) gh.miss.push(gh.h); pop(msg); tone(140, .3, 'sawtooth', 70, .08); $('abtn').hidden = true; hudSchuh();
 }
 // Nächstes Loch; nach dem fünften wird abgerechnet, der Joker kommt nur, wenn genau ein Nagel fehlt
 function schuWeiter() {
+  $('mhint').classList.remove('knapp');
   if (gh.jokRun) { hudSchuh(); setTimeout(() => doneSchuh(!!gh.ok[gh.h]), 700); gh.phase = 'wait'; return; }
-  gh.i++; if (gh.i < 5) { gh.h = gh.i; gh.beat = Math.max(.62, gh.beat - .03); gh.b0 = gh.t + gh.beat; gh.phase = 'swing'; $('abtn').hidden = false; hudSchuh(); return; }
+  gh.i++; if (gh.i < 5) { gh.h = gh.i; gh.beat = Math.max(.62, gh.beat - .03); gh.b0 = gh.t + gh.beat; gh.nt = gh.b0; gh.phase = 'swing'; $('abtn').hidden = false; hudSchuh(); return; }
   $('abtn').hidden = true; if (gh.miss.length) gh.h = gh.miss[0]; hudSchuh(); gh.phase = 'wait';
   if (!gh.miss.length) setTimeout(() => doneSchuh(true), 700);
   else if (gh.miss.length === 1) setTimeout(schuJoker, 900);
@@ -3378,7 +3382,7 @@ function schuJoker() {
     if (id !== gh.jok.id) { pop('Do isch nix! Schuldig!'); tone(110, .4, 'sawtooth', 60, .08); box.hidden = true; setTimeout(() => doneSchuh(false), 900); return; }
     box.innerHTML = '<button data-h="schuettel">Ausschüttla</button><button data-h="klopf">Aufklopfa</button><button data-h="zieh">Rausziehe</button>'; pop('Do isch’r! Wie kriegsch’n raus?');
     box.querySelectorAll('button').forEach(b2 => b2.onclick = () => { box.hidden = true;
-      if (b2.dataset.h === gh.jok.how) { gh.joker = true; gh.jokRun = true; gh.h = gh.miss[0]; gh.phase = 'swing'; gh.b0 = gh.t + gh.beat; pop('Dr Ersatznagel! Weiter geht’s.'); [784, 988].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); hudSchuh();
+      if (b2.dataset.h === gh.jok.how) { gh.joker = true; gh.jokRun = true; gh.h = gh.miss[0]; gh.phase = 'swing'; gh.b0 = gh.t + gh.beat; gh.nt = gh.b0; pop('Dr Ersatznagel! Weiter geht’s.'); [784, 988].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); hudSchuh();
         $('abtn').hidden = false; $('mhint').textContent = 'Über dem Loch „Hau!“, dann im Takt'; }
       else { pop(b2.dataset.h === 'zieh' ? 'Abgrissa! Dr Nagel isch hin. Schuldig!' : 'Falsch gmacht, dr Nagel bleibt drin. Schuldig!'); tone(110, .4, 'sawtooth', 60, .08); setTimeout(() => doneSchuh(false), 1100); } }); });
 }
@@ -3391,6 +3395,11 @@ function updSchuh(dt) {
   // Takt: Tick auf jedem Schlag
   const n = Math.floor(ph); if ((gh.phase === 'swing' || gh.phase === 'drive') && n !== gh.lastBeat && ph >= 0) { gh.lastBeat = n; tone(n % 2 ? 1500 : 1900, .03, 'square', null, .035); }
   b.holes.forEach((h, i) => h.r.material.color.set(i === gh.h ? 0xf2c14e : 0x2a1a0a));
+  if (gh.phase === 'swing' || gh.phase === 'drive') { // Uhr: zu lang gezögert, Nagel weg
+    const rest = SCHU_ZEIT(gh.jokRun ? 4 : gh.i) - Math.max(0, gh.t - gh.nt), z = Math.ceil(Math.max(0, rest) * 10) / 10;
+    $('mhint').textContent = `⏱ ${z.toFixed(1).replace('.', ',')} s · ${gh.phase === 'swing' ? 'Über dem Loch „Hau!“' : 'Jetzt im Takt!'}`; $('mhint').classList.toggle('knapp', rest < 1.5);
+    if (rest < 1.5 && Math.floor(rest * 4) !== gh.zTick) { gh.zTick = Math.floor(rest * 4); tone(2400, .02, 'square', null, .025); }
+    if (rest <= 0) { $('mhint').classList.remove('knapp'); return schuLost('Z’lang gwartet! D’Zeit isch rum, dr Nagel isch weg.'); } }
   if (gh.phase === 'swing') { gh.cx = H[0] + Math.sin(Math.PI * ph) * 1.0; b.cur.position.set(gh.cx, .3 + .15, H[1]); b.cur.visible = true; }
   else if (gh.phase === 'drive') { b.cur.position.set(H[0], .19 + gh.nailY * .5, H[1]); if (ph > gh.nextAt + .45) { gh.nextAt = Math.round(ph) + 1; } }
   else if (gh.phase === 'fly') { gh.fly += dt; b.cur.position.set(gh.flyX + gh.fly * 3, .45 + gh.fly * 4 - gh.fly * gh.fly * 6, H[1] + gh.fly * 2); b.cur.rotation.z += dt * 20;
@@ -3410,7 +3419,7 @@ function doneSchuh(frei) {
   const stars = frei && !gh.joker ? 3 : frei ? 2 : 1, jok = gh.jok; gh.jok = null;
   overlay(`<h2>${frei ? 'Frei! Unschuldig!' : 'Schuldig!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>${frei ? `Alle 5 Nägel sitzen${gh.joker ? ', einer davon war der Ersatznagel' : ''}. Die Richter müssen dich laufen lassen.` : `${gh.miss.length > 1 ? `${gh.miss.length} Nägel fehlen` : gh.joker ? 'Auch der Ersatznagel hat nicht gehalten' : 'Ein Nagel fehlt, und der Ersatznagel blieb verschollen'}. ${esc(gh.names[0])} haut auf den Tisch: „Schuldig!“`}</p>
-    <p><b>${s} Punkte</b>${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}. Der Ersatznagel war übrigens: <b>${esc(jok.t)}</b>, ${jok.how === 'klopf' ? 'aufklopfen' : 'ausschütteln'}.</p><!--btns-->
+    <p><b>${s} Punkte</b>${gh.zeitP ? ` (davon ${gh.zeitP} Zeitbonus)` : ''}${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}. Der Ersatznagel war übrigens: <b>${esc(jok.t)}</b>, ${jok.how === 'klopf' ? 'aufklopfen' : 'ausschütteln'}.</p><!--btns-->
     <h3>Die besten Schuhmacher auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: '👞 Nochmal', f: introSchuh}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
