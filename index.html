@@ -1721,13 +1721,14 @@ const GAMES = [
   {id: 'kisten', icon: '📦', name: 'Getränkekisten klettern mit Arthur', x: 222, y: 318, ready: true},
   {id: 'hockete', icon: '🍻', name: 'Bewirtung bei der Hockete auf der Steige', x: 338, y: 208, ready: true},
   {id: 'bauernhof', icon: '🐄', name: 'Kühe füttern und melken auf dem Bauernhof', x: 468, y: 372, ready: true},
+  {id: 'neubau', icon: '🏗️', name: 'Häuser bauen im Neubaugebiet', x: 417, y: 505, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1813,9 +1814,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4255,6 +4256,7 @@ const CHRONIK = {
   kisten: ['Der Kistenturm', 'Am oberen Dorfrand stapelte Arthur einmal so viele Getränkekisten, dass er vom Turm aus bis Lautlingen schauen konnte. Gehalten hat ihn ein Seil am alten Baum, und unten haben alle gejubelt.'],
   hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
   bauernhof: ['Der Stall vom Bauernhof', 'Jeden Morgen und jeden Abend wurde gemolken, von Hand und im Takt. Wer aus dem Takt kam, dem hat die Kuh den Eimer umgetreten. Danach hat es keiner mehr vergessen.'],
+  neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
 };
 const CHRONIK_INTRO = 'In der Gewitternacht hat der Sturm die alte Hossinger Dorfchronik aus dem Heimatmuseum geblasen. Ihre 34 Seiten liegen jetzt übers ganze Dorf verstreut. Hilf Marcilus, sie wiederzufinden: <b>Jedes Dorfspiel bringt eine Seite zurück.</b> Wer alle findet, erfährt das Geheimnis von Hossingen.';
 const CHRONIK_ENDE = 'Die Chronik ist wieder ganz! Auf der letzten Seite steht in ganz alter Schrift: „Der größte Schatz von Hossingen liegt nicht im Keltengrab und nicht im Dobelweiher. Es sind seine Leut, die Schmalzköpf, die zusammen schaffen, feiern und lachen.“ Marcilus bringt die Chronik zurück ins Heimatmuseum. Du bist jetzt offiziell <b>Hossinger Chronist</b>.';
@@ -7272,6 +7274,124 @@ function doneHof() {
 }
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'bauernhof' || e.repeat) return;
   const m = {ArrowLeft: 'L', ArrowRight: 'R', Space: gbh.schritt === 'futter' ? 'heu' : null, Enter: gbh.schritt === 'futter' ? 'melk' : null}[e.code]; if (m) { e.preventDefault(); bhTap(m); } });
+/* ---------- Häuser bauen im Neubaugebiet ---------- */
+// Mit dem Kran Keller, Erdgeschoss, Obergeschoss und Dach aufeinandersetzen. Die Last pendelt! Daneben ist ein Fehler, nach drei Fehlern isch Feierabend.
+const NB_TEILE = [{n: 'Keller', h: .9}, {n: 'Erdgeschoss', h: 1.5}, {n: 'Obergeschoss', h: 1.5}, {n: 'Dach', h: 1.3}], NB_W = 3, NB_D = 2.6, NB_ABST = 7, NB_HAKEN = 10.5;
+const NB_FARBEN = ['#f4e6c0', '#e8c8b0', '#d8e4ec', '#f0d8d8', '#e4ecd0', '#f2f0ea'];
+let mnb = null; const gnb = {};
+function nbWandTex(farbe) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = farbe; x.fillRect(0, 0, 256, 128);
+  for (const fx of [30, 150]) { x.fillStyle = '#5a4a3a'; x.fillRect(fx - 4, 30, 72, 64); x.fillStyle = '#9ac4e0'; x.fillRect(fx, 34, 64, 56); x.fillStyle = '#fff'; x.fillRect(fx + 30, 34, 4, 56); x.fillRect(fx, 60, 64, 4); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function nbTeil(i, farbe) {
+  const d = NB_TEILE[i]; let m;
+  if (i === 0) m = mesh(new THREE.BoxGeometry(NB_W, d.h, NB_D), M(0x9a9a96));
+  else if (i < 3) { const w = new THREE.MeshStandardMaterial({map: nbWandTex(farbe), roughness: .9}), p = M(new THREE.Color(farbe).getHex()); m = mesh(new THREE.BoxGeometry(NB_W, d.h, NB_D), [p, p, p, p, w, w]); }
+  else { const g = new THREE.CylinderGeometry(.01, NB_W * .78, d.h, 4, 1); g.rotateY(Math.PI / 4); m = mesh(g, M(pick([0xb8442e, 0x8a3a2a, 0x5a5a62]))); m.scale.z = NB_D / NB_W; }
+  m.userData.h = d.h; return m;
+}
+function buildNeubau() {
+  const sc = new THREE.Scene(), sky = 0xa6cdea; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 40, 120);
+  sc.add(new THREE.HemisphereLight(0xeef6ff, 0x6a7a4a, .85)); const l = new THREE.DirectionalLight(0xfff2d8, .8); l.position.set(-8, 16, 10); sc.add(l);
+  const wiese = mesh(new THREE.PlaneGeometry(400, 200), M(0x7aa24e), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
+  const str = mesh(new THREE.PlaneGeometry(400, 3), M(0x6a6a6a), false); str.rotation.x = -Math.PI / 2; str.position.set(0, .02, 3.6); sc.add(str);
+  const geh = mesh(new THREE.PlaneGeometry(400, 1), M(0xb8b0a4), false); geh.rotation.x = -Math.PI / 2; geh.position.set(0, .03, 1.8); sc.add(geh);
+  for (let i = -20; i < 60; i++) { const s = mesh(new THREE.PlaneGeometry(1.2, .12), M(0xf4f4f0), false); s.rotation.x = -Math.PI / 2; s.position.set(i * 3, .03, 3.6); sc.add(s); }
+  // Hügel der Alb im Hintergrund
+  for (let i = 0; i < 12; i++) { const h = mesh(new THREE.SphereGeometry(14 + Math.random() * 8, 10, 6), M(0x6a9248)); h.scale.y = .35; h.position.set(-40 + i * 16, -1, -45 - Math.random() * 10); sc.add(h); }
+  // Kran: Turm, Ausleger, Laufkatze, Seil, Haken
+  const kran = new THREE.Group(); sc.add(kran); const gelb = M(0xf0c020);
+  const turm = mesh(new THREE.BoxGeometry(.6, 12, .6), gelb); turm.position.set(-4.5, 6, 0); kran.add(turm);
+  for (let y = 1; y < 12; y += 1.2) { const q = mesh(new THREE.BoxGeometry(.7, .06, .7), M(0xd0a010)); q.position.set(-4.5, y, 0); kran.add(q); }
+  const ausleger = mesh(new THREE.BoxGeometry(22, .5, .5), gelb); ausleger.position.set(4, 12, 0); kran.add(ausleger);
+  const gegen = mesh(new THREE.BoxGeometry(1.4, 1, 1), M(0x8a8a8a)); gegen.position.set(-7.5, 11.6, 0); kran.add(gegen);
+  const kabine = mesh(new THREE.BoxGeometry(1.1, 1, 1), M(0xf4f0e0)); kabine.position.set(-3.7, 11.2, 0); kran.add(kabine);
+  const katze = mesh(new THREE.BoxGeometry(.7, .4, .7), M(0x4a4a4a)); sc.add(katze);
+  const seil = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 5), new THREE.MeshBasicMaterial({color: 0x222222})); sc.add(seil);
+  const haken = mesh(new THREE.TorusGeometry(.18, .05, 5, 10, Math.PI * 1.5), M(0x3a3a3a)); sc.add(haken);
+  const gurte = []; for (let i = 0; i < 2; i++) { const g = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), new THREE.MeshBasicMaterial({color: 0xd2332f})); sc.add(g); gurte.push(g); }
+  const arbeiter = [0, 1].map(i => { const p = person({body: 0xe86a1a, legs: 0x3a4a6a, hat: 0xf0d020}); p.g.position.set(0, 0, 1.4); p.g.rotation.y = Math.PI; sc.add(p.g); return p; });
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 300), kran, katze, seil, haken, gurte, arbeiter, haeuser: []};
+}
+function introNeubau() {
+  overlay(`<h2>Häuser bauen im Neubaugebiet</h2>
+    <p>Im Neubaugebiet wird gebaut, und du sitzt im Kran. Haus für Haus entsteht die neue Straße.</p>
+    <ul><li><b>Wischen</b> (oder ← →) fährt die Laufkatze. Die Last <b>pendelt</b> nach, also sanft fahren!</li>
+    <li><b>⬇️ Ablassen</b> setzt das Teil ab: Keller, Erdgeschoss, Obergeschoss, Dach.</li>
+    <li>Je genauer es auf dem Teil darunter sitzt, desto mehr Punkte. Daneben fällt es runter, das ist ein Fehler.</li>
+    <li>Mit jedem Haus kommt mehr Wind. Nach <b>3 Fehlern</b> isch Feierabend.</li></ul><!--btns-->`,
+    [{t: '🏗️ Ab in dr Kran', f: startNeubau}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startNeubau() {
+  if (!mnb) mnb = buildNeubau();
+  mnb.haeuser.forEach(h => h.teile.forEach(t => mnb.sc.remove(t))); mnb.haeuser.length = 0; if (gnb.last) mnb.sc.remove(gnb.last);
+  Object.assign(gnb, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, haus: 0, teil: 0, x: 0, ziel: 0, v: 0, th: 0, om: 0, fall: null, last: null, ende: 0, perfekt: 0, wind: 0, camX: 0, zeig: 0});
+  nbNeuesHaus(); gnb.x = gnb.ziel; nbNeueLast();
+  mini.on = true; mini.id = 'neubau'; mini.sc = mnb.sc; mini.cam = mnb.cam; mini.upd = updNeubau; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false;
+  const k = $('abtn'); k.hidden = false; k.textContent = '⬇️ Ablassen'; abtnHandler = nbAblassen; hudNeubau();
+}
+function nbNeuesHaus() { const px = gnb.haus * NB_ABST, grube = mesh(new THREE.PlaneGeometry(NB_W + .8, NB_D + .8), M(0x8a6a4a), false); grube.rotation.x = -Math.PI / 2; grube.position.set(px, .025, 0); mnb.sc.add(grube);
+  mnb.haeuser.push({x: px, teile: [grube], farbe: pick(NB_FARBEN), top: 0, topX: px}); gnb.teil = 0; gnb.ziel = px - 4; }
+function nbHaus() { return mnb.haeuser[mnb.haeuser.length - 1]; }
+function nbNeueLast() { const h = nbHaus(); gnb.last = nbTeil(gnb.teil, h.farbe); mnb.sc.add(gnb.last); gnb.th = (Math.random() - .5) * .3; gnb.om = 0; $('mhint').textContent = `${NB_TEILE[gnb.teil].n} aufs Haus ${gnb.haus + 1}`; }
+function hudNeubau() { $('mthrows').textContent = `${'❤️'.repeat(3 - gnb.fehler)}${'🖤'.repeat(gnb.fehler)} · 🏠 ${gnb.haus}`; $('mscore').textContent = `${gnb.pts} P`; }
+function nbAblassen() {
+  if (mode !== 'mini' || mini.id !== 'neubau' || gnb.phase !== 'spiel' || gnb.fall || !gnb.last) return; initAudio();
+  const L = 3.2, lx = gnb.x + Math.sin(gnb.th) * L; gnb.fall = {m: gnb.last, x: lx, y: gnb.last.position.y, v: 0}; gnb.last = null; tone(300, .15, 'sine', 200, .04);
+}
+function nbLandung(f) {
+  const h = nbHaus(), d = f.x - h.topX, grenze = NB_W * .45;
+  if (Math.abs(d) > grenze) { // fällt runter
+    f.kipp = Math.sign(d) || 1; gnb.fehler++; pop(pick(['Heilandsack, danebe!', 'Kruzifix, des isch nix!', 'Obacht! Do fliegt’s!'])); tone(130, .5, 'sawtooth', 70, .08); hudNeubau();
+    if (gnb.fehler >= 3) { gnb.phase = 'ende'; gnb.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend auf dr Baustell!'); } else setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 900);
+    return; }
+  let x = f.x; const gut = 1 - Math.abs(d) / grenze; let pl = 10 + Math.round(gut * 20);
+  if (Math.abs(d) < .1) { x = h.topX; pl += 15; gnb.perfekt++; pop(pick(['Perfekt! Wie mit dr Wasserwaag!', 'Saubr gsetzt!', 'Haargenau!']) + ` +${pl}`); tone(980, .12, 'triangle', 1320, .06); }
+  else { pop(`+${pl}`); tone(520, .1, 'square', 380, .05); }
+  gnb.pts += pl; f.m.position.set(x, h.top + f.m.userData.h / 2, 0); h.teile.push(f.m); h.top += f.m.userData.h; h.topX = x; f.fertig = true; gnb.teil++;
+  if (gnb.teil >= NB_TEILE.length) { gnb.haus++; gnb.pts += 50; pop(`Haus ${gnb.haus} steht! Richtfest! +50`); tone(784, .3, 'triangle', 1046, .06); gnb.wind = Math.min(2.2, gnb.haus * .22); nbNeuesHaus(); }
+  hudNeubau(); setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 500);
+}
+function updNeubau(dt) {
+  const b = mnb, cam = b.cam, T = performance.now() / 1000, p = gnb.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 64 : 50; cam.updateProjectionMatrix();
+  const px = nbHaus().x;
+  if (p === 'count') { gnb.t += dt; const n = 3 - Math.floor(gnb.t); if (n !== gnb.lastN) { gnb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Kran frei!'); tone(1320, .25, 'square', null, .06); gnb.phase = 'spiel'; } } }
+  else if (p === 'ende') { gnb.ende += dt; if (gnb.ende > 2.4) { doneNeubau(); return; } }
+  // Laufkatze fährt zum Ziel (Tastatur oder Finger), die Last pendelt nach
+  if (nbIn.l) gnb.ziel -= dt * 4; if (nbIn.r) gnb.ziel += dt * 4; gnb.ziel = Math.max(px - 6, Math.min(px + 6, gnb.ziel));
+  const alt = gnb.v; gnb.v += Math.max(-9 * dt, Math.min(9 * dt, (gnb.ziel - gnb.x) * 3 - gnb.v * 2.2)); gnb.v = Math.max(-5, Math.min(5, gnb.v)); gnb.x += gnb.v * dt; const a = (gnb.v - alt) / Math.max(dt, .001);
+  const L = 3.2, wind = gnb.wind * (Math.sin(T * .7) + Math.sin(T * 1.9) * .5);
+  gnb.om += (-9.8 / L * Math.sin(gnb.th) - a / L * Math.cos(gnb.th) + wind / L * .6) * dt; gnb.om *= Math.pow(.6, dt); gnb.th += gnb.om * dt; gnb.th = Math.max(-1.1, Math.min(1.1, gnb.th));
+  const hx = gnb.x + Math.sin(gnb.th) * L, hy = 11.6 - Math.cos(gnb.th) * L;
+  b.katze.position.set(gnb.x, 11.6, 0); b.seil.position.set((gnb.x + hx) / 2, (11.6 + hy) / 2, 0); b.seil.scale.y = L; b.seil.rotation.z = gnb.th; b.haken.position.set(hx, hy - .1, 0);
+  b.kran.position.x = px;
+  if (gnb.last) { const ly = hy - .35 - gnb.last.userData.h / 2; gnb.last.position.set(hx, ly, 0); gnb.last.rotation.z = gnb.th * .3;
+    b.gurte.forEach((g, i) => { g.visible = true; const sx = hx + (i ? .9 : -.9), oy = ly + gnb.last.userData.h / 2; g.position.set((hx + sx) / 2, (hy - .2 + oy) / 2, 0); const dl = Math.hypot(sx - hx, hy - .2 - oy); g.scale.y = dl; g.rotation.z = Math.atan2(sx - hx, hy - .2 - oy) * -1; }); }
+  else b.gurte.forEach(g => g.visible = false);
+  // fallendes Teil
+  const f = gnb.fall; if (f) { if (f.kipp) { f.v += 9.8 * dt; f.m.position.y -= f.v * dt; f.m.position.x += f.kipp * dt * 2; f.m.rotation.z -= f.kipp * dt * 2.5; if (f.m.position.y < -3) { b.sc.remove(f.m); gnb.fall = null; } }
+    else { f.v += 9.8 * dt; f.y -= f.v * dt; const h = nbHaus(), ziel = h.top + f.m.userData.h / 2; f.m.position.set(f.x, Math.max(ziel, f.y), 0); f.m.rotation.z *= .9;
+      if (f.y <= ziel) { nbLandung(f); if (!f.kipp) gnb.fall = null; } } }
+  // Kamera folgt dem Haus
+  gnb.camX += (px - gnb.camX) * Math.min(1, dt * 1.5);
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, hoch = camera.aspect < .85, ab = hoch ? Math.max(12, 4.4 / tf) : Math.max(17, 7 / tf), cx = gnb.camX + (hoch ? .9 : 1);
+  cam.position.set(cx, 5.5, ab); cam.lookAt(cx, hoch ? 3.4 : 3.6, 0);
+  b.arbeiter.forEach((w, i) => { w.g.position.x = px + (i ? 2.6 : -2.6); w.armR.rotation.x = gnb.last ? Math.PI - .4 + Math.sin(T * 6 + i) * .4 : -.3; });
+}
+const nbIn = {l: 0, r: 0, id: null, x0: 0, z0: 0};
+function doneNeubau() {
+  gnb.phase = 'done'; const s = gnb.pts, stars = gnb.haus >= 8 ? 3 : gnb.haus >= 4 ? 2 : 1;
+  miniEnde({key: 'hossingen-neubau', s, a: `${gnb.haus} Häuser, ${gnb.perfekt}× perfekt`, stars, icon: '🏗️', again: startNeubau, titel: 'Die besten Kranführer auf diesem Handy',
+    h2: stars === 3 ? 'A ganze neue Straß!' : stars === 2 ? 'Do wohnt scho jemand' : 'Des Neubaugebiet isch no arg leer',
+    text: `${gnb.haus} Häuser stehen, ${gnb.perfekt}× perfekt gesetzt.<br>Dr Polier: „${stars === 3 ? 'Du kriegsch dr Kranschein auf Lebenszeit!' : stars === 2 ? 'Net schlecht, aber dr Wind isch koi Ausred.' : 'Nomol, und sanfter fahra, du Schmalzkopf!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'neubau' || e.target.closest('button')) return; initAudio(); nbIn.id = e.pointerId; nbIn.x0 = e.clientX; nbIn.z0 = gnb.ziel; });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'neubau' || nbIn.id !== e.pointerId) return; gnb.ziel = nbIn.z0 + (e.clientX - nbIn.x0) / innerWidth * 12; });
+addEventListener('pointerup', e => { if (nbIn.id === e.pointerId) nbIn.id = null; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'neubau') return; if (e.code === 'ArrowLeft') nbIn.l = 1; if (e.code === 'ArrowRight') nbIn.r = 1; if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); nbAblassen(); } });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') nbIn.l = 0; if (e.code === 'ArrowRight') nbIn.r = 0; });
 
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -7292,14 +7412,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
