@@ -70,6 +70,7 @@ input,select,textarea{color:#221a12;color-scheme:light}
 .nach{margin:6px 0 12px}.nach .btn.teilen{width:100%;margin:8px 0 4px;background:#2f6fb5;box-shadow:0 5px 0 #1d4a7a}
 .teilbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0}.teilbox .btn{text-decoration:none;text-align:center;font-size:16px;padding:10px}
 .duellerg{border-radius:12px;padding:10px 12px;color:#fff;font-weight:800;margin:6px 0}.duellerg.gut{background:#2f8a3a}.duellerg.schlecht{background:#c62828}.duellerg small{font-weight:600;opacity:.9}
+.chronik .cbild{float:right;width:38%;max-width:150px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:2px 0 6px 10px;filter:sepia(.35);box-shadow:0 2px 6px #0003}.chronik.zu .cbild{filter:grayscale(1) blur(3px);opacity:.6}.chronik::after{content:'';display:block;clear:both}.card .cover.szene{max-width:calc(30vh * 16 / 9);margin-bottom:10px}
 .chronik{background:#fff6dc;border:2px solid #d9c08a;border-radius:12px;padding:8px 12px;margin:8px 0;font-family:Georgia,serif}.chronik h3{margin:2px 0 4px;font-size:17px}.chronik p{margin:4px 0}.chronik.zu{opacity:.55;background:#f1ead8}.chronik.neu{box-shadow:0 0 0 3px #f2c14e}.chronik.ende{background:#fdf0c2;border-color:#c79a2a}
 .abzneu{background:#1f4a32;color:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700}.abzneu span{font-size:20px}
 .fortschritt{position:relative;height:26px;border-radius:13px;background:#e3d6b5;overflow:hidden;margin:8px 0}.fortschritt i{position:absolute;inset:0 auto 0 0;background:#c79a2a}.fortschritt span{position:relative;display:block;text-align:center;line-height:26px;font-weight:800;font-size:14px}
@@ -87,6 +88,15 @@ details{border-top:1px solid #0002;padding:2px 0}
 summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .linkbtn{background:none;border:0;color:var(--green);font:700 15px Nunito,sans-serif;min-height:44px;padding:0;margin-top:6px;cursor:pointer;text-decoration:underline}
 #snd.off{opacity:.45;text-decoration:line-through}
+.vs{position:fixed;inset:0;z-index:60;background:#0b1f14;overflow:hidden;cursor:pointer;transition:opacity .8s}.vs.weg{opacity:0;pointer-events:none}
+.vs .b{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;animation:vsB 2.4s ease-in-out forwards}
+.vs .b:nth-child(odd){animation-name:vsB,vsZ1}.vs .b:nth-child(even){animation-name:vsB,vsZ2}.vs .b{animation-duration:2.4s,2.4s;animation-timing-function:ease-in-out,linear}
+@keyframes vsB{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}@keyframes vsZ1{from{transform:scale(1.02) translateX(-1.5%)}to{transform:scale(1.12) translateX(1.5%)}}@keyframes vsZ2{from{transform:scale(1.12) translateY(1%)}to{transform:scale(1.02) translateY(-1%)}}
+.vs .b.letzt{animation:vsL 3s ease-out forwards;background-size:contain;inset:0}@keyframes vsL{0%{opacity:0;transform:scale(1.1)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.vs::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 45%,#000a 100%);pointer-events:none}
+.vs .tx{position:absolute;left:0;right:0;bottom:16%;z-index:2;text-align:center;color:#fff8e6;font:700 clamp(22px,6.4vw,40px)/1.2 'Grenze Gotisch',serif;text-shadow:0 2px 12px #000c,0 0 2px #000;padding:0 18px;opacity:0;transition:opacity .5s}
+.vs .tx.an{opacity:1}.vs .skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:3;background:#0007;color:#fff;border:1px solid #fff5;border-radius:20px;padding:6px 14px;font:700 13px Nunito,sans-serif}
+@media (prefers-reduced-motion: reduce){.vs .b{animation:vsB 2.4s linear forwards}}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px Nunito,sans-serif;background:var(--deep)}
 #tiltm{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:76px;height:76px;border-radius:50%;background:#12301fcc;border:3px solid #fff;pointer-events:none;z-index:5}
 #tiltm::before,#tiltm::after{content:'';position:absolute;background:#ffffff55}#tiltm::before{left:50%;top:6px;bottom:6px;width:2px;margin-left:-1px}#tiltm::after{top:50%;left:6px;right:6px;height:2px;margin-top:-1px}
@@ -147,8 +157,45 @@ body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px} /* Hinweis nie
 }
 /* Computer: Tastenhinweise */
 body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1c4a70}
-.btn.klein{font-size:15px;font-weight:700;min-height:44px;text-align:left;padding:8px 14px}
+/* moderner, ruhiger: ein Raster für alle Knöpfe, Kacheln für Nebenfunktionen, Spiele als kompakte Kacheln in zwei Spalten */
+.card{padding:22px 18px 18px;box-shadow:0 0 0 4px #e8d49e,0 0 0 6px var(--green),0 18px 36px #0007;border-radius:20px}
+.card h2{font-size:clamp(24px,6.6vw,34px)}.card p{font-size:16px}.card .small{font-size:14px}
+.card .btns{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin:12px 0 16px}
+.card .btn{grid-column:1/-1;min-height:50px;border-radius:14px;box-shadow:0 3px 0 #8b1b18}.card .btn.alt{box-shadow:0 3px 0 var(--deep)}.card .btn.extra{box-shadow:0 3px 0 #1c4a70}
+.card .btn.kachel{grid-column:span 3;min-height:62px;padding:6px 2px;background:#fff8e6;color:var(--green);border:1.5px solid #e3d3a8;box-shadow:none;font:800 11.5px/1.15 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card .btn.kachel.k3{grid-column:span 4}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
+.card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
+.card .btn.klein .ki{font-size:22px;flex:none;width:28px;text-align:center}.card .btn.klein .mst{display:block;font-size:12px;margin-top:1px}
+.card .btn.lock.klein::after{font-size:18px;justify-content:flex-end;padding-right:10px}
+.card .btn.haupt{min-height:60px;font-size:18px}
+.fuss{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:10px}.fuss .linkbtn{font-size:14px}
+.card details{border-top:1px solid #e3d3a8}.card details summary{padding:10px 0}
+@media (min-width: 900px) and (min-height: 520px) { .card .btns{grid-template-columns:repeat(24,1fr)} .card .btn{grid-column:span 12} .card .btn.kachel{grid-column:span 6;font-size:14px} .card .btn.kachel.k3{grid-column:span 8} .card .btn.klein{grid-column:span 6;font-size:14.5px} .card .btn.haupt{grid-column:1/-1} }
 .btn.nav{background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:none;font-size:16px;min-height:44px}.btn.nav:active{transform:none;box-shadow:none;background:#0000000d}
+/* Knöpfe, modern: flach, weiche Schatten, Spielkacheln zeigen ihren Stand */
+.card .btn{background:linear-gradient(180deg,#d8443f,#bf2f2b);box-shadow:0 3px 10px #8b1b1838,inset 0 1px 0 #ffffff30;border-radius:16px;transition:transform .08s,box-shadow .08s}
+.card .btn.alt{background:linear-gradient(180deg,#2f7a52,#246340);box-shadow:0 3px 10px #1f4a3238,inset 0 1px 0 #ffffff26}
+.card .btn.extra{background:linear-gradient(180deg,#377bbf,#2a63a0);box-shadow:0 3px 10px #1c4a7038}
+.card .btn:active{transform:scale(.97);box-shadow:0 1px 4px #0003}
+.card .btn.haupt{min-height:62px;font-size:18px;border-radius:18px;box-shadow:0 6px 18px #8b1b1850,inset 0 1px 0 #ffffff38}
+.card .btn.nav{background:transparent;box-shadow:none;border:1.5px solid #2f6b4a66;color:var(--green);border-radius:14px}
+.card .btn.kachel{background:#fff;border:1px solid #eadfc6;border-radius:16px;box-shadow:0 1px 4px #5a4a2014;color:#2c4a38}
+.card .btn.kachel b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fbf1d6;font-size:18px;margin-bottom:2px}
+.card .btn.klein{background:#fff;color:#22382b;border:1px solid #e8dec8;border-radius:16px;box-shadow:0 1px 4px #5a4a2014;padding:8px 8px 8px 7px;gap:9px;min-height:60px}
+.card .btn.klein .ki{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef3e8;font-size:21px;flex:none}
+.card .btn.klein .tx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.card .btn.klein .nm{font:800 13px/1.15 Nunito,sans-serif;overflow-wrap:anywhere;hyphens:auto}
+.card .btn.klein .st{font-size:12.5px;letter-spacing:1.5px;color:#d9d0bc;line-height:1}.card .btn.klein .st .an{font-style:normal;color:#e6a817}
+.card .btn.klein .pokal{position:absolute;top:5px;right:7px;font-size:14px}
+.card .btn.klein{position:relative}
+.card .btn.klein.neu{background:#fffdf4;border-color:#f2c14e}.card .btn.klein.neu .ki{background:#fdf1c8}
+.neu-pill{font:900 9.5px/1 Nunito,sans-serif;letter-spacing:.6px;text-transform:uppercase;background:#f2c14e;color:#4a3500;padding:3px 7px;border-radius:20px}
+.card .btn.klein.meister .tx{padding-right:14px}.card .btn.klein.meister{background:linear-gradient(160deg,#fffaf0,#fff0c9);border-color:#e6bf55}.card .btn.klein.meister .ki{background:#fbe6a6}
+.card .btn.klein.zu{background:#f1efe9;border-color:#e3e0d6;box-shadow:none}.card .btn.klein.zu .ki{background:#e5e2da}
+.card .btn.lock.klein>span{opacity:.45}.card .btn.lock.klein::after{font-size:15px;justify-content:flex-end;align-items:flex-start;padding:6px 8px;text-shadow:none}
+.card .btn.haupt .mst{display:inline-block;margin-left:6px;font-size:15px}
+.fuss .linkbtn{display:inline}
+.legende{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:#5a6a5e;margin:-4px 0 4px}.legende .st .an{color:#e6a817}.legende .st{color:#d9d0bc;letter-spacing:1px}
 #keyhint{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 24px);background:#12301fe6;color:#fff;font:700 14px/1.35 Nunito,sans-serif;padding:6px 12px;border-radius:12px;text-align:center;pointer-events:none;z-index:7;box-shadow:0 2px 8px #0005}
 #keyhint kbd,.keyhow kbd{display:inline-block;min-width:1.6em;padding:0 5px;margin:0 1px;border-radius:5px;background:#fff;color:#241a10;font:800 12px/1.6 Nunito,sans-serif;box-shadow:0 2px 0 #999}
 body.desk #abtn::after,body.desk #jump::after,body.desk #fire::after,body.desk #mrun button::after{display:block;font:800 11px Nunito,sans-serif;opacity:.75;margin-top:2px}
@@ -929,6 +976,7 @@ function merkSterne(html) {
 }
 function overlay(html, buttons) {
   merkSterne(html);
+  if (szeneBild && !html.includes('class="cover')) html = `<img class="cover szene" src="bild/${szeneBild}.jpg" alt="" width="960" height="540" decoding="async">` + html;
   const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${/^(Zurück|Zum Startbildschirm|Zur Landkarte|Zur Karte)/.test(b.t) ? 'nav' : ''} ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
@@ -983,22 +1031,21 @@ function menu() {
     <label class="lbl" for="pname">Dein Name für die Bestenliste</label>
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
-    ${apiOk() ? '<p class="small" style="margin-top:4px">Dein Name erscheint in der Bestenliste für alle. Nimm am besten einen Spitznamen.</p>' : ''}
+    ${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p>' : ''}
     ${onlineChip()}${dorfFrei() ? '' : `<p class="lockinfo">🔒 Auf der Landkarte warten ${ORDER.length} Dorfspiele. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
-    ${apiOk() ? '<h3>🏆 Bestenliste aller Hossinger</h3><div id="menuboard"><p class="small">Lädt …</p></div>' : '<h3>Bestenliste auf diesem Handy</h3>' + boardHtml()}
+    <details open><summary>🏆 ${apiOk() ? 'Top 5 aller Hossinger' : 'Bestenliste auf diesem Handy'}</summary>${apiOk() ? '<div id="menuboard"><p class="small">Lädt …</p></div>' : boardHtml()}</details>
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>
-    <br><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
-    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', f: () => takeName() && startLevel()},
-     {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()},
-     {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
-      .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
+    <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
+    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && startLevel()},
+     {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
+      .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], KACHELN(menu)));
   const inp = $('pname'); inp.value = playerName;
   if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
-    box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
+    box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5)) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
+  $('card').addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
   $('card').querySelector('.snd.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); }; $('card').querySelector('.implink').onclick = () => showImpressum(menu);
 }
@@ -1657,6 +1704,7 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
 const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei};
+let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -1747,25 +1795,28 @@ const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
+const KACHELN = zur => { const k = [...(apiOk() ? [{t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
+  {t: `<b>📜</b>Chronik ${seiten()}/${ORDER.length}`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen ${abzHabe().length}/${ABZ.length}`, cls: 'kachel', f: () => showAbzeichen(zur)},
+  {t: '<b>💡</b>Idee / Sage', cls: 'kachel', f: () => { const v = $('pname')?.value.trim(); if (v) playerName = v.slice(0, 16); showIdee(zur); }}]; if (k.length === 3) k.forEach(b => b.cls += ' k3'); return k; };
 function showMap() {
   if (dorfFrei() && !localStorage.getItem('hossingen-chronik-intro')) { try { localStorage.setItem('hossingen-chronik-intro', '1'); } catch (e) {} mode = 'menu';
     return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: showMap}]); }
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
   overlay(`<h2>Landkarte von Hossingen</h2>${onlineChip()}
-    <p class="small">Tipp auf einen Ort. ${desk ? 'Zoomen mit + und −,' : 'Zoomen mit zwei Fingern,'} ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
+    <p class="small">Tipp auf einen Ort oder unten auf ein Spiel. ${desk ? 'Zoomen mit + und −.' : 'Zoomen mit zwei Fingern.'}</p>
     ${dorfFrei() ? '' : '<p class="lockinfo">🔒 Spiel zuerst das Hauptspiel bis zum Adler. Dann gehen die Dorfspiele auf.</p>'}
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
     <!--btns-->
     <p class="small" style="opacity:.7">Rote Spur: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
     ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
-    [...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', cls: 'extra', f: () => showBestenliste()}] : []),
-     {t: `📜 Hossinger Chronik (${seiten()}/${ORDER.length})`, cls: 'extra', f: () => showChronik()}, {t: `🏅 Abzeichen (${abzHabe().length}/${ABZ.length})`, cls: 'extra', f: () => showAbzeichen()},
-     {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => showIdee(showMap)},
-     {t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
+    [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), cls: 'haupt', f: startLevel},
+     ...KACHELN(showMap),
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
-       return {t: `${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, cls: 'klein', lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
+       const ns = meister()[id] || 0, zst = !frei ? 'zu' : ns >= 3 ? 'meister' : ns ? 'gespielt' : 'neu';
+       const stat = zst === 'zu' ? '' : zst === 'neu' ? '<span class="neu-pill">Neu</span>' : zst === 'meister' ? '<span class="st"><i class="an">★★★</i></span><span class="pokal">🏆</span>' : `<span class="st"><i class="an">${'★'.repeat(ns)}</i>${'★'.repeat(3 - ns)}</span>`;
+       return {t: `<span class="ki">${g.icon}</span><span class="tx"><span class="nm">${LISTE[id]}</span>${stat}</span>`, alt: 1, cls: 'klein ' + zst, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map')); $('card').querySelector('.implink').onclick = () => showImpressum(showMap);
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
@@ -4160,8 +4211,8 @@ function showChronik(zurueck = showMap) {
   overlay(`<h2>📜 Die Hossinger Chronik</h2><p>${CHRONIK_INTRO}</p>
     <div class="fortschritt"><i style="width:${n / ORDER.length * 100}%"></i><span>${n} von ${ORDER.length} Seiten</span></div>
     ${n === ORDER.length ? `<div class="chronik ende"><h3>Das Geheimnis von Hossingen</h3><p>${CHRONIK_ENDE}</p></div>` : ''}
-    ${ORDER.map((id, i) => m[id] ? `<div class="chronik"><h3>Seite ${i + 1}: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p></div>`
-      : `<div class="chronik zu"><h3>Seite ${i + 1}: noch verweht</h3><p class="small">Liegt irgendwo bei „${esc(LISTE[id])}“.</p></div>`).join('')}<!--btns-->`,
+    ${ORDER.map((id, i) => m[id] ? `<div class="chronik"><img class="cbild" src="bild/${id}-k.jpg" alt="" loading="lazy" width="320" height="180"><h3>Seite ${i + 1}: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p></div>`
+      : `<div class="chronik zu"><img class="cbild" src="bild/${id}-k.jpg" alt="" loading="lazy" width="320" height="180"><h3>Seite ${i + 1}: noch verweht</h3><p class="small">Liegt irgendwo bei „${esc(LISTE[id])}“.</p></div>`).join('')}<!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
 }
 
@@ -4210,6 +4261,20 @@ const spielIcon = id => id === 'main' ? '🏃' : GAMES.find(g => g.id === id)?.i
 let duell = null;
 try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16)}; history.replaceState(null, '', location.pathname); } } catch (e) {}
 function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand'}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
+/* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
+function vorspann() {
+  try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
+  const SZ = [['bild/burtel.jpg', 'Es war einmal …'], ['bild/maibaum.jpg', '… ein Dorf auf der Schwäbischen Alb.'], ['bild/krone.jpg', 'Dort wohnten die Schmalzköpf.'], ['bild/drachen.jpg', 'Und auf dem Gräbelesberg ein Drache.'], ['cover.jpg?v=7', '']];
+  const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
+  el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
+  SZ.forEach(([u]) => { const i = new Image(); i.src = u; });
+  const tx = el.querySelector('.tx'); let n = 0, tm = null, fertig = false;
+  const ende = () => { if (fertig) return; fertig = true; clearTimeout(tm); el.classList.add('weg'); setTimeout(() => el.remove(), 900); };
+  const weiter = () => { if (fertig) return; if (n >= SZ.length) return ende(); const [u, t] = SZ[n], b = document.createElement('div'); b.className = 'b' + (n === SZ.length - 1 ? ' letzt' : ''); b.style.backgroundImage = `url('${u}')`; el.insertBefore(b, tx);
+    const alt = el.querySelectorAll('.b'); if (alt.length > 2) alt[0].remove(); tx.classList.remove('an'); setTimeout(() => { tx.textContent = t; if (t) tx.classList.add('an'); }, 250);
+    n++; tm = setTimeout(weiter, n === SZ.length ? 2600 : 2000); };
+  el.onclick = () => { initAudio(); ende(); }; weiter();
+}
 function duellStart() { // Herausforderung annehmen: direkt ins Spiel, auch wenn die Dorfspiele noch zu sind
   const d = duell; if (!d) return menu();
   overlay(`<h2>⚔️ Herausforderung!</h2><p><b>${esc(d.n)}</b> hat bei <b>${spielIcon(d.g)} ${esc(spielName(d.g))}</b> <b>${esc(wertTxt(d.g, d.p))}</b> geholt.</p><p>${WENIGER_BESSER.includes(d.g) ? 'Bisch schneller?' : 'Schlagsch des?'} Zeig’s ${esc(d.n)}!</p>
@@ -4220,7 +4285,7 @@ function duellStart() { // Herausforderung annehmen: direkt ins Spiel, auch wenn
 async function ergebnisBild(id, s, sterne) { // Bild zum Teilen: Cover, Spiel, Ergebnis, Herausforderung
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#0b1f14'); g.addColorStop(1, '#1f4a32'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-  try { const img = new Image(); img.src = 'cover.jpg?v=7'; await img.decode(); x.drawImage(img, 0, 0, 1080, 608); } catch (e) {}
+  try { const img = new Image(); img.src = id !== 'main' && CHRONIK[id] ? `bild/${id}.jpg` : 'cover.jpg?v=7'; await img.decode(); x.drawImage(img, 0, 0, 1080, 608); } catch (e) {}
   const v = x.createLinearGradient(0, 460, 0, 620); v.addColorStop(0, '#0b1f1400'); v.addColorStop(1, '#0b1f14'); x.fillStyle = v; x.fillRect(0, 460, 1080, 160);
   x.textAlign = 'center'; x.fillStyle = '#f2c14e'; x.font = '800 54px Nunito, sans-serif'; x.fillText(`${spielIcon(id)} ${spielName(id)}`.slice(0, 40), 540, 700);
   x.fillStyle = '#fff'; x.font = '900 150px Nunito, sans-serif'; x.fillText(wertTxt(id, s), 540, 880);
@@ -4853,7 +4918,11 @@ function buildDrachen() {
   const hoehle = mesh(new THREE.CircleGeometry(.9, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(3.4, 6.1, -.6); hoehle.rotation.y = Math.PI; berg.add(hoehle);
   for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = 4 + (i % 4) * 1.9, x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z < -1 && Math.abs(x) < 3) || (z > 2 && Math.abs(x) < 6)) continue; const y = 7.44 * Math.sqrt(Math.max(0, 1 - (r / 12) ** 2)); tanneGruen(berg, x, z, .9 + (i % 3) * .2).position.y = y - .3; }
   const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 9.4, 0); schild.userData.noClamp = 1; berg.add(schild);
-  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, gr, str, berg};
+  // Wald für den Heimflug: am Ende fliegt der Drache eine Runde über den Wald zurück auf den Gräbelesberg
+  const wald = new THREE.Group(); wald.visible = false; sc.add(wald);
+  for (let i = 0; i < 70; i++) { const x = (Math.random() - .5) * 34, z = -Math.random() * 52; tanneGruen(wald, x, z, 1 + Math.random() * .6); }
+  const wboden = mesh(new THREE.PlaneGeometry(40, 56), M(0x5f8a45), false); wboden.rotation.x = -Math.PI / 2; wboden.position.set(0, .03, -26); wald.add(wboden);
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, gr, str, berg, wald};
 }
 function introDrachen() {
   overlay(`<h2>Flugdrachen vom Gräbelesberg</h2>
@@ -4866,12 +4935,20 @@ function introDrachen() {
 }
 function startDrachen() {
   if (!mdr) mdr = buildDrachen();
-  Object.assign(gdr, {phase: 'start', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, falsch: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
-  const b = mdr; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
+  Object.assign(gdr, {heim: null, phase: 'start', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, falsch: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
+  const b = mdr; b.berg.position.z = 16; b.wald.visible = false; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
   b.tuerme.forEach((t, i) => drTurm(t, -40 - i * 45)); b.leute.forEach((l, i) => drLeut(l, -10 - i * 7)); b.bomben.forEach(o => { o.on = false; o.m.visible = false; });
   skiIn.x = null; mini.on = true; mini.id = 'drachen'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updDrachen; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: kippen oder Finger ziehen';
   abtnHandler = plumpsDrachen; const k = $('abtn'); k.hidden = false; k.textContent = '💩 Plumps!'; hudDrachen(); pop('Dr Drach hockt auf’m Gräbelesberg …');
+}
+const DR_HEIM = 7;
+function drHeim(b) { // Ende: Bogen über den Wald, Landung auf dem Gräbelesberg, wo er gestartet ist
+  gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; b.ziel.visible = false; $('mhint').hidden = true; const z0 = gdr.z;
+  b.wald.position.set(0, 0, z0 - 8); b.wald.visible = true; b.berg.position.set(0, 0, z0 - 72);
+  b.haeuser.forEach(h => { if (h.position.z < z0 + 4) h.position.z += 400; }); b.tuerme.forEach(t => { if (t.position.z < z0 + 4) t.position.z += 400; });
+  b.leute.forEach(l => { if (l.p.g.position.z < z0 + 4) l.p.g.position.z += 400; });
+  gdr.heim = {p0: {x: gdr.x, y: DR_H, z: z0}, c: {x: gdr.x > 0 ? -11 : 11, y: DR_H + 4, z: z0 - 40}, l: {x: 0, y: 7.9, z: z0 - 72 + .4}};
 }
 function drTurm(t, z) { t.position.set((Math.random() - .5) * 9, 0, z); }
 // Laufener-Schild und Fluch-Sprechblase
@@ -4897,13 +4974,13 @@ function updDrachen(dt) {
   if (gdr.phase === 'start') { if (gdr.t > 2.6) { gdr.phase = 'flug'; gdr.t = 0; pop('Auf nach Laufen!'); tone(300, .4, 'sawtooth', 600, .06); } }
   else if (gdr.phase === 'flug') {
     const [s] = skiSteer(gdr); gdr.vx += (s * 9 - gdr.vx) * Math.min(1, dt * 3); gdr.x = Math.max(-9, Math.min(9, gdr.x + gdr.vx * dt)); gdr.z -= DR_V * dt; gdr.cool -= dt; gdr.hitT = Math.max(0, gdr.hitT - dt);
-    if (gdr.t > DR_TIME) { gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; pop('Zrück zum Gräbelesberg!'); }
+    if (gdr.t > DR_TIME) { drHeim(b); pop('Zrück zum Gräbelesberg!'); }
     // umsetzen, was hinter dem Drachen liegt
     b.haeuser.forEach(h => { if (h.position.z > gdr.z + 12) h.position.z -= 120; });
     b.tuerme.forEach(t => { if (t.position.z > gdr.z + 12) drTurm(t, t.position.z - 135);
-      if (gdr.hitT <= 0 && Math.abs(t.position.z - gdr.z) < 1.2 && Math.abs(t.position.x - gdr.x) < 1.6) { gdr.herz--; gdr.hitT = 1.2; gdr.combo = 0; pop('Bong! Dr Kirchturm!'); tone(200, .5, 'sine', 180, .1); setTimeout(() => tone(150, .6, 'sine', null, .08), 200); hudDrachen(); if (gdr.herz <= 0) { gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; } } });
+      if (gdr.hitT <= 0 && Math.abs(t.position.z - gdr.z) < 1.2 && Math.abs(t.position.x - gdr.x) < 1.6) { gdr.herz--; gdr.hitT = 1.2; gdr.combo = 0; pop('Bong! Dr Kirchturm!'); tone(200, .5, 'sine', 180, .1); setTimeout(() => tone(150, .6, 'sine', null, .08), 200); hudDrachen(); if (gdr.herz <= 0) { drHeim(b); pop('Aua! Ab hoim zum Gräbelesberg …'); } } });
     b.leute.forEach(l => { if (l.p.g.position.z > gdr.z + 12) drLeut(l, l.p.g.position.z - 112); });
-  } else if (gdr.phase === 'ende') { gdr.t2 += dt; gdr.z -= DR_V * dt * .5; if (gdr.t2 > 2) { doneDrachen(); return; } }
+  } else if (gdr.phase === 'ende') { gdr.t2 += dt; if (gdr.t2 > DR_HEIM + 1.4) { doneDrachen(); return; } }
   // Laufener laufen herum, Getroffene rennen weg
   b.leute.forEach((l, i) => { const g = l.p.g; if (l.hit) { l.v = 3.5; } else if (Math.random() < dt * .4) l.dir += (Math.random() - .5) * 2;
     if (l.blase && (l.blaseT -= dt) <= 0) { g.remove(l.blase); l.blase.material.map.dispose(); l.blase.material.dispose(); l.blase = null; }
@@ -4920,11 +4997,19 @@ function updDrachen(dt) {
   const tf = Math.sqrt(2 * (DR_H - .8) / DR_G); b.ziel.position.set(gdr.x + gdr.vx * .5 * tf, .05, gdr.z - DR_V * tf); b.ziel.visible = gdr.phase === 'flug';
   // Drache
   if (gdr.phase === 'start') { const k = Math.max(0, (gdr.t - 1.1) / 1.5), e = k * k * (3 - 2 * k); b.dr.position.set(0, 7.9 + (DR_H - 7.9) * e + Math.sin(k * Math.PI) * 1.6, 16.4 - 16.4 * e); b.dr.rotation.set(-.35 * Math.sin(k * Math.PI), 0, 0); }
+  else if (gdr.phase === 'ende' || gdr.phase === 'done') { const H = gdr.heim, k = Math.min(1, gdr.t2 / DR_HEIM), e = 1 - (1 - k) ** 2.2, u = 1 - e;
+    const px = u * u * H.p0.x + 2 * u * e * H.c.x + e * e * H.l.x, py = u * u * H.p0.y + 2 * u * e * H.c.y + e * e * H.l.y, pz = u * u * H.p0.z + 2 * u * e * H.c.z + e * e * H.l.z;
+    const tx = 2 * u * (H.c.x - H.p0.x) + 2 * e * (H.l.x - H.c.x), tz = 2 * u * (H.c.z - H.p0.z) + 2 * e * (H.l.z - H.c.z);
+    b.dr.position.set(px, py + (k < 1 ? Math.sin(gdr.t2 * 3) * .2 * u : 0), pz); b.dr.rotation.set(k < 1 ? -.15 * u : 0, Math.atan2(-tx, -tz), k < 1 ? -tx * .025 : 0); gdr.x = px; gdr.z = pz;
+    if (k >= 1 && !H.da) { H.da = 1; pop('Dr Drach isch wieder dahoim auf’m Gräbelesberg.'); tone(220, .5, 'sine', 330, .06); } }
   else { b.dr.position.set(gdr.x, DR_H + Math.sin(gdr.t * 3) * .25, gdr.z); b.dr.rotation.set(0, 0, -gdr.vx * .06); } b.dr.visible = gdr.hitT <= 0 || Math.floor(gdr.t * 12) % 2 === 0;
-  b.fl.forEach(({f, s}) => { const w = Math.sin(gdr.t * 6); f.rotation.z = s * w * .55; f.rotation.y = s * w * .08; });
+  b.fl.forEach(({f, s}) => { const w = gdr.heim && gdr.heim.da ? .25 : Math.sin(gdr.t * 6); f.rotation.z = s * w * .55; f.rotation.y = s * w * .08; });
   b.gr.position.z = gdr.z - 100; b.str.position.z = gdr.z - 100;
   if (gdr.phase === 'start') { const k = Math.min(1, gdr.t / 2.6), e = k * k * (3 - 2 * k), d = b.dr.position;
     cam.position.set(4 * (1 - e), (DR_H + 8) * e + 14.5 * (1 - e), 11 + 17 * (1 - e)); cam.lookAt(d.x * (1 - e), d.y * (1 - e), (d.z - 3) * (1 - e) + (gdr.z - 13) * e); }
+  else if (gdr.heim) { const H = gdr.heim, k = Math.min(1, gdr.t2 / DR_HEIM), d = b.dr.position, z = Math.max(0, (k - .55) / .45), zz = z * z * (3 - 2 * z);
+    const want = new THREE.Vector3(d.x * .6 + 5 * zz, d.y + 7 + 3 * zz, d.z + 11 + 7 * zz); cam.position.lerp(want, 1 - Math.exp(-dt * 3));
+    cam.lookAt(d.x * (1 - zz) + (H.l.x - 1) * zz, d.y * .35 + 5 * zz, d.z - 12 * (1 - zz)); }
   else { cam.position.set(gdr.x * .7, DR_H + 8, gdr.z + 11); cam.lookAt(gdr.x * .9, 0, gdr.z - 13); }
   hudDrachen();
 }
@@ -5810,7 +5895,7 @@ addEventListener('keyup', e => { if (e.code === 'Space') grr.keyHold = false; })
 
 /* ---------- Minispiel: Dorfkirche: Ziegel, Haus, Glocke ---------- */
 // Drei Teile: grüne (bemooste) Dachziegel der Kirche austauschen, das eingestürzte Haus daneben wieder aufmauern, die Glocke in den Turm ziehen und läuten.
-const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9, KI_UNK = 15, KI_BALKEN = [4.45, 5.6, 6.75], KI_SAG = -.2;
+const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9, KI_UNK = 15, KI_BALKEN = [6.45, 6.9, 7.35], KI_SAG = -.7;
 let mki = null; const gki = {};
 function buildKirche() {
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6ccec); sc.fog = new THREE.Fog(0xa6ccec, 40, 90);
@@ -5836,50 +5921,58 @@ function buildKirche() {
   const gk = mesh(new THREE.SphereGeometry(.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xc8a040)); glocke.add(gk); const kl = mesh(new THREE.SphereGeometry(.1, 6, 5), M(0x5a4a2a)); kl.position.y = -.75; glocke.add(kl);
   const seil = mesh(new THREE.CylinderGeometry(.025, .025, 1, 5), M(0xc8b080)); sc.add(seil);
   // eingestürztes Haus rechts: Trümmer und Baustelle mit Kran-Arm
+  const HX = 1.6, hg = new THREE.Group(); hg.position.x = HX; sc.add(hg); // Haus mit Abstand zur Kirche
   // Das alte Haus rechts neben der Kirche: eingefallene Wände, schräges Dach, Fahnen im Fenster, Garten zugewuchert
   const KW = M(0xe6dcc4), KW2 = M(0xd6c9a8);
-  for (const [w, h, d, x, y, z, m] of [[3.2, 3, .3, 5.6, 1.8, -3.75, KW], [.3, 3, 2.6, 4.15, 1.8, -2.6, KW], [.3, 1.6, 2.6, 7.05, 1.1, -2.6, KW2], [.3, .8, 1.1, 7.05, 2.3, -3.3, KW2], [1, 3, .3, 4.5, 1.8, -1.45, KW]]) { const w0 = mesh(new THREE.BoxGeometry(w, h, d), m); w0.position.set(x, y, z); sc.add(w0); }
-  { const fe = mesh(new THREE.PlaneGeometry(.62, .82), M(0x2a3440), false); fe.position.set(4.5, 2, -1.29); sc.add(fe);
-    for (const [w, h, x, y] of [[.7, .06, 4.5, 2.43], [.7, .06, 4.5, 1.57], [.06, .9, 4.17, 2], [.06, .9, 4.83, 2]]) { const r = mesh(new THREE.BoxGeometry(w, h, .06), M(0x7a5a3a), false); r.position.set(x, y, -1.27); sc.add(r); }
-    const fahne = new THREE.Group(); fahne.position.set(4.42, 1.98, -1.27); fahne.rotation.z = .12; sc.add(fahne); // Fahne im Fenster, rot und gelb
-    for (const [c, y] of [[0xc62828, .08], [0xf2c14e, -.08]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.4, .16), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); f.position.y = y; fahne.add(f); }
-    const stange = mesh(new THREE.BoxGeometry(.025, .55, .025), M(0x5a4030), false); stange.position.set(-.21, -.05, 0); fahne.add(stange);
-    const wim = new THREE.Shape(); wim.moveTo(-.05, 0); wim.lineTo(.05, 0); wim.lineTo(0, -.11); const wg = new THREE.ShapeGeometry(wim); // Wimpelkette quer übers Fenster
-    [0xc62828, 0xf2c14e, 0x2f6fb5, 0x3a9a4a, 0xf4f0e0, 0xc62828].forEach((c, i) => { const w = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); const u = i / 5; w.position.set(4.23 + u * .54, 2.33 - Math.sin(u * Math.PI) * .09, -1.25); w.rotation.z = (u - .5) * .3; sc.add(w); }); }
-  const kaputt = new THREE.Group(); sc.add(kaputt); // Reste der eingestürzten Vorderwand
-  for (const [w, h, x, y] of [[.7, 1.1, 5.35, .85], [.45, .55, 6.0, .57], [.5, .35, 6.9, .47]]) { const k = mesh(new THREE.BoxGeometry(w, h, .3), KW2); k.position.set(x, y, -1.45); k.rotation.z = (Math.random() - .5) * .15; kaputt.add(k); }
-  const truemmer = new THREE.Group(); sc.add(truemmer); for (let i = 0; i < 14; i++) { const t = mesh(new THREE.BoxGeometry(.3 + Math.random() * .4, .25, .25 + Math.random() * .25), M(0xd8cfb8)); t.position.set(5.2 + Math.random() * 2.4, .1 + Math.random() * .25, -1.1 + Math.random() * .7); t.rotation.set(Math.random(), Math.random(), Math.random()); truemmer.add(t); }
-  const kdach = new THREE.Group(); kdach.position.set(3.8, 3.3, -2.6); sc.add(kdach); // Drehpunkt links an der Traufe: rechts sackt es ab
-  for (const sgn of [1, -1]) { const pnl = mesh(new THREE.BoxGeometry(3.9, .12, 1.8), M(0xa8442c)); pnl.position.set(1.9, .52, sgn * .78); pnl.rotation.x = sgn * .62; kdach.add(pnl);
-    for (let i = 0; i < 5; i++) { const l = mesh(new THREE.BoxGeometry(3.9, .03, .05), M(0x7a2a18), false); l.position.set(0, .07, -.7 + i * .35); pnl.add(l); } }
-  const balken = [], ringe = []; for (let i = 0; i < 4; i++) { const bk = mesh(new THREE.BoxGeometry(.2, 1, .2), M(0xa8743c)); bk.visible = false; sc.add(bk); balken.push(bk); }
-  for (const x of KI_BALKEN) { const r = new THREE.Mesh(new THREE.RingGeometry(.22, .36, 24), new THREE.MeshBasicMaterial({color: 0xf2c14e, side: THREE.DoubleSide})); r.rotation.x = -Math.PI / 2; r.position.set(x, .32, -.95); r.visible = false; sc.add(r); ringe.push(r); }
+  for (const [w, h, d, x, y, z, m] of [[3.2, 3, .3, 5.6, 1.8, -3.75, KW], [.3, 3, 2.6, 4.15, 1.8, -2.6, KW], [.3, 1.6, 2.6, 7.05, 1.1, -2.6, KW2], [.3, .8, 1.1, 7.05, 2.3, -3.3, KW2], [1.6, 3, .3, 4.8, 1.8, -1.45, KW]]) { const w0 = mesh(new THREE.BoxGeometry(w, h, d), m); w0.position.set(x, y, z); hg.add(w0); }
+  { const wim = new THREE.Shape(); wim.moveTo(-.045, 0); wim.lineTo(.045, 0); wim.lineTo(0, -.1); const wg = new THREE.ShapeGeometry(wim), BL = 0x2f6fb5, WS = 0xffffff;
+    for (const fx of [4.42, 5.18]) { // zwei Fenster, dahinter Fahnen blau-weiß senkrecht gestreift und eine Wimpelkette
+      const fe = mesh(new THREE.PlaneGeometry(.5, .8), M(0x2a3440), false); fe.position.set(fx, 2, -1.295); hg.add(fe);
+      const fahne = new THREE.Group(); fahne.position.set(fx, 1.98, -1.285); fahne.rotation.z = fx < 5 ? .08 : -.08; hg.add(fahne);
+      for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.PlaneGeometry(.062, .5), new THREE.MeshBasicMaterial({color: i % 2 ? WS : BL, side: THREE.DoubleSide})); st.position.x = -.155 + i * .062; fahne.add(st); }
+      for (let i = 0; i < 5; i++) { const w = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({color: i % 2 ? WS : BL, side: THREE.DoubleSide})); const u = i / 4; w.position.set(fx - .19 + u * .38, 2.34 - Math.sin(u * Math.PI) * .07, -1.275); hg.add(w); }
+      const glas = new THREE.Mesh(new THREE.PlaneGeometry(.5, .8), new THREE.MeshBasicMaterial({color: 0xcfe3f2, transparent: true, opacity: .18})); glas.position.set(fx, 2, -1.27); hg.add(glas);
+      for (const [w, h, x, y] of [[.58, .06, fx, 2.42], [.58, .06, fx, 1.58], [.06, .9, fx - .27, 2], [.06, .9, fx + .27, 2], [.04, .8, fx, 2], [.5, .04, fx, 2.05]]) { const r = mesh(new THREE.BoxGeometry(w, h, .06), M(0x7a5a3a), false); r.position.set(x, y, -1.26); hg.add(r); }
+      const bank = mesh(new THREE.BoxGeometry(.62, .06, .16), M(0xb8ab92), false); bank.position.set(fx, 1.53, -1.22); hg.add(bank); } }
+  const kaputt = new THREE.Group(); hg.add(kaputt); // Reste der eingestürzten Vorderwand
+  for (const [w, h, x, y] of [[.6, 1.1, 5.9, .85], [.45, .55, 6.5, .57], [.5, .35, 6.95, .47]]) { const k = mesh(new THREE.BoxGeometry(w, h, .3), KW2); k.position.set(x, y, -1.45); k.rotation.z = (Math.random() - .5) * .15; kaputt.add(k); }
+  const truemmer = new THREE.Group(); hg.add(truemmer); for (let i = 0; i < 14; i++) { const t = mesh(new THREE.BoxGeometry(.3 + Math.random() * .4, .25, .25 + Math.random() * .25), M(0xd8cfb8)); t.position.set(5.6 + Math.random() * 1.8, .1 + Math.random() * .25, -1.1 + Math.random() * .7); t.rotation.set(Math.random(), Math.random(), Math.random()); truemmer.add(t); }
+  const kdach = new THREE.Group(); kdach.position.set(3.8, 3.3, -2.6); hg.add(kdach); // Drehpunkt links an der Traufe: rechts sackt es ab
+  const bruch = new THREE.Group(); // vorne rechts ist ein Stück Dach heruntergebrochen und hängt nach unten
+  for (const sgn of [1, -1]) { const w = sgn > 0 ? 2.4 : 3.9, pnl = mesh(new THREE.BoxGeometry(w, .12, 1.8), M(0xa8442c)); pnl.position.set(w / 2, .52, sgn * .78); pnl.rotation.x = sgn * .62; kdach.add(pnl);
+    for (let i = 0; i < 5; i++) { const l = mesh(new THREE.BoxGeometry(w, .03, .05), M(0x7a2a18), false); l.position.set(0, .07, -.7 + i * .35); pnl.add(l); } }
+  { const piv = new THREE.Group(); piv.position.set(2.4, .52, .78); piv.rotation.x = .62; kdach.add(piv); piv.add(bruch);
+    const st = mesh(new THREE.BoxGeometry(1.5, .12, 1.8), M(0x9a3e28)); st.position.x = .75; bruch.add(st);
+    for (let i = 0; i < 5; i++) { const l = mesh(new THREE.BoxGeometry(1.5, .03, .05), M(0x7a2a18), false); l.position.set(.75, .07, -.7 + i * .35); bruch.add(l); }
+    const sp = mesh(new THREE.BoxGeometry(.12, .14, 1.8), M(0x5a3a22)); piv.add(sp); } // Sparren an der Bruchkante
+  const balken = [], ringe = []; for (let i = 0; i < 4; i++) { const bk = mesh(new THREE.BoxGeometry(.2, 1, .2), M(0xa8743c)); bk.visible = false; hg.add(bk); balken.push(bk); }
+  for (const x of KI_BALKEN) { const r = new THREE.Mesh(new THREE.RingGeometry(.22, .36, 24), new THREE.MeshBasicMaterial({color: 0xf2c14e, side: THREE.DoubleSide})); r.rotation.x = -Math.PI / 2; r.position.set(x, .32, -.95); r.visible = false; hg.add(r); ringe.push(r); }
   // zugewucherter Garten vor dem Haus: Büsche (zweimal schneiden) und Unkraut (einmal)
   const busch = []; const gruen = [0x3f7a2a, 0x4e8a32, 0x356a24, 0x5a9438];
-  for (let i = 0; i < 12; i++) { const g = new THREE.Group(), weed = i % 3 === 2, x = 3.5 + (i % 6) * .85 + (Math.random() - .5) * .3, z = -.55 + Math.floor(i / 6) * 1.1 + (Math.random() - .5) * .3; g.position.set(x, 0, z); sc.add(g);
+  for (let i = 0; i < 12; i++) { const g = new THREE.Group(), weed = i % 3 === 2, x = 3.5 + (i % 6) * .85 + (Math.random() - .5) * .3, z = -.55 + Math.floor(i / 6) * 1.1 + (Math.random() - .5) * .3; g.position.set(x, 0, z); hg.add(g);
     if (weed) { for (let k = 0; k < 5; k++) { const c = mesh(new THREE.ConeGeometry(.06, .7 + Math.random() * .6, 4), M(0x6a8a2a)); c.position.set((Math.random() - .5) * .4, .4, (Math.random() - .5) * .3); c.rotation.z = (Math.random() - .5) * .5; g.add(c); }
       for (let k = 0; k < 3; k++) { const bl = mesh(new THREE.SphereGeometry(.07, 6, 4), M(0xf2d23a), false); bl.position.set((Math.random() - .5) * .4, .75 + Math.random() * .3, (Math.random() - .5) * .3); g.add(bl); } }
     else for (let k = 0; k < 3; k++) { const d = mesh(new THREE.DodecahedronGeometry(.32 + Math.random() * .18), M(pick(gruen))); d.position.set((Math.random() - .5) * .5, .35 + Math.random() * .25, (Math.random() - .5) * .35); g.add(d); }
     busch.push({g, hp0: weed ? 1 : 2, hp: 0, s: 1, weed}); }
-  for (let i = 0; i < 7; i++) { const z = mesh(new THREE.BoxGeometry(.08, .7, .08), M(0x8a6a44)); z.position.set(3.3 + i * .78, .35, 1.6); z.rotation.z = (Math.random() - .5) * .3; sc.add(z); } // alter Gartenzaun
-  { const lz = mesh(new THREE.BoxGeometry(4.8, .07, .05), M(0x8a6a44)); lz.position.set(5.6, .55, 1.6); lz.rotation.z = .04; sc.add(lz); }
-  const blaetter = []; for (let i = 0; i < 18; i++) { const bl = mesh(new THREE.BoxGeometry(.09, .02, .06), M(0x4e8a32), false); bl.visible = false; sc.add(bl); blaetter.push({m: bl, v: new THREE.Vector3()}); }
-  const fund = mesh(new THREE.BoxGeometry(3.4, .3, 2.8), M(0x9a9080)); fund.position.set(5.6, .15, -2.6); sc.add(fund);
+  for (let i = 0; i < 7; i++) { const z = mesh(new THREE.BoxGeometry(.08, .7, .08), M(0x8a6a44)); z.position.set(3.3 + i * .78, .35, 1.6); z.rotation.z = (Math.random() - .5) * .3; hg.add(z); } // alter Gartenzaun
+  { const lz = mesh(new THREE.BoxGeometry(4.8, .07, .05), M(0x8a6a44)); lz.position.set(5.6, .55, 1.6); lz.rotation.z = .04; hg.add(lz); }
+  const blaetter = []; for (let i = 0; i < 18; i++) { const bl = mesh(new THREE.BoxGeometry(.09, .02, .06), M(0x4e8a32), false); bl.visible = false; hg.add(bl); blaetter.push({m: bl, v: new THREE.Vector3()}); }
+  const fund = mesh(new THREE.BoxGeometry(3.4, .3, 2.8), M(0x9a9080)); fund.position.set(5.6, .15, -2.6); hg.add(fund);
   const lagen = []; const stein = M(0xe8dcc0);
-  for (let i = 0; i < KI_LAGEN; i++) { const l = mesh(new THREE.BoxGeometry(1, .5, .3), i % 2 ? M(0xd8c8a4) : stein); l.visible = false; sc.add(l); lagen.push(l); }
-  const block = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xf4e8c8)); block.visible = false; sc.add(block);
-  const fall = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xd8c8a8)); fall.visible = false; sc.add(fall);
-  const hdach = mesh(new THREE.ConeGeometry(2.6, 1.8, 4), M(0xb4482e)); hdach.rotation.y = Math.PI / 4; hdach.scale.z = .8; hdach.visible = false; sc.add(hdach);
-  const kranS = mesh(new THREE.BoxGeometry(.25, 7.5, .25), M(0xe0a020)); kranS.position.set(8.8, 3.75, -1.45); sc.add(kranS); const kranA = mesh(new THREE.BoxGeometry(6, .2, .2), M(0xe0a020)); kranA.position.set(6.2, 7.5, -1.45); sc.add(kranA);
-  const hseil = mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), M(0x333333)); sc.add(hseil);
+  for (let i = 0; i < KI_LAGEN; i++) { const l = mesh(new THREE.BoxGeometry(1, .5, .3), i % 2 ? M(0xd8c8a4) : stein); l.visible = false; hg.add(l); lagen.push(l); }
+  const block = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xf4e8c8)); block.visible = false; hg.add(block);
+  const fall = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xd8c8a8)); fall.visible = false; hg.add(fall);
+  const hdach = mesh(new THREE.ConeGeometry(2.6, 1.8, 4), M(0xb4482e)); hdach.rotation.y = Math.PI / 4; hdach.scale.z = .8; hdach.visible = false; hg.add(hdach);
+  const kranS = mesh(new THREE.BoxGeometry(.25, 7.5, .25), M(0xe0a020)); kranS.position.set(8.8, 3.75, -1.45); hg.add(kranS); const kranA = mesh(new THREE.BoxGeometry(6, .2, .2), M(0xe0a020)); kranA.position.set(6.2, 7.5, -1.45); hg.add(kranA);
+  const hseil = mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), M(0x333333)); hg.add(hseil);
   const han = makeHannes(); sc.add(han.g);
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ziegel, dachV, glocke, seil, lagen, block, fall, hdach, truemmer, hseil, han, kaputt, kdach, balken, ringe, busch, blaetter};
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ziegel, dachV, glocke, seil, lagen, block, fall, hdach, truemmer, hseil, han, HX, kaputt, kdach, bruch, balken, ringe, busch, blaetter};
 }
 function introKirche() {
   overlay(`<h2>Dorfkirche: Ziegel, Haus und Glocke</h2>
     <p>An der Dorfkirche gibt es viel zu tun. Drei Arbeiten, eine nach der anderen:</p>
     <ul><li><b>Dach:</b> Tipp die <b style="color:#2e7d32">grünen, bemoosten Ziegel</b> an, dann kommt ein neuer roter drauf. Es werden immer mehr! ${KI_DACH} Sekunden.</li>
-    <li><b>Altes Haus:</b> Neben der Kirche steht ein halb eingefallenes Haus, der Garten ist zugewuchert. Erst <b>Büsche und Unkraut antippen</b> (Büsche zweimal), ${KI_UNK} Sekunden. Dann das schräge Dach mit <b>Balken</b> sichern: Tipp auf <b>Balka nei!</b>, wenn der Balken über dem gelben Ring steht. Zum Schluss die Mauer neu hochziehen: Der Kran schwenkt die Steine, tipp auf <b>Lass falla!</b>, wenn sie genau über der unteren Lage stehen.</li>
+    <li><b>Altes Haus:</b> Neben der Kirche steht ein halb eingefallenes Haus, der Garten ist zugewuchert. Erst <b>Büsche und Unkraut antippen</b> (Büsche zweimal), ${KI_UNK} Sekunden. Dann das heruntergebrochene Dachstück mit <b>Balken</b> hochstemmen: Tipp auf <b>Balka nei!</b>, wenn der Balken über dem gelben Ring steht. Zum Schluss die Mauer neu hochziehen: Der Kran schwenkt die Steine, tipp auf <b>Lass falla!</b>, wenn sie genau über der unteren Lage stehen.</li>
     <li><b>Glocke:</b> Erst mit <b>Zieh!</b> die Glocke in den Turm ziehen, dann mit <b>Läuta!</b> anschubsen, immer wenn sie ganz außen ist.</li></ul><!--btns-->`,
     [{t: '🔔 Ab an d’Kirch', f: startKirche}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -5889,7 +5982,7 @@ function startKirche() {
   const b = mki; b.ziegel.forEach((z, i) => { z.gruen = false; z.mat.color.set(0xb4482e); z.m.position.y = .08; });
   for (let k = 0; k < 7; k++) { const z = pick(b.ziegel.filter(o => !o.gruen)); z.gruen = true; z.mat.color.set(0x2f6a1e); }
   b.lagen.forEach(l => l.visible = false); b.block.visible = false; b.fall.visible = false; b.hdach.visible = false; b.truemmer.visible = true; b.hseil.visible = false;
-  b.kaputt.visible = true; b.kdach.rotation.z = KI_SAG; b.balken.forEach(x => x.visible = false); b.ringe.forEach(x => x.visible = false); b.blaetter.forEach(x => x.m.visible = false);
+  b.kaputt.visible = true; b.kdach.rotation.z = 0; b.bruch.rotation.z = KI_SAG; b.balken.forEach(x => x.visible = false); b.ringe.forEach(x => x.visible = false); b.blaetter.forEach(x => x.m.visible = false);
   b.busch.forEach(x => { x.hp = x.hp0; x.s = 1; x.g.visible = true; x.g.scale.setScalar(1); }); Object.assign(gki, {unkP: 0, balkenP: 0, gesetzt: 0, versuche: 0, weg: 0, schwung: 0});
   b.glocke.position.set(-4.2, .8, -.9); b.glocke.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'kirche'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updKirche; mode = 'mini';
@@ -5931,11 +6024,11 @@ function kiUnkrautStart() {
   gki.phase = 'unkraut'; gki.t = 0; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Büsche und Unkraut antippen! Büsche zweimal.'; pop('Erst amol der Garten, do kommt jo koiner durch!'); hudKirche();
 }
 function kiBalkenStart() {
-  if (gki.phase !== 'unkraut') return; gki.phase = 'balken'; gki.t = 0; gki.bkWarte = 0; gki.bkx = 5.6;
-  $('mhint').textContent = 'Balka nei!, wenn er überm gelben Ring steht'; const k = $('abtn'); k.hidden = false; k.textContent = '🪵 Balka nei!'; pop('S’Dach hängt schepps! Balka drunter!'); hudKirche();
+  if (gki.phase !== 'unkraut') return; gki.phase = 'balken'; gki.t = 0; gki.bkWarte = 0; gki.bkx = 6.5;
+  $('mhint').textContent = 'Balka nei!, wenn er überm gelben Ring steht'; const k = $('abtn'); k.hidden = false; k.textContent = '🪵 Balka nei!'; pop('Do isch a Stück Dach rabbrocha! Balka drunter!'); hudKirche();
 }
 function kiHausStart() {
-  gki.phase = 'haus'; gki.t = 0; gki.lage = 0; gki.bw = 2.2; gki.bx = 6.1; gki.faellt = false; mki.truemmer.visible = false; mki.kaputt.visible = false;
+  gki.phase = 'haus'; gki.t = 0; gki.lage = 0; gki.bw = 1.6; gki.bx = 6.4; gki.faellt = false; mki.truemmer.visible = false; mki.kaputt.visible = false;
   $('mhint').textContent = 'Lass falla!, wenn die Mauer genau drüber isch'; const k = $('abtn'); k.hidden = false; k.textContent = '🧱 Lass falla!'; pop('Jetzt s’Haus!'); hudKirche();
 }
 function kiGlockeStart() {
@@ -5946,7 +6039,7 @@ function updKirche(dt) {
   const b = mki, cam = b.cam, port = camera.aspect < .85, T = performance.now() / 1000; cam.aspect = camera.aspect; cam.fov = port ? 66 : 52; cam.updateProjectionMatrix();
   const p = gki.phase;
   // Kamera je nach Arbeit
-  const ck = p === 'unkraut' ? [5.6, 4.6, port ? 9.5 : 8, 5.6, .5, -.4] : p === 'balken' || p === 'balken2' || p === 'haus' || p === 'haus2' ? [5.6, 3, port ? 12 : 10, 5.6, 2.2, -2.6] : p.startsWith('glocke') ? [-3.2, 7, port ? 12 : 10, -5.8, 6.6, -2.6] : [-.5, 6.5, Math.max(8.5, -1.5 + 4.5 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), -.5, 4.8, -2];
+  const ck = p === 'unkraut' ? [5.6 + b.HX, 4.6, port ? 9.5 : 8, 5.6 + b.HX, .5, -.4] : p === 'balken' || p === 'balken2' || p === 'haus' || p === 'haus2' ? [5.6 + b.HX, 3, port ? 12 : 10, 5.6 + b.HX, 2.2, -2.6] : p.startsWith('glocke') ? [-3.2, 7, port ? 12 : 10, -5.8, 6.6, -2.6] : [-.5, 6.5, Math.max(8.5, -1.5 + 4.5 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), -.5, 4.8, -2];
   cam.position.lerp(new THREE.Vector3(ck[0], ck[1], ck[2]), Math.min(1, dt * 3)); cam.lookAt(ck[3], ck[4], ck[5]);
   if (p === 'count') { cam.position.set(ck[0], ck[1], ck[2]); gki.t += dt; const n = 3 - Math.floor(gki.t); if (n !== gki.lastN) { gki.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('S’Dach!'); tone(1320, .25, 'square', null, .06); gki.phase = 'dach'; gki.t = 0; } } }
   else if (p === 'dach') { gki.t += dt; gki.next -= dt;
@@ -5956,12 +6049,12 @@ function updKirche(dt) {
   else if (p === 'pause1') { gki.t += dt; if (gki.t > 1.8) kiUnkrautStart(); }
   else if (p === 'unkraut') { gki.t += dt; if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); }
     if (gki.t >= KI_UNK) { const rest = b.busch.filter(o => o.hp > 0).length; pop(rest ? `Z’lang! ${rest} Büsch bleibat stande.` : 'Garten frei!'); kiBalkenStart(); } }
-  else if (p === 'balken') { gki.t += dt; gki.bkWarte -= dt; gki.bkx = 5.6 + Math.sin(gki.t * (1.5 + gki.gesetzt * .25)) * 1.75; }
+  else if (p === 'balken') { gki.t += dt; gki.bkWarte -= dt; gki.bkx = 6.5 + Math.sin(gki.t * (1.5 + gki.gesetzt * .25)) * 1.2; }
   else if (p === 'balken2') { gki.t += dt; if (gki.t > 1.6) kiHausStart(); }
   else if (p === 'haus') { gki.t += dt; const y0 = .3 + gki.lage * .5;
-    if (!gki.faellt) { gki.bx = 6.1 + Math.sin(gki.t * (1.6 + gki.lage * .18)) * 2.0; b.block.visible = true; b.block.scale.x = gki.bw; b.block.position.set(gki.bx, 6.2, -1.45); }
+    if (!gki.faellt) { gki.bx = 6.4 + Math.sin(gki.t * (1.6 + gki.lage * .18)) * 1.7; b.block.visible = true; b.block.scale.x = gki.bw; b.block.position.set(gki.bx, 6.2, -1.45); }
     else { gki.fv += 18 * dt; gki.fy -= gki.fv * dt; b.block.position.y = Math.max(gki.fy, y0 + .25);
-      if (gki.fy <= y0 + .25) { gki.faellt = false; const unten = gki.lage === 0 ? {x: 6.1, w: 2.2} : gki.brei[gki.lage - 1]; const l = Math.max(gki.bx - gki.bw / 2, unten.x - unten.w / 2), r = Math.min(gki.bx + gki.bw / 2, unten.x + unten.w / 2), w = r - l;
+      if (gki.fy <= y0 + .25) { gki.faellt = false; const unten = gki.lage === 0 ? {x: 6.4, w: 1.6} : gki.brei[gki.lage - 1]; const l = Math.max(gki.bx - gki.bw / 2, unten.x - unten.w / 2), r = Math.min(gki.bx + gki.bw / 2, unten.x + unten.w / 2), w = r - l;
         if (w <= .15) { pop('Danebe! Die Mauer isch kaputt.'); tone(110, .3, 'sawtooth', 70, .08); b.block.visible = false; gki.phase = 'haus2'; gki.t = 0; }
         else { const lg = b.lagen[gki.lage]; lg.visible = true; lg.scale.x = w; lg.position.set((l + r) / 2, y0 + .25, -1.45); gki.brei.push({x: (l + r) / 2, w});
           const q = w / gki.bw, pp = Math.round(10 + q * 20); gki.pts += pp; gki.hausP += pp; if (w < gki.bw - .02) { b.fall.visible = true; b.fall.scale.x = gki.bw - w; b.fall.position.set(gki.bx > unten.x ? r + (gki.bw - w) / 2 : l - (gki.bw - w) / 2, y0 + .25, -1.45); gki.fallV = 0; }
@@ -5979,8 +6072,8 @@ function updKirche(dt) {
     else if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
   else if (p === 'ende') { gki.ende += dt; gki.ga = gki.amp * Math.sin(gki.t * 2.6); gki.t += dt; gki.amp *= Math.pow(.6, dt); if (gki.ende > 2.4) { doneKirche(); return; } }
   // altes Haus: Dach richtet sich mit jedem Balken auf, Büsche schrumpfen, Blätter fliegen
-  { const ziel = KI_SAG * (1 - (gki.gesetzt || 0) / KI_BALKEN.length); b.kdach.rotation.z += (ziel - b.kdach.rotation.z) * Math.min(1, dt * 3);
-    const sn = Math.sin(b.kdach.rotation.z); b.balken.forEach((bk, i) => { if (!bk.visible) return; const x = i < 3 ? bk.userData.x : gki.bkx, top = 3.3 + (x - 3.8) * sn - .02, unten = i < 3 ? .3 : .55; bk.scale.y = top - unten; bk.position.y = (top + unten) / 2; });
+  { const ziel = KI_SAG * (1 - (gki.gesetzt || 0) / KI_BALKEN.length); b.bruch.rotation.z += (ziel - b.bruch.rotation.z) * Math.min(1, dt * 3);
+    const sn = Math.sin(b.bruch.rotation.z); b.balken.forEach((bk, i) => { if (!bk.visible) return; const x = i < 3 ? bk.userData.x : gki.bkx, top = 3.25 + Math.max(0, x - 6.2) * sn, unten = i < 3 ? .3 : .55; bk.scale.y = top - unten; bk.position.y = (top + unten) / 2; });
     const bk = b.balken[3]; bk.visible = p === 'balken' && gki.bkWarte <= 0; if (bk.visible) { bk.position.x = gki.bkx; bk.position.z = -.95; bk.rotation.z = Math.sin(T * 5) * .03; }
     b.ringe.forEach((r, i) => r.visible = p === 'balken' && i === gki.gesetzt); if (b.ringe[gki.gesetzt]) b.ringe[gki.gesetzt].scale.setScalar(1 + Math.sin(T * 6) * .12);
     for (const o of b.busch) { const z = o.hp <= 0 || (o.hp < o.hp0 && false) ? 0 : o.hp / o.hp0 * .4 + .6, zz = (p === 'balken' || p === 'balken2' || p === 'haus' || p === 'haus2' || p.startsWith('glocke') || p === 'ende') && o.hp > 0 ? .35 : z; o.s += (zz - o.s) * Math.min(1, dt * 10); o.g.scale.setScalar(Math.max(.001, o.s)); o.g.visible = o.s > .02; }
@@ -5993,8 +6086,8 @@ function updKirche(dt) {
   const gp = p.startsWith('glocke') || p === 'ende' ? gki.h : 0, gy = .8 + gp * 9.1, gx = -4.2 + (-5.8 + 4.2) * Math.min(1, gp * 1.4); b.glocke.position.set(gx, gy, -.9 - .4 * gp); b.glocke.rotation.z = gki.ga;
   b.seil.scale.y = Math.max(.1, 10.6 - gy); b.seil.position.set(gx + .02, (gy + 10.6) / 2, -.9 - .4 * gp); b.seil.visible = gp < .99;
   // Marcilus
-  const h = b.han; if (p === 'unkraut') { const zo = gki.ziel ? gki.ziel.g.position : {x: 3.2, z: 1}; h.g.position.x += (zo.x - .5 - h.g.position.x) * Math.min(1, dt * 5); h.g.position.z += (zo.z + .6 - h.g.position.z) * Math.min(1, dt * 5); h.g.position.y = 0; h.g.rotation.y = 2.4; h.armR.rotation.x = gki.schwung > 0 ? 2.6 - (.25 - gki.schwung) * 10 : 1.2; h.armL.rotation.x = .4; }
-  else if (p === 'balken' || p === 'balken2') { h.g.position.set(gki.bkx - .45, 0, -.55); h.g.rotation.y = 0; h.armL.rotation.x = h.armR.rotation.x = 2.9; }
+  const h = b.han; if (p === 'unkraut') { const zo = gki.ziel ? gki.ziel.g.position : {x: 3.2, z: 1}; h.g.position.x += (zo.x + b.HX - .5 - h.g.position.x) * Math.min(1, dt * 5); h.g.position.z += (zo.z + .6 - h.g.position.z) * Math.min(1, dt * 5); h.g.position.y = 0; h.g.rotation.y = 2.4; h.armR.rotation.x = gki.schwung > 0 ? 2.6 - (.25 - gki.schwung) * 10 : 1.2; h.armL.rotation.x = .4; }
+  else if (p === 'balken' || p === 'balken2') { h.g.position.set(gki.bkx + b.HX - .45, 0, -.55); h.g.rotation.y = 0; h.armL.rotation.x = h.armR.rotation.x = 2.9; }
   else if (p === 'haus' || p === 'haus2') { h.g.position.set(2.8, 0, -.4); h.g.rotation.y = -.9; h.armL.rotation.x = h.armR.rotation.x = 2.4; }
   else if (p.startsWith('glocke') || p === 'ende') { h.g.position.set(-3.6, 0, .4); h.g.rotation.y = .5; h.armL.rotation.x = h.armR.rotation.x = 2.6 - (gki.zieh > 0 ? 1.1 : 0) - (p === 'glocke2' ? .3 * Math.sin(gki.t * 2.6) : 0); }
   else { h.g.position.set(3.2, 0, .8); h.g.rotation.y = -.5; h.armR.rotation.x = 2.4 + Math.sin(T * 6) * .3; h.armL.rotation.x = .3; }
@@ -6786,7 +6879,7 @@ function start(d) {
   d = d || {};
   if (Number.isInteger(d.level) && d.level >= 0 && d.level < 3) { st.level = d.level; st.score = st.levelStartScore = d.score | 0; stats.totalSpawned = d.total | 0; }
   resetLevel(); hero.g.position.set(0, 0, 4); frameCam(0, true);
-  $('load').remove(); menu(); requestAnimationFrame(loop); snap();
+  $('load').remove(); menu(); vorspann(); requestAnimationFrame(loop); snap();
 }
 setInterval(snap, 3000);
 const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
