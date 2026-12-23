@@ -149,6 +149,13 @@ body.pick3 #mpick button[data-st=gold]{background:#ffd23a;border-color:#3a9a4a;b
 #bpanel.pommes .kunden{display:flex;gap:6px;justify-content:center}#bpanel.pommes .kunden div{flex:1;max-width:33%;background:#0000000d;border-radius:10px;padding:4px 4px 6px;font:700 13px Nunito,sans-serif}
 #bpanel.pommes .kunden span{display:block}#bpanel.pommes .kunden em{display:block;font-style:normal;font-size:16px;min-height:22px}#bpanel.pommes .kunden b{display:block;height:6px;border-radius:3px;background:#0002;overflow:hidden}#bpanel.pommes .kunden u{display:block;height:100%;background:#3a9a4a}
 #bpanel.pommes .kunden .leer{max-width:none;color:#0007}
+#hxkugel{pointer-events:auto;position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;text-align:center}#hxkugel .glas{position:relative;width:min(300px,40vh,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #e8d8ff;box-shadow:0 0 34px #9a6aff,inset 0 0 30px #fff8;background:#2a1a40;touch-action:none}
+#hxkugel img,#hxkugel canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hxkugel canvas{cursor:grab}#hxkugel p{position:relative;margin:8px auto 0;display:inline-block;min-width:150px;padding:5px 14px;border-radius:14px;background:#1a1028d0;color:#f0e8ff;font:800 15px Nunito,sans-serif;overflow:hidden}#hxkugel p:empty{display:none}#hxkugel p i{position:absolute;left:0;bottom:0;height:3px;background:#ffc040}
+body.hexe #mpick{grid-template-columns:1fr;gap:8px}body.hexe #mpick button{grid-column:auto!important;height:auto;min-height:50px;padding:6px 12px;font-size:16px;line-height:1.2}body.hexe #mpick button.ok{background:#4aa85a;color:#fff}body.hexe #mpick button.falsch{background:#d2332f;color:#fff}body.hexe #mpick button:disabled{opacity:1}
+@media (min-aspect-ratio:1/1){body.hexe #mpick{grid-template-columns:1fr 1fr 1fr}body.hexe #mpick button:last-child:nth-child(odd){grid-column:auto}}body.hexe #mhint{bottom:auto!important;top:calc(76px + min(300px,40vh,80vw) + 50px + env(safe-area-inset-top))}body.hexe #pop{top:auto;bottom:calc(240px + env(safe-area-inset-bottom))}
+#bpanel.holz .stamm{position:relative;height:34px;border-radius:17px;background:linear-gradient(#e8c890,#c8a060);border:3px solid #7a5030;overflow:hidden}#bpanel.holz .stamm u{position:absolute;top:0;bottom:0;background:#3a9a4acc;border-left:2px solid #1a5a2a;border-right:2px solid #1a5a2a}
+#bpanel.holz .stamm s{position:absolute;top:4px;bottom:4px;border-radius:50%;background:radial-gradient(#3a2210,#6a4020 60%,#8a6030);text-decoration:none}#bpanel.holz .stamm b{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#222;border-radius:3px;box-shadow:0 0 0 2px #fff}
+#bpanel.holz em{display:block;height:6px;border-radius:3px;background:#0002;margin-top:8px;overflow:hidden}#bpanel.holz em span{display:block;height:100%;background:#d2332f}
 #bpanel.grusel{background:#0e0e18ee;color:#f4e8c8;border-color:#5a4a8a}#bpanel.grusel i{color:#c8a8ff}#bpanel.grusel p{margin:0;font:italic 600 16px/1.35 Georgia,serif;min-height:66px;text-align:left}
 #upsplat{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:30vmin;background:radial-gradient(circle,#fffffff0 35%,#ffffffa0 60%,#fff0 85%);pointer-events:none;z-index:5}
 @media (orientation: landscape) and (min-width: 700px){#bpanel{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #bpanel,body.desk #hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 52px)}}
@@ -1734,13 +1741,18 @@ const GAMES = [
   {id: 'voelkerball', icon: '🏐', name: 'Völkerball gegen Lautlingen in der Sporthalle', x: 327, y: 527, ready: true},
   {id: 'pommes', icon: '🍟', name: 'Pommes machen auf dem Festplatz', x: 330, y: 484, ready: true},
   {id: 'party', icon: '🛌', name: 'Übernachtungsparty im Gemeindehaus', x: 291, y: 407, ready: true},
+  {id: 'feuerwehr', icon: '🚒', name: 'Die Feuerwehr löscht', x: 478, y: 470, ready: true},
+  {id: 'schaefer', icon: '🐕', name: 'Der Schäfer auf der Alb', x: 85, y: 335, ready: true},
+  {id: 'holz', icon: '🪓', name: 'Holz machen im Wald', x: 600, y: 300, ready: true},
+  {id: 'schlitten', icon: '🛷', name: 'Schlittenfahren am Hang', x: 62, y: 445, ready: true},
+  {id: 'hexe', icon: '🔮', name: 'Hexe Hermeline und die Glaskugel', x: 205, y: 250, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', feuerwehr: 'Feuerwehr', schaefer: 'Schäfer', holz: 'Holz machen', schlitten: 'Schlittenfahren', hexe: 'Hexe Hermeline', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty, feuerwehr: introFeuerwehr, schaefer: introSchaefer, holz: introHolz, schlitten: introSchlitten, hexe: introHexe};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1826,9 +1838,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4269,6 +4281,11 @@ const CHRONIK = {
   hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
   bauernhof: ['Der Stall vom Bauernhof', 'Jeden Morgen und jeden Abend wurde gemolken, von Hand und im Takt. Wer aus dem Takt kam, dem hat die Kuh den Eimer umgetreten. Danach hat es keiner mehr vergessen.'],
   neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
+  hexe: ['Hexe Hermeline', 'Am Waldrand soll ein Häusle gestanden haben, in dem Hermeline in ihre Glaskugel schaute. Wer sich traute, durfte mitgucken. Erkannt hat man darin immer ein Stück Hossingen.'],
+  schlitten: ['Schlittenfahren', 'Wenn es geschneit hatte, war am Hang hinter dem Dorf mehr los als auf jedem Fest. Wer bis unten kam, ohne einen Baum zu küssen, durfte sich Schlittakönig nennen.'],
+  holz: ['Holz machen', 'Im Herbst ging halb Hossingen in den Wald. Wer am Abend die höchste Holzbeige hatte, durfte sich beim Vesper das größte Stück Speck nehmen.'],
+  schaefer: ['Der Schäfer', 'Am Baienberg zog der Schäfer mit seiner Herde über die Wacholderheide. Sein Hund hörte auf jeden Pfiff, die Schafe nicht immer.'],
+  feuerwehr: ['Die Feuerwehr', 'Wenn die Sirene heulte, ließ in Hossingen jeder alles stehen. Die Feuerwehr war schneller am Brand als der Rauch über dem Dach.'],
   party: ['Die Nacht im Gemeindehaus', 'Einmal im Jahr übernachteten die Kinder im Gemeindehaus. Erst flogen die Kissen, dann gab es im Dunkeln eine Gruselgeschichte. Geschlafen hat in dieser Nacht keiner.'],
   pommes: ['Pommes und Coverband', 'Auf dem Festplatz spielte die Coverband bis tief in die Nacht. Und an der Pommesbude stand die Schlange länger als vor der Bühne.'],
   voelkerball: ['Völkerball gegen Lautlingen', 'In der Sporthalle traf Hossingen auf die Lautlinger. Wer ausweichen konnte, war ein Held, und wer traf, wurde noch Jahre später auf der Straße gegrüßt.'],
@@ -7946,6 +7963,516 @@ addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'party
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'party' || e.repeat) return;
   if (gup.teil === 2 && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); upBuh(); }
   const n = +e.key; if (gup.teil === 1 && n >= 1 && n <= 6) { e.preventDefault(); upTap([3, 4, 5, 0, 1, 2][n - 1]); } });
+/* ---------- Die Feuerwehr löscht ---------- */
+// Ringsum fangen Häuser und Scheunen Feuer. Mit dem Finger den Wasserstrahl lenken und löschen, bevor eins abbrennt.
+const FW_WINKEL = [-46, -23, 0, 23, 46], FW_R = 11;
+let mfw = null; const gfw = {};
+function buildFeuerwehr() {
+  const sc = new THREE.Scene(), sky = 0x9ab8d8; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 30, 80);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x5a6a3a, .8)); const l = new THREE.DirectionalLight(0xfff0d8, .7); l.position.set(-6, 14, 8); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(120, 120), M(0x7aa24e), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const platz = mesh(new THREE.CircleGeometry(9, 32), M(0xa8a098), false); platz.rotation.x = -Math.PI / 2; platz.position.y = .02; sc.add(platz);
+  const haeuser = FW_WINKEL.map((w, i) => { const a = w * Math.PI / 180, g = new THREE.Group(); g.position.set(Math.sin(a) * FW_R, 0, -Math.cos(a) * FW_R); g.rotation.y = -a; sc.add(g);
+    const scheune = i % 2 === 1, wf = scheune ? 0x9a5a30 : pick([0xf0e4c8, 0xe8d0b0, 0xf4ece0]);
+    const wandM = M(wf), k = mesh(new THREE.BoxGeometry(3.6, scheune ? 3.4 : 3, 3), wandM); k.position.y = k.geometry.parameters.height / 2; g.add(k);
+    const dachM = M(scheune ? 0x5a4a3a : 0xa83a26), d = mesh(new THREE.ConeGeometry(2.9, 1.8, 4), dachM); d.rotation.y = Math.PI / 4; d.scale.z = .75; d.position.y = k.geometry.parameters.height + .9; g.add(d);
+    if (!scheune) for (const fx of [-.9, .9]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({color: 0x6a90b0})); f.position.set(fx, 1.8, 1.51); g.add(f); }
+    else { const t = mesh(new THREE.BoxGeometry(1.6, 2, .05), M(0x6a3a1a)); t.position.set(0, 1, 1.52); g.add(t); }
+    const flammen = []; for (let j = 0; j < 7; j++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.35, 1.2, 6), new THREE.MeshBasicMaterial({color: j % 2 ? 0xff8a1a : 0xffd03a, transparent: true, opacity: .9})); f.position.set(-1.4 + j * .47, k.geometry.parameters.height + .4, .6); g.add(f); flammen.push(f); }
+    const rauch = []; for (let j = 0; j < 6; j++) { const r = new THREE.Mesh(new THREE.SphereGeometry(.5, 7, 5), new THREE.MeshBasicMaterial({color: 0x4a4a4a, transparent: true, opacity: .45})); g.add(r); rauch.push(r); }
+    const glut = new THREE.PointLight(0xff7a2a, 0, 8); glut.position.set(0, 3, 2); g.add(glut);
+    return {g, a: w, flammen, rauch, glut, wandM, dachM, wf, df: dachM.color.getHex(), h: k.geometry.parameters.height, f: 0, an: false, schwarz: 0}; });
+  // Löschfahrzeug, Marcilus mit Schlauch, Zuschauer
+  const auto = new THREE.Group(); auto.position.set(-5.6, 0, 5.2); auto.rotation.y = .5; sc.add(auto);
+  const ak = mesh(new THREE.BoxGeometry(2.2, 1.6, 4.4), M(0xd2232a)); ak.position.y = 1.2; auto.add(ak); const ka = mesh(new THREE.BoxGeometry(2.2, 1, 1.4), M(0xd2232a)); ka.position.set(0, 2.4, -1.4); auto.add(ka);
+  const sch = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .7), new THREE.MeshBasicMaterial({color: 0x9ac8e8})); sch.position.set(0, 2.5, -2.11); sch.rotation.y = Math.PI; auto.add(sch);
+  for (const [rx, rz] of [[-1.1, -1.4], [1.1, -1.4], [-1.1, 1.4], [1.1, 1.4]]) { const r = mesh(new THREE.CylinderGeometry(.45, .45, .3, 12), M(0x1a1a1a)); r.rotation.z = Math.PI / 2; r.position.set(rx, .45, rz); auto.add(r); }
+  const blau = new THREE.Mesh(new THREE.BoxGeometry(.5, .2, .3), new THREE.MeshBasicMaterial({color: 0x3a6aff})); blau.position.set(0, 3, -1.4); auto.add(blau);
+  const lei = mesh(new THREE.BoxGeometry(.5, .12, 4), M(0xc8c8c8)); lei.position.set(0, 2.1, .6); auto.add(lei);
+  const mar = makeHannes(); mar.g.position.set(0, 0, 2.2); sc.add(mar.g);
+  const helm = mesh(new THREE.SphereGeometry(.27, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xe8e8e8)); helm.position.y = 1.62; mar.g.add(helm);
+  const rohr = mesh(new THREE.CylinderGeometry(.06, .09, .9, 8), M(0xc8a040)); rohr.rotation.x = Math.PI / 2; rohr.position.set(0, 1.05, -.5); mar.g.add(rohr);
+  const schlauch = mesh(new THREE.CylinderGeometry(.07, .07, 5, 6), M(0xd8d0b8)); schlauch.position.set(-1.6, .07, 2.9); schlauch.rotation.set(Math.PI / 2, 0, 1.1); sc.add(schlauch);
+  const leute = []; for (let i = 0; i < 6; i++) { const p = person({body: pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8]), legs: 0x3a3a4a, hair: pick([0x2a1a10, 0xd8b060, 0x9a9a9a])}); p.g.position.set(2.5 + (i % 3) * .8, 0, 3.2 + Math.floor(i / 3) * .9); p.g.rotation.y = .3; sc.add(p.g); leute.push(p); }
+  const tropfen = []; for (let i = 0; i < 46; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.17, 6, 5), new THREE.MeshBasicMaterial({color: 0x2a8aff, transparent: true, opacity: .85})); t.visible = false; sc.add(t); tropfen.push({m: t, t: 0}); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 150), haeuser, mar, tropfen, blau, leute};
+}
+function introFeuerwehr() {
+  overlay(`<h2>Die Feuerwehr löscht</h2>
+    <p>Alarm in Hossingen! Ringsum fangen Häuser und Scheunen Feuer, und du stehst am Strahlrohr.</p>
+    <ul><li><b>Finger aufs Bild und ziehen</b> (oder ← →): Du lenkst den Wasserstrahl. Solange der Finger drauf ist, spritzt es.</li>
+    <li>Halte den Strahl aufs Feuer, bis es aus ist. Je kleiner das Feuer noch war, desto mehr Punkte.</li>
+    <li>Es brennt bald an mehreren Stellen gleichzeitig. Brennt ein Haus ab, ist das ein Fehler. Nach <b>3 Fehlern</b> isch Schluss.</li></ul><!--btns-->`,
+    [{t: '🚒 Tatütata', f: startFeuerwehr}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startFeuerwehr() {
+  if (!mfw) mfw = buildFeuerwehr();
+  Object.assign(gfw, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, zeit: 0, geloescht: 0, ziel: 0, aim: 0, spritz: false, neuT: 1, ende: 0, quelle: 0});
+  mfw.haeuser.forEach(h => { h.f = 0; h.an = false; h.schwarz = 0; h.wandM.color.setHex(h.wf); h.dachM.color.setHex(h.df); });
+  mini.on = true; mini.id = 'feuerwehr'; mini.sc = mfw.sc; mini.cam = mfw.cam; mini.upd = updFeuerwehr; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger drauf und ziehen: Wasser marsch!';
+  hudFeuerwehr();
+}
+function hudFeuerwehr() { $('mthrows').textContent = `${'❤️'.repeat(3 - gfw.fehler)}${'🖤'.repeat(gfw.fehler)} · 🔥 ${gfw.geloescht}`; $('mscore').textContent = `${gfw.pts} P`; }
+function updFeuerwehr(dt) {
+  const b = mfw, cam = b.cam, T = performance.now() / 1000, p = gfw.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 78 : 56; cam.updateProjectionMatrix();
+  if (hoch) { cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 1.6, -5); } else { cam.position.set(0, 5.6, 9.8); cam.lookAt(0, 2, -6); }
+  if (p === 'count') { gfw.t += dt; const n = 3 - Math.floor(gfw.t); if (n !== gfw.lastN) { gfw.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Alarm! Wasser marsch!'); tone(1320, .25, 'square', null, .06); gfw.phase = 'spiel'; } } }
+  else if (p === 'ende') { gfw.ende += dt; if (gfw.ende > 2.4) { doneFeuerwehr(); return; } }
+  // Zielen: Tastatur oder Finger
+  if (fwIn.l) gfw.ziel -= dt * 70; if (fwIn.r) gfw.ziel += dt * 70; gfw.ziel = Math.max(-58, Math.min(58, gfw.ziel)); gfw.aim += (gfw.ziel - gfw.aim) * Math.min(1, dt * 9);
+  const spritzt = p === 'spiel' && (gfw.spritz || fwIn.l || fwIn.r || fwIn.sp);
+  if (p === 'spiel') { gfw.zeit += dt; const dr = Math.min(1, gfw.zeit / 120);
+    gfw.neuT -= dt; if (gfw.neuT <= 0) { gfw.neuT = 4.2 - dr * 2.4 + Math.random() * 1.5; const frei = b.haeuser.filter(h => !h.an && h.schwarz <= 0); if (frei.length) { const h = pick(frei); h.an = true; h.f = .12; pop(pick(['Es brennt!', 'Feuer! Feuer!', 'Do qualmt’s!', 'Heilandsack, d’Scheuer brennt!'])); tone(880, .3, 'sawtooth', 660, .03); } }
+    b.haeuser.forEach(h => { if (h.schwarz > 0) { h.schwarz -= dt; if (h.schwarz <= 0) { h.wandM.color.setHex(h.wf); h.dachM.color.setHex(h.df); } return; } if (!h.an) return;
+      const troffa = spritzt && Math.abs(gfw.aim - h.a) < 9;
+      h.f += troffa ? -dt * (.55 - dr * .15) : dt * (.07 + dr * .09);
+      if (h.f <= 0) { h.an = false; h.f = 0; gfw.geloescht++; const pl = 20 + Math.round((1 - (h.maxF || 0)) * 20); gfw.pts += pl; pop(`Gelöscht! +${pl}`); tone(1046, .12, 'triangle', 1320, .05); h.maxF = 0; hudFeuerwehr(); }
+      else { h.maxF = Math.max(h.maxF || 0, h.f); if (h.f >= 1) { h.an = false; h.f = 0; h.maxF = 0; h.schwarz = 6; h.wandM.color.setHex(0x2a2420); h.dachM.color.setHex(0x1a1410); gfw.fehler++; hudFeuerwehr(); pop(pick(['Abbrennt! Kruzifix!', 'Des Haus isch hee!', 'Zu spät, alles schwarz!'])); tone(100, .6, 'sawtooth', 60, .08);
+        if (gfw.fehler >= 3) { gfw.phase = 'ende'; gfw.ende = 0; $('mhint').hidden = true; pop('Die Feuerwehr gibt auf!'); } } } });
+    if (Math.floor(gfw.zeit) !== gfw.lastS) { gfw.lastS = Math.floor(gfw.zeit); gfw.pts += 1; hudFeuerwehr(); } }
+  // Flammen, Rauch, Glut
+  b.haeuser.forEach((h, i) => { const f = h.an ? h.f : 0; h.flammen.forEach((fl, j) => { fl.visible = f > .02; const s = (.5 + f * 2.3) * (1 + Math.sin(T * 13 + j * 2) * .18); fl.scale.set(s, s * (1 + Math.sin(T * 9 + j) * .25), s); fl.position.y = h.h + .2 + s * .5; });
+    h.rauch.forEach((r, j) => { const sicht = f > .02 || h.schwarz > 0; r.visible = sicht; if (!sicht) return; const ph = (T * .4 + j / 6) % 1; r.position.set(Math.sin(j * 3 + T * .5) * .8, h.h + 1 + ph * 6, .2); r.scale.setScalar(.6 + ph * 2.2 * Math.max(.4, f)); r.material.opacity = .5 * (1 - ph); });
+    h.glut.intensity = f * 2.4 * (1 + Math.sin(T * 20 + i) * .15); });
+  // Wasserstrahl aus Tropfen
+  const a = gfw.aim * Math.PI / 180, start = new THREE.Vector3(Math.sin(a) * .9, 1.1, 2.2 - Math.cos(a) * .9), weit = FW_R - 1.5;
+  gfw.quelle = spritzt ? gfw.quelle + dt * 42 : 0;
+  b.tropfen.forEach((d, i) => { if (!d.m.visible && gfw.quelle >= 1) { gfw.quelle--; d.m.visible = true; d.t = 0; d.a = a + (Math.random() - .5) * .04; } if (!d.m.visible) return; d.t += dt * 1.6; const t = d.t;
+    if (t >= 1) { d.m.visible = false; return; } const dist = weit * t; d.m.position.set(Math.sin(d.a) * dist + start.x * (1 - t), start.y + t * 4.5 - t * t * 2.5, start.z * (1 - t) - Math.cos(d.a) * dist + 2.2 * t * 0); d.m.scale.setScalar(.6 + t * 1.2); });
+  b.mar.g.rotation.y = -a; b.mar.armL.rotation.x = b.mar.armR.rotation.x = -1.3;
+  b.blau.material.color.setHex(Math.floor(T * 4) % 2 ? 0x3a6aff : 0x0a1a6a);
+  b.leute.forEach((pp, i) => { pp.armR.rotation.x = b.haeuser.some(h => h.an) ? -2.6 + Math.sin(T * 8 + i) * .4 : -.2; });
+}
+const fwIn = {l: 0, r: 0, sp: 0, id: null, x0: 0, z0: 0};
+function doneFeuerwehr() {
+  gfw.phase = 'done'; const s = gfw.pts, stars = gfw.geloescht >= 30 ? 3 : gfw.geloescht >= 14 ? 2 : 1;
+  miniEnde({key: 'hossingen-feuerwehr', s, a: `${gfw.geloescht} Feuer gelöscht`, stars, icon: '🚒', again: startFeuerwehr, titel: 'Die besten Feuerwehrleute auf diesem Handy',
+    h2: stars === 3 ? 'Dr Held vo dr Feuerwehr!' : stars === 2 ? 'Des Dorf steht no' : 'Do hot’s arg brennt',
+    text: `${gfw.geloescht} Feuer gelöscht, bevor sie ein Haus erwischt haben.<br>Dr Kommandant: „${stars === 3 ? 'Du kriegsch a Ehrenabzeichen!' : stars === 2 ? 'Nägschte Prob isch am Mittwoch, komm vorbei.' : 'Mehr Wasser, weniger Gucka, du Schmalzkopf!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'feuerwehr' || e.target.closest('button')) return; initAudio(); fwIn.id = e.pointerId; gfw.spritz = true;
+  gfw.ziel = Math.max(-58, Math.min(58, (e.clientX / innerWidth - .5) * 130)); });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'feuerwehr' || fwIn.id !== e.pointerId) return; gfw.ziel = Math.max(-58, Math.min(58, (e.clientX / innerWidth - .5) * 130)); });
+addEventListener('pointerup', e => { if (fwIn.id === e.pointerId) { fwIn.id = null; gfw.spritz = false; } });
+addEventListener('pointercancel', e => { if (fwIn.id === e.pointerId) { fwIn.id = null; gfw.spritz = false; } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'feuerwehr') return; if (e.code === 'ArrowLeft') { fwIn.l = 1; e.preventDefault(); } if (e.code === 'ArrowRight') { fwIn.r = 1; e.preventDefault(); } if (e.code === 'Space') { fwIn.sp = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') fwIn.l = 0; if (e.code === 'ArrowRight') fwIn.r = 0; if (e.code === 'Space') fwIn.sp = 0; });
+/* ---------- Der Schäfer auf der Alb ---------- */
+// Mit dem Hütehund die Schafe in den Pferch treiben. Schafe laufen vor dem Hund weg. Läuft eins in den Wald, ist es weg.
+const SF_W = 8.5, SF_D = 11, SF_PX = 2.6, SF_PZ = -SF_D + 4.2;
+let msf = null; const gsf = {};
+function sfSchaf() {
+  const g = new THREE.Group(), wolle = M(0xf4f0e4);
+  const k = mesh(new THREE.SphereGeometry(.5, 8, 6), wolle); k.scale.set(.8, .75, 1.15); k.position.y = .62; g.add(k);
+  for (let i = 0; i < 5; i++) { const w = mesh(new THREE.SphereGeometry(.24, 6, 5), wolle); w.position.set((Math.random() - .5) * .5, .85 + Math.random() * .1, (Math.random() - .5) * .7); g.add(w); }
+  const kopf = mesh(new THREE.BoxGeometry(.26, .3, .36), M(0x2a2420)); kopf.position.set(0, .78, -.62); g.add(kopf);
+  for (const sx of [-.15, .15]) { const o = mesh(new THREE.BoxGeometry(.14, .05, .08), M(0x2a2420)); o.position.set(sx, .9, -.55); g.add(o); }
+  const beine = []; for (const [bx, bz] of [[-.2, -.35], [.2, -.35], [-.2, .35], [.2, .35]]) { const b = mesh(new THREE.BoxGeometry(.1, .4, .1), M(0x2a2420)); b.position.set(bx, .2, bz); g.add(b); beine.push(b); }
+  return {g, beine};
+}
+function buildSchaefer() {
+  const sc = new THREE.Scene(), sky = 0xa8cce8; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 40, 90);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .85)); const l = new THREE.DirectionalLight(0xfff2d8, .7); l.position.set(-6, 16, 8); sc.add(l);
+  const wiese = mesh(new THREE.PlaneGeometry(120, 120), M(0x3a6a2a), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
+  const weide = mesh(new THREE.PlaneGeometry(SF_W * 2, SF_D * 2), M(0x6a9a3a), false); weide.rotation.x = -Math.PI / 2; weide.position.y = .01; sc.add(weide);
+  for (let i = 0; i < 60; i++) { const bl = mesh(new THREE.SphereGeometry(.07, 5, 4), M(pick([0xffffff, 0xf0d020, 0xb070e0])), false); bl.position.set((Math.random() - .5) * SF_W * 2, .05, (Math.random() - .5) * SF_D * 2); sc.add(bl); }
+  // Waldrand rundherum
+  const baum = (x, z) => { const t = new THREE.Group(), s = .8 + Math.random() * .6; const st = mesh(new THREE.CylinderGeometry(.15 * s, .2 * s, 1.2 * s, 6), M(0x6a4a2a)); st.position.y = .6 * s; t.add(st);
+    const kr = mesh(new THREE.ConeGeometry(1.1 * s, 2.8 * s, 7), M(pick([0x2a5a2a, 0x356a30, 0x2a4a26]))); kr.position.y = 2.4 * s; t.add(kr); t.position.set(x, 0, z); sc.add(t); };
+  for (let x = -SF_W - 2; x <= SF_W + 2; x += 1.7) { baum(x + Math.random() * .5, -SF_D - 1.6 - Math.random()); baum(x + Math.random() * .5, SF_D + 1.8 + Math.random()); }
+  for (let z = -SF_D; z <= SF_D; z += 1.7) { baum(-SF_W - 1.6 - Math.random(), z + Math.random() * .5); baum(SF_W + 1.6 + Math.random(), z + Math.random() * .5); }
+  // Pferch mit Öffnung nach vorne
+  const holz = M(0x8a6a42), zaun = (x1, z1, x2, z2) => { const len = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(x2 - x1, z2 - z1);
+    for (const y of [.35, .75]) { const r = mesh(new THREE.BoxGeometry(.08, .08, len), holz); r.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); r.rotation.y = a; sc.add(r); }
+    const n = Math.ceil(len / 1.2); for (let i = 0; i <= n; i++) { const p = mesh(new THREE.BoxGeometry(.12, 1, .12), holz); p.position.set(x1 + (x2 - x1) * i / n, .5, z1 + (z2 - z1) * i / n); sc.add(p); } };
+  zaun(-SF_PX, -SF_D, SF_PX, -SF_D); zaun(-SF_PX, -SF_D, -SF_PX, SF_PZ); zaun(SF_PX, -SF_D, SF_PX, SF_PZ); zaun(-SF_PX, SF_PZ, -1.3, SF_PZ); zaun(1.3, SF_PZ, SF_PX, SF_PZ);
+  const boden = mesh(new THREE.PlaneGeometry(SF_PX * 2, SF_D + SF_PZ), M(0xb8a060), false); boden.rotation.x = -Math.PI / 2; boden.position.set(0, .02, (-SF_D + SF_PZ) / 2); sc.add(boden);
+  const pfeil = new THREE.Mesh(new THREE.ConeGeometry(.5, 1, 3), new THREE.MeshBasicMaterial({color: 0xffd23a})); pfeil.rotation.x = -Math.PI / 2; pfeil.position.set(0, .1, SF_PZ + 1.3); sc.add(pfeil);
+  // Hund, Schäfer Marcilus, Schafe
+  const hund = new THREE.Group(); hund.scale.setScalar(1.35); sc.add(hund); const fell = M(0x2a2420), weiss = M(0xf4f0e8);
+  const hk = mesh(new THREE.BoxGeometry(.34, .34, .8), fell); hk.position.y = .5; hund.add(hk); const brust = mesh(new THREE.BoxGeometry(.3, .3, .2), weiss); brust.position.set(0, .48, -.38); hund.add(brust);
+  const hkopf = mesh(new THREE.BoxGeometry(.28, .28, .34), fell); hkopf.position.set(0, .78, -.5); hund.add(hkopf); const schn = mesh(new THREE.BoxGeometry(.16, .14, .2), weiss); schn.position.set(0, .72, -.74); hund.add(schn);
+  const hbeine = []; for (const [bx, bz] of [[-.12, -.28], [.12, -.28], [-.12, .28], [.12, .28]]) { const b = mesh(new THREE.BoxGeometry(.08, .34, .08), fell); b.position.set(bx, .17, bz); hund.add(b); hbeine.push(b); }
+  const schw = mesh(new THREE.BoxGeometry(.07, .07, .4), fell); schw.position.set(0, .62, .5); schw.rotation.x = -.6; hund.add(schw);
+  const mar = makeHannes(); mar.g.position.set(-SF_W + 1.2, 0, SF_D - 1.5); mar.g.rotation.y = .7; sc.add(mar.g);
+  const stab = mesh(new THREE.CylinderGeometry(.03, .03, 1.9, 5), M(0x6a4a2a)); stab.position.set(.42, .9, -.2); mar.g.add(stab);
+  const zielring = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 20), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .6})); zielring.rotation.x = -Math.PI / 2; zielring.position.y = .04; sc.add(zielring);
+  const schafe = []; for (let i = 0; i < 14; i++) { const s = sfSchaf(); s.g.scale.setScalar(1.25); s.g.visible = false; sc.add(s.g); schafe.push(s); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 150), hund, hbeine, schw, mar, schafe, zielring, pfeil};
+}
+function introSchaefer() {
+  overlay(`<h2>Der Schäfer auf der Alb</h2>
+    <p>Dr Schäfer braucht Hilfe: Die Herde muss in den Pferch, und du lenkst den Hütehund.</p>
+    <ul><li><b>Finger aufs Bild</b>: Der Hund rennt dorthin (am Computer mit ← → ↑ ↓).</li>
+    <li>Die Schafe laufen <b>vor dem Hund weg</b>. Komm also von hinten und treib sie durchs Tor in den Pferch.</li>
+    <li>Rennt ein Schaf in den Wald, ist es weg: ein Fehler. Läuft die Zeit ab, gilt jedes draußen gebliebene Schaf als weg.</li>
+    <li>Jede Runde kommen mehr Schafe. Nach <b>3 verlorenen Schafen</b> isch Feierabend.</li></ul><!--btns-->`,
+    [{t: '🐕 Hüte die Herde', f: startSchaefer}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startSchaefer() {
+  if (!msf) msf = buildSchaefer();
+  Object.assign(gsf, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, runde: 0, drin: 0, zeit: 0, hx: 0, hz: 6, zx: 0, zz: 6, ende: 0, gesamt: 0});
+  sfRunde(); mini.on = true; mini.id = 'schaefer'; mini.sc = msf.sc; mini.cam = msf.cam; mini.upd = updSchaefer; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Tippe hinter die Schafe: Dr Hund treibt se';
+  hudSchaefer();
+}
+function sfRunde() { const n = Math.min(14, 4 + gsf.runde * 2); gsf.n = n; gsf.uhr = 35 + n * 3; gsf.schafe = [];
+  msf.schafe.forEach((s, i) => { s.g.visible = i < n; if (i >= n) return; const o = {s, x: (Math.random() - .5) * 8, z: 1 + Math.random() * 6, vx: 0, vz: 0, drin: false, weg: false, wt: Math.random() * 3}; s.g.position.set(o.x, 0, o.z); s.g.rotation.set(0, 0, 0); gsf.schafe.push(o); });
+  gsf.hx = gsf.zx = 0; gsf.hz = gsf.zz = SF_D - 1.5; }
+function hudSchaefer() { const drin = gsf.schafe ? gsf.schafe.filter(o => o.drin).length : 0; $('mthrows').textContent = `${'❤️'.repeat(3 - gsf.fehler)}${'🖤'.repeat(gsf.fehler)} · 🐑 ${drin}/${gsf.n} · ⏱️ ${Math.max(0, Math.ceil(gsf.uhr))}`; $('mscore').textContent = `${gsf.pts} P`; }
+function sfVerloren(o, t) { o.weg = true; gsf.fehler++; pop(t); tone(150, .4, 'sawtooth', 90, .06); hudSchaefer(); if (gsf.fehler >= 3) { gsf.phase = 'ende'; gsf.ende = 0; $('mhint').hidden = true; pop('Dr Schäfer schickt di hoim!'); } }
+function updSchaefer(dt) {
+  const b = msf, cam = b.cam, T = performance.now() / 1000, p = gsf.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 60 : 50; cam.updateProjectionMatrix();
+  if (hoch) { cam.position.set(0, 24, 13); cam.lookAt(0, 0, -.6); } else { cam.position.set(0, 17, 14); cam.lookAt(0, 0, -1.2); }
+  if (p === 'count') { gsf.t += dt; const n = 3 - Math.floor(gsf.t); if (n !== gsf.lastN) { gsf.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Hopp, Hund, hopp!'); tone(1320, .25, 'square', null, .06); gsf.phase = 'spiel'; } } }
+  else if (p === 'ende') { gsf.ende += dt; if (gsf.ende > 2.4) { doneSchaefer(); return; } }
+  // Hund: läuft zum Ziel
+  if (sfIn.l) gsf.zx -= dt * 7; if (sfIn.r) gsf.zx += dt * 7; if (sfIn.u) gsf.zz -= dt * 7; if (sfIn.d) gsf.zz += dt * 7;
+  gsf.zx = Math.max(-SF_W + .4, Math.min(SF_W - .4, gsf.zx)); gsf.zz = Math.max(SF_PZ + .5, Math.min(SF_D - .4, gsf.zz));
+  const dx = gsf.zx - gsf.hx, dz = gsf.zz - gsf.hz, dd = Math.hypot(dx, dz), hv = Math.min(dd * 4, 7.5);
+  if (dd > .05 && p !== 'count') { gsf.hx += dx / dd * hv * dt; gsf.hz += dz / dd * hv * dt; b.hund.rotation.y = Math.atan2(-dx, -dz); }
+  b.hund.position.set(gsf.hx, 0, gsf.hz); b.hbeine.forEach((l, i) => l.rotation.x = hv > .5 ? Math.sin(T * 18 + i * 1.6) * .7 : 0); b.schw.rotation.y = Math.sin(T * 12) * .5;
+  b.zielring.position.set(gsf.zx, .04, gsf.zz); b.zielring.visible = dd > .6; b.pfeil.position.y = .2 + Math.abs(Math.sin(T * 4)) * .4;
+  // Schafe: fliehen vor dem Hund, halten etwas zusammen, grasen
+  if (p === 'spiel') {
+    gsf.uhr -= dt; if (Math.ceil(gsf.uhr) !== gsf.lastU) { gsf.lastU = Math.ceil(gsf.uhr); hudSchaefer(); }
+    const tempo = 2.6 + gsf.runde * .25, frei = gsf.schafe.filter(o => !o.weg && !o.drin); let mx = 0, mz = 0; frei.forEach(o => { mx += o.x; mz += o.z; }); if (frei.length) { mx /= frei.length; mz /= frei.length; }
+    gsf.schafe.forEach(o => { if (o.weg) return; let ax = 0, az = 0;
+      if (o.drin) { // im Pferch: bleiben drin
+        o.wt -= dt; if (o.wt <= 0) { o.wt = 1 + Math.random() * 2; o.tx = (Math.random() - .5) * (SF_PX * 2 - 1); o.tz = -SF_D + .6 + Math.random() * (SF_PZ + SF_D - 1.4); }
+        ax = (o.tx - o.x) * .8; az = (o.tz - o.z) * .8; }
+      else { const hx = o.x - gsf.hx, hz = o.z - gsf.hz, hd = Math.hypot(hx, hz);
+        if (hd < 4.2) { const k = (4.2 - hd) / 4.2 * 9; ax += hx / hd * k; az += hz / hd * k; }
+        ax += (mx - o.x) * .25; az += (mz - o.z) * .25; // Herde
+        gsf.schafe.forEach(q => { if (q === o || q.weg) return; const qx = o.x - q.x, qz = o.z - q.z, qd = Math.hypot(qx, qz); if (qd < .9 && qd > .01) { ax += qx / qd * 3; az += qz / qd * 3; } });
+        o.wt -= dt; if (o.wt <= 0) { o.wt = 1 + Math.random() * 3; o.gx = (Math.random() - .5) * 2; o.gz = (Math.random() - .5) * 2; } ax += o.gx || 0; az += o.gz || 0;
+        // Zaun des Pferchs: nur durch die Öffnung
+        if (o.z < SF_PZ + .5 && Math.abs(o.x) < SF_PX + .5 && Math.abs(o.x) > 1.1) { az += 6; } }
+      o.vx += (ax - o.vx * 1.6) * dt * 2.2; o.vz += (az - o.vz * 1.6) * dt * 2.2; const v = Math.hypot(o.vx, o.vz), vm = o.drin ? 1.2 : tempo; if (v > vm) { o.vx *= vm / v; o.vz *= vm / v; }
+      o.x += o.vx * dt; o.z += o.vz * dt;
+      if (!o.drin && o.z < SF_PZ - .4 && Math.abs(o.x) < SF_PX - .3) { o.drin = true; o.wt = 0; gsf.pts += 15; gsf.gesamt++; pop(pick(['Mäh! Drin! +15', 'Oins mehr im Pferch! +15', 'Brav, Schäfle! +15'])); tone(880, .1, 'triangle', 1180, .05); hudSchaefer(); }
+      if (!o.drin && (Math.abs(o.x) > SF_W + .6 || o.z > SF_D + .6 || o.z < -SF_D - .6)) { o.s.g.visible = false; sfVerloren(o, pick(['Des Schaf isch im Wald verschwunda!', 'Heilandsack, oins isch abghaua!', 'Weg isch’s, ins Gebüsch!'])); }
+      if (o.drin) { o.x = Math.max(-SF_PX + .4, Math.min(SF_PX - .4, o.x)); o.z = Math.max(-SF_D + .4, Math.min(SF_PZ - .4, o.z)); }
+      o.s.g.position.set(o.x, 0, o.z); if (v > .2) o.s.g.rotation.y = Math.atan2(-o.vx, -o.vz); o.s.beine.forEach((l, i) => l.rotation.x = v > .6 ? Math.sin(T * 14 + i * 1.6) * .5 : 0); });
+    if (gsf.phase === 'spiel') { const rest = gsf.schafe.filter(o => !o.weg && !o.drin);
+      if (!rest.length) { gsf.runde++; const bonus = 30 + Math.max(0, Math.round(gsf.uhr)) * 2; gsf.pts += bonus; pop(`Alle drin! Runde ${gsf.runde} gschafft! +${bonus}`); tone(784, .4, 'triangle', 1046, .07); gsf.phase = 'pause'; gsf.pt = 0; }
+      else if (gsf.uhr <= 0) { rest.forEach(o => { o.s.g.visible = false; }); const n = rest.length; rest.forEach(o => o.weg = true); gsf.fehler = Math.min(3, gsf.fehler + 1); pop(`Zeit um! ${n} Schaf${n > 1 ? 'e' : ''} no draußa.`); tone(150, .4, 'sawtooth', 90, .06); hudSchaefer();
+        if (gsf.fehler >= 3) { gsf.phase = 'ende'; gsf.ende = 0; $('mhint').hidden = true; } else { gsf.runde++; gsf.phase = 'pause'; gsf.pt = 0; } } } }
+  else if (p === 'pause') { gsf.pt += dt; if (gsf.pt > 2) { sfRunde(); gsf.phase = 'spiel'; hudSchaefer(); } }
+  b.mar.armR.rotation.x = -.4 + Math.sin(T * 2) * .2;
+}
+const sfIn = {l: 0, r: 0, u: 0, d: 0, id: null};
+function sfZiel(e) { const r = renderer.domElement.getBoundingClientRect(); _nd.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); _ray.setFromCamera(_nd, msf.cam);
+  const o = _ray.ray.origin, d = _ray.ray.direction; if (d.y >= -.01) return; const t = -o.y / d.y; gsf.zx = o.x + d.x * t; gsf.zz = o.z + d.z * t; }
+function doneSchaefer() {
+  gsf.phase = 'done'; const s = gsf.pts, stars = gsf.runde >= 5 ? 3 : gsf.runde >= 3 ? 2 : 1;
+  miniEnde({key: 'hossingen-schaefer', s, a: `${gsf.gesamt} Schafe im Pferch, ${gsf.runde} Runden`, stars, icon: '🐕', again: startSchaefer, titel: 'Die besten Hütehunde auf diesem Handy',
+    h2: stars === 3 ? 'Dr beste Hütehund vo dr Alb!' : stars === 2 ? 'D’Herde isch zfrieda' : 'D’Schäfle send im Wald',
+    text: `${gsf.gesamt} Schafe in den Pferch getrieben, ${gsf.runde} Runden geschafft.<br>Dr Schäfer: „${stars === 3 ? 'Dein Hund kriegt heit a extra Wurscht!' : stars === 2 ? 'Net schlecht für en Anfänger.' : 'Schäfle zähla musch no üba, du Schmalzkopf!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'schaefer' || e.target.closest('button')) return; initAudio(); sfIn.id = e.pointerId; sfZiel(e); });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'schaefer' || sfIn.id !== e.pointerId) return; sfZiel(e); });
+addEventListener('pointerup', e => { if (sfIn.id === e.pointerId) sfIn.id = null; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'schaefer') return; const k = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd'}[e.code]; if (k) { sfIn[k] = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { const k = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd'}[e.code]; if (k) sfIn[k] = 0; });
+/* ---------- Holz machen im Wald ---------- */
+// Die Axt pendelt über den Klotz. Im grünen Riss zuschlagen, dann springt er auseinander. Aufs Astloch gehauen, bleibt die Axt stecken.
+let mhz = null; const ghz = {};
+function buildHolz() {
+  const sc = new THREE.Scene(), sky = 0xb8d0e0; sc.background = himmel(sky); sc.fog = new THREE.Fog(0x9ab89a, 14, 45);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x4a5a2a, .8)); const l = new THREE.DirectionalLight(0xfff0d0, .75); l.position.set(-5, 12, 6); sc.add(l);
+  const boden = mesh(new THREE.PlaneGeometry(100, 100), M(0x6a7a3a), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  for (let i = 0; i < 80; i++) { const n = mesh(new THREE.BoxGeometry(.25, .02, .06), M(0x9a7a4a), false); n.position.set((Math.random() - .5) * 10, .01, (Math.random() - .5) * 6); n.rotation.y = Math.random() * 3; sc.add(n); }
+  for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI - Math.PI, r = 9 + Math.random() * 14, t = new THREE.Group(), s = 1 + Math.random() * .8;
+    const st = mesh(new THREE.CylinderGeometry(.18 * s, .25 * s, 3 * s, 6), M(0x6a4a2a)); st.position.y = 1.5 * s; t.add(st); const kr = mesh(new THREE.ConeGeometry(1.5 * s, 4 * s, 7), M(pick([0x2a5a2a, 0x356a30, 0x2a4a26]))); kr.position.y = 4.2 * s; t.add(kr);
+    t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * .8 - 2); sc.add(t); }
+  const klotz = mesh(new THREE.CylinderGeometry(.55, .6, .7, 14), M(0x8a6a42)); klotz.position.set(0, .35, 0); sc.add(klotz);
+  const ringe = mesh(new THREE.CircleGeometry(.54, 18), M(0xc8a070)); ringe.rotation.x = -Math.PI / 2; ringe.position.set(0, .71, 0); sc.add(ringe);
+  const holzM = M(0x9a7040), innenM = M(0xe0c088);
+  const scheit = (r) => { const g = new THREE.Group(); const m = mesh(new THREE.CylinderGeometry(r, r, .9, 12), holzM); g.add(m); const o = mesh(new THREE.CircleGeometry(r * .96, 12), innenM); o.rotation.x = -Math.PI / 2; o.position.y = .451; g.add(o); return g; };
+  const halb = (r, s) => { const g = new THREE.Group(); const m = mesh(new THREE.CylinderGeometry(r, r, .9, 10, 1, false, s, Math.PI), holzM); g.add(m); const f = mesh(new THREE.PlaneGeometry(r * 2, .9), innenM); f.rotation.y = s + Math.PI / 2; g.add(f); return g; };
+  const log = scheit(.38); log.position.set(0, 1.15, 0); sc.add(log);
+  const haelften = [halb(.38, 0), halb(.38, Math.PI)]; haelften.forEach(h => { h.visible = false; sc.add(h); });
+  // Holzbeige (wächst mit jedem Scheit) und Stammhaufen
+  const beige = new THREE.Group(); beige.position.set(2.6, 0, -1.2); sc.add(beige); const stuecke = [];
+  for (let i = 0; i < 60; i++) { const s = mesh(new THREE.CylinderGeometry(.15, .15, 1, 6, 1, false, 0, Math.PI), holzM); s.rotation.z = Math.PI / 2; s.rotation.x = Math.random() * .3; s.position.set(0, .15 + Math.floor(i / 10) * .3, -1.3 + (i % 10) * .3); s.visible = false; beige.add(s); stuecke.push(s); }
+  for (const pz of [-1.5, 1.5]) { const p = mesh(new THREE.BoxGeometry(.12, 2, .12), M(0x6a4a2a)); p.position.set(0, 1, pz); beige.add(p); }
+  for (let i = 0; i < 9; i++) { const s = mesh(new THREE.CylinderGeometry(.35, .35, 2.4, 10), M(0x8a6038)); s.rotation.x = Math.PI / 2; s.rotation.z = Math.PI / 2; s.position.set(-2.6 + (i % 4) * .2, .35 + Math.floor(i / 4) * .6, -1.6 + (i % 4) * .72 - (i % 4 === 3 ? .2 : 0)); sc.add(s); }
+  const mar = makeHannes(); mar.g.position.set(-.1, 0, 1.15); sc.add(mar.g);
+  const axt = new THREE.Group(); const stiel = mesh(new THREE.CylinderGeometry(.035, .04, 1.1, 6), M(0xa8804a)); stiel.position.y = -.55; axt.add(stiel);
+  const blatt = mesh(new THREE.BoxGeometry(.06, .26, .32), M(0x8a8e96, {metalness: .5, roughness: .4})); blatt.position.set(0, -1.05, -.14); axt.add(blatt); mar.armR.add(axt); axt.position.y = -.5; axt.rotation.x = -Math.PI / 2;
+  const spaene = []; for (let i = 0; i < 14; i++) { const s = mesh(new THREE.BoxGeometry(.08, .03, .05), innenM, false); s.visible = false; sc.add(s); spaene.push({m: s, v: new THREE.Vector3(), t: 0}); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 100), log, haelften, stuecke, mar, axt, spaene};
+}
+function introHolz() {
+  overlay(`<h2>Holz machen im Wald</h2>
+    <p>Dr Winter kommt, und d’Holzbeige isch leer. Du spaltest Klotz um Klotz.</p>
+    <ul><li>Die Axt pendelt über den Klotz. Steht sie im <b>grünen Riss</b>: <b>🪓 Spalten</b>!</li>
+    <li>Im braunen <b>Astloch</b> bleibt die Axt stecken: ein Fehler. Daneben prallt sie nur ab.</li>
+    <li>Jeder Klotz will schneller gespalten sein, sonst wird’s kalt: auch ein Fehler.</li>
+    <li>Nach <b>3 Fehlern</b> isch Feierabend.</li></ul><!--btns-->`,
+    [{t: '🪓 Ab in dr Wald', f: startHolz}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startHolz() {
+  if (!mhz) mhz = buildHolz();
+  Object.assign(ghz, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, n: 0, x: 0, v: 1, schlag: 0, flieg: 0, ende: 0, combo: 0, perfekt: 0});
+  mhz.stuecke.forEach(s => s.visible = false); mhz.log.visible = true; mhz.haelften.forEach(h => h.visible = false);
+  mini.on = true; mini.id = 'holz'; mini.sc = mhz.sc; mini.cam = mhz.cam; mini.upd = updHolz; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Im grünen Riss: Spalten!';
+  const k = $('abtn'); k.hidden = true; k.textContent = '🪓 Spalten'; abtnHandler = hzSchlag; hzNeu(); hudHolz();
+}
+function hudHolz() { $('mthrows').textContent = `${'❤️'.repeat(3 - ghz.fehler)}${'🖤'.repeat(ghz.fehler)} · 🪵 ${ghz.n}`; $('mscore').textContent = `${ghz.pts} P`; }
+function hzNeu() { const n = ghz.n, b = Math.max(.07, .17 - n * .005); ghz.riss = [.15 + Math.random() * .7 - b / 2]; ghz.riss[1] = ghz.riss[0] + b;
+  ghz.aeste = []; const na = Math.min(3, Math.floor(n / 5) + (Math.random() < .5 ? 1 : 0)); for (let i = 0; i < na; i++) { let a; for (let k = 0; k < 20; k++) { a = Math.random() * .9; if (a + .1 < ghz.riss[0] - .03 || a > ghz.riss[1] + .03) break; } ghz.aeste.push([a, a + .1]); }
+  ghz.tempo = 1.1 + n * .05; ghz.uhr = Math.max(2.6, 6 - n * .12); ghz.uhrMax = ghz.uhr; ghz.x = Math.random(); ghz.v = Math.random() < .5 ? 1 : -1; ghz.stuck = 0;
+  const b2 = bhBox(); b2.hidden = false; b2.className = 'holz'; b2.innerHTML = `<i>Klotz ${n + 1}</i><div class="stamm">${ghz.aeste.map(([a, c]) => `<s style="left:${a * 100}%;width:${(c - a) * 100}%"></s>`).join('')}<u style="left:${ghz.riss[0] * 100}%;width:${(ghz.riss[1] - ghz.riss[0]) * 100}%"></u><b></b></div><em><span></span></em>`;
+  mhz.log.visible = true; mhz.log.position.y = 2.6; mhz.haelften.forEach(h => h.visible = false); if (ghz.phase === 'spiel') $('abtn').hidden = false; }
+function hzSchlag() {
+  if (mode !== 'mini' || mini.id !== 'holz' || ghz.phase !== 'spiel' || ghz.schlag > 0 || ghz.stuck > 0 || ghz.flieg > 0) return; initAudio(); ghz.schlag = .28; const x = ghz.x;
+  if (ghz.aeste.some(([a, c]) => x >= a && x <= c)) { ghz.stuck = 1.2; ghz.combo = 0; tone(90, .3, 'square', 60, .08); hzFehler(pick(['Kruzifix, a Ast! D’Axt steckt!', 'Heilandsack, ins Astloch!', 'Do bleibt d’Axt hänga!'])); return; }
+  if (x >= ghz.riss[0] && x <= ghz.riss[1]) { const m = (ghz.riss[0] + ghz.riss[1]) / 2, gut = 1 - Math.abs(x - m) / ((ghz.riss[1] - ghz.riss[0]) / 2); ghz.combo++; const pl = 10 + Math.round(gut * 10) + Math.min(10, ghz.combo * 2);
+    if (gut > .6) ghz.perfekt++; ghz.pts += pl; ghz.n++; pop(gut > .6 ? `Zack! Sauber gspalta! +${pl}` : `Gspalta! +${pl}`); tone(240, .08, 'square', 120, .09); setTimeout(() => tone(520, .1, 'triangle', 700, .05), 90);
+    ghz.flieg = .7; mhz.log.visible = false; mhz.haelften.forEach((h, i) => { h.visible = true; h.position.set(0, 1.15, 0); h.rotation.set(0, 0, 0); });
+    mhz.spaene.forEach(s => { s.t = 1; s.m.visible = true; s.m.position.set(0, 1.5, 0); s.v.set((Math.random() - .5) * 4, 2 + Math.random() * 2, (Math.random() - .5) * 3); });
+    for (let i = 0; i < 2; i++) { const s = mhz.stuecke.find(q => !q.visible); if (s) s.visible = true; } hudHolz(); return; }
+  ghz.combo = 0; tone(300, .06, 'square', 420, .05); pop(pick(['Bong! Abprallt.', 'Daneba!', 'Des war nix.'])); ghz.uhr -= .4;
+}
+function hzFehler(t) { ghz.fehler++; pop(t); hudHolz(); if (ghz.fehler >= 3) { ghz.phase = 'ende'; ghz.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; setTimeout(() => pop('Feierabend im Wald!'), 900); } }
+function updHolz(dt) {
+  const b = mhz, cam = b.cam, T = performance.now() / 1000, p = ghz.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 48; cam.updateProjectionMatrix();
+  if (hoch) { cam.position.set(.4, 3.4, 6.4); cam.lookAt(.3, 1.1, -.4); } else { cam.position.set(.3, 3, 6); cam.lookAt(0, 1.2, -.6); }
+  if (p === 'count') { ghz.t += dt; const n = 3 - Math.floor(ghz.t); if (n !== ghz.lastN) { ghz.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Holz, Holz, Holz!'); tone(1320, .25, 'square', null, .06); ghz.phase = 'spiel'; $('abtn').hidden = false; } } }
+  else if (p === 'ende') { ghz.ende += dt; if (ghz.ende > 2.6) { doneHolz(); return; } }
+  const box = bhBox();
+  if (p === 'spiel') {
+    if (ghz.stuck > 0) { ghz.stuck -= dt; if (ghz.stuck <= 0 && ghz.phase === 'spiel') hzNeu(); }
+    else if (ghz.flieg <= 0) { ghz.x += ghz.v * ghz.tempo * dt; if (ghz.x > 1) { ghz.x = 2 - ghz.x; ghz.v = -1; } if (ghz.x < 0) { ghz.x = -ghz.x; ghz.v = 1; }
+      ghz.uhr -= dt; if (ghz.uhr <= 0) { ghz.combo = 0; tone(150, .3, 'sawtooth', 100, .06); hzFehler(pick(['Z’langsam! Dr Ofa isch aus.', 'Mir frieret! Schneller!', 'Bis du fertig bisch, isch Frühling!'])); if (ghz.phase === 'spiel') hzNeu(); } } }
+  if (ghz.flieg > 0) { ghz.flieg -= dt; const t = 1 - ghz.flieg / .7; b.haelften.forEach((h, i) => { const s = i ? 1 : -1; h.position.set(s * t * 1.6, 1.15 + Math.sin(t * Math.PI) * .6 - t * .6, 0); h.rotation.z = -s * t * 1.4; }); if (ghz.flieg <= 0 && ghz.phase === 'spiel') hzNeu(); }
+  if (b.log.visible && b.log.position.y > 1.15) b.log.position.y = Math.max(1.15, b.log.position.y - dt * 8);
+  if (box && !box.hidden && box.className === 'holz') { const m = box.querySelector('b'); if (m) m.style.left = ghz.x * 100 + '%'; const u = box.querySelector('em span'); if (u) u.style.width = Math.max(0, ghz.uhr / ghz.uhrMax * 100) + '%'; }
+  // Axt: pendelt über dem Klotz, schlägt zu
+  if (ghz.schlag > 0) ghz.schlag -= dt; const s = ghz.schlag > 0 ? 1 - ghz.schlag / .28 : 0;
+  b.mar.armR.rotation.x = ghz.stuck > 0 ? -1.2 : ghz.schlag > 0 ? -3 + s * 1.9 : -2.9 + Math.sin(T * 3) * .05; b.mar.armL.rotation.x = b.mar.armR.rotation.x; b.mar.g.rotation.y = (ghz.x - .5) * .35;
+  b.spaene.forEach(q => { if (q.t <= 0) return; q.t -= dt * 1.3; q.v.y -= dt * 9; q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += dt * 9; if (q.m.position.y < .02) { q.m.position.y = .02; q.v.set(0, 0, 0); } if (q.t <= 0) q.m.visible = false; });
+}
+function doneHolz() {
+  ghz.phase = 'done'; bhBox().hidden = true; $('abtn').hidden = true; const s = ghz.pts, stars = ghz.n >= 30 ? 3 : ghz.n >= 15 ? 2 : 1;
+  miniEnde({key: 'hossingen-holz', s, a: `${ghz.n} Klötze gspalta, ${ghz.perfekt}× perfekt`, stars, icon: '🪓', again: startHolz, titel: 'Die besten Holzmacher auf diesem Handy',
+    h2: stars === 3 ? 'D’Holzbeige isch voll!' : stars === 2 ? 'Für en halba Winter reicht’s' : 'Do wird’s kalt im Haus',
+    text: `${ghz.n} Klötze gespalten, ${ghz.perfekt}× genau im Riss.<br>Dr Förster: „${stars === 3 ? 'Mit dir frieret mir nia!' : stars === 2 ? 'Nägschts Wochaend machet mir weiter.' : 'Die Axt hebt mr am Stiel, du Schmalzkopf!'}“`});
+}
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'holz' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); hzSchlag(); } });
+/* ---------- Schlittenfahren am Hang ---------- */
+// Endlos den Hang hinunter. Finger links/rechts lenkt. Bäumen und Steinen ausweichen, über Schanzen springen, Brezeln sammeln.
+let msl = null; const gsl = {};
+const SL_B = 5.2;
+function buildSchlitten() {
+  const sc = new THREE.Scene(), sky = 0xc8dcf0; sc.background = himmel(sky); sc.fog = new THREE.Fog(0xe8f0f8, 18, 55);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb8c8e0, .95)); const l = new THREE.DirectionalLight(0xffffff, .6); l.position.set(-4, 10, 6); sc.add(l);
+  const schnee = mesh(new THREE.PlaneGeometry(40, 140), M(0xe4ecf6), false); schnee.rotation.x = -Math.PI / 2; schnee.position.z = -50; sc.add(schnee);
+  const spuren = []; for (let i = 0; i < 30; i++) { const s = mesh(new THREE.PlaneGeometry(.08, 2.6), M(0xdde6f2), false); s.rotation.x = -Math.PI / 2; s.position.set((i % 2 ? .3 : -.3), .01, -i * 3); sc.add(s); spuren.push(s); }
+  const baum = () => { const t = new THREE.Group(), s = .9 + Math.random() * .5; const st = mesh(new THREE.CylinderGeometry(.14 * s, .2 * s, .9 * s, 6), M(0x6a4a2a)); st.position.y = .45 * s; t.add(st);
+    const kr = mesh(new THREE.ConeGeometry(1 * s, 2.6 * s, 7), M(pick([0x2a5a3a, 0x2f6a40]))); kr.position.y = 2.1 * s; t.add(kr); const ka = mesh(new THREE.ConeGeometry(.6 * s, 1 * s, 7), M(0xffffff)); ka.position.y = 3.1 * s; t.add(ka); return t; };
+  const rand = []; for (let i = 0; i < 40; i++) { const t = baum(); t.position.set((i % 2 ? 1 : -1) * (SL_B + 1.4 + Math.random() * 6), 0, -(i >> 1) * 3.4); sc.add(t); rand.push(t); }
+  // Hindernisse: Bäume, Steine, Schanzen, Brezeln
+  const obj = []; for (let i = 0; i < 18; i++) { const o = {art: 'baum', g: new THREE.Group(), z: 0, x: 0, aktiv: false};
+    o.baum = baum(); o.g.add(o.baum); o.stein = mesh(new THREE.DodecahedronGeometry(.55, 0), M(0x8a8a92)); o.stein.position.y = .3; o.stein.scale.y = .7; o.g.add(o.stein);
+    o.schanze = mesh(new THREE.BoxGeometry(1.8, .12, 1.4), M(0xb07a40)); o.schanze.rotation.x = .38; o.schanze.position.y = .3; o.g.add(o.schanze);
+    const fl = mesh(new THREE.ConeGeometry(.12, .5, 4), M(0xd2332f)); fl.position.set(-1, .3, 0); o.schanze.add(fl); const fr = fl.clone(); fr.position.x = 1; o.schanze.add(fr);
+    o.brezel = new THREE.Mesh(new THREE.TorusGeometry(.38, .12, 6, 14), new THREE.MeshLambertMaterial({color: 0xb06a2a, emissive: 0x402000})); o.brezel.position.y = .7; o.g.add(o.brezel);
+    o.g.visible = false; sc.add(o.g); obj.push(o); }
+  // Schlitten mit Marcilus
+  const schl = new THREE.Group(); sc.add(schl);
+  const kufM = M(0x8a2a1a); for (const kx of [-.32, .32]) { const k = mesh(new THREE.BoxGeometry(.06, .08, 1.5), kufM); k.position.set(kx, .06, 0); schl.add(k); const v = mesh(new THREE.TorusGeometry(.18, .04, 4, 8, Math.PI / 2), kufM); v.position.set(kx, .24, -.75); v.rotation.y = Math.PI / 2; schl.add(v); }
+  const sitz = mesh(new THREE.BoxGeometry(.75, .06, 1.2), M(0xb07a40)); sitz.position.y = .3; schl.add(sitz);
+  const mar = makeHannes(); mar.g.position.set(0, .05, .1); mar.g.rotation.y = 0; schl.add(mar.g);
+  mar.legL.rotation.x = mar.legR.rotation.x = -1.4; mar.g.position.y = -.25;
+  const schal = mesh(new THREE.BoxGeometry(.45, .12, .35), M(0xd2332f)); schal.position.y = 1.22; mar.g.add(schal);
+  const wehen = mesh(new THREE.BoxGeometry(.12, .08, .6), M(0xd2332f)); wehen.position.set(.15, 1.2, .45); mar.g.add(wehen);
+  const flocken = []; for (let i = 0; i < 40; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.05, 4, 3), new THREE.MeshBasicMaterial({color: 0xffffff})); f.position.set((Math.random() - .5) * 20, Math.random() * 8, -Math.random() * 30); sc.add(f); flocken.push(f); }
+  const staub = []; for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.12, 5, 4), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .7})); s.visible = false; sc.add(s); staub.push({m: s, t: 0}); }
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 120), spuren, rand, obj, schl, mar, wehen, flocken, staub};
+}
+function introSchlitten() {
+  overlay(`<h2>Schlittenfahren am Hang</h2>
+    <p>Es hat gschneit! Mit dem Holzschlitten geht’s den Hang runter, immer schneller.</p>
+    <ul><li><b>Finger links oder rechts</b> halten (oder ← →): Du lenkst.</li>
+    <li>Weich <b>Bäumen und Steinen</b> aus. Jeder Zusammenstoß ist ein Fehler.</li>
+    <li>Über die <b>Schanzen</b> springen gibt Bonuspunkte, in der Luft fliegst du über alles drüber. Die 🥨 Brezeln sammeln.</li>
+    <li>Nach <b>3 Zusammenstößen</b> isch dr Schlitta hee.</li></ul><!--btns-->`,
+    [{t: '🛷 Ab de Hang na', f: startSchlitten}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startSchlitten() {
+  if (!msl) msl = buildSchlitten();
+  Object.assign(gsl, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, weg: 0, v: 9, x: 0, vx: 0, y: 0, vy: 0, naechst: 14, sprung: 0, brez: 0, ende: 0, schutz: 0, sprungPts: 0});
+  msl.obj.forEach(o => { o.aktiv = false; o.g.visible = false; }); msl.schl.rotation.set(0, 0, 0);
+  mini.on = true; mini.id = 'schlitten'; mini.sc = msl.sc; mini.cam = msl.cam; mini.upd = updSchlitten; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger links oder rechts halten zum Lenken';
+  hudSchlitten();
+}
+function hudSchlitten() { $('mthrows').textContent = `${'❤️'.repeat(3 - gsl.fehler)}${'🖤'.repeat(gsl.fehler)} · ${Math.floor(gsl.weg)} m · 🥨 ${gsl.brez}`; $('mscore').textContent = `${gsl.pts} P`; }
+function slSpawn(z) { const o = msl.obj.find(q => !q.aktiv); if (!o) return; const r = Math.random(), ws = Math.min(1, gsl.weg / 900);
+  o.art = r < .14 ? 'schanze' : r < .32 ? 'brezel' : r < .52 + ws * .1 ? 'stein' : 'baum'; o.aktiv = true; o.g.visible = true; o.z = z; o.x = (Math.random() * 2 - 1) * (SL_B - .6); o.treff = false;
+  o.baum.visible = o.art === 'baum'; o.stein.visible = o.art === 'stein'; o.schanze.visible = o.art === 'schanze'; o.brezel.visible = o.art === 'brezel'; o.g.position.set(o.x, 0, o.z); }
+function updSchlitten(dt) {
+  const b = msl, cam = b.cam, T = performance.now() / 1000, p = gsl.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 72 : 58; cam.updateProjectionMatrix();
+  const gx = gsl.x * (hoch ? .55 : .35);
+  if (hoch) { cam.position.set(gx, 4.6, 6.4); cam.lookAt(gx, 0, -6); } else { cam.position.set(gx, 3.8, 6); cam.lookAt(gx, .4, -7); }
+  if (p === 'count') { gsl.t += dt; const n = 3 - Math.floor(gsl.t); if (n !== gsl.lastN) { gsl.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Bahn frei, Kartoffelbrei!'); tone(1320, .25, 'square', null, .06); gsl.phase = 'spiel'; } } }
+  else if (p === 'ende') { gsl.ende += dt; gsl.v = Math.max(0, gsl.v - dt * 10); if (gsl.ende > 2.4) { doneSchlitten(); return; } }
+  const lauf = p === 'spiel' || p === 'ende'; const ds = lauf ? gsl.v * dt : 0;
+  if (p === 'spiel') { gsl.v = Math.min(22, 9 + gsl.weg / 60); gsl.weg += ds; if (Math.floor(gsl.weg / 10) !== gsl.lastM) { gsl.lastM = Math.floor(gsl.weg / 10); gsl.pts += 1; hudSchlitten(); }
+    const lenk = (slIn.l || slIn.pl ? -1 : 0) + (slIn.r || slIn.pr ? 1 : 0); gsl.vx += (lenk * 9 - gsl.vx) * Math.min(1, dt * 5); gsl.x = Math.max(-SL_B, Math.min(SL_B, gsl.x + gsl.vx * dt)); if (Math.abs(gsl.x) >= SL_B) gsl.vx = 0;
+    gsl.schutz = Math.max(0, gsl.schutz - dt); }
+  // Sprung
+  if (gsl.y > 0 || gsl.vy > 0) { gsl.vy -= dt * 22; gsl.y += gsl.vy * dt; gsl.sprung += dt; if (gsl.y <= 0) { gsl.y = 0; gsl.vy = 0; const pl = 15 + Math.round(gsl.sprung * 20); gsl.pts += pl; pop(pick([`Glandet! +${pl}`, `Was für en Satz! +${pl}`, `Flug, Flug! +${pl}`])); tone(330, .15, 'triangle', 220, .06); hudSchlitten();
+      b.staub.forEach(s => { s.t = 1; s.m.visible = true; s.m.position.set(gsl.x + (Math.random() - .5), .1, (Math.random() - .5)); s.vx = (Math.random() - .5) * 3; s.vy = 1 + Math.random() * 2; }); } }
+  // Hindernisse bewegen
+  b.obj.forEach(o => { if (!o.aktiv) return; o.z += ds; o.g.position.z = o.z; if (o.art === 'brezel') o.brezel.rotation.y += dt * 3;
+    if (o.z > 6) { o.aktiv = false; o.g.visible = false; return; }
+    if (p !== 'spiel' || o.treff || Math.abs(o.z) > .7) return; const dx = Math.abs(o.x - gsl.x);
+    if (o.art === 'schanze' && dx < 1 && gsl.y <= 0) { o.treff = true; gsl.vy = 7 + gsl.v * .18; gsl.y = .01; gsl.sprung = 0; tone(520, .2, 'triangle', 880, .06); }
+    else if (o.art === 'brezel' && dx < .8 && gsl.y < 1.4) { o.treff = true; o.g.visible = false; gsl.brez++; gsl.pts += 10; pop(pick(['A Brezel! +10', 'Mmh, Brezel! +10'])); tone(1180, .1, 'triangle', 1480, .05); hudSchlitten(); }
+    else if ((o.art === 'baum' && dx < .8 || o.art === 'stein' && dx < .75) && gsl.y < (o.art === 'baum' ? 2.6 : .7) && gsl.schutz <= 0) { o.treff = true; gsl.fehler++; gsl.schutz = 1.2; gsl.v *= .5; tone(110, .4, 'square', 60, .09); hudSchlitten();
+      pop(o.art === 'baum' ? pick(['Bumm! In da Baum!', 'Kruzifix, a Tanne!', 'Heilandsack, der Baum stand scho do!']) : pick(['Aua, a Stoi!', 'Krach! Dr Stoi war härter.']));
+      if (gsl.fehler >= 3) { gsl.phase = 'ende'; gsl.ende = 0; $('mhint').hidden = true; setTimeout(() => pop('Dr Schlitta isch hee!'), 900); } } });
+  if (p === 'spiel') { gsl.naechst -= ds; if (gsl.naechst <= 0) { const dichte = Math.max(2.6, 6.5 - gsl.weg / 200); gsl.naechst = dichte * (.6 + Math.random() * .8); slSpawn(-48); if (gsl.weg > 300 && Math.random() < .3) slSpawn(-48 - 1.5); } }
+  // Rand, Spuren, Flocken
+  b.rand.forEach(t => { t.position.z += ds; if (t.position.z > 6) t.position.z -= 68; }); b.spuren.forEach(s => { s.position.z += ds; if (s.position.z > 6) s.position.z -= 90; });
+  b.flocken.forEach((f, i) => { f.position.y -= dt * 1.2; f.position.z += ds * .6; if (f.position.y < 0 || f.position.z > 6) { f.position.set(gsl.x + (Math.random() - .5) * 20, 6 + Math.random() * 3, -Math.random() * 30); } });
+  b.staub.forEach(s => { if (s.t <= 0) return; s.t -= dt * 1.6; s.vy -= dt * 6; s.m.position.x += s.vx * dt; s.m.position.y = Math.max(0, s.m.position.y + s.vy * dt); s.m.material.opacity = .7 * s.t; if (s.t <= 0) s.m.visible = false; });
+  b.schl.position.set(gsl.x, gsl.y, 0); b.schl.rotation.z = -gsl.vx * .04; b.schl.rotation.y = -gsl.vx * .05; b.schl.rotation.x = gsl.y > 0 ? -gsl.vy * .03 : 0;
+  b.schl.visible = !(gsl.schutz > 0 && Math.floor(T * 12) % 2);
+  b.mar.armL.rotation.x = b.mar.armR.rotation.x = gsl.y > .3 ? -2.8 : -.9; b.wehen.rotation.y = Math.sin(T * 14) * .4;
+}
+const slIn = {l: 0, r: 0, pl: 0, pr: 0, id: null};
+function slPtr(e) { const links = e.clientX < innerWidth / 2; slIn.pl = links ? 1 : 0; slIn.pr = links ? 0 : 1; }
+function doneSchlitten() {
+  gsl.phase = 'done'; const s = gsl.pts, m = Math.floor(gsl.weg), stars = m >= 900 ? 3 : m >= 400 ? 2 : 1;
+  miniEnde({key: 'hossingen-schlitten', s, a: `${m} m gfahra, ${gsl.brez} Brezeln`, stars, icon: '🛷', again: startSchlitten, titel: 'Die besten Schlittenfahrer auf diesem Handy',
+    h2: stars === 3 ? 'Dr Schlittakönig vom Hang!' : stars === 2 ? 'Des war a schneidige Fahrt' : 'Bloß a kurzes Rutscherle',
+    text: `${m} Meter den Hang hinunter, ${gsl.brez} Brezeln eingesammelt.<br>D’Kinder am Hang: „${stars === 3 ? 'Nomol, nomol!' : stars === 2 ? 'Morga wieder, gell?' : 'Gugg halt nach vorne, du Schmalzkopf!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'schlitten' || e.target.closest('button')) return; initAudio(); slIn.id = e.pointerId; slPtr(e); });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'schlitten' || slIn.id !== e.pointerId) return; slPtr(e); });
+addEventListener('pointerup', e => { if (slIn.id === e.pointerId) { slIn.id = null; slIn.pl = slIn.pr = 0; } });
+addEventListener('pointercancel', e => { if (slIn.id === e.pointerId) { slIn.id = null; slIn.pl = slIn.pr = 0; } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'schlitten') return; if (e.code === 'ArrowLeft') { slIn.l = 1; e.preventDefault(); } if (e.code === 'ArrowRight') { slIn.r = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') slIn.l = 0; if (e.code === 'ArrowRight') slIn.r = 0; });
+/* ---------- Hexe Hermeline und die Glaskugel ---------- */
+// In der Glaskugel liegt Nebel über einem Bild aus Hossingen. Wegwischen, erkennen, antworten. Je weniger gewischt, desto mehr Punkte.
+let mhx = null; const ghx = {};
+function buildHexe() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x1a1028); sc.fog = new THREE.Fog(0x1a1028, 8, 22);
+  sc.add(new THREE.HemisphereLight(0x8a6ab8, 0x2a1a10, .55)); const kerze = new THREE.PointLight(0xffb060, 1.4, 12); kerze.position.set(-1.6, 2.2, 1); sc.add(kerze);
+  const kugelLicht = new THREE.PointLight(0x9a6aff, 1.2, 8); kugelLicht.position.set(0, 1.6, 1.2); sc.add(kugelLicht);
+  const boden = mesh(new THREE.PlaneGeometry(20, 20), M(0x4a3020), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const wand = mesh(new THREE.PlaneGeometry(20, 8), M(0x3a2a20), false); wand.position.set(0, 4, -3); sc.add(wand);
+  for (let i = 0; i < 6; i++) { const b = mesh(new THREE.BoxGeometry(20, .18, .1), M(0x2a1a10), false); b.position.set(0, .8 + i * 1.2, -2.94); sc.add(b); }
+  // Regal mit Gläsern, Kräuterbüschel
+  const regal = mesh(new THREE.BoxGeometry(3, .1, .5), M(0x5a3a20)); regal.position.set(2.6, 2.6, -2.7); sc.add(regal);
+  for (let i = 0; i < 5; i++) { const g = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .4, 8), new THREE.MeshLambertMaterial({color: pick([0x6aaa5a, 0xaa4a8a, 0xd8a030, 0x4a8ac8]), emissive: 0x111111, transparent: true, opacity: .8})); g.position.set(1.4 + i * .55, 2.85, -2.7); sc.add(g); }
+  for (let i = 0; i < 4; i++) { const k = mesh(new THREE.ConeGeometry(.18, .6, 5), M(pick([0x5a7a3a, 0x7a6a3a]))); k.rotation.x = Math.PI; k.position.set(-3 + i * .5, 4.4, -2.8); sc.add(k); }
+  // Tisch, Kugel, Kerze
+  const tisch = mesh(new THREE.CylinderGeometry(1.5, 1.5, .12, 20), M(0x6a4428)); tisch.position.set(0, 1, .9); sc.add(tisch); const fuss = mesh(new THREE.CylinderGeometry(.15, .3, 1, 8), M(0x5a3a20)); fuss.position.set(0, .5, .9); sc.add(fuss);
+  const kugel = new THREE.Mesh(new THREE.SphereGeometry(.42, 20, 16), new THREE.MeshLambertMaterial({color: 0xb8a0ff, emissive: 0x4a2a9a, transparent: true, opacity: .75})); kugel.position.set(0, 1.5, .9); sc.add(kugel);
+  const ks = mesh(new THREE.CylinderGeometry(.22, .3, .12, 10), M(0x8a6a3a)); ks.position.set(0, 1.11, .9); sc.add(ks);
+  const kz = mesh(new THREE.CylinderGeometry(.07, .07, .4, 8), M(0xf0e8d0)); kz.position.set(-1, 1.26, .7); sc.add(kz);
+  const flamme = new THREE.Mesh(new THREE.ConeGeometry(.05, .16, 6), new THREE.MeshBasicMaterial({color: 0xffc040})); flamme.position.set(-1, 1.54, .7); sc.add(flamme);
+  // Hermeline: lila Gewand, großer Spitzhut, grauer Zopf, Besen an der Wand
+  const hx = person({body: 0x5a2a7a, legs: 0x2a1a3a, hair: 0x9a9a9a, skin: 0xe8d0b0}); hx.g.position.set(0, 0, -.4); hx.g.rotation.y = Math.PI; sc.add(hx.g);
+  const rock = mesh(new THREE.ConeGeometry(.55, 1.1, 10), M(0x4a1a6a)); rock.position.y = .55; hx.g.add(rock);
+  const krempe = mesh(new THREE.CylinderGeometry(.6, .6, .04, 16), M(0x1a1020)); krempe.position.y = 1.62; hx.g.add(krempe);
+  const hut = mesh(new THREE.ConeGeometry(.3, 1.1, 12), M(0x1a1020)); hut.position.set(0, 2.15, 0); hut.rotation.x = -.25; hx.g.add(hut);
+  const band = mesh(new THREE.CylinderGeometry(.31, .31, .08, 12), M(0x9a3ac8)); band.position.y = 1.7; hx.g.add(band);
+  const nase = mesh(new THREE.ConeGeometry(.05, .2, 5), M(0xd8b890)); nase.rotation.x = Math.PI / 2; nase.position.set(0, 1.42, -.22); nase.rotation.x = -Math.PI / 2; hx.g.add(nase);
+  const zopf = mesh(new THREE.BoxGeometry(.1, .6, .1), M(0x9a9a9a)); zopf.position.set(0, 1.05, .2); hx.g.add(zopf);
+  const besen = new THREE.Group(); const st = mesh(new THREE.CylinderGeometry(.04, .04, 2.2, 6), M(0x8a6a3a)); st.position.y = 1.1; besen.add(st); const re = mesh(new THREE.ConeGeometry(.25, .7, 8), M(0xc8a050)); re.position.y = .3; re.rotation.x = Math.PI; besen.add(re); besen.position.set(-2.8, 0, -2.4); besen.rotation.z = .15; sc.add(besen);
+  const katze = new THREE.Group(); const kk = mesh(new THREE.BoxGeometry(.4, .3, .25), M(0x111111)); kk.position.y = .2; katze.add(kk); const kkopf = mesh(new THREE.BoxGeometry(.22, .2, .2), M(0x111111)); kkopf.position.set(.24, .4, 0); katze.add(kkopf);
+  for (const z of [-.06, .06]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.03, 5, 4), new THREE.MeshBasicMaterial({color: 0xd8ff40})); o.position.set(.35, .42, z); katze.add(o); }
+  katze.position.set(1.2, 1.06, .6); katze.rotation.y = -2.4; sc.add(katze);
+  const funken = []; for (let i = 0; i < 16; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.03, 4, 3), new THREE.MeshBasicMaterial({color: 0xd0b0ff})); sc.add(f); funken.push(f); }
+  return {sc, cam: new THREE.PerspectiveCamera(50, 1, .1, 60), hx, kugel, flamme, kerze, kugelLicht, funken, katze};
+}
+function introHexe() {
+  overlay(`<h2>Hexe Hermeline und die Glaskugel</h2>
+    <p>Im Hexenhäusle sitzt Hermeline. In ihrer Glaskugel zeigt sich ein Ort aus Hossingen, aber der Nebel ist dick.</p>
+    <ul><li><b>Wisch mit dem Finger</b> über die Kugel, dann lichtet sich der Nebel.</li>
+    <li>Erkennst du, was du siehst? Tipp auf die <b>richtige Antwort</b>. Je weniger du gewischt hast, desto mehr Punkte.</li>
+    <li>Der Nebel kommt langsam zurück, und die Kerze brennt nicht ewig.</li>
+    <li>Falsch geraten oder zu lange gebraucht ist ein Fehler. Nach <b>3 Fehlern</b> jagt dich Hermeline mit dem Besen raus.</li></ul><!--btns-->`,
+    [{t: '🔮 Ins Hexenhäusle', f: startHexe}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function hxKugel() { let k = $('hxkugel'); if (!k) { k = document.createElement('div'); k.id = 'hxkugel'; k.innerHTML = '<div class="glas"><img alt=""><canvas width="200" height="200"></canvas></div><p></p>'; $('mhud').appendChild(k);
+    const c = k.querySelector('canvas'); const wisch = e => { if (mode !== 'mini' || mini.id !== 'hexe' || ghx.phase !== 'frage') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 200;
+      const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out'; const gr = g.createRadialGradient(x, y, 0, x, y, 24); gr.addColorStop(0, '#000f'); gr.addColorStop(1, '#0000'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 24, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
+      if (!ghx.gewischt) { ghx.gewischt = 1; $('mhint').hidden = true; } };
+    c.addEventListener('pointerdown', e => { initAudio(); c.setPointerCapture(e.pointerId); ghx.wischt = true; wisch(e); tone(1600, .3, 'sine', 900, .015); });
+    c.addEventListener('pointermove', e => { if (ghx.wischt) wisch(e); }); c.addEventListener('pointerup', () => ghx.wischt = false); c.addEventListener('pointercancel', () => ghx.wischt = false); }
+  return k; }
+function hxNebel(alpha) { const c = hxKugel().querySelector('canvas'), g = c.getContext('2d'); g.globalAlpha = alpha;
+  const gr = g.createRadialGradient(100, 100, 10, 100, 100, 110); gr.addColorStop(0, '#d8c8f0'); gr.addColorStop(.7, '#a890d0'); gr.addColorStop(1, '#6a4a9a'); g.fillStyle = gr; g.fillRect(0, 0, 200, 200);
+  if (alpha >= 1) for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,255,255,${.15 + Math.random() * .2})`; g.beginPath(); g.arc(Math.random() * 200, Math.random() * 200, 14 + Math.random() * 26, 0, 7); g.fill(); }
+  g.globalAlpha = 1; }
+function hxFrei() { const c = hxKugel().querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, 200, 200).data; let n = 0, f = 0;
+  for (let y = 4; y < 200; y += 8) for (let x = 4; x < 200; x += 8) { if ((x - 100) ** 2 + (y - 100) ** 2 > 98 * 98) continue; n++; if (d[(y * 200 + x) * 4 + 3] < 110) f++; } return n ? f / n : 0; }
+function hxPool() { if (ghx.pool && ghx.pool.length) return ghx.pool; ghx.pool = GAMES.filter(g => g.ready && g.id !== 'hexe' && !ghx.kaputt.has(g.id)).map(g => g.id).sort(() => Math.random() - .5); return ghx.pool; }
+function hxName(id) { const g = GAMES.find(q => q.id === id); return g ? g.name : id; }
+function hxFrage() {
+  const pool = hxPool(), id = pool.pop(), k = hxKugel(), img = k.querySelector('img');
+  ghx.id = id; ghx.n++; ghx.gewischt = 0; ghx.uhr = Math.max(9, 16 - ghx.n * .4); ghx.uhrMax = ghx.uhr; ghx.phase = 'laden';
+  img.onload = () => { if (ghx.id !== id) return; hxNebel(1); ghx.phase = 'frage';
+    const andere = GAMES.filter(g => g.ready && g.id !== id && g.id !== 'hexe').sort(() => Math.random() - .5).slice(0, 2).map(g => g.id), opts = [id, ...andere].sort(() => Math.random() - .5);
+    const mp = $('mpick'); mp.innerHTML = opts.map(o => `<button data-id="${o}">${hxName(o)}</button>`).join(''); mp.hidden = false;
+    mp.querySelectorAll('button').forEach(bt => bt.onclick = () => hxAntwort(bt.dataset.id, bt)); };
+  img.onerror = () => { ghx.kaputt.add(id); if (ghx.id === id) { ghx.n--; hxFrage(); } };
+  hxNebel(1); img.src = `bild/${id}.jpg`;
+}
+function hxAntwort(id, bt) {
+  if (ghx.phase !== 'frage') return; ghx.phase = 'zeig'; ghx.zt = 0; const frei = hxFrei(), mp = $('mpick');
+  mp.querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.id === ghx.id) b.classList.add('ok'); });
+  const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200);
+  if (id === ghx.id) { const pl = 20 + Math.round((1 - Math.min(1, frei)) * 80) + Math.round(ghx.uhr / ghx.uhrMax * 20); ghx.pts += pl; ghx.richtig++; ghx.wenig += frei < .3 ? 1 : 0;
+    pop(pick([`„Richtig, mei Kind!“ +${pl}`, `„Du hosch’s Zweite Gsicht!“ +${pl}`, `„Hihihi, stimmt!“ +${pl}`])); tone(880, .15, 'triangle', 1320, .06); }
+  else { if (bt) bt.classList.add('falsch'); hxFehler(pick(['„Falsch, du Schmalzkopf!“', '„Heilandsack, des isch’s net!“', '„Do muss i di glatt verhexa!“'])); }
+  hudHexe();
+}
+function hxFehler(t) { ghx.fehler++; pop(t); tone(140, .5, 'sawtooth', 70, .07); if (ghx.fehler >= 3) { ghx.endeNach = true; } }
+function startHexe() {
+  if (!mhx) mhx = buildHexe();
+  Object.assign(ghx, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, n: 0, richtig: 0, wenig: 0, ende: 0, pool: null, kaputt: ghx.kaputt || new Set(), endeNach: false, nachT: 0});
+  mini.on = true; mini.id = 'hexe'; mini.sc = mhx.sc; mini.cam = mhx.cam; mini.upd = updHexe; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mpick').innerHTML = '';
+  const k = hxKugel(); k.hidden = false; hxNebel(1); k.querySelector('img').removeAttribute('src');
+  $('mhint').hidden = false; $('mhint').textContent = 'Wisch über die Kugel, dann lichtet sich der Nebel'; document.body.classList.add('hexe'); hudHexe();
+}
+function hudHexe() { $('mthrows').textContent = `${'❤️'.repeat(Math.max(0, 3 - ghx.fehler))}${'🖤'.repeat(Math.min(3, ghx.fehler))} · 🔮 ${ghx.richtig}`; $('mscore').textContent = `${ghx.pts} P`; }
+function updHexe(dt) {
+  const b = mhx, cam = b.cam, T = performance.now() / 1000, p = ghx.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 46; cam.updateProjectionMatrix();
+  if (hoch) { cam.position.set(0, 2.4, 5.6); cam.lookAt(0, 1.1, -.2); } else { cam.position.set(1.4, 2.3, 5); cam.lookAt(-.3, 1.5, 0); }
+  const k = $('hxkugel'); if (k) { k.classList.toggle('hoch', hoch); const pp = k.querySelector('p'); if (p === 'frage' || p === 'zeig') { const n = Math.max(0, Math.ceil(ghx.uhr)); if (pp.dataset.v !== `${ghx.n}-${n}`) { pp.dataset.v = `${ghx.n}-${n}`; pp.innerHTML = `Kugel ${ghx.n} · 🕯️ ${n} s<i style="width:${Math.max(0, ghx.uhr / ghx.uhrMax * 100)}%"></i>`; } } else pp.textContent = ''; }
+  if (p === 'count') { ghx.t += dt; const n = 3 - Math.floor(ghx.t); if (n !== ghx.lastN) { ghx.lastN = n; if (n > 0) { pop(String(n)); tone(520, .2, 'sine', 780, .05); } else { pop('„Hihihi! Was siehsch du?“'); tone(1040, .4, 'sine', 520, .05); hxFrage(); } } }
+  else if (p === 'frage') { ghx.uhr -= dt; hxNebel(dt * .05);
+    if (ghx.uhr <= 0) { ghx.phase = 'zeig'; ghx.zt = 0; const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200); $('mpick').querySelectorAll('button').forEach(bt => { bt.disabled = true; if (bt.dataset.id === ghx.id) bt.classList.add('ok'); }); hxFehler('„Kerze aus! Zu langsam!“'); hudHexe(); } }
+  else if (p === 'zeig') { ghx.zt += dt; if (ghx.zt > 1.8) { if (ghx.endeNach) { ghx.phase = 'ende'; ghx.ende = 0; $('mpick').hidden = true; pop('„Naus mit dir!“'); } else { $('mpick').hidden = true; hxFrage(); } } }
+  else if (p === 'ende') { ghx.ende += dt; if (ghx.ende > 2) { doneHexe(); return; } }
+  // Kerze, Kugel glimmen, Funken, Hermeline wiegt sich
+  const fl = 1 + Math.sin(T * 17) * .1 + Math.sin(T * 7) * .08; b.flamme.scale.set(1, fl, 1); b.kerze.intensity = 1.2 * fl;
+  b.kugelLicht.intensity = 1 + Math.sin(T * 2) * .4; b.kugel.material.emissive.setHSL(.72, .6, .2 + Math.sin(T * 2) * .06);
+  b.funken.forEach((f, i) => { const a = T * .8 + i * .4; f.position.set(Math.cos(a) * (.6 + (i % 3) * .15), 1.5 + Math.sin(T * 1.3 + i) * .35, .9 + Math.sin(a) * (.6 + (i % 3) * .15)); });
+  b.hx.armL.rotation.x = b.hx.armR.rotation.x = -1.1 + Math.sin(T * 2) * .25; b.hx.armL.rotation.z = .3; b.hx.armR.rotation.z = -.3; b.hx.g.rotation.z = Math.sin(T * 1.1) * .03;
+  b.katze.children[1].rotation.y = Math.sin(T * .7) * .4;
+}
+function doneHexe() {
+  ghx.phase = 'done'; document.body.classList.remove('hexe'); const k = $('hxkugel'); if (k) k.hidden = true; $('mpick').hidden = true;
+  const s = ghx.pts, stars = ghx.richtig >= 12 ? 3 : ghx.richtig >= 6 ? 2 : 1;
+  miniEnde({key: 'hossingen-hexe', s, a: `${ghx.richtig} Kugeln richtig gedeutet`, stars, icon: '🔮', again: startHexe, titel: 'Die besten Hellseher auf diesem Handy',
+    h2: stars === 3 ? 'Du hosch’s Zweite Gsicht!' : stars === 2 ? 'A bissle Hexerei kannsch scho' : 'D’Kugel bleibt dir a Rätsel',
+    text: `${ghx.richtig} Bilder aus Hossingen erkannt, ${ghx.wenig}× fast ohne Wischen.<br>Hermeline: „${stars === 3 ? 'Bleib do, du wirsch mei Lehrling!' : stars === 2 ? 'Komm wieder, wenn dr Mond voll isch.' : 'Hihihi, gang hoim, du Schmalzkopf!'}“`});
+}
+new MutationObserver(() => { const an = mini.on && mini.id === 'hexe' && !$('mhud').hidden; document.body.classList.toggle('hexe', an); const k = $('hxkugel'); if (k && !an) k.hidden = true; }).observe(document.getElementById('mhud'), {attributes: true, attributeFilter: ['hidden']});
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const deskSetzen = v => { desk = v; document.body.classList.toggle('desk', v); if (!v) $('keyhint').hidden = true; };
@@ -7965,14 +8492,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen', party: '[1]–[6] Kind abwerfen · [Leertaste] Buh!', pommes: '[1]–[3] Korb rein und raus', voelkerball: '[←][→] ausweichen · [Leertaste] werfen', laterne: '[1]–[6] Laterne von links · Maus: aufs Kind klicken',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen', hexe: 'Wischen mit der Maus · Antwort anklicken', schlitten: '[←][→] lenken', holz: '[Leertaste] spalten', schaefer: '[←][→][↑][↓] Hund lenken', feuerwehr: '[←][→] Strahl lenken und spritzen · [Leertaste] spritzen', party: '[1]–[6] Kind abwerfen · [Leertaste] Buh!', pommes: '[1]–[3] Korb rein und raus', voelkerball: '[←][→] ausweichen · [Leertaste] werfen', laterne: '[1]–[6] Laterne von links · Maus: aufs Kind klicken',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
