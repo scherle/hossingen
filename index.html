@@ -383,7 +383,7 @@ function house(x, z, w, dpt, h, wall, roof, ry = 0) {
 }
 
 // Typische Hossinger Namen für Figuren in den Spielen
-const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck', 'Locke', 'Gome', 'Franky', 'Schorch', 'Junior', 'Knolle', 'Kiale', 'Esche']};
+const HOSS = {vor: ['Tobi', 'Timo', 'Sven', 'Marci', 'Heiko', 'Rolf', 'Steffen', 'Harry', 'Jeremy', 'Mark', 'Shorty'], nach: ['Bodmer', 'Eppler', 'Scherle'], spitz: ['Cheesy', 'Küferkurt', 'Match', 'Kappo', 'Brui', 'Gustl', 'Dibblbäck', 'Locke', 'Gome', 'Franky', 'Schorch', 'Junior', 'Knolle', 'Kiale', 'Esche', 'Jocke']};
 // Nie Vor- und Nachname kombinieren: Nachnamen nur als „Eppler Bua“ oder „Bodmer Mädle“
 const HOSS_NUR_BUA = ['Scherle']; // a Scherle Mädle gibt’s ned
 const hossName = () => { const r = Math.random(); if (r < .4) return pick(HOSS.spitz); if (r < .7) return pick(HOSS.vor); const n = pick(HOSS.nach); return `${n} ${HOSS_NUR_BUA.includes(n) ? 'Bua' : pick(['Bua', 'Mädle'])}`; };
