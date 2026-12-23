@@ -5,6 +5,7 @@
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
 
 import {mailSenden} from './mail.js';
+import {zaehler} from './zaehler.js';
 const SPIELE_FB = ['allgemein'];
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', sonst: 'Sonstiges'};
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
@@ -43,6 +44,7 @@ export async function bestenliste(request, env, ctx) {
   const db = env.DB, url = new URL(request.url), weg = url.pathname.replace(/\/+$/, '');
   try {
     await tabellen(db);
+    if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
       const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '';
       if (!SPIELE.includes(spiel)) return antwort({fehler: 'Unbekanntes Spiel'}, 400);

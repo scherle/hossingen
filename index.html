@@ -37,6 +37,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
 #hint{position:fixed;right:calc(18px + env(safe-area-inset-right));text-align:right;bottom:calc(36px + env(safe-area-inset-bottom));color:#fff;font-weight:800;text-shadow:0 2px 3px #0009;pointer-events:none;font-size:15px;max-width:45vw}
+#pop .pn{display:block}#pop .blase{display:inline-block;position:relative;margin:10px auto 14px;background:#fffdf6b8;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#221a12;text-shadow:none;border-radius:16px;padding:5px 12px 6px;font-size:.66em;line-height:1.2;box-shadow:0 3px 10px #0004;max-width:min(80vw,420px);border:2px solid #221a12cc}
+#pop .blase::before,#pop .blase::after{content:'';position:absolute;border-style:solid;border-color:transparent;border-bottom:0}#pop .blase::before{left:24px;bottom:-16px;border-width:16px 14px 0;border-top-color:#221a12cc}#pop .blase::after{left:27px;bottom:-11px;border-width:12px 11px 0;border-top-color:#fffdf6b8}
+#pop .blase i{display:block;font-style:normal;font-size:.7em;font-weight:900;color:#2f6b4a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 #pop.gut,#pop.schlecht{top:25%;width:auto;max-width:min(92vw,560px);padding:8px 16px;border-radius:14px;text-shadow:0 2px 3px #0008}#pop.gut{background:#2f8a3ae6}#pop.schlecht{background:#c62828e6}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
@@ -49,7 +52,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card .first::first-letter{font-family:'Grenze Gotisch',serif;font-size:3.1em;float:left;line-height:.85;margin:4px 8px 0 0;color:var(--red)}
 .card ul{margin:0 0 14px;padding-left:20px}.card li{margin-bottom:6px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btn{flex:1 1 180px;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 18px Nunito,sans-serif;box-shadow:0 5px 0 #8b1b18;cursor:pointer}
+.btn{flex:1 1 180px;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 17px Nunito,sans-serif;box-shadow:0 5px 0 #8b1b18;cursor:pointer;padding:8px 12px;line-height:1.25}
 .btn.alt{background:var(--green);box-shadow:0 5px 0 var(--deep)}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8b1b18}
@@ -63,6 +66,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .err{color:var(--red);font-weight:800;font-size:15px;margin:6px 0 0}
 .card .btns{margin:14px 0 18px}
 input,select,textarea{color:#221a12;color-scheme:light}
+.onl{display:inline-block;margin:4px 0 8px;padding:3px 12px;border-radius:99px;background:#e4f2e6;color:#1f4a32;font-size:15px;font-weight:700}.onl[hidden]{display:none}
+.nach{margin:6px 0 12px}.nach .btn.teilen{width:100%;margin:8px 0 4px;background:#2f6fb5;box-shadow:0 5px 0 #1d4a7a}
+.teilbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0}.teilbox .btn{text-decoration:none;text-align:center;font-size:16px;padding:10px}
+.duellerg{border-radius:12px;padding:10px 12px;color:#fff;font-weight:800;margin:6px 0}.duellerg.gut{background:#2f8a3a}.duellerg.schlecht{background:#c62828}.duellerg small{font-weight:600;opacity:.9}
+.chronik{background:#fff6dc;border:2px solid #d9c08a;border-radius:12px;padding:8px 12px;margin:8px 0;font-family:Georgia,serif}.chronik h3{margin:2px 0 4px;font-size:17px}.chronik p{margin:4px 0}.chronik.zu{opacity:.55;background:#f1ead8}.chronik.neu{box-shadow:0 0 0 3px #f2c14e}.chronik.ende{background:#fdf0c2;border-color:#c79a2a}
+.abzneu{background:#1f4a32;color:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700}.abzneu span{font-size:20px}
+.fortschritt{position:relative;height:26px;border-radius:13px;background:#e3d6b5;overflow:hidden;margin:8px 0}.fortschritt i{position:absolute;inset:0 auto 0 0;background:#c79a2a}.fortschritt span{position:relative;display:block;text-align:center;line-height:26px;font-weight:800;font-size:14px}
+.abzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}.abz{background:#fff6dc;border:2px solid #d9c08a;border-radius:12px;padding:8px;text-align:center}.abz span{display:block;font-size:32px}.abz b{display:block;font-size:15px}.abz small{display:block;font-size:12px;opacity:.8}.abz.zu{opacity:.45;filter:grayscale(1)}
 .shot{display:block;margin:8px 0 0;padding:9px 12px;border:2px dashed #c9b48a;border-radius:10px;background:#fffaf0;font:700 15px Nunito,sans-serif;color:#1f4a32;cursor:pointer;text-align:center}
 .shotv{position:relative;margin:8px 0 0}.shotv img{display:block;max-width:100%;max-height:180px;border-radius:10px;border:2px solid #c9b48a}
 .shotv .weg{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;cursor:pointer}
@@ -136,6 +147,8 @@ body.abtnL:has(#abtn:not([hidden])) #mhint{left:152px;right:12px} /* Hinweis nie
 }
 /* Computer: Tastenhinweise */
 body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1c4a70}
+.btn.klein{font-size:15px;font-weight:700;min-height:44px;text-align:left;padding:8px 14px}
+.btn.nav{background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:none;font-size:16px;min-height:44px}.btn.nav:active{transform:none;box-shadow:none;background:#0000000d}
 #keyhint{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 24px);background:#12301fe6;color:#fff;font:700 14px/1.35 Nunito,sans-serif;padding:6px 12px;border-radius:12px;text-align:center;pointer-events:none;z-index:7;box-shadow:0 2px 8px #0005}
 #keyhint kbd,.keyhow kbd{display:inline-block;min-width:1.6em;padding:0 5px;margin:0 1px;border-radius:5px;background:#fff;color:#241a10;font:800 12px/1.6 Nunito,sans-serif;box-shadow:0 2px 0 #999}
 body.desk #abtn::after,body.desk #jump::after,body.desk #fire::after,body.desk #mrun button::after{display:block;font:800 11px Nunito,sans-serif;opacity:.75;margin-top:2px}
@@ -779,7 +792,7 @@ function tone(f, d = .12, type = 'square', f2 = null, vol = .08) {
 }
 function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); setupAudio(); } catch (e) {} }
 /* ---------- Musik & Klang ---------- */
-let master = null, musicG = null, waterG = null, rainG = null, noiseBuf = null, musicT = 0, beat = 0, soundOn = true;
+let master = null, musicG = null, hallG = null, waterG = null, rainG = null, noiseBuf = null, musicT = 0, beat = 0, soundOn = true;
 try { soundOn = localStorage.getItem('hossingen-sound') !== '0'; } catch (e) {}
 const out = () => master || ac.destination;
 // eigener Ländler im Dreivierteltakt: [Ton, Schläge]
@@ -793,22 +806,81 @@ function note(m, t, d, type, vol, dest) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d);
   o.connect(g).connect(dest); o.start(t); o.stop(t + d + .05);
 }
+// Instrumente aus Oszillatoren: Akkordeon, Tuba, Flöte, Harfe, Flächenklang, Trommeln
+function inst(kind, m, t, d, vol, dest = musicG) {
+  const f = 440 * 2 ** ((m - 69) / 12), g = ac.createGain(), A = {akk: .02, tuba: .015, floete: .07, harfe: .004, pad: .5, glocke: .003}[kind] || .01;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + A);
+  if (kind === 'harfe' || kind === 'glocke') g.gain.exponentialRampToValueAtTime(.0008, t + d);
+  else { g.gain.setValueAtTime(vol, t + Math.max(A, d - .08)); g.gain.exponentialRampToValueAtTime(.0008, t + d + (kind === 'pad' ? .6 : .06)); }
+  const end = t + d + .7, os = [];
+  const osc = (type, fr, det = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = fr; o.detune.value = det; os.push(o); return o; };
+  if (kind === 'akk') { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.connect(g); osc('sawtooth', f, -7).connect(lp); osc('sawtooth', f, 7).connect(lp); osc('square', f / 2).connect(lp); }
+  else if (kind === 'tuba') { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 2; lp.connect(g); osc('sawtooth', f).connect(lp); osc('sine', f).connect(g); }
+  else if (kind === 'floete') { const o = osc('sine', f), lfo = osc('sine', 5.4), lg = ac.createGain(); lg.gain.value = f * .006; lfo.connect(lg).connect(o.frequency); o.connect(g); const o2 = osc('sine', f * 2), g2 = ac.createGain(); g2.gain.value = .12; o2.connect(g2).connect(g); }
+  else if (kind === 'harfe') { osc('triangle', f).connect(g); const o2 = osc('sine', f * 2), g2 = ac.createGain(); g2.gain.value = .3; o2.connect(g2).connect(g); }
+  else if (kind === 'pad') { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.connect(g); for (const det of [-9, 0, 9]) osc('sawtooth', f, det).connect(lp); }
+  else if (kind === 'glocke') { for (const [k, v] of [[1, 1], [2.76, .4], [5.4, .2]]) { const gg = ac.createGain(); gg.gain.value = v; osc('sine', f * k).connect(gg).connect(g); } }
+  g.connect(dest); os.forEach(o => { o.start(t); o.stop(end); });
+}
+function trommel(art, t, vol) { // Pauke (tief) oder kleine Trommel (Rauschen)
+  if (art === 'pauke') { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + .25); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(musicG); o.start(t); o.stop(t + .4); return; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .7; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); s.connect(f).connect(g).connect(musicG); s.start(t, Math.random()); s.stop(t + .15);
+}
+// Drei eigene Stücke: „Sage“ (mystisch, Landkarte und Menü), „Ländler“ (Hauptspiel), „Polka“ (Dorfspiele). Rhythmusspiele bekommen leise Musik, damit der Takt hörbar bleibt.
+const DM = [50, 57, 62, 65], CC4 = [48, 55, 60, 64], BB = [46, 53, 58, 62], FF = [41, 53, 57, 60], AA = [45, 52, 57, 61];
+const SAGE_AK = [DM, DM, CC4, DM, BB, FF, CC4, AA, DM, DM, CC4, DM, BB, CC4, AA, DM];
+const SAGE_MEL = [[[0, 74, 4], [4, 72, 1], [5, 74, 1]], [[0, 76, 2], [2, 77, 2], [4, 76, 2]], [[0, 74, 4], [4, 72, 2]], [[0, 69, 6]], [[0, 70, 2], [2, 72, 2], [4, 74, 2]], [[0, 77, 4], [4, 76, 2]], [[0, 74, 2], [2, 72, 2], [4, 76, 2]], [[0, 73, 6]],
+  [[0, 81, 4], [4, 79, 1], [5, 77, 1]], [[0, 76, 3], [3, 77, 1], [4, 76, 1], [5, 74, 1]], [[0, 72, 2], [2, 74, 2], [4, 76, 2]], [[0, 74, 6]], [[0, 77, 2], [2, 76, 2], [4, 74, 2]], [[0, 72, 3], [3, 74, 1], [4, 76, 2]], [[0, 73, 4], [4, 76, 2]], [[0, 74, 6]]];
+const PG = [55, 59, 62], PD = [54, 57, 62], PC = [55, 60, 64];
+const POLKA_AK = [[43, PG], [43, PG], [38, PD], [38, PD], [38, PD], [38, PD], [43, PG], [43, PG], [43, PG], [43, PG], [48, PC], [48, PC], [38, PD], [38, PD], [43, PG], [43, PG]];
+const POLKA_MEL = [67, 71, 74, 71, 72, 71, 69, 67, 66, 69, 72, 69, 74, 72, 71, 69, 66, 69, 72, 74, 76, 74, 72, 69, 71, 74, 79, 74, 71, 0, 67, 0, 71, 74, 79, 78, 76, 74, 72, 71, 72, 76, 79, 76, 72, 0, 76, 0, 74, 72, 71, 69, 66, 69, 72, 69, 67, 71, 74, 71, 67, 0, 0, 0];
+const STILL_IDS = ['grenz', 'schuh', 'feuer', 'maibaum', 'hammel', 'weckle'], SAGE_IDS = ['kelten', 'raubritter', 'schmuggler', 'museum', 'tauchen', 'kirche'];
+let stueck = '', schritt = 0;
+function welchesStueck() {
+  if (mode === 'play') return 'laendler';
+  if ((mode === 'mini' || mode === 'minidone') && mini.id) return STILL_IDS.includes(mini.id) ? 'still' : SAGE_IDS.includes(mini.id) ? 'sage' : 'polka';
+  return 'sage';
+}
 function schedule() {
   if (!ac || !master || ac.state !== 'running') return;
   if (musicT < ac.currentTime) musicT = ac.currentTime + .05;
-  const lv = LEVELS[st.level], play = mode === 'play', spb = 60 / (play ? lv.bpm : 132), low = play && st.level === 2 ? -12 : 0;
-  while (musicT < ac.currentTime + .3) {
-    const b = beat % 48, ch = CHORDS[Math.floor(b / 3)];
-    if (b % 3 === 0) note(ch[0], musicT, spb * .9, 'triangle', .22, musicG);
-    else for (const m of ch.slice(1)) note(m + low, musicT, spb * .35, 'square', .022, musicG);
-    const ev = MEL_AT[b]; if (ev) note(ev[0] + low, musicT, ev[1] * spb * .95, 'triangle', .11, musicG);
-    musicT += spb; beat++;
+  const w = welchesStueck(); if (w !== stueck) { stueck = w; schritt = 0; musicG.gain.setTargetAtTime(w === 'still' ? .12 : .55, ac.currentTime, .4); }
+  while (musicT < ac.currentTime + .35) {
+    if (stueck === 'laendler') { // Dreivierteltakt mit Tuba, Akkordeon-Nachschlag und Akkordeon-Melodie
+      const lv = LEVELS[st.level], spb = 60 / lv.bpm, low = st.level === 2 ? -12 : 0, b = schritt % 48, ch = CHORDS[Math.floor(b / 3)];
+      if (b % 3 === 0) inst('tuba', ch[0] + (low ? -12 : 0) + 12, musicT, spb * .8, .2);
+      else for (const m of ch.slice(1)) inst('akk', m + low, musicT, spb * .3, .018);
+      const ev = MEL_AT[b]; if (ev) inst('akk', ev[0] + low, musicT, ev[1] * spb * .92, .05);
+      if (lv.storm && b % 12 === 0) trommel('pauke', musicT, .18);
+      musicT += spb;
+    } else if (stueck === 'polka' || stueck === 'still') { // Polka im Zweivierteltakt, Achtel-Schritte
+      const sd = 60 / 120 / 2, b = schritt % 64, bar = Math.floor(b / 4), k = b % 4, [r, ch] = POLKA_AK[bar];
+      if (k === 0) inst('tuba', r, musicT, sd * 1.6, .2); if (k === 2) inst('tuba', r + 7, musicT, sd * 1.6, .16);
+      if (k % 2 === 1) for (const m of ch) inst('akk', m, musicT, sd * .7, .016);
+      const m = POLKA_MEL[b]; if (m && stueck === 'polka') { let l = 1; while (l < 3 && POLKA_MEL[(b + l) % 64] === 0 && (b + l) % 4) l++; inst('akk', m, musicT, sd * l * .9, .045); }
+      if (stueck === 'polka') { if (k % 2 === 0) trommel('pauke', musicT, .1); else trommel('klein', musicT, .05); }
+      musicT += sd;
+    } else { // Sage: D-Moll im Dreivierteltakt, Harfe, Flächenklang, Flöte, Hall
+      const sd = 60 / 76 / 2, b = schritt % 96, bar = Math.floor(b / 6), k = b % 6, ak = SAGE_AK[bar];
+      if (k === 0) { inst('pad', ak[0], musicT, sd * 6, .035, hallG); inst('pad', ak[1] + 12, musicT, sd * 6, .02, hallG); inst('tuba', ak[0] - 12, musicT, sd * 5, .08); }
+      inst('harfe', [ak[0] + 12, ak[1] + 12, ak[2] + 12, ak[3] + 12, ak[2] + 12, ak[1] + 12][k], musicT, 1.4, .05, hallG);
+      for (const [o, m, l] of SAGE_MEL[bar]) if (o === k && schritt >= 96) inst('floete', m, musicT, sd * l * .95, .07, hallG); // Flöte ab dem zweiten Durchlauf
+      if (k === 0 && bar % 4 === 0) inst('glocke', 86, musicT, 2.5, .025, hallG);
+      if (schritt >= 96 && k === 0 && bar % 2 === 1) trommel('pauke', musicT, .07);
+      musicT += sd;
+    }
+    schritt++;
   }
 }
 function setupAudio() {
   if (!ac || master) return;
   master = ac.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(ac.destination);
   musicG = ac.createGain(); musicG.gain.value = .55; musicG.connect(master);
+  { // Hall: künstliche Raumantwort aus abklingendem Rauschen
+    const len = ac.sampleRate * 2.4, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    const conv = ac.createConvolver(); conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .35; conv.connect(wet).connect(musicG);
+    hallG = ac.createGain(); hallG.connect(musicG); hallG.connect(conv); }
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const loop = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return g; };
@@ -840,23 +912,29 @@ function updHud() {
   $('score').textContent = 'Gerettet: ' + st.score;
 }
 let popT = 0;
-function pop(t, art = '') { const p = $('pop'); p.textContent = t; p.className = art; p.style.opacity = 1; popT = 1.1; } // art: 'gut' = grün hinterlegt, 'schlecht' = rot
+function pop(t, art = '') { // Gesprochenes („…“ oder art 'rede:Name') erscheint als Sprechblase
+  const p = $('pop'); t = String(t); let wer = '', q = null, rest = t;
+  if (art.startsWith('rede')) { wer = art.slice(5); q = t; rest = ''; art = ''; }
+  else { const m = t.match(/(?:^|\s)(?:([\p{L}’' .-]{1,24}):\s*)?„([^“]+)“/u); if (m) { wer = (m[1] || '').trim(); q = m[2]; rest = (t.slice(0, m.index) + t.slice(m.index + m[0].length)).trim(); } }
+  p.className = art + (q ? ' mitblase' : '');
+  p.innerHTML = q ? (rest ? `<span class="pn">${esc(rest)}</span>` : '') + `<span class="blase">${wer ? `<i>${esc(wer)}</i>` : ''}${esc(q)}</span>` : esc(t);
+  p.style.opacity = 1; popT = q ? 1.6 : 1.1; } // art: 'gut' = grün hinterlegt, 'schlecht' = rot
 function showPlayUI(on) { $('hud').hidden = $('jump').hidden = $('fire').hidden = !on; $('hint').hidden = !on || st.level > 0; }
 // Beste Sterne je Spiel; 3 Sterne = gemeistert. Das Hauptspiel bis zum Adler schaltet die Dorfspiele frei.
 function meister() { try { return JSON.parse(localStorage.getItem('hossingen-meister')) || {}; } catch (e) { return {}; } }
 function dorfFrei() { const m = meister(); if (m.main) return true; try { return +localStorage.getItem('hossingen-best') > 0; } catch (e) { return false; } }
 function merkSterne(html) {
   const id = mode === 'minidone' ? mini.id : mode === 'done' ? 'main' : null, m = id && html.match(/class="stars">(★*)/); if (!m) return;
-  const all = meister(); all[id] = Math.max(all[id] || 0, m[1].length); try { localStorage.setItem('hossingen-meister', JSON.stringify(all)); } catch (e) {}
+  const all = meister(); if (!all[id] && id !== 'main') neueSeite = id; all[id] = Math.max(all[id] || 0, m[1].length); try { localStorage.setItem('hossingen-meister', JSON.stringify(all)); } catch (e) {}
 }
 function overlay(html, buttons) {
   merkSterne(html);
-  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
+  const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${/^(Zurück|Zum Startbildschirm|Zur Landkarte|Zur Karte)/.test(b.t) ? 'nav' : ''} ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
   $('ov').classList.remove('hide'); $('card').scrollTop = 0; showPlayUI(false);
   $('card').querySelector('.btn')?.focus({preventScroll: true});
-  setTimeout(() => { if (mode === 'minidone' && mini.id && $('card').querySelector('.stars')) feedbackBox(mini.id); }, 0); // jedes Dorfspiel bekommt den Feedback-Kasten
+  setTimeout(() => { const id = mode === 'minidone' && mini.id ? mini.id : mode === 'done' ? 'main' : null; if (!id || !$('card').querySelector('.stars')) return; if (id !== 'main') feedbackBox(id); nachSpiel(id); }, 0); // nach jedem Spiel: Feedback, Chronik, Abzeichen, Teilen
 }
 const hideOv = () => { $('ov').classList.add('hide'); document.activeElement?.blur?.(); }; // Fokus weg, sonst löst Leertaste/Enter am Computer den versteckten Knopf aus
 function save() { try { localStorage.setItem('hossingen-best', st.best); } catch (e) {} }
@@ -869,7 +947,7 @@ try { playerName = localStorage.getItem('hossingen-name') || ''; } catch (e) {}
 function getBoard() { try { return JSON.parse(localStorage.getItem('hossingen-board')) || []; } catch (e) { return []; } }
 function addScore(reached, sterne = 0) {
   onlineSenden('main', st.score, sterne, reached > 3 ? 'Ziel' : 'Abschn. ' + reached);
-  const e = {n: playerName || 'Unbekannt', s: st.score, a: reached, d: Date.now()}, b = getBoard();
+  const e = {n: playerName || 'Unbekannt', s: st.score, a: reached, d: Date.now()}, b = getBoard(); letztesErg = {id: 'main', s: st.score, a: reached};
   b.push(e); b.sort((x, y) => y.s - x.s || y.a - x.a || x.d - y.d);
   const top = b.slice(0, 10); try { localStorage.setItem('hossingen-board', JSON.stringify(top)); } catch (err) {}
   return top.indexOf(e);
@@ -897,6 +975,7 @@ const HOWTO = `<ul>
 </ul>`;
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
 function menu() {
+  if (duell) return duellStart();
   mode = 'menu';
   const cont = st.level > 0;
   overlay(`<img class="cover" src="cover.jpg?v=7" alt="Es war einmal in Hossingen" width="1280" height="720"><h1 class="sr">Es war einmal in Hossingen</h1>
@@ -905,9 +984,9 @@ function menu() {
     <input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus">
     <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>
     ${apiOk() ? '<p class="small" style="margin-top:4px">Dein Name erscheint in der Bestenliste für alle. Nimm am besten einen Spitznamen.</p>' : ''}
-    ${dorfFrei() ? '' : `<p class="lockinfo">🔒 Auf der Landkarte warten ${ORDER.length} Dorfspiele. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
+    ${onlineChip()}${dorfFrei() ? '' : `<p class="lockinfo">🔒 Auf der Landkarte warten ${ORDER.length} Dorfspiele. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
-    <h3>Bestenliste auf diesem Handy</h3>${boardHtml()}
+    ${apiOk() ? '<h3>🏆 Bestenliste aller Hossinger</h3><div id="menuboard"><p class="small">Lädt …</p></div>' : '<h3>Bestenliste auf diesem Handy</h3>' + boardHtml()}
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
@@ -918,6 +997,8 @@ function menu() {
      {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => { const v = $('pname').value.trim(); if (v) playerName = v.slice(0, 16); showIdee(menu); }}]
       .concat(cont ? [{t: 'Neues Spiel', alt: 1, f: () => { if (takeName()) { newGame(); startLevel(); } }}] : []));
   const inp = $('pname'); inp.value = playerName;
+  if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
+    box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
   $('card').querySelector('.snd.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); }; $('card').querySelector('.implink').onclick = () => showImpressum(menu);
 }
@@ -1503,6 +1584,18 @@ function resize() {
   camera.aspect = w / h; camera.fov = camera.aspect < .85 ? 72 : 60; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+/* ---------- Ältere Handys: Auflösung passt sich der Bildrate an ---------- */
+const PR_MAX = renderer.getPixelRatio(), PR_STUFEN = [PR_MAX, Math.min(PR_MAX, 1.5), Math.min(PR_MAX, 1.15), Math.min(PR_MAX, .85)];
+let prStufe = 0; try { prStufe = Math.min(3, +localStorage.getItem('hossingen-pr') || 0); } catch (e) {}
+function prSetzen(n) { prStufe = Math.max(0, Math.min(3, n)); renderer.setPixelRatio(PR_STUFEN[prStufe]); resize(); try { localStorage.setItem('hossingen-pr', prStufe); } catch (e) {} }
+if (prStufe) prSetzen(prStufe);
+(function fpsWacht() { let n = 0, t0 = performance.now(), gut = 0;
+  (function f(now) { requestAnimationFrame(f);
+    if (document.hidden || !(mode === 'play' || mode === 'mini')) { n = 0; t0 = now; return; }
+    n++; if (now - t0 < 2000) return; const fps = n * 1000 / (now - t0); n = 0; t0 = now;
+    if (fps < 38 && prStufe < 3) { prSetzen(prStufe + 1); gut = 0; } // zu langsam: eine Stufe gröber
+    else if (fps > 57 && prStufe > 0 && ++gut >= 4) { prSetzen(prStufe - 1); gut = 0; } // lange flüssig: wieder feiner
+  })(performance.now()); })();
 
 let last = performance.now(), menuT = 0;
 function loop(now) {
@@ -1525,7 +1618,7 @@ function loop(now) {
 /* ---------- Dorfolympiade: Landkarte und Minispiele ---------- */
 const GAMES = [
   {id: '7m', icon: '🤾', name: '7m-Schießen auf dem Greut', x: 129, y: 434, ready: true},
-  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone gegen Gome und Frankie', x: 290, y: 434, ready: true},
+  {id: 'krone', icon: '🥃', name: 'Schnaps-Wettrinken in der Krone', x: 290, y: 434, ready: true},
   {id: 'rat', icon: '🏛️', name: 'Stadtratssitzung im Rathaus', x: 323, y: 421, ready: true},
   {id: 'ski', icon: '⛷️', name: 'Ski-Abfahrt mit dem Skiverein', x: 480, y: 398, ready: true},
   {id: 'burtel', icon: '🏰', name: 'Dem Burtales-Bua den Kopf abschlagen', x: 300, y: 578, ready: true},
@@ -1655,9 +1748,11 @@ function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class=
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 function showMap() {
+  if (dorfFrei() && !localStorage.getItem('hossingen-chronik-intro')) { try { localStorage.setItem('hossingen-chronik-intro', '1'); } catch (e) {} mode = 'menu';
+    return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: showMap}]); }
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true; abtnHandler = null;
   const b7 = bestOf('7m'), soon = GAMES.filter(g => !g.ready);
-  overlay(`<h2>Landkarte von Hossingen</h2>
+  overlay(`<h2>Landkarte von Hossingen</h2>${onlineChip()}
     <p class="small">Tipp auf einen Ort. ${desk ? 'Zoomen mit + und −,' : 'Zoomen mit zwei Fingern,'} ⤢ zeigt alles bis Lautlingen. Golden leuchten die Spiele, die schon gehen. ★ = deine besten Sterne, 🏆 = gemeistert.</p>
     ${dorfFrei() ? '' : '<p class="lockinfo">🔒 Spiel zuerst das Hauptspiel bis zum Adler. Dann gehen die Dorfspiele auf.</p>'}
     ${mapSvg()}<p class="small" id="mapinfo" aria-live="polite">${b7 ? `Bester 7m-Schütze auf diesem Handy: <b>${esc(b7.n)}</b> mit ${esc(b7.s)} Punkten.` : 'Noch keiner hat auf dem Greut geworfen.'}</p>
@@ -1666,10 +1761,11 @@ function showMap() {
     ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
     [...(apiOk() ? [{t: '🏆 Bestenliste aller Hossinger', cls: 'extra', f: () => showBestenliste()}] : []),
+     {t: `📜 Hossinger Chronik (${seiten()}/${ORDER.length})`, cls: 'extra', f: () => showChronik()}, {t: `🏅 Abzeichen (${abzHabe().length}/${ABZ.length})`, cls: 'extra', f: () => showAbzeichen()},
      {t: '💡 Spielidee oder Sage erzählen', cls: 'extra', f: () => showIdee(showMap)},
      {t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), f: startLevel},
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
-       return {t: `${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
+       return {t: `${n + 1}. ${g.icon} ${LISTE[id]}${frei ? sterneTxt(id) : ''}`, alt: 1, cls: 'klein', lock: !frei, f: () => frei ? INTRO[id]() : gesperrt()}; }),
      {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   mapZoom($('card').querySelector('svg.map')); $('card').querySelector('.implink').onclick = () => showImpressum(showMap);
   $('card').querySelectorAll('.pin').forEach(el => el.onclick = () => {
@@ -1773,7 +1869,7 @@ function build7m() {
   return {sc, cam, net, back, fans, kw, kp, han, ball, aim};
 }
 const GOAL7 = ['Drin isch er!', 'Bombe!', 'Des isch a Dinger!', 'Tor! Ganz Hossinga jubelt!', 'Hälenga drin!'];
-const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', 'Astrid', 'Claudia'];
+const FANS = ['Sabi', 'Gabi', 'Jasse', 'Sina', 'Moni', 'Corinna', 'Christina', 'Astrid', 'Claudia', 'Julia', 'Katja', 'Kerstin', 'Claudi', 'Sabrina', 'Tina', 'Rosalie', 'Anni', 'Jasmin'];
 const FANGOAL = ['Jaaa, Marcilus!', 'Hälenga, so goht des!', 'Nomol so oin!', 'Do wackelt s’Netz!', 'I hon’s gwisst!'];
 const FANSAVE = ['Oh noi!', 'Des gibt’s doch net!', 'Marcilus, du Dackel!', 'Nächstmol, gell!', 'Bisch du blind?'];
 let fanNow = -1;
@@ -1788,7 +1884,10 @@ function fansMischen() {
 const SAVE7 = ['Gehalta!', 'Den hot er!', 'Des war nix, Marcilus!', 'Do hosch ihn agschossa!'];
 // Junior: stark mit den Füßen, kommt mit dem Bein bis in die Ecke. Heiko: blitzschnell, mit der Hand sofort am Boden.
 const KEEPERS = {junior: {n: 'Junior', t: 'Junior dr Fuaßlupfer', col: 0x2f8fd8, guess: .08, react: .01, err: .05, vk: -.1, side: .15, low: 0, top: 0},
-  heiko: {n: 'Heiko', t: 'Heiko dr Bodaschlupfer', col: 0xf2c14e, guess: -.08, react: -.03, err: -.04, vk: .6, side: 0, low: .15, top: -.05}};
+  heiko: {n: 'Heiko', t: 'Heiko dr Bodaschlupfer', col: 0xf2c14e, guess: -.08, react: -.03, err: -.04, vk: .6, side: 0, low: .15, top: -.05},
+  andi: {n: 'Andi', t: 'Andi dr Lange', col: 0x3a9a4a, guess: 0, react: 0, err: 0, vk: .2, side: .12, low: -.06, top: .06},
+  haupt: {n: 'Haupt', t: 'Haupt dr Fels', col: 0xc62828, guess: -.04, react: .02, err: -.02, vk: 0, side: -.04, low: -.04, top: .16},
+  mark: {n: 'Mark', t: 'Mark dr Flinke', col: 0xe8892c, guess: .14, react: -.04, err: .02, vk: .4, side: .04, low: .04, top: 0}};
 let keeper = 'heiko';
 const MISS7 = ['Drüber!', 'Danaba!', 'Do isch d’Kirch, ned s’Tor!'];
 const g7 = {};
@@ -1797,11 +1896,14 @@ function intro7m() {
   overlay(`<h2>7m-Schießen auf dem Greut</h2>
     <p>Die Torwarte vom Greut halten alles, sagen die Hossinger. Such dir einen aus und zeig ihm, was ein Lautlinger kann: ${SEVEN} Siebenmeter.</p>
     <ul><li><b>Junior dr Fuaßlupfer</b> (blaues Trikot) ist stark mit den Füßen: Sein Bein kommt bis hoch in die Ecke. Dafür reagiert er etwas später, und wer ihn in der Mitte erwischt, trifft.</li>
-    <li><b>Heiko dr Bodaschlupfer</b> (gelbes Trikot) ist stark mit den Händen und blitzschnell, flache Bälle kratzt er vom Boden. Oben in den Winkeln ist er verwundbar.</li></ul>
+    <li><b>Heiko dr Bodaschlupfer</b> (gelbes Trikot) ist stark mit den Händen und blitzschnell, flache Bälle kratzt er vom Boden. Oben in den Winkeln ist er verwundbar.</li>
+    <li><b>Andi dr Lange</b> (grünes Trikot) kommt mit seinen langen Armen weit in die Ecken. Flach unten ist er langsamer.</li>
+    <li><b>Haupt dr Fels</b> (rotes Trikot) steht wie a Wand, oben kommt kaum was vorbei. Unten und seitlich musst du ihn erwischen.</li>
+    <li><b>Mark dr Flinke</b> (oranges Trikot) ahnt die Ecke oft schon vor dem Wurf. Wer ihn täuscht, trifft ins leere Eck.</li></ul>
     <ul><li><b>Wischen:</b> Finger auf den Bildschirm legen und nach oben ins Tor wischen. Wo du loslässt, fliegt der Ball hin. Der goldene Ring zeigt dir die Stelle.</li>
     <li><b>Schnell wischen</b> gibt einen harten Wurf. Langsame Würfe hält der Torwart fast immer.</li>
     <li><b>Punkte:</b> Tor 1 Punkt, in den Winkel 2 Punkte. Der Torwart wird mit jedem Wurf besser.</li></ul><!--btns-->`,
-    [{t: '🧤 Gegen Junior dr Fuaßlupfer', f: () => { keeper = 'junior'; start7m(); }}, {t: '🧤 Gegen Heiko dr Bodaschlupfer', f: () => { keeper = 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [...Object.entries(KEEPERS).map(([id, k]) => ({t: `🧤 Gegen ${k.t}`, f: () => { keeper = id; start7m(); }})), {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function start7m() {
   if (!m7) m7 = build7m();
@@ -1823,7 +1925,7 @@ function next7m() {
     const harz = mesh(new THREE.CylinderGeometry(.095, .095, .02, 16), new THREE.MeshPhongMaterial({color: 0xc98a1a, shininess: 90, specular: 0xffe0a0})); harz.position.y = .1; d.add(harz);
     const deckel = mesh(new THREE.CylinderGeometry(.12, .12, .02, 16), M(0x2f5fae)); deckel.position.set(.2, .01, .05); d.add(deckel);
     d.position.set(b.han.g.position.x + .5, 0, b.han.g.position.z - .7); b.sc.add(d); b.harz = d; }
-  pop(g7.n === 0 ? 'Erst amol Harz an d’Händ, damit’s so richtig bebbt!' : pick(['Harz druff!', 'No a bissle Harz …', 'Bebbt scho!', 'Des klebt wie Sau!'])); $('mhint').textContent = 'Harz an d’Händ, des klebt …';
+  pop(g7.n === 0 ? 'Erst amol Harz an d’Händ, damit’s so richtig bebbt!' : pick(['Harz druff!', 'No a bissle Harz …', 'Bebbt scho!', 'Des klebt wie Sau!']), 'rede:Marcilus'); $('mhint').textContent = 'Harz an d’Händ, des klebt …';
   b.kw.position.set(0, 0, .55); b.kw.rotation.z = 0; b.back.position.z = -1; b.aim.visible = false;
   b.han.armR.rotation.x = 0; b.han.armR.rotation.z = 0;
   setTimeout(() => { if (g7.phase !== 'wait') return; tone(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160); }, 1450); // Pfiff erst nach dem Harz
@@ -1850,7 +1952,7 @@ function end7m(kind, msg) {
   if (kind === 'goal') {
     const winkel = Math.abs(g7.hit.x) > 1.1 && (g7.hit.y > 1.55 || g7.hit.y < .42), p = winkel ? 2 : 1;
     g7.goals++; g7.pts += p; g7.res.push(winkel ? 'w' : 'g');
-    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : ['Do war sogar dr Heiko z’langsam!'])) + fanSay(FANGOAL)); tone(180, .25, 'triangle', 90, .1);
+    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : [`Do war sogar dr ${KEEPERS[keeper].n} z’langsam!`])) + fanSay(FANGOAL)); tone(180, .25, 'triangle', 90, .1);
     [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .14, 'triangle'), 120 + j * 90));
   } else {
     g7.res.push('x'); pop(msg); tone(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
@@ -1916,14 +2018,14 @@ function upd7m(dt) {
 function done7m() {
   mode = 'minidone'; g7.phase = 'done'; $('mhud').hidden = $('mhint').hidden = true;
   const key = 'hossingen-7m'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s: g7.pts, a: g7.goals, k: KEEPERS[keeper].n, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || y.a - x.a || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s: g7.pts, a: g7.goals, k: KEEPERS[keeper].n, d: Date.now()}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || y.a - x.a || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = g7.pts >= 10 ? 3 : g7.pts >= 6 ? 2 : 1;
   const say = g7.goals >= 7 ? '„Den Lautlinger nehmet mir in d’Mannschaft!“, ruft der Trainer.' : g7.goals >= 4 ? `„Ned schlecht für en Lautlinger“, brummt der ${KEEPERS[keeper].n}.` : `„Ha, do hot ja mei Oma meh Dampf“, lacht der ${KEEPERS[keeper].n}.`;
   overlay(`<h2>Abpfiff!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${esc(playerName || 'Marcilus')}</b>, du hast <b>${g7.goals} von ${SEVEN}</b> Siebenmetern gegen ${KEEPERS[keeper].t} verwandelt und <b>${g7.pts} Punkte</b> geholt${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Beste 7m-Schützen auf diesem Handy</h3>${top.length ? '<ol class="board">' + top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a)} Tore${x.k ? ' · ' + esc(x.k) : ''}</em><strong>${esc(x.s)}</strong></li>`).join('') + '</ol>' : ''}`,
-    [{t: `▶ Nochmal gegen ${KEEPERS[keeper].n}`, f: start7m}, {t: `🧤 Gegen ${keeper === 'heiko' ? 'Junior dr Fuaßlupfer' : 'Heiko dr Bodaschlupfer'}`, alt: 1, f: () => { keeper = keeper === 'heiko' ? 'junior' : 'heiko'; start7m(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: `▶ Nochmal gegen ${KEEPERS[keeper].n}`, f: start7m}, {t: '🧤 Anderen Torwart wählen', alt: 1, f: intro7m}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 addEventListener('pointerdown', e => {
   if (mode !== 'mini' || mini.id !== '7m' || g7.phase !== 'wait' || e.target.closest('button')) return;
@@ -2198,14 +2300,13 @@ function updGrenz(dt) {
   // Treffen und Schwur
   if (gg.phase === 'meet' && gg.t > 1) {
     gg.phase = 'oath'; gg.t = 0; const sure = Math.min(3, gg.hScoops) / 3; gg.bonus = Math.round(gg.meet * .25 * (1 - sure));
-    $('pop').textContent = 'Dr Hannes: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“'; $('pop').style.opacity = 1; popT = 3;
+    pop('Dr Hannes: „So wahr i auf Lautlinger Boda steh, i han ned bschissa!“'); popT = 3;
     H.armR.rotation.x = Math.PI; H.armR.rotation.z = 0;
   }
   if (gg.phase === 'oath') { H.armR.rotation.x = Math.PI; }
   if (gg.phase === 'oath' && gg.t > 3.1 && !gg.said) {
     gg.said = true; const bn = gg.bonus;
-    $('pop').textContent = bn ? `Du: „Hannes, deine Schuh sind leer! Du stehsch auf Hossinger Boda!“\nDer Schwur gilt nicht: Die Grenze rückt ${bn} m Richtung Lautlingen.` : 'Die Lautlinger Erde knirscht in seinen Schuhen … Der Schwur gilt, leider.';
-    $('pop').style.opacity = 1; popT = 3.2; tone(bn ? 784 : 180, .3, 'triangle', bn ? null : 110, .08);
+    pop(bn ? `Du: „Hannes, deine Schuh sind leer! Du stehsch auf Hossinger Boda!“\nDer Schwur gilt nicht: Die Grenze rückt ${bn} m Richtung Lautlingen.` : 'Die Lautlinger Erde knirscht in seinen Schuhen … Der Schwur gilt, leider.'); popT = 3.2; tone(bn ? 784 : 180, .3, 'triangle', bn ? null : 110, .08);
     const sp = gPos(Math.max(0, gg.meet - bn), _gq); b.stone.position.set(-1.3, sp.y + .5, sp.z - .9); b.stone.visible = true;
   }
   if (gg.phase === 'oath' && gg.t > 6.6) { gg.phase = 'end'; doneGrenz(); }
@@ -2213,7 +2314,7 @@ function updGrenz(dt) {
 function doneGrenz() {
   mode = 'minidone'; $('mhud').hidden = $('mrun').hidden = true;
   const border = Math.max(0, gg.meet - gg.bonus), m = Math.round(GL - border), key = 'hossingen-grenz2'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s: m, c: gg.caught, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s: m, c: gg.caught, d: Date.now()}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const half = GL / 2, stars = m >= half + 12 ? 3 : m >= half ? 2 : 1;
   const where = border < ST_A ? 'unten im Brunnental' : border <= ST_B ? 'mitten auf dem Steg' : border < LAD_A ? 'am Fuß der Hossinger Leiter' : border < LAD_B ? 'mitten an der Hossinger Leiter' : 'oben auf der Hochfläche';
@@ -2231,7 +2332,8 @@ addEventListener('keydown', e => { if (mode === 'mini' && mini.id === 'grenz' &&
 
 /* ---------- Minispiel: Schnaps-Wettrinken in der Krone ---------- */
 // Der Wirt ruft „Hau weg des Glump!“. Wer zuerst tippt, darf trinken. Dann das Gläsle ruhig zum Mund führen, jede Runde wackelt’s mehr.
-const KRONE_RUNDEN = 6, GOME_BRUDER = 'Frankie';
+const KRONE_RUNDEN = 6; let kronePaar = ['Tobi', 'Locke']; // zwei zufällige Hossinger am Tisch
+function kroneLosen() { const pool = [...new Set(HOSS.vor.concat(HOSS.spitz))].filter(n => n !== 'Marci'); const a = pick(pool); let b = pick(pool); while (b === a) b = pick(pool); kronePaar = [a, b]; }
 const FAKE_CALLS = ['Hau … hau mir no a Brezel her!', 'Hau … Hauptsach, ’s schmeckt!', 'Hau ruck, der Stammtisch isch voll!', 'Hau … hau mir bloß ab mit dem Glump vo Lautlinga!', 'Hauschnaps, Leit, Hauschnaps!', 'Hau … hau ned so auf de Tisch!'];
 let mk = null; const gk = {};
 // Handy-Neigung: nach vorn oder hinten kippen hebt das Gläsle, seitlich kippen hält es gerade
@@ -2302,17 +2404,20 @@ function buildKrone() {
   const drops = []; for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.018, 5, 4), schnaps); d.visible = false; sc.add(d); drops.push({m: d, v: new THREE.Vector3()}); }
   return {sc, cam, gome, bro, wirt, mine, og, drops};
 }
+let kroneFrisch = false;
 function introKrone() {
+  kroneLosen(); kroneFrisch = true;
   overlay(`<h2>Schnaps-Wettrinken in der Krone</h2>
-    <p>In der Krone sitzen Gome und ${GOME_BRUDER} und warten auf dich. Der Wirt schenkt ein, und sobald er „<b>Hau weg des Glump!</b>“ ruft, wird getrunken.</p>
+    <p>In der Krone sitzen heute <b>${esc(kronePaar[0])}</b> und <b>${esc(kronePaar[1])}</b> und warten auf dich. Der Wirt schenkt ein, und sobald er „<b>Hau weg des Glump!</b>“ ruft, wird getrunken.</p>
     <ul><li><b>Wer zuerst den goldenen Knopf drückt, darf trinken.</b> Aber Obacht: Der Wirt ruft gern was, das so ähnlich klingt. Wer zu früh tippt, hat die Runde verloren.</li>
     <li><b>Dann das Gläsle zum Mund:</b> Kipp das Handy langsam zu dir her, wie beim Trinken. Seitlich kippen hält das Gläsle gerade, sonst schwappt’s raus. Ohne Neigung geht’s auch: Finger auf dem Knopf lassen und langsam nach oben ziehen, links und rechts zum Geradehalten.</li>
     <li>Jede Runde wackelt’s mehr. Wer verschüttet, verliert die Runde.</li>
-    <li>${KRONE_RUNDEN} Runden, abwechselnd gegen Gome und ${GOME_BRUDER}. Am Computer: Leertaste zum Tippen, Pfeiltasten zum Heben und Geradehalten.</li></ul><!--btns-->`,
+    <li>${KRONE_RUNDEN} Runden, abwechselnd gegen ${esc(kronePaar[0])} und ${esc(kronePaar[1])}. Am Computer: Leertaste zum Tippen, Pfeiltasten zum Heben und Geradehalten.</li></ul><!--btns-->`,
     [{t: '🥃 Ei-schenka!', f: () => { askTilt(); startKrone(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startKrone() {
   if (!mk) mk = buildKrone();
+  if (!kroneFrisch) kroneLosen(); kroneFrisch = false; // bei „Nochmal“ zwei neue Gegner
   Object.assign(gk, {round: 0, won: 0, res: [], t: 0});
   mini.on = true; mini.id = 'krone'; mini.sc = mk.sc; mini.cam = mk.cam; mini.upd = updKrone; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = true;
@@ -2325,7 +2430,7 @@ function hudKrone() {
 function nextKrone() {
   if (gk.round >= KRONE_RUNDEN) { doneKrone(); return; }
   const r = gk.round, n = Math.random() < .25 + r * .1 ? 1 + (Math.random() < .3 + r * .05 ? 1 : 0) : 0;
-  gk.opp = r % 2 ? 'bro' : 'gome'; gk.oppName = r % 2 ? GOME_BRUDER : 'Gome';
+  gk.opp = r % 2 ? 'bro' : 'gome'; gk.oppName = kronePaar[r % 2];
   Object.assign(gk, {phase: 'wait', t: 0, calls: [], callI: 0, real: 0, oppReact: Math.max(.55, .95 - r * .06 + rr(0, .15)), lift: 0, tilt: 0, tv: 0, spill: 0, drift: 0, hold: null, keyX: 0, keyUp: false, outT: 0});
   let at = rr(1.4, 2.4); for (let i = 0; i < n; i++) { gk.calls.push({at, fake: true, txt: pick(FAKE_CALLS)}); at += rr(1.2, 2); }
   gk.calls.push({at, fake: false, txt: 'Hau weg des Glump!'}); gk.real = at;
@@ -2356,27 +2461,28 @@ function updKrone(dt) {
   b.wirt.armR.rotation.x = gk.phase === 'wait' && gk.callI > 0 && gk.t - gk.calls[gk.callI - 1].at < .5 ? -2.6 : -.2;
   if (gk.phase === 'wait') {
     const c = gk.calls[gk.callI];
-    if (c && gk.t >= c.at) { gk.callI++; $('pop').textContent = `Wirt Match: „${c.txt}“`; $('pop').style.opacity = 1; popT = c.fake ? 1.4 : 1.6; tone(c.fake ? 300 : 620, .14, 'square', c.fake ? 260 : 820, .07); }
+    if (c && gk.t >= c.at) { gk.callI++; pop(c.txt, 'rede:Wirt Match'); popT = c.fake ? 1.4 : 1.6; tone(c.fake ? 300 : 620, .14, 'square', c.fake ? 260 : 820, .07); }
     if (gk.t > gk.real + gk.oppReact) { // der Gegner war gschwinder
       oG.position.y = 1.4; oG.rotation.x = -1.2; oG.userData.liq.visible = false;
       endRoundKrone(false, `${gk.oppName} war gschwinder und hot scho trunka. Prost, ha!`);
     }
   } else if (gk.phase === 'steady') {
-    const r = gk.round, A = .28 + r * .11 + gk.won * .04;
+    gk._sT = performance.now(); // Neigungsmesser zeigen
+    const r = gk.round, A = .2 + r * .075 + gk.won * .03; // leichter als vorher
     gk.drift += (Math.random() - .5) * dt * 6 * A; gk.drift *= Math.pow(.6, dt);
     const wob = A * (.35 * Math.sin(gk.t * 2.1) + .25 * Math.sin(gk.t * 3.7 + r) ) + gk.drift;
     let ctrl = 0;
-    if (gk.ori0 && tiltLive()) { ctrl = (ori.g - gk.ori0.g) / 22; gk.lift = Math.max(gk.lift, Math.min(1, Math.abs(ori.b - gk.ori0.b) / 32)); }
+    if (gk.ori0 && tiltLive()) { ctrl = (ori.g - gk.ori0.g) / 20; gk.lift = Math.max(gk.lift, Math.min(1, Math.abs(ori.b - gk.ori0.b) / 26)); }
     else if (gk.hold) ctrl = (gk.hold.x - gk.hold.x0) / (innerWidth * .28);
     else { gk.keyX *= Math.pow(.2, dt); ctrl = gk.keyX; if (gk.keyUp) gk.lift = Math.min(1, gk.lift + dt * .45); }
     if (gk.hold) gk.lift = Math.max(gk.lift, Math.min(1, (gk.hold.y0 - gk.hold.y) / (innerHeight * .3)));
     const prevTilt = gk.tilt; gk.tilt = wob - ctrl; const vel = Math.abs(gk.tilt - prevTilt) / Math.max(dt, 1e-3);
-    const over = Math.max(0, Math.abs(gk.tilt) - .38) + Math.max(0, vel - 5) * .04;
-    if (over > 0) { gk.spill += over * dt * 2.4; const d = b.drops.find(x => !x.m.visible); if (d && Math.random() < .4) { d.m.visible = true; d.m.position.copy(b.mine.position).add(_hv.set(Math.sign(gk.tilt) * .09, .2, 0)); d.v.set(Math.sign(gk.tilt) * rr(.3, .8), rr(.2, .6), rr(-.2, .2)); } }
+    const over = Math.max(0, Math.abs(gk.tilt) - .5) + Math.max(0, vel - 7) * .03;
+    if (over > 0) { gk.spill += over * dt * 1.6; const d = b.drops.find(x => !x.m.visible); if (d && Math.random() < .4) { d.m.visible = true; d.m.position.copy(b.mine.position).add(_hv.set(Math.sign(gk.tilt) * .09, .2, 0)); d.v.set(Math.sign(gk.tilt) * rr(.3, .8), rr(.2, .6), rr(-.2, .2)); } }
     b.mine.userData.liq.scale.y = Math.max(.15, 1 - gk.spill * .85);
     if (gk.spill >= 1) { endRoundKrone(false, `Verschüttet! Do isch dr halbe Hossinger auf em Tisch.\n${gk.oppName} lacht und trinkt.`); oG.position.y = 1.4; oG.rotation.x = -1.2; oG.userData.liq.visible = false; }
     else if (gk.lift >= 1) { b.mine.userData.liq.visible = false; endRoundKrone(true, pick(['Ex! Ohne an Tropfa!', 'Sauber trunka!', 'Des isch a Hossinger!', 'Wie Wasser, Marcilus!']) + `\n${gk.oppName}: „Hanoi, scho wieder!“`); }
-    else if (gk.t > 7) endRoundKrone(false, `Z’lahm! ${gk.oppName} hot sein Schnaps scho lang drin.`);
+    else if (gk.t > 8) endRoundKrone(false, `Z’lahm! ${gk.oppName} hot sein Schnaps scho lang drin.`);
     b.mine.position.set(.12 + gk.lift * -.1, 1.06 + gk.lift * .75, -.45 + gk.lift * 1.6); b.mine.rotation.z = gk.tilt; b.mine.rotation.x = .45 + gk.lift * .35; // zum Spieler geneigt, man schaut ins Glas
     if (gk.t > gk.oppReact + 1.5) { oG.position.y = 1.06 + Math.min(.35, (gk.t - gk.oppReact - 1.5) * .4); }
   } else if (gk.phase === 'result') {
@@ -2391,10 +2497,10 @@ function updKrone(dt) {
 function doneKrone() {
   mode = 'minidone'; gk.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('kbtn').hidden = true;
   const s = gk.won, key = 'hossingen-krone'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 5 ? 3 : s >= 3 ? 2 : 1;
-  const say = s >= 5 ? 'Gome stellt sein Gläsle hin: „Gega di trink i nemme.“' : s >= 3 ? `${GOME_BRUDER} brummt: „Des nächste Mol aber!“` : 'Gome und Frankie lachen: „Gang hoim, Marcilus, und trink a Milch!“';
+  const say = s >= 5 ? `${esc(kronePaar[0])} stellt sein Gläsle hin: „Gega di trink i nemme.“` : s >= 3 ? `${esc(kronePaar[1])} brummt: „Des nächste Mol aber!“` : `${esc(kronePaar[0])} und ${esc(kronePaar[1])} lachen: „Gang hoim, Marcilus, und trink a Milch!“`;
   overlay(`<h2>Feierabend in der Krone</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>Du hast <b>${s} von ${KRONE_RUNDEN}</b> Runden gewonnen${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${say}</p><!--btns-->
     <h3>Die trinkfestesten auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em></em><strong>${esc(x.s)} 🥃</strong></li>`).join('')}</ol>`,
@@ -2527,7 +2633,7 @@ function pickMaus(id) {
 function doneMaus() {
   mode = 'minidone'; gm.phase = 'done'; $('mhud').hidden = $('mpick').hidden = true;
   const s = gm.pts, key = 'hossingen-maus'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now()}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 7 ? 3 : s >= 5 ? 2 : 1;
   overlay(`<h2>Hugo gibt auf</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -2693,7 +2799,7 @@ function doneRat(ok) {
   mode = 'minidone'; gr.phase = 'done'; $('mhud').hidden = $('mhint').hidden = true;
   mr.seats.forEach(s => { s.st = 'sit'; s.bub = ratDrop(s.bub); }); mr.bmBub = ratDrop(mr.bmBub);
   const s = gr.pts, key = 'hossingen-rat'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: ok ? 'alle TOPs' : `bis TOP ${gr.top + 1}`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: ok ? 'alle TOPs' : `bis TOP ${gr.top + 1}`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = !ok ? 1 : gr.unruh <= 1 ? 3 : 2;
   overlay(`<h2>${ok ? 'Sitzung gschlossa!' : 'Sitzung abbrocha!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -2825,7 +2931,7 @@ function updSki(dt) {
 function doneSki() {
   mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = true;
   const t = +(gs.time + gs.pen).toFixed(2), key = 'hossingen-ski'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s: t, d: Date.now(), a: gs.miss ? `${gs.miss} Tor${gs.miss > 1 ? 'e' : ''} verpasst` : 'alle Tore'}; board.push(e); board.sort((x, y) => x.s - y.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s: t, d: Date.now(), a: gs.miss ? `${gs.miss} Tor${gs.miss > 1 ? 'e' : ''} verpasst` : 'alle Tore'}; board.push(e); ergebnis(e); board.sort((x, y) => x.s - y.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gs.miss === 0 && t < 19 ? 3 : gs.miss <= 2 ? 2 : 1, fan = pick(HOSS.spitz);
   overlay(`<h2>Im Ziel!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -2951,7 +3057,7 @@ function schWertung(gehalten) {
 function doneSchanze() {
   mode = 'minidone'; gj.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true;
   const s = +gj.sum.toFixed(1), key = 'hossingen-schanze'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: gj.res.map(x => x + ' m').join(' · ')}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: gj.res.map(x => x + ' m').join(' · ')}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 180 ? 3 : s >= 130 ? 2 : 1;
   overlay(`<h2>Schanzenrekord?</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3111,7 +3217,7 @@ function updBurtel(dt) {
 function doneBurtel() {
   mode = 'minidone'; gb.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('mpick').hidden = true;
   const s = gb.pts, key = 'hossingen-burtel'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gb.won}× Kopf gfanga`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gb.won}× Kopf gfanga`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gb.won >= 3 ? 3 : gb.won >= 2 ? 2 : 1;
   overlay(`<h2>${gb.hearts <= 0 ? 'Dr Bua hot di verwischt!' : gb.won >= 2 ? 'Dr Burtales-Bua isch kopflos!' : 'Dr Bua lacht no'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3241,7 +3347,7 @@ function updSchuh(dt) {
 function doneSchuh(frei) {
   mode = 'minidone'; gh.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   const s = gh.pts + (frei ? 100 : 0), key = 'hossingen-schuh'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: frei ? (gh.joker ? 'frei mit Joker' : 'frei') : `schuldig, ${gh.ok.filter(Boolean).length} von 5`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: frei ? (gh.joker ? 'frei mit Joker' : 'frei') : `schuldig, ${gh.ok.filter(Boolean).length} von 5`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = frei && !gh.joker ? 3 : frei ? 2 : 1, jok = gh.jok; gh.jok = null;
   overlay(`<h2>${frei ? 'Frei! Unschuldig!' : 'Schuldig!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3366,7 +3472,7 @@ function feuerNeu() { // alles Holz runtergefallen: zurück zum Fällen
 function doneFeuer() {
   mode = 'minidone'; $('fbal').hidden = true; gf.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true; abtnHandler = null;
   const s = feuerPts(), m = Math.round(gf.peak * 10), key = 'hossingen-feuer'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${m} m hoch, ${gf.logs} Scheit`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${m} m hoch, ${gf.logs} Scheit`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gf.peak > 1.05 ? 3 : gf.peak > .8 ? 2 : 1;
   overlay(`<h2>${stars === 3 ? 'Des sieht ma bis Lautlinga!' : stars === 2 ? 'A rechts Sonnwendfeuer' : 'A Feierle'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3496,7 +3602,7 @@ function stockTap(x, y) {
 function doneStock() {
   mode = 'minidone'; gk2.phase = 'done'; $('mhud').hidden = $('mhint').hidden = true;
   const s = gk2.pts, key = 'hossingen-stock'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gk2.down} umghaua`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gk2.down} umghaua`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gk2.hearts <= 0 ? 1 : gk2.hearts >= 4 ? 3 : 2;
   overlay(`<h2>${gk2.hearts <= 0 ? 'Marcilus liegt im Gras' : 'Die Kämpferle sind verjagt!'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3593,7 +3699,7 @@ function updReiter(dt) {
 function doneReiter() {
   mode = 'minidone'; gre.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true; abtnHandler = null;
   const s = gre.n * 10 - gre.fails * 5, key = 'hossingen-reiter'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gre.n} Blumen`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gre.n} Blumen`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gre.n >= 45 ? 3 : gre.n >= 25 ? 2 : 1;
   overlay(`<h2>An dr Burg Vogelfels</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3746,7 +3852,7 @@ function weckTap(x, y) {
 function doneWeckle() {
   mode = 'minidone'; gwe.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   const s = gwe.pts, gold = (gwe.res || []).filter(t => Math.abs(t - 1) < .15).length, key = 'hossingen-weckle'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gold} goldbraun`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gold} goldbraun`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 380 ? 3 : s >= 260 ? 2 : 1, kunde = hossName();
   overlay(`<h2>Sechs Uhr, Laden auf!</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3907,7 +4013,7 @@ function hammelReiss() {
 function doneHammel() {
   mode = 'minidone'; gha.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('mpick').hidden = true;
   const s = gha.pts, hammel = gha.res.filter(p => p === 100).length, wein = gha.res.filter(p => p === 60).length, key = 'hossingen-hammel'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${hammel}🐑 ${wein}🍷`}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${hammel}🐑 ${wein}🍷`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = s >= 220 ? 3 : s >= 110 ? 2 : 1;
   overlay(`<h2>${hammel ? `${hammel === 1 ? 'Oin Hammel' : hammel + ' Hämmel'} gwonna!` : wein ? 'Wenigstens a Wein!' : 'Leer ausganga'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -3932,6 +4038,19 @@ async function api(pfad, opt) {
   try { const r = await fetch('/api/' + pfad, opt); if (r.status === 404 || r.status === 503 || !(r.headers.get('content-type') || '').includes('json')) { ONLINE = false; return null; } ONLINE = true; return r.ok ? await r.json() : null; }
   catch (e) { return null; }
 }
+/* ---------- Besucherzähler und "gerade online" (anonym: nur die zufällige Geräte-Nummer) ---------- */
+let onlineN = null, pingNeu = true, pingUhr = 0;
+function wasLaeuft() { return mode === 'mini' || mode === 'minidone' ? mini.id : mode === 'play' || mode === 'done' ? 'main' : document.querySelector('#card svg.map') ? 'karte' : 'menu'; }
+function onlineChip() { return `<p class="onl" ${onlineN ? '' : 'hidden'}>🟢 <b>${onlineN || 0}</b> ${onlineN === 1 ? 'Hossinger' : 'Hossinger'} gerade online</p>`; }
+async function ping(gespielt) {
+  if (!apiOk() || document.hidden) return; pingUhr = Date.now();
+  try { const r = await fetch('/api/ping', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId(), spiel: wasLaeuft(), neu: pingNeu, gespielt: gespielt || undefined}), keepalive: true});
+    if (!r.ok) return; pingNeu = false; const d = await r.json(); onlineN = Math.max(1, +d.online || 1);
+    document.querySelectorAll('.onl').forEach(el => { el.hidden = false; el.innerHTML = `🟢 <b>${onlineN}</b> Hossinger gerade online`; });
+  } catch (e) {}
+}
+setTimeout(ping, 1500); setInterval(() => { if (Date.now() - pingUhr > 55000) ping(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pingUhr > 30000) ping(); });
 function onlineSenden(spiel, punkte, sterne, info) {
   if (!apiOk() || !playerName) return null;
   return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || '')})});
@@ -3995,6 +4114,154 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
     }
   };
 }
+/* ---------- Rote Linie: die verwehte Hossinger Chronik ---------- */
+// Jedes Dorfspiel bringt eine Seite der Dorfchronik zurück (frei erzählt, mit einem Augenzwinkern). Gezählt wird über die gemerkten Sterne.
+const CHRONIK = {
+  '7m': ['Die Harzfinger vom Greut', 'Auf dem Greut wird seit Menschengedenken geworfen, und wer’s richtig macht, schmiert vorher Harz an d’Händ. Die Chronik vermerkt: Kein Torwart hat je so laut gflucht wie an dem Tag, an dem Marcilus neunmal traf.'],
+  grenz: ['Der Grenzwettlauf', 'Wo die Hossinger Markung an Lautlingen stößt, wurde früher um jeden Meter gestritten. Man einigte sich auf einen Wettlauf. Seither weiß jedes Kind: Wer schneller rennt, dem gehört die Wiese.'],
+  krone: ['Der Abend in der Krone', 'In der Krone wurde mehr als ein Streit mit einem Wettrinken beendet. Die Chronik schweigt höflich darüber, wer am nächsten Morgen noch den Heimweg wusste.'],
+  maus: ['Hugo und die Maus', 'Hugo schwor, er habe die Maus mit eigenen Augen gesehen. Gefunden hat sie bis heute keiner, aber gesucht wird sie bei jedem Fest von Neuem.'],
+  rat: ['Die lange Sitzung', 'Einmal dauerte eine Sitzung so lang, dass die Kerzen zweimal neu angezündet werden mussten. Beschlossen wurde am Ende nur eins: Nächstes Mal gibt’s vorher a Vesper.'],
+  ski: ['Die Abfahrt Am Friedhof', 'Wenn genug Schnee lag, steckte der Skiverein die Tore Am Friedhof. Wer durchkam, ohne eine Tanne zu umarmen, durfte sich Abfahrtskönig nennen, bis zum nächsten Winter.'],
+  schanze: ['Die Hossinger Schanze', 'Die Schanze war nicht hoch, aber der Mut der Springer umso größer. Es heißt, einer sei bis nach Lautlingen geflogen. Beweisen kann’s keiner.'],
+  burtel: ['Der Burtales-Bua', 'Der Burtales-Bua kannte jeden Stein am Burtelbach. Wer ihm folgen wollte, brauchte flinke Füße und nasse Socken.'],
+  schuh: ['Die fünf Nägel des Schuhmachers', 'Fünf Nägel bekam der Schuhmacher, und alle fünf mussten sitzen, sonst galt er als schuldig. Den Ersatznagel im Socken hat er niemandem verraten. Nur der Chronik.'],
+  feuer: ['Das Sonnenwendfeuer', 'Zur Sonnenwende brannte das Feuer so hoch, dass man es bis ins Brunnental sah. Die Alten sagen, die Feuergeister tanzen nur, wenn genug Holz geschichtet ist.'],
+  stock: ['Der Stockkampf', 'Mit dem Stock verteidigte man früher Weg und Ehre. Wer den Hieb parieren konnte, wurde beim nächsten Fest zuerst bedient.'],
+  reiter: ['Der Schimmelreiter', 'In nebligen Nächten soll ein Reiter auf einem Schimmel über die Felder ziehen und Blumen sammeln. Wer ihm begegnet, dem bringt’s ein gutes Jahr.'],
+  weckle: ['Die Weckle', 'Morgens um vier roch das ganze Dorf nach frischen Weckle. Wer zu spät kam, bekam nur noch die krummen, und die schmeckten fast noch besser.'],
+  hammel: ['Der Hammellauf', 'Zur Blasmusik ging’s ums Sportplatz-Rechteck, und wenn die Musik aufhörte, war der Hammel vergeben. Mancher lief zehn Runden und ging trotzdem nur mit einer Flasche Wein heim.'],
+  brunnen: ['Der Dorfbrunnen', 'Am Dorfbrunnen wurde Wasser geholt und Neuigkeiten getauscht. Was dort am Morgen erzählt wurde, wusste abends ganz Hossingen.'],
+  maibaum: ['Der Maibaum', 'Den Maibaum stellte man mit Muskelkraft und schwäbischem Fluchen auf. Einmal wäre er fast umgefallen. Seitdem ruft man beim Hau-ruck extra laut.'],
+  kegeln: ['Die Kegelbahn im Adler', 'Im Adler rollten die Kugeln bis spät in die Nacht. Wer alle Neune traf, zahlte die nächste Runde. So will es der Brauch.'],
+  sack: ['Das Sackhüpfen auf dem Bol', 'Auf dem Bol hüpften Jung und Alt im Kartoffelsack. Gewonnen hat meistens, wer vorher am wenigsten gegessen hatte.'],
+  kutsche: ['Die Burgsteige', 'Die Kutsche die Burgsteige hinunterzulenken, war nichts für schwache Nerven. In der Chronik steht: Bremsen ist keine Schande.'],
+  drachen: ['Der Drache vom Gräbelesberg', 'Auf dem Gräbelesberg, so erzählt man, hauste einst ein Drache. Die Laufener konnte er nicht leiden, die Hossinger dafür umso mehr.'],
+  fass: ['Das Fassrollen', 'Wer sein Fass als Erster zum Adler rollte, bekam den ersten Krug daraus. Die Misthaufen am Weg haben schon manches Rennen entschieden.'],
+  grombira: ['Die Grombira-Ernte im Brial', 'Im Brial wurden die Grombira gegraben, bis die Körbe voll waren. Am Abend gab’s Bratkartoffeln für alle, die mitgeholfen hatten.'],
+  maikaefer: ['Maikäfer auf dem Scheibenbühl', 'In manchen Jahren flogen auf dem Scheibenbühl so viele Maikäfer, dass die Kinder sie mit Kartons fingen. Die Wespen fand dagegen niemand lustig.'],
+  schmuggler: ['Der Schmuggler im Muisloch', 'Durchs Muisloch soll einst ein Schmuggler geflohen sein, die Taschen voller Tabak. Wer genau hinschaut, findet dort bis heute seine Spuren.'],
+  most: ['Der Träublesmost', 'Im Herbst wurde gepresst, bis der Most in Strömen lief. Bei zu viel Druck knarrte die Kelter bedenklich, aber das gehörte dazu.'],
+  tauchen: ['Der Dobelweiher', 'Vom Burtelbach aus kann man bis in den Dobelweiher tauchen, sagen die Mutigen. Was dort auf dem Grund liegt, verrät die Chronik nur dem, der es selbst gesehen hat.'],
+  museum: ['Das Heimatmuseum', 'Im Heimatmuseum steht alles, was Hossingen ausmacht, nur leider selten an der richtigen Stelle. Aufräumen ist dort ein Ehrenamt.'],
+  raubritter: ['Die Raubritter vom Schlössle', 'Vom Schlössle aus sollen einst Raubritter die Wege bewacht haben. Die Hossinger haben sie mit List und Steinwürfen an der Nase herumgeführt.'],
+  kirche: ['Die Dorfkirche', 'Ziegel für Ziegel wurde die Kirche gebaut. Als die Glocke zum ersten Mal läutete, kam das ganze Dorf zusammen.'],
+  lamm: ['Das Lammbräu', 'Im Lammbräu wurde Bier gebraut, das man bis nach Lautlingen lobte. Das Rezept steht nicht in der Chronik, und das ist auch gut so.'],
+  kelten: ['Das Keltengrab', 'Lange vor den Hossingern lebten hier die Kelten. In ihrem Grab soll ein Goldkessel liegen, bewacht von Geistern, die nur das Licht fürchten.'],
+  goela: ['Die Färberei bei Göla', 'Bei Göla wurden Stoffe in allen Farben gefärbt. Die Arbeiter erkannte man daran, dass ihre Hände abends blau, rot und grün waren.'],
+  bagger: ['Der Bagger vom Graf', 'Wenn beim Graf der Bagger anrückte, schauten die Buben stundenlang zu. Wer selbst einmal schaufeln durfte, erzählte noch Jahre davon.'],
+  gaertnerei: ['Die alte Gärtnerei', 'In der alten Gärtnerei wuchs alles, was das Dorf brauchte. Gießen, aber nicht ersäufen: Das war die erste Lektion für jeden Lehrling.'],
+};
+const CHRONIK_INTRO = 'In der Gewitternacht hat der Sturm die alte Hossinger Dorfchronik aus dem Heimatmuseum geblasen. Ihre 34 Seiten liegen jetzt übers ganze Dorf verstreut. Hilf Marcilus, sie wiederzufinden: <b>Jedes Dorfspiel bringt eine Seite zurück.</b> Wer alle findet, erfährt das Geheimnis von Hossingen.';
+const CHRONIK_ENDE = 'Die Chronik ist wieder ganz! Auf der letzten Seite steht in ganz alter Schrift: „Der größte Schatz von Hossingen liegt nicht im Keltengrab und nicht im Dobelweiher. Es sind seine Leut, die Schmalzköpf, die zusammen schaffen, feiern und lachen.“ Marcilus bringt die Chronik zurück ins Heimatmuseum. Du bist jetzt offiziell <b>Hossinger Chronist</b>.';
+const seiten = () => ORDER.filter(id => meister()[id]).length;
+function showChronik(zurueck = showMap) {
+  const m = meister(), n = seiten();
+  overlay(`<h2>📜 Die Hossinger Chronik</h2><p>${CHRONIK_INTRO}</p>
+    <div class="fortschritt"><i style="width:${n / ORDER.length * 100}%"></i><span>${n} von ${ORDER.length} Seiten</span></div>
+    ${n === ORDER.length ? `<div class="chronik ende"><h3>Das Geheimnis von Hossingen</h3><p>${CHRONIK_ENDE}</p></div>` : ''}
+    ${ORDER.map((id, i) => m[id] ? `<div class="chronik"><h3>Seite ${i + 1}: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p></div>`
+      : `<div class="chronik zu"><h3>Seite ${i + 1}: noch verweht</h3><p class="small">Liegt irgendwo bei „${esc(LISTE[id])}“.</p></div>`).join('')}<!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zurueck}]);
+}
+
+/* ---------- Statistik auf dem Handy, Abzeichen ---------- */
+function hstats() { try { return Object.assign({spiele: {}, geteilt: 0, duelle: 0, siege: 0, nacht: 0}, JSON.parse(localStorage.getItem('hossingen-stats')) || {}); } catch (e) { return {spiele: {}, geteilt: 0, duelle: 0, siege: 0, nacht: 0}; } }
+function hstatsPlus(f) { const s = hstats(); f(s); try { localStorage.setItem('hossingen-stats', JSON.stringify(s)); } catch (e) {} return s; }
+const ABZ = [
+  ['adler', '🥾', 'Bis zum Adler', 'Das Hauptspiel bis zum Gasthaus Adler geschafft.', (m) => !!m.main],
+  ['dorf5', '🎲', 'Dorfbesucher', '5 verschiedene Dorfspiele gespielt.', (m) => seiten() >= 5],
+  ['dorf17', '🗺️', 'Dorfkenner', 'Die Hälfte aller Dorfspiele gespielt.', (m) => seiten() >= 17],
+  ['dorf34', '🏘️', 'Echter Hossinger', 'Alle 34 Dorfspiele gespielt.', (m) => seiten() >= 34],
+  ['sterne30', '⭐', 'Sternsammler', '30 Sterne gesammelt.', (m, s, z) => z >= 30],
+  ['sterne75', '🌟', 'Sternenhimmel', '75 Sterne gesammelt.', (m, s, z) => z >= 75],
+  ['meister1', '🏆', 'Erster Meister', 'Ein Spiel mit 3 Sternen gemeistert.', (m) => Object.values(m).some(v => v >= 3)],
+  ['meister10', '🥇', 'Zehnfach-Meister', '10 Spiele mit 3 Sternen gemeistert.', (m) => Object.values(m).filter(v => v >= 3).length >= 10],
+  ['meister35', '👑', 'Schmalzkopf-Meister', 'Hauptspiel und alle Dorfspiele mit 3 Sternen.', (m) => ['main', ...ORDER].every(id => m[id] >= 3)],
+  ['chronik10', '📜', 'Chronist', '10 Seiten der Chronik gefunden.', (m) => seiten() >= 10],
+  ['viel50', '🔁', 'Dranbleiber', '50 Spiele gespielt.', (m, s) => Object.values(s.spiele).reduce((a, b) => a + b, 0) >= 50],
+  ['harz', '🤾', 'Harzfinger', '7m-Schießen mit 3 Sternen.', (m) => m['7m'] >= 3],
+  ['nacht', '🌙', 'Nachteule', 'Zwischen 23 und 5 Uhr gespielt.', (m, s) => s.nacht > 0],
+  ['duell', '⚔️', 'Herausforderer', 'Ein Duell verschickt.', (m, s) => s.duelle > 0],
+  ['sieg', '🤺', 'Duellsieger', 'Ein Duell gewonnen.', (m, s) => s.siege > 0],
+  ['geteilt5', '📣', 'Dorfgespräch', '5-mal ein Ergebnis geteilt.', (m, s) => s.geteilt >= 5],
+];
+function abzHabe() { try { return JSON.parse(localStorage.getItem('hossingen-abz')) || []; } catch (e) { return []; } }
+function abzNeu() { // prüft alle Abzeichen und gibt die frisch verdienten zurück
+  const m = meister(), s = hstats(), z = Object.values(m).reduce((a, b) => a + b, 0), habe = abzHabe();
+  const neu = ABZ.filter(a => !habe.includes(a[0]) && a[4](m, s, z)); if (neu.length) try { localStorage.setItem('hossingen-abz', JSON.stringify(habe.concat(neu.map(a => a[0])))); } catch (e) {}
+  return neu;
+}
+function showAbzeichen(zurueck = showMap) {
+  abzNeu(); const habe = abzHabe();
+  overlay(`<h2>🏅 Deine Abzeichen</h2><p class="small">${habe.length} von ${ABZ.length} verdient. Sie gelten für dieses Handy.</p>
+    <div class="abzg">${ABZ.map(a => `<div class="abz ${habe.includes(a[0]) ? '' : 'zu'}"><span>${habe.includes(a[0]) ? a[1] : '🔒'}</span><b>${esc(a[2])}</b><small>${esc(a[3])}</small></div>`).join('')}</div><!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zurueck}]);
+}
+
+/* ---------- Nach jedem Spiel: Chronik-Seite, Abzeichen, Duell, Teilen ---------- */
+const EINHEIT = {ski: ' s', grenz: ' m', schanze: ' m', krone: ' 🥃', maus: ' 🐭'}, WENIGER_BESSER = ['ski'];
+let letztesErg = null, neueSeite = null;
+function ergebnis(e) { letztesErg = {id: mode === 'done' || mode === 'play' ? 'main' : mini.id, s: e.s, a: e.a ?? ''}; }
+const wertTxt = (id, s) => id === 'ski' ? (+s).toFixed(2) + ' s' : s + (EINHEIT[id] || ' Punkte');
+const spielName = id => id === 'main' ? 'Hauptspiel: Lautlingen → Adler' : LISTE[id] || id;
+const spielIcon = id => id === 'main' ? '🏃' : GAMES.find(g => g.id === id)?.icon || '🎲';
+// Duell-Link: Spiel, Wert und Name stecken im Link, kein Server nötig
+let duell = null;
+try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16)}; history.replaceState(null, '', location.pathname); } } catch (e) {}
+function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand'}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
+function duellStart() { // Herausforderung annehmen: direkt ins Spiel, auch wenn die Dorfspiele noch zu sind
+  const d = duell; if (!d) return menu();
+  overlay(`<h2>⚔️ Herausforderung!</h2><p><b>${esc(d.n)}</b> hat bei <b>${spielIcon(d.g)} ${esc(spielName(d.g))}</b> <b>${esc(wertTxt(d.g, d.p))}</b> geholt.</p><p>${WENIGER_BESSER.includes(d.g) ? 'Bisch schneller?' : 'Schlagsch des?'} Zeig’s ${esc(d.n)}!</p>
+    <label class="lbl" for="pname">Dein Name</label><input id="pname" maxlength="16" autocomplete="nickname" placeholder="z. B. Marcilus"><p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p><!--btns-->`,
+    [{t: '⚔️ Herausforderung annehmen', f: () => { if (!takeName()) return; if (d.g === 'main') startLevel(); else INTRO[d.g](); }}, {t: 'Erst mal umschauen', alt: 1, f: () => { duell = null; menu(); }}]);
+  $('pname').value = playerName;
+}
+async function ergebnisBild(id, s, sterne) { // Bild zum Teilen: Cover, Spiel, Ergebnis, Herausforderung
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#0b1f14'); g.addColorStop(1, '#1f4a32'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  try { const img = new Image(); img.src = 'cover.jpg?v=7'; await img.decode(); x.drawImage(img, 0, 0, 1080, 608); } catch (e) {}
+  const v = x.createLinearGradient(0, 460, 0, 620); v.addColorStop(0, '#0b1f1400'); v.addColorStop(1, '#0b1f14'); x.fillStyle = v; x.fillRect(0, 460, 1080, 160);
+  x.textAlign = 'center'; x.fillStyle = '#f2c14e'; x.font = '800 54px Nunito, sans-serif'; x.fillText(`${spielIcon(id)} ${spielName(id)}`.slice(0, 40), 540, 700);
+  x.fillStyle = '#fff'; x.font = '900 150px Nunito, sans-serif'; x.fillText(wertTxt(id, s), 540, 880);
+  x.fillStyle = '#f2c14e'; x.font = '110px sans-serif'; x.fillText('★'.repeat(sterne) + '☆'.repeat(3 - sterne), 540, 1010);
+  x.fillStyle = '#fff'; x.font = '800 58px Nunito, sans-serif'; x.fillText(`${WENIGER_BESSER.includes(id) ? 'Bisch schneller' : 'Schlagsch des'}, ${(playerName ? '' : 'du ') + 'Schmalzkopf?'}`, 540, 1130);
+  x.font = '600 40px Nunito, sans-serif'; x.fillStyle = '#cfe3d4'; x.fillText(playerName ? `${playerName} fordert dich heraus` : 'Es war einmal in Hossingen', 540, 1195); x.fillStyle = '#f2c14e'; x.font = '800 48px Nunito, sans-serif'; x.fillText('hossingen.com', 540, 1290);
+  return new Promise(r => c.toBlob(b => r(b), 'image/png'));
+}
+async function teilen(id, s, sterne, revanche) {
+  const url = duellLink(id, s), text = revanche ? `⚔️ Revanche! Ich hab bei „${spielName(id)}“ ${wertTxt(id, s)} geholt. Jetzt du!` : `⚔️ Ich hab bei „${spielName(id)}“ in Hossingen ${wertTxt(id, s)} geholt. ${WENIGER_BESSER.includes(id) ? 'Bisch du schneller?' : 'Schlagsch des?'}`;
+  hstatsPlus(x => { x.duelle++; }); tone(880, .08, 'triangle');
+  let file = null; try { const b = await ergebnisBild(id, s, sterne); file = new File([b], 'hossingen.png', {type: 'image/png'}); } catch (e) {}
+  try {
+    if (file && navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], text: `${text}\n${url}`}); hstatsPlus(x => { x.geteilt++; }); nachAbz(); return; }
+    if (navigator.share) { await navigator.share({text, url}); hstatsPlus(x => { x.geteilt++; }); nachAbz(); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  // Computer ohne Teilen-Menü: WhatsApp, Link kopieren, Bild speichern
+  const box = document.createElement('div'); box.className = 'teilbox';
+  box.innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}">WhatsApp</a><button class="btn alt kop">🔗 Link kopieren</button>${file ? '<a class="btn alt bild" download="hossingen.png">🖼 Bild speichern</a>' : ''}`;
+  if (file) box.querySelector('.bild').href = URL.createObjectURL(file);
+  box.querySelector('.kop').onclick = async () => { try { await navigator.clipboard.writeText(`${text}\n${url}`); box.querySelector('.kop').textContent = '✔ Kopiert'; } catch (e) {} };
+  box.querySelectorAll('a,button').forEach(el => el.addEventListener('click', () => { hstatsPlus(x => { x.geteilt++; }); nachAbz(); }, {once: true}));
+  $('card').querySelector('.teilen')?.after(box);
+}
+function nachAbz() { const neu = abzNeu(); if (neu.length) pop(`🏅 Neues Abzeichen: ${neu.map(a => a[2]).join(', ')}`); }
+function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Duell und Teilen ein
+  const card = $('card'); if (card.querySelector('.nach')) return;
+  const e = letztesErg && letztesErg.id === id ? letztesErg : null, sterne = (card.querySelector('.stars')?.textContent.match(/★/g) || []).length;
+  ping(id); hstatsPlus(x => { x.spiele[id] = (x.spiele[id] || 0) + 1; const h = new Date().getHours(); if (h >= 23 || h < 5) x.nacht++; });
+  const box = document.createElement('div'); box.className = 'nach'; let html = '';
+  if (duell && duell.g === id && e) { const gew = WENIGER_BESSER.includes(id) ? e.s < duell.p : e.s > duell.p, gleich = e.s === duell.p;
+    if (gew) hstatsPlus(x => { x.siege++; });
+    html += `<div class="duellerg ${gew ? 'gut' : 'schlecht'}">${gleich ? `🤝 Gleichstand mit ${esc(duell.n)}!` : gew ? `🏆 Du hast <b>${esc(duell.n)}</b> geschlagen!` : `😬 <b>${esc(duell.n)}</b> bleibt vorn.`}<br><small>Du: ${esc(wertTxt(id, e.s))} · ${esc(duell.n)}: ${esc(wertTxt(id, duell.p))}</small></div>`; }
+  if (neueSeite === id && CHRONIK[id]) html += `<div class="chronik neu"><h3>📜 Neue Chronik-Seite: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p><p class="small">${seiten()} von ${ORDER.length} Seiten gefunden${seiten() === ORDER.length ? '. Die Chronik ist komplett! Schau in die Chronik.' : '.'}</p></div>`;
+  neueSeite = null;
+  const neu = abzNeu(); if (neu.length) html += `<div class="abzneu">${neu.map(a => `<span>${a[1]}</span> Neues Abzeichen: <b>${esc(a[2])}</b>`).join('<br>')}</div>`;
+  if (e) html += `<button class="btn teilen">${duell && duell.g === id ? '⚔️ Revanche schicken' : '📣 Teilen & Freunde herausfordern'}</button>`;
+  box.innerHTML = html; const ref = card.querySelector('.fb') || card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
+  if (duell && duell.g === id) duell = null;
+}
 function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
@@ -4002,7 +4269,8 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
     <h3>Datenschutz</h3>
     <p class="small"><b>Verantwortlich:</b> Steffen Scherle, Anschrift und E-Mail wie oben.</p>
     <p class="small"><b>Hosting:</b> Das Spiel liegt bei Cloudflare (Cloudflare, Inc., USA; zertifiziert nach dem EU-US Data Privacy Framework) und als Kopie bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf verarbeiten diese Anbieter technisch nötige Daten wie IP-Adresse, Zeitpunkt und Browser, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Schriften und Programmteile kommen vom eigenen Server, es werden keine Inhalte von Google geladen.</p>
-    <p class="small"><b>Auf deinem Gerät:</b> Spielstand, Spitzname, Bestwerte und eine zufällige Geräte-Nummer werden im Speicher deines Browsers abgelegt (localStorage). Das bleibt auf deinem Gerät, bis du es löschst. Keine Cookies, kein Tracking, keine Analyse-Tools.</p>
+    <p class="small"><b>Auf deinem Gerät:</b> Spielstand, Spitzname, Bestwerte und eine zufällige Geräte-Nummer werden im Speicher deines Browsers abgelegt (localStorage). Das bleibt auf deinem Gerät, bis du es löschst. Keine Cookies, keine Werbung, keine Analyse-Tools von Dritten.</p>
+    <p class="small"><b>Besucherzählung und „gerade online“:</b> Solange das Spiel offen ist, meldet es etwa jede Minute die zufällige Geräte-Nummer und welches Spiel gerade läuft an unsere Datenbank bei Cloudflare. Daraus zählen wir, wie viele gerade spielen, wie viele Geräte pro Tag kommen und wie oft welches Spiel gespielt wird. Name, IP-Adresse oder Standort werden dafür nicht gespeichert (Art. 6 Abs. 1 lit. f DSGVO, Verbesserung des Spiels).</p>
     <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
     <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
@@ -4056,7 +4324,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
   document.body.classList.remove('abtnL');
   mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
-  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a}; board.push(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
+  const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   overlay(`<h2>${h2}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->

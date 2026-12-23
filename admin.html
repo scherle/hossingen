@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Hossingen · Betreiber</title><link rel="icon" href="favicon-32.png">
+<style>
+:root{--bg:#f6f1e4;--card:#fffaf0;--ink:#221a12;--mut:#6b5d4a;--line:#e3d6b5;--bar:#2f6b4a;--bar2:#9cc5ad;--rot:#c62828}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;background:var(--bar);color:#fff;cursor:pointer}button.alt{background:#e7dcc2;color:var(--ink)}
+input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;max-width:340px}
+.err{color:var(--rot);font-weight:600}.mut{color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mut);font-size:14px}
+svg text{font:12px system-ui,sans-serif;fill:var(--mut)}
+.tip{position:fixed;pointer-events:none;background:#221a12;color:#fff;padding:6px 9px;border-radius:8px;font-size:13px;display:none;z-index:9}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.fb{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}.fb.done{opacity:.5}.fb img{max-width:220px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.chip{display:inline-block;background:#e7dcc2;border-radius:99px;padding:1px 9px;font-size:13px;margin-right:4px}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.filter button{padding:7px 12px}.filter button[aria-pressed=false]{background:#e7dcc2;color:var(--ink)}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
+</style></head><body><main>
+<h1>🍺 Hossingen · Betreiber</h1><p class="mut" id="status">Lädt …</p>
+<section id="login" hidden class="card">
+  <h2 style="margin-top:0">Anmelden</h2>
+  <p>Mit deinem Passkey (Face ID, Touch ID). Er liegt im iCloud-Schlüsselbund und geht auf Mac und iPhone.</p>
+  <button id="btnLogin">🔑 Mit Passkey anmelden</button>
+  <details><summary>Erster Start: Passkey einrichten</summary>
+    <p class="mut">Gib den Einrichtungs-Code ein, den du bei Cloudflare als Secret <b>ADMIN_SETUP</b> hinterlegt hast.</p>
+    <input id="code" type="password" autocomplete="off" placeholder="Einrichtungs-Code"> <button id="btnSetup" class="alt">Passkey anlegen</button></details>
+  <p class="err" id="lerr"></p>
+</section>
+<section id="app" hidden>
+  <div class="kpis" id="kpis"></div>
+  <h2>Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
+  <h2>Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
+  <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
+  <p><button class="alt" id="btnLogout">Abmelden</button></p>
+</section>
+</main><div class="tip" id="tip"></div>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const post = (p, d) => fetch('/api/admin/' + p, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(d || {}), credentials: 'same-origin'}).then(async r => ({ok: r.ok, d: await r.json().catch(() => ({}))}));
+const get = p => fetch('/api/admin/' + p, {credentials: 'same-origin'}).then(r => r.ok ? r.json() : null);
+const NAMEN = {main: 'Hauptspiel', '7m': '7m-Schießen', grenz: 'Grenzwettlauf', krone: 'Wettrinken Krone', maus: 'Maus mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze', burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen', maibaum: 'Maibaum', kegeln: 'Kegeln', sack: 'Sackhüpfen', kutsche: 'Kutsche', drachen: 'Flugdrachen', fass: 'Fassrollen', grombira: 'Grombira-Ernte', maikaefer: 'Maikäfer', schmuggler: 'Schmuggler', most: 'Träublesmost', tauchen: 'Tauchen', museum: 'Heimatmuseum', raubritter: 'Raubritter', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', goela: 'Färben bei Göla', bagger: 'Bagger', gaertnerei: 'Gärtnerei', menu: 'Startbildschirm', karte: 'Landkarte'};
+const nm = id => NAMEN[id] || id || '–';
+
+async function start() {
+  const ich = await get('ich');
+  if (ich) { $('status').textContent = 'Angemeldet.'; $('login').hidden = true; $('app').hidden = false; laden(); }
+  else { $('status').textContent = 'Bitte anmelden.'; $('login').hidden = false; $('app').hidden = true; }
+}
+$('btnSetup').onclick = async () => { $('lerr').textContent = '';
+  try {
+    const s = await post('einrichten-start', {code: $('code').value}); if (!s.ok) throw new Error(s.d.fehler);
+    const c = await navigator.credentials.create({publicKey: {challenge: unb64u(s.d.challenge), rp: {name: 'Hossingen Betreiber', id: s.d.rpId}, user: {id: unb64u(s.d.user), name: 'Hossingen Betreiber', displayName: 'Hossingen Betreiber'},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}], authenticatorSelection: {residentKey: 'required', userVerification: 'required'}, timeout: 120000}});
+    const r = await post('einrichten', {code: $('code').value, id: c.id, pub: b64u(c.response.getPublicKey()), alg: c.response.getPublicKeyAlgorithm(), clientDataJSON: b64u(c.response.clientDataJSON), name: navigator.platform});
+    if (!r.ok) throw new Error(r.d.fehler); $('code').value = ''; start();
+  } catch (e) { $('lerr').textContent = e.name === 'NotAllowedError' ? 'Abgebrochen.' : (e.message || 'Ging nicht.'); }
+};
+$('btnLogin').onclick = async () => { $('lerr').textContent = '';
+  try {
+    const s = await post('anmelden-start'); if (!s.ok) throw new Error(s.d.fehler); if (!s.d.ids.length) throw new Error('Noch kein Passkey eingerichtet. Erst unten einrichten.');
+    const a = await navigator.credentials.get({publicKey: {challenge: unb64u(s.d.challenge), rpId: s.d.rpId, allowCredentials: s.d.ids.map(id => ({type: 'public-key', id: unb64u(id)})), userVerification: 'required', timeout: 120000}});
+    const r = await post('anmelden', {id: a.id, clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature)});
+    if (!r.ok) throw new Error(r.d.fehler); start();
+  } catch (e) { $('lerr').textContent = e.name === 'NotAllowedError' ? 'Abgebrochen.' : (e.message || 'Ging nicht.'); }
+};
+$('btnLogout').onclick = async () => { await post('abmelden'); start(); };
+
+// ---------- Diagramme: einfache Balken, eine Farbe, Tooltip beim Zeigen ----------
+const tip = $('tip');
+function tipAn(el) { el.addEventListener('pointermove', e => { tip.style.display = 'block'; tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }); el.addEventListener('pointerleave', () => tip.style.display = 'none'); }
+function saeulen(box, daten) { // daten: [{x: 'TT.MM.', y: n, tip}]
+  const W = Math.max(320, box.clientWidth), H = 200, l = 34, b = 24, t = 10, max = Math.max(1, ...daten.map(d => d.y)), step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.max(2, Math.ceil(max / step) * step);
+  const bw = (W - l) / daten.length, y = v => t + (H - t - b) * (1 - v / top);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Besucher pro Tag">`;
+  for (const v of [0, top / 2, top].filter(v => Number.isInteger(v))) s += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e3d6b5"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
+  daten.forEach((d, i) => { const x = l + i * bw + 1, h = H - b - y(d.y), w = Math.max(2, bw - 2);
+    s += `<g class="m" data-tip="${esc(d.tip)}"><rect x="${l + i * bw}" y="${t}" width="${bw}" height="${H - t - b}" fill="transparent"/>${d.y ? `<path d="M${x},${H - b} v${-(h - Math.min(4, h))} q0,${-Math.min(4, h)} ${Math.min(4, w / 2)},${-Math.min(4, h)} h${w - 2 * Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} v${h - Math.min(4, h)} z" fill="var(--bar)"/>` : ''}</g>`;
+    const k = Math.ceil(daten.length / 7); if ((daten.length - 1 - i) % k === 0) s += `<text x="${l + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(d.x)}</text>`; });
+  box.innerHTML = s + '</svg>'; box.querySelectorAll('.m').forEach(tipAn);
+}
+function balken(box, daten) { // waagrecht, sortiert, Wert direkt am Balken
+  if (!daten.length) { box.innerHTML = '<p class="mut">Noch keine Runden gezählt.</p>'; return; }
+  const W = Math.max(320, box.clientWidth), zh = 24, l = 140, r = 44, max = Math.max(...daten.map(d => d.n)), H = daten.length * zh;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Runden je Spiel">`;
+  daten.forEach((d, i) => { const w = Math.max(3, (W - l - r) * d.n / max), y = i * zh;
+    s += `<g class="m" data-tip="${esc(nm(d.spiel))}: ${d.n} Runden"><rect x="0" y="${y}" width="${W}" height="${zh}" fill="transparent"/><text x="${l - 8}" y="${y + 16}" text-anchor="end" style="fill:var(--ink)">${esc(nm(d.spiel))}</text><rect x="${l}" y="${y + 5}" width="${w}" height="14" rx="4" fill="var(--bar)"/><text x="${l + w + 6}" y="${y + 16}">${d.n}</text></g>`; });
+  box.innerHTML = s + '</svg>'; box.querySelectorAll('.m').forEach(tipAn);
+}
+let stat = null, fbAlle = [], fbFilter = 'offen', spZeit = '7';
+async function laden() {
+  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : [];
+  const heute = new Date(Date.now() + 3600000).toISOString().slice(0, 10), h = (s.tage.find(t => t.tag === heute) || {}).n || 0, w = s.tage.slice(-7).reduce((a, t) => a + t.n, 0);
+  $('kpis').innerHTML = [[s.online, '🟢 gerade online'], [h, 'Besucher heute'], [s.tage.reduce((a, t) => a + t.n, 0), 'Besucher 30 Tage'], [s.besucherGesamt, 'Geräte gesamt'], [s.mitBestenliste, 'in der Bestenliste'], [s.feedback.offen || 0, 'Feedback offen']].map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('')
+    + (s.wo.length ? `<div class="kpi" style="grid-column:1/-1"><span>Gerade gespielt: </span>${s.wo.map(x => `<span class="chip">${esc(nm(x.spiel))} · ${x.n}</span>`).join('')}</div>` : '');
+  const tage = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() + 3600000 - i * 86400000).toISOString().slice(0, 10), n = (s.tage.find(t => t.tag === d) || {}).n || 0; tage.push({x: d.slice(8, 10) + '.' + d.slice(5, 7) + '.', y: n, tip: `${d.slice(8, 10)}.${d.slice(5, 7)}.: <b>${n}</b> Besucher`}); }
+  saeulen($('chTage'), tage); $('tbTage').innerHTML = `<table><tr><th>Tag</th><th class="n">Besucher</th></tr>${tage.slice().reverse().map(t => `<tr><td>${t.x}</td><td class="n">${t.y}</td></tr>`).join('')}</table>`;
+  zeigSpiele(); zeigFb();
+}
+function zeigSpiele() { balken($('chSpiele'), (spZeit === '7' ? stat.spiele7 : stat.spiele).slice().sort((a, b) => b.n - a.n)); }
+function zeigFb() {
+  const l = fbAlle.filter(f => fbFilter === 'alle' || !f.erledigt);
+  $('fbListe').innerHTML = l.length ? l.map(f => `<div class="card fb ${f.erledigt ? 'done' : ''}"><input type="checkbox" data-id="${f.id}" ${f.erledigt ? 'checked' : ''} aria-label="erledigt" style="width:22px;height:22px">
+    <div><b>${esc(nm(f.spiel))}</b> <span class="chip">${esc(f.art)}</span><span class="mut">${new Date(f.zeit).toLocaleString('de-DE')}${f.name ? ' · ' + esc(f.name) : ''}${f.punkte != null ? ' · ' + f.punkte + ' Punkte' : ''}</span>
+    ${f.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(f.text)}</p>` : ''}${f.hatbild ? `<a href="/api/admin/bild?id=${f.id}" target="_blank"><img loading="lazy" src="/api/admin/bild?id=${f.id}" alt="Screenshot"></a>` : ''}</div></div>`).join('') : '<p class="mut">Nichts offen. 👍</p>';
+  $('fbListe').querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = async () => { await post('erledigt', {id: +c.dataset.id, erledigt: c.checked}); const f = fbAlle.find(x => x.id === +c.dataset.id); f.erledigt = c.checked ? 1 : 0; setTimeout(zeigFb, 250); });
+}
+$('fFb').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbFilter = b.dataset.f; $('fFb').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigFb(); };
+$('fSpiele').onclick = e => { const b = e.target.closest('button'); if (!b) return; spZeit = b.dataset.z; $('fSpiele').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpiele(); };
+addEventListener('resize', () => stat && laden());
+if (!window.PublicKeyCredential) $('status').textContent = 'Dieser Browser kann keine Passkeys.'; else start();
+</script></body></html>
