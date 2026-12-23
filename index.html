@@ -133,6 +133,10 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .btn.lock{position:relative;background:#a9a796;box-shadow:0 5px 0 #77756a}.btn.lock>span{opacity:.4;filter:grayscale(1)}.btn.lock::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;text-shadow:0 2px 4px #0006}.mapwrap.zu svg .pin{filter:grayscale(1);opacity:.55}.mapwrap.zu svg .pin animate{display:none}.maplock{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-size:72px;pointer-events:none;text-shadow:0 4px 12px #0007}.btn .mst{font-size:.85em;color:#f2c14e;letter-spacing:1px}.lockinfo{background:#fff3cf;border:2px solid #f2c14e;border-radius:12px;padding:8px 10px;font-weight:800;font-size:15px}
 body:has(#mpick:not([hidden])) #mhint{bottom:calc(92px + env(safe-area-inset-bottom))}
 body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + env(safe-area-inset-bottom))}
+body.pick4 #mpick{grid-template-columns:repeat(4,1fr);gap:8px}body.pick4 #mpick button{font-size:28px;height:56px;padding:0}body.pick4 #mpick button[data-a=bring]{font-size:15px;line-height:1.1}
+#hbest{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(92vw,440px);background:#fff8e6f2;color:#241a10;border-radius:18px;padding:8px 14px 10px;text-align:center;box-shadow:0 4px 14px #0004;border:3px solid #f2c14e}
+#hbest i{display:block;font:800 13px Nunito,sans-serif;color:#7a1d14;font-style:normal}#hbest b{display:block;font:800 18px/1.25 Nunito,sans-serif}#hbest span{display:block;font-size:30px;line-height:1.2;margin-top:2px}
+#hbest em{display:block;height:6px;border-radius:3px;background:#0002;margin-top:6px;overflow:hidden}#hbest s{display:block;height:100%;background:#3a9a4a;text-decoration:none}#hbest.eilig s{background:#d2332f}body.desk #hbest{top:calc(100% + 52px)}@media (orientation: landscape) and (min-width: 700px){#hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #hbest{left:auto;right:12px;transform:none;width:330px}body.pick4 #pop,body.desk.pick4 #pop{top:22%}}body.pick4 #pop{top:calc(env(safe-area-inset-top) + 250px)}body.desk.pick4 #pop{top:300px}#hbest.falsch{border-color:#d2332f;background:#ffe2dcf2}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 .fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
@@ -1708,13 +1712,14 @@ const GAMES = [
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433, ready: true},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292, ready: true},
   {id: 'kisten', icon: '📦', name: 'Getränkekisten klettern mit Arthur', x: 222, y: 318, ready: true},
+  {id: 'hockete', icon: '🍻', name: 'Bewirtung bei der Hockete auf der Steige', x: 338, y: 208, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1800,9 +1805,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4240,6 +4245,7 @@ const CHRONIK = {
   bagger: ['Der Bagger vom Graf', 'Wenn beim Graf der Bagger anrückte, schauten die Buben stundenlang zu. Wer selbst einmal schaufeln durfte, erzählte noch Jahre davon.'],
   gaertnerei: ['Die alte Gärtnerei', 'In der alten Gärtnerei wuchs alles, was das Dorf brauchte. Gießen, aber nicht ersäufen: Das war die erste Lektion für jeden Lehrling.'],
   kisten: ['Der Kistenturm', 'Am oberen Dorfrand stapelte Arthur einmal so viele Getränkekisten, dass er vom Turm aus bis Lautlingen schauen konnte. Gehalten hat ihn ein Seil am alten Baum, und unten haben alle gejubelt.'],
+  hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
 };
 const CHRONIK_INTRO = 'In der Gewitternacht hat der Sturm die alte Hossinger Dorfchronik aus dem Heimatmuseum geblasen. Ihre 34 Seiten liegen jetzt übers ganze Dorf verstreut. Hilf Marcilus, sie wiederzufinden: <b>Jedes Dorfspiel bringt eine Seite zurück.</b> Wer alle findet, erfährt das Geheimnis von Hossingen.';
 const CHRONIK_ENDE = 'Die Chronik ist wieder ganz! Auf der letzten Seite steht in ganz alter Schrift: „Der größte Schatz von Hossingen liegt nicht im Keltengrab und nicht im Dobelweiher. Es sind seine Leut, die Schmalzköpf, die zusammen schaffen, feiern und lachen.“ Marcilus bringt die Chronik zurück ins Heimatmuseum. Du bist jetzt offiziell <b>Hossinger Chronist</b>.';
@@ -6980,6 +6986,136 @@ function doneKisten() {
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kisten' || e.target.closest('button')) return; kkTap(); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kisten' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); kkTap(); } });
+/* ---------- Bewirtung bei der Hockete auf der Steige ---------- */
+// Gäste rufen ihre Bestellung nur kurz. Merken, aufs Tablett, hinbringen. Bis drei Fehler passiert sind.
+const HO_WARE = [{e: '🍺', a: 'a Halbe', m: 'Halbe'}, {e: '🍎', a: 'an Most', m: 'Most'}, {e: '💧', a: 'an Sprudel', m: 'Sprudel'}, {e: '🌭', a: 'a Rote', m: 'Rote'}, {e: '🥨', a: 'a Brezel', m: 'Brezla'}, {e: '🍰', a: 'a Stückle Kucha', m: 'Stückla Kucha'}];
+const HO_ZAHL = ['', 'oi', 'zwoi', 'drei', 'vier', 'fünf', 'sechs'], HO_NAMEN = ['Erwin', 'Gerda', 'Hansjörg', 'Liesl', 'Fritz', 'Rosa', 'Kurt', 'Hilde'];
+let mho = null; const gho = {};
+function buildHockete() {
+  const sc = new THREE.Scene(), sky = 0xf2c890; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 28, 80);
+  sc.add(new THREE.HemisphereLight(0xfff0d8, 0x5a6a3a, .8)); const l = new THREE.DirectionalLight(0xffd8a0, .85); l.position.set(-10, 9, 6); sc.add(l);
+  // Wiese am Hang, die Steige läuft links hoch zum Gräbelesberg
+  const hang = mesh(new THREE.PlaneGeometry(120, 120), M(0x7a9a4a), false); hang.rotation.x = -Math.PI / 2; sc.add(hang);
+  const steige = mesh(new THREE.PlaneGeometry(3, 60), M(0x9a8f80), false); steige.rotation.set(-Math.PI / 2, 0, -.5); steige.position.set(-9, .02, -14); sc.add(steige);
+  const berg = mesh(new THREE.ConeGeometry(18, 16, 7), M(0x5f7f40)); berg.position.set(-14, 4, -48); sc.add(berg);
+  const fels = mesh(new THREE.BoxGeometry(9, 7, 4), M(0xb8b0a0)); fels.position.set(-12, 9, -40); fels.rotation.y = .3; sc.add(fels);
+  for (let i = 0; i < 14; i++) { const x = (i % 2 ? 1 : -1) * (9 + Math.random() * 10), z = -6 - Math.random() * 26, t = new THREE.Group();
+    const st = mesh(new THREE.CylinderGeometry(.2, .3, 2.4, 6), M(0x6a4a2a)); st.position.y = 1.2; t.add(st); const k = mesh(new THREE.SphereGeometry(1.6 + Math.random(), 8, 6), M(0x3f7a32)); k.position.y = 3.4; t.add(k); t.position.set(x, 0, z); sc.add(t); }
+  // Pavillon mit Theke, Fass und Grill
+  const zelt = new THREE.Group(); zelt.position.set(-3.6, 0, -3.2); sc.add(zelt);
+  for (const [x, z] of [[-1.8, -1.2], [1.8, -1.2], [-1.8, 1.2], [1.8, 1.2]]) { const p = mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 6), M(0xe8e8e0)); p.position.set(x, 1.3, z); zelt.add(p); }
+  const dachC = document.createElement('canvas'); dachC.width = 256; dachC.height = 16; const dx = dachC.getContext('2d'); for (let i = 0; i < 8; i++) { dx.fillStyle = i % 2 ? '#fff' : '#c83a2a'; dx.fillRect(i * 32, 0, 32, 16); }
+  const dT = new THREE.CanvasTexture(dachC); dT.encoding = THREE.sRGBEncoding;
+  const dach = mesh(new THREE.ConeGeometry(2.9, 1.2, 4, 1, true), new THREE.MeshStandardMaterial({map: dT, side: THREE.DoubleSide, roughness: .9})); dach.rotation.y = Math.PI / 4; dach.scale.z = .75; dach.position.y = 3.2; zelt.add(dach);
+  const theke = mesh(new THREE.BoxGeometry(3.4, 1.05, .7), M(0x8a5a32)); theke.position.set(0, .52, .9); zelt.add(theke);
+  const platte = mesh(new THREE.BoxGeometry(3.6, .08, .9), M(0x6a4024)); platte.position.set(0, 1.08, .9); zelt.add(platte);
+  const fass = mesh(new THREE.CylinderGeometry(.38, .38, .75, 12), M(0x7a4a22)); fass.rotation.z = Math.PI / 2; fass.position.set(-1, 1.5, .9); zelt.add(fass);
+  for (const x of [-1.28, -.72]) { const r = mesh(new THREE.TorusGeometry(.39, .03, 4, 14), M(0x3a3a3a)); r.rotation.y = Math.PI / 2; r.position.set(x, 1.5, .9); zelt.add(r); }
+  const schild = textCanvas(['Hockete', 'auf dr Steige'], {bg: '#2a4a1a', fg: '#ffe8b0', size: 34, pad: 14, radius: 8}), sT = new THREE.CanvasTexture(schild); sT.encoding = THREE.sRGBEncoding;
+  const sm = mesh(new THREE.PlaneGeometry(2.2, 2.2 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: sT}), false); sm.position.set(0, 1.95, 1.3); zelt.add(sm);
+  const wirt = person({body: 0xf4f0e6, legs: 0x3a3a4a, hair: 0x8a8a8a}); wirt.g.position.set(.6, .1, .2); wirt.g.rotation.y = Math.PI; zelt.add(wirt.g);
+  const schurz = mesh(new THREE.BoxGeometry(.5, .6, .05), M(0x2a5a9a)); schurz.position.set(0, .8, .18); wirt.g.add(schurz);
+  const grill = new THREE.Group(); grill.position.set(1.2, 0, -5.2); sc.add(grill);
+  const gb = mesh(new THREE.BoxGeometry(1.4, .3, .6), M(0x2a2a2a)); gb.position.y = .9; grill.add(gb); for (const x of [-.6, .6]) { const b = mesh(new THREE.BoxGeometry(.06, .9, .06), M(0x2a2a2a)); b.position.set(x, .45, 0); grill.add(b); }
+  for (let i = 0; i < 6; i++) { const w = mesh(new THREE.CylinderGeometry(.05, .05, .5, 6), M(0xa83a22)); w.rotation.z = Math.PI / 2; w.position.set(0, 1.08, -.2 + i * .08); grill.add(w); }
+  const rauch = []; for (let i = 0; i < 10; i++) { const r = mesh(new THREE.SphereGeometry(.25, 6, 5), new THREE.MeshLambertMaterial({color: 0xdddddd, transparent: true, opacity: .4}), false); r.userData.t = i / 10; grill.add(r); rauch.push(r); }
+  // Lichterkette
+  for (let i = 0; i < 18; i++) { const x = -5.5 + i * .7, y = 3 - Math.sin(i / 17 * Math.PI) * .6; const b = mesh(new THREE.SphereGeometry(.08, 6, 4), new THREE.MeshBasicMaterial({color: [0xffe080, 0xff9a6a, 0xa0e0ff][i % 3]}), false); b.position.set(x, y, -1.2); sc.add(b); }
+  // Bierbänke mit Gästen
+  const holz = M(0xb08050), gaeste = [], farben = [0xc84a3a, 0x3a7ac8, 0xe0b030, 0x5a9a4a, 0x8a4ab0, 0xd87a3a, 0x4aa0a0, 0xa04a6a];
+  [[-1.5, 1.2], [2.6, .6]].forEach(([tx, tz], ti) => {
+    const tisch = mesh(new THREE.BoxGeometry(2.6, .06, .6), holz); tisch.position.set(tx, .78, tz); sc.add(tisch);
+    for (const x of [-1.1, 1.1]) { const b = mesh(new THREE.BoxGeometry(.06, .78, .5), holz); b.position.set(tx + x, .39, tz); sc.add(b); }
+    for (const sz of [-.62, .62]) { const bank = mesh(new THREE.BoxGeometry(2.6, .05, .26), holz); bank.position.set(tx, .45, tz + sz); sc.add(bank); }
+    for (let i = 0; i < 4; i++) { const k = ti * 4 + i, seite = i < 2 ? -1 : 1, x = tx + (i % 2 ? .55 : -.55), z = tz + seite * .62;
+      const p = person({body: farben[k], legs: 0x3a3a4a, hair: [0x5a3a1e, 0x9a9a9a, 0x2a1a10, 0xc8a060][k % 4]}); p.g.position.set(x, -.2, z); p.g.rotation.y = seite < 0 ? Math.PI : 0;
+      p.legL.rotation.x = p.legR.rotation.x = -1.5; sc.add(p.g);
+      const mark = mesh(new THREE.ConeGeometry(.16, .32, 8), new THREE.MeshBasicMaterial({color: 0xffd21a}), false); mark.rotation.x = Math.PI; mark.position.y = 2.25; mark.visible = false; p.g.add(mark);
+      const glas = mesh(new THREE.CylinderGeometry(.07, .06, .2, 8), new THREE.MeshStandardMaterial({color: 0xe8a820, transparent: true, opacity: .85})); glas.position.set(x + .15, .91, tz + seite * .15); glas.visible = false; sc.add(glas);
+      gaeste.push({p, mark, glas, name: HO_NAMEN[k]}); } });
+  // Bedienung: Marcilus mit Tablett
+  const bed = makeHannes(); bed.g.position.set(-2, 0, 3); bed.g.rotation.y = Math.PI; sc.add(bed.g);
+  const tab = mesh(new THREE.CylinderGeometry(.32, .32, .03, 16), M(0xb8b8b8)); tab.position.set(.35, 1.32, -.25); bed.g.add(tab);
+  return {sc, cam: new THREE.PerspectiveCamera(50, 1, .1, 200), gaeste, bed, rauch, wirt};
+}
+function introHockete() {
+  overlay(`<h2>Bewirtung bei der Hockete auf der Steige</h2>
+    <p>Halbwegs nauf zum Gräbelesberg isch Hockete, und du schaffst an der Theke. D’Leut rufen ihre Bestellung nur kurz rüber.</p>
+    <ul><li><b>Merk dir</b>, was der Gast will. Die Bestellung verschwindet gleich wieder.</li>
+    <li>Tipp die Sachen unten aufs <b>Tablett</b>, dann <b>🍽️ Bringa</b>. Mit ↺ machst du das Tablett leer.</li>
+    <li>Je schneller, desto mehr Trinkgeld. Die Bestellungen werden immer länger.</li>
+    <li>Falsch gebracht oder zu lang gewartet ist ein Fehler. Nach <b>3 Fehlern</b> ist Feierabend.</li></ul><!--btns-->`,
+    [{t: '🍺 Ab an d’Theke', f: startHockete}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function hoBox() { let b = $('hbest'); if (!b) { b = document.createElement('div'); b.id = 'hbest'; $('mhud').append(b); } return b; }
+function startHockete() {
+  if (!mho) mho = buildHockete();
+  Object.assign(gho, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, n: 0, ok: 0, perfekt: 0, best: null, tab: [], pause: 0, ende: 0, ht: -1, letzter: -1});
+  mho.gaeste.forEach(g => { g.mark.visible = false; g.glas.visible = false; });
+  mini.on = true; mini.id = 'hockete'; mini.sc = mho.sc; mini.cam = mho.cam; mini.upd = updHockete; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; hoBox().hidden = true;
+  const box = $('mpick'); box.hidden = false;
+  box.innerHTML = HO_WARE.map((w, i) => `<button data-a="${i}" aria-label="${w.m}">${w.e}</button>`).join('') + '<button data-a="leer" aria-label="Tablett leeren">↺</button><button data-a="bring" style="background:#d2332f;color:#fff;box-shadow:0 4px 0 #8b1b18">🍽️ Bringa</button>';
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); bt.classList.add('on'); setTimeout(() => bt.classList.remove('on'), 120); hoTap(bt.dataset.a); });
+  hudHockete(); hoTablett();
+}
+function hudHockete() { $('mthrows').textContent = `${'❤️'.repeat(3 - gho.fehler)}${'🖤'.repeat(gho.fehler)} · ${gho.ok} bedient`; $('mscore').textContent = `${gho.pts} P`; }
+function hoTablett() { $('mhint').textContent = gho.tab.length ? 'Tablett: ' + gho.tab.map(i => HO_WARE[i].e).join(' ') : 'Tablett isch leer'; }
+function hoSatz(liste) { // „Zwoi Halbe ond a Rote!“
+  const z = {}; liste.forEach(i => z[i] = (z[i] || 0) + 1);
+  const teile = Object.keys(z).map(i => z[i] === 1 ? HO_WARE[i].a : `${HO_ZAHL[z[i]]} ${HO_WARE[i].m}`);
+  return (teile.length > 1 ? teile.slice(0, -1).join(', ') + ' ond ' + teile[teile.length - 1] : teile[0]).replace(/^./, c => c.toUpperCase()) + '!';
+}
+function hoNeu() {
+  const n = gho.n, len = Math.min(6, 1 + Math.floor(n / 3)), arten = n < 4 ? 3 : n < 9 ? 4 : 6, liste = [];
+  for (let i = 0; i < len; i++) liste.push(Math.floor(Math.random() * arten)); liste.sort();
+  let k; do { k = Math.floor(Math.random() * mho.gaeste.length); } while (k === gho.letzter); gho.letzter = k;
+  const zeig = Math.max(1.1, 1.6 + len * .55 - n * .03), geduld = Math.max(3.5 + len * 1.3, 7 + len * 2.2 - n * .08);
+  gho.best = {k, liste, zeig, geduld, t: 0}; gho.tab = []; hoTablett();
+  mho.gaeste.forEach((g, i) => g.mark.visible = i === k);
+  const b = hoBox(); b.hidden = false; b.className = ''; b.innerHTML = `<i>${HO_NAMEN[k]}</i><b>„${hoSatz(liste)}“</b><span>${liste.map(i => HO_WARE[i].e).join(' ')}</span><em><s></s></em>`;
+  tone(720, .08, 'triangle', 900, .05);
+}
+function hoTap(a) {
+  if (mode !== 'mini' || mini.id !== 'hockete' || gho.phase !== 'spiel' || !gho.best) return; initAudio();
+  if (a === 'leer') { gho.tab = []; hoTablett(); tone(260, .06, 'square', null, .04); return; }
+  if (a !== 'bring') { if (gho.tab.length >= 6) { pop('Mehr passt net aufs Tablett!'); return; } gho.tab.push(+a); hoTablett(); tone(500 + gho.tab.length * 60, .05, 'triangle', null, .05); return; }
+  const soll = gho.best.liste.join(), ist = [...gho.tab].sort().join(), g = mho.gaeste[gho.best.k], rest = Math.max(0, gho.best.geduld - gho.best.t);
+  if (soll === ist) { const pl = gho.best.liste.length * 10 + Math.round(rest * 4); gho.pts += pl; gho.ok++; if (gho.best.t < gho.best.zeig + 2) gho.perfekt++;
+    pop(`${g.name}: „${pick(['Merci, du bisch a Schatz!', 'Genau so, saubr!', 'Des goht ja zack zack!', 'Do kommt Freid auf!'])}“ +${pl}`); g.glas.visible = true; tone(880, .1, 'triangle', 1320, .06); }
+  else hoFehler(`${g.name}: „${pick(['Des han i net bstellt, du Schmalzkopf!', 'Heilandsack, des isch jo falsch!', 'Ja was bringsch denn du do?'])}“`);
+  hoWeiter();
+}
+function hoFehler(t) { gho.fehler++; pop(t); tone(150, .35, 'sawtooth', 90, .07); const b = hoBox(); b.className = 'falsch'; b.querySelector('span').hidden = false; }
+function hoWeiter() { gho.n++; mho.gaeste.forEach(g => g.mark.visible = false); gho.pause = 1.3; gho.best = null; gho.tab = []; hoTablett(); hudHockete();
+  if (gho.fehler >= 3) { gho.phase = 'ende'; gho.ende = 0; $('mpick').hidden = true; $('mhint').hidden = true; pop('Feierabend! D’Theke isch zua.'); } }
+function updHockete(dt) {
+  const b = mho, cam = b.cam, T = performance.now() / 1000, p = gho.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 46; cam.updateProjectionMatrix();
+  const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect; const hoch = camera.aspect < .85, ab = hoch ? Math.max(7, 3.4 / tf) : Math.max(9.5, 3.6 / tf); const cx = hoch ? -.4 : .3; cam.position.set(cx, 2.2 + ab * .28, ab); cam.lookAt(cx, hoch ? 1.1 : .3, -.6);
+  if (p === 'count') { gho.t += dt; const n = 3 - Math.floor(gho.t); if (n !== gho.lastN) { gho.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('D’Hockete goht los!'); tone(1320, .25, 'square', null, .06); gho.phase = 'spiel'; gho.pause = .6; } } }
+  else if (p === 'spiel') {
+    if (gho.pause > 0) { gho.pause -= dt; if (gho.pause <= 0) { hoBox().hidden = true; hoNeu(); } }
+    else if (gho.best) { const o = gho.best; o.t += dt; const box = hoBox(), sp = box.querySelector('span'), bar = box.querySelector('s');
+      if (o.t > o.zeig && !sp.hidden) { sp.hidden = true; box.querySelector('b').textContent = '„… “'; }
+      bar.style.width = Math.max(0, 100 - o.t / o.geduld * 100) + '%'; box.classList.toggle('eilig', o.geduld - o.t < 2.5);
+      if (o.t >= o.geduld) { box.querySelector('b').textContent = '„' + hoSatz(o.liste) + '“'; hoFehler(`${b.gaeste[o.k].name}: „${pick(['Wo bleibt mei Sach?!', 'I verdurscht do!', 'Bis du kommsch, isch d’Hockete rum!'])}“`); hoWeiter(); } } }
+  else if (p === 'ende') { gho.ende += dt; if (gho.ende > 2.2) { doneHockete(); return; } }
+  // Leben auf der Hockete
+  b.gaeste.forEach((g, i) => { const akt = g.mark.visible; g.p.armR.rotation.x = akt ? Math.PI - .2 + Math.sin(T * 8) * .25 : -.9 + Math.sin(T * 1.3 + i) * .15; g.p.armL.rotation.x = -.8; g.mark.position.y = 2.25 + Math.sin(T * 5) * .06; g.p.g.rotation.z = Math.sin(T * 1.1 + i * 2) * .03; });
+  b.rauch.forEach(r => { r.userData.t = (r.userData.t + dt * .25) % 1; const t = r.userData.t; r.position.set(Math.sin(t * 6 + T) * .2, 1.2 + t * 3, 0); r.scale.setScalar(.6 + t * 1.6); r.material.opacity = .45 * (1 - t); });
+  const bed = b.bed, ziel = gho.best ? b.gaeste[gho.best.k].p.g.position : null; const zx = ziel ? ziel.x - .2 : -2.6, zz = ziel ? ziel.z + 1 : 2.6;
+  bed.g.position.x += (zx - bed.g.position.x) * Math.min(1, dt * 1.5); bed.g.position.z += (zz - bed.g.position.z) * Math.min(1, dt * 1.5);
+  const lauf = Math.hypot(zx - bed.g.position.x, zz - bed.g.position.z) > .1; bed.legL.rotation.x = lauf ? Math.sin(T * 10) * .5 : 0; bed.legR.rotation.x = -bed.legL.rotation.x; bed.armR.rotation.x = -1.4;
+  b.wirt.armR.rotation.x = -1 + Math.sin(T * 3) * .3;
+}
+function doneHockete() {
+  gho.phase = 'done'; hoBox().hidden = true; const s = gho.pts, stars = gho.ok >= 25 ? 3 : gho.ok >= 12 ? 2 : 1;
+  miniEnde({key: 'hossingen-hockete', s, a: `${gho.ok} Gäste bedient`, stars, icon: '🍺', again: startHockete, titel: 'Die besten Bedienungen auf diesem Handy',
+    h2: stars === 3 ? 'D’Hockete hot di gfeiert!' : stars === 2 ? 'Ordentlich gschafft!' : 'Do ging no meh',
+    text: `${gho.ok} Gäste hast du bedient, ${gho.perfekt}× ganz flott.<br>Dr Wirt: „${stars === 3 ? 'Du kannsch nächst Johr wieder komma!' : stars === 2 ? 'Net schlecht für dr erschte Obend.' : 'Merk dir’s halt, du Schmalzkopf!'}“`});
+}
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hockete' || e.repeat) return; if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); hoTap('bring'); } if (e.code === 'Backspace') { e.preventDefault(); hoTap('leer'); } });
+new MutationObserver(() => document.body.classList.toggle('pick4', mini.on && mini.id === 'hockete' && !$('mpick').hidden)).observe($('mpick'), {attributes: true, attributeFilter: ['hidden']});
 
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -7000,14 +7136,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
@@ -7015,7 +7151,7 @@ function tastenText() {
   const teile = [TASTEN[mini.id] || 'Maus: klicken und ziehen wie mit dem Finger'];
   if (!EIGEN.has(mini.id) && sichtbar('abtn')) teile.push(`[Leertaste] ${$('abtn').firstChild?.textContent?.trim() || 'Knopf'}`);
   const n = sichtbar('mpick') ? $('mpick').querySelectorAll('button').length : 0;
-  if (n && !['schuh', 'maus', 'goela', 'brunnen'].includes(mini.id)) teile.push(n === 1 ? '[1] Knopf unten' : `[1]–[${n}] Knöpfe unten`);
+  if (n && !['schuh', 'maus', 'goela', 'brunnen', 'hockete'].includes(mini.id)) teile.push(n === 1 ? '[1] Knopf unten' : `[1]–[${n}] Knöpfe unten`);
   return K(teile.join(' · '));
 }
 setInterval(() => { if (!desk) return; const t = tastenText(), el = $('keyhint'); if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = t; } el.hidden = !t; }, 250);
