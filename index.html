@@ -95,6 +95,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .vs .b.letzt{animation:vsL 3s ease-out forwards}@keyframes vsL{0%{opacity:0;transform:scale(1.1)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}
 .vs::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 45%,#000a 100%);pointer-events:none}
 .vs .tx{position:absolute;left:0;right:0;bottom:16%;z-index:2;text-align:center;color:#fff8e6;font:700 clamp(22px,6.4vw,40px)/1.2 'Grenze Gotisch',serif;text-shadow:0 2px 12px #000c,0 0 2px #000;padding:0 18px;opacity:0;transition:opacity .5s}
+.vs.vid{cursor:default}.vs.vid::after{display:none}.vs video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1f14}@media (orientation: portrait){.vs video{object-fit:cover}}
+.vs .ton{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:3;background:#f2c14e;color:#1a1208;border:0;border-radius:24px;padding:10px 20px;font:800 16px Nunito,sans-serif;box-shadow:0 4px 14px #0008}
 .vs .tx.an{opacity:1}.vs .skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:3;background:#0007;color:#fff;border:1px solid #fff5;border-radius:20px;padding:6px 14px;font:700 13px Nunito,sans-serif}
 @media (prefers-reduced-motion: reduce){.vs .b{animation:vsB 2.4s linear forwards}}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 120% 95% at 50% 45%,#0000 58%,#1a120a38 100%)}
@@ -4294,8 +4296,28 @@ let duell = null;
 try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16)}; history.replaceState(null, '', location.pathname); } } catch (e) {}
 function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand'}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
+// Vorspann als Video (Hochkant, Text und Musik im Video). Ohne Tippen nur stumm erlaubt, daher Knopf für den Ton.
+function vorspannVideo(nochmal) {
+  const el = document.createElement('div'); el.className = 'vs vid'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
+  el.innerHTML = '<video playsinline preload="auto" poster="intro.jpg"><source src="intro.mp4" type="video/mp4"></video><button class="skip" type="button">Überspringen ›</button><button class="ton" type="button">🔊 Mit Ton</button>';
+  document.body.appendChild(el); const v = el.querySelector('video'), ton = el.querySelector('.ton'); let fertig = false, alt = null;
+  const still = () => { if (master && ac) { alt = master.gain.value; master.gain.setTargetAtTime(0, ac.currentTime, .05); } };
+  const ende = () => { if (fertig) return; fertig = true; v.pause(); if (master && ac && alt !== null) master.gain.setTargetAtTime(soundOn ? 1 : 0, ac.currentTime, .3); el.classList.add('weg'); setTimeout(() => el.remove(), 900); };
+  const mitTon = nochmal && soundOn; v.muted = !mitTon; ton.hidden = mitTon; if (mitTon) still();
+  ton.onclick = e => { e.stopPropagation(); v.muted = false; ton.hidden = true; still(); v.play().catch(() => {}); };
+  el.querySelector('.skip').onclick = e => { e.stopPropagation(); initAudio(); ende(); };
+  el.onclick = () => { if (v.paused) v.play().catch(() => {}); };
+  v.onended = ende; v.onerror = el.querySelector('source').onerror = () => { if (fertig) return; fertig = true; el.remove(); vorspannBilder(); };
+  v.play().catch(() => { if (!v.muted) { v.muted = true; ton.hidden = false; v.play().catch(() => {}); } });
+  return true;
+}
 function vorspann(nochmal) {
   if (nochmal) { document.querySelector('.vs')?.remove(); initAudio(); } else try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
+  const sparen = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
+  if (!sparen && !matchMedia('(prefers-reduced-motion: reduce)').matches && vorspannVideo(nochmal)) return;
+  vorspannBilder();
+}
+function vorspannBilder() {
   const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'Marcilus rollte sein Fass …'], ['bild/graebelesberg.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
   const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
   el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
