@@ -7,7 +7,7 @@
 <title>Es war einmal in Hossingen</title>
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Hossingen"><meta name="application-name" content="Hossingen"><meta name="theme-color" content="#1f4a32">
+<meta name="apple-mobile-web-app-title" content="Hossingen"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Hossingen"><meta name="theme-color" content="#1f4a32">
 <meta name="description" content="Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler in Hossingen und befrei die Schmalzköpf aus den Fässern. Dazu 34 Spiele im Dorf.">
 <meta property="og:title" content="Es war einmal in Hossingen"><meta property="og:description" content="Die Sage von der Schwäbischen Alb: ein Spiel mit 34 Dorfspielen.">
 <meta property="og:image" content="https://hossingen.com/og.jpg?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -198,7 +198,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .card .btn.klein.zu{background:#f1efe9;border-color:#e3e0d6;box-shadow:none}.card .btn.klein.zu .ki{background:#e5e2da}
 .card .btn.lock.klein>span{opacity:.45}.card .btn.lock.klein::after{font-size:15px;justify-content:flex-end;align-items:flex-start;padding:6px 8px;text-shadow:none}
 .card .btn.haupt .mst{display:inline-block;margin-left:6px;font-size:15px}
-.fuss .linkbtn{display:inline}
+.fuss .linkbtn{display:inline}.appsteps{padding-left:22px;margin:8px 0}.appsteps li{margin:6px 0;line-height:1.45}.appk{display:inline-block;border:1.5px solid currentColor;border-radius:5px;padding:0 4px;font-size:13px;line-height:18px}
 .legende{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:#5a6a5e;margin:-4px 0 4px}.legende .st .an{color:#e6a817}.legende .st{color:#d9d0bc;letter-spacing:1px}
 #keyhint{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 24px);background:#12301fe6;color:#fff;font:700 14px/1.35 Nunito,sans-serif;padding:6px 12px;border-radius:12px;text-align:center;pointer-events:none;z-index:7;box-shadow:0 2px 8px #0005}
 #keyhint kbd,.keyhow kbd{display:inline-block;min-width:1.6em;padding:0 5px;margin:0 1px;border-radius:5px;background:#fff;color:#241a10;font:800 12px/1.6 Nunito,sans-serif;box-shadow:0 2px 0 #999}
@@ -1048,11 +1048,11 @@ function menu() {
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button><button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
+    <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>${istApp() ? '' : '<button class="linkbtn applink">📲 Als App aufs Handy</button>'}<button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && startLevel()},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
       .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], KACHELN(menu)));
-  const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true);
+  const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true); const al = $('card').querySelector('.applink'); if (al) al.onclick = () => showApp(menu);
   if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
     box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5)) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
   $('card').addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
@@ -1684,7 +1684,7 @@ const GAMES = [
   {id: 'reiter', icon: '🐎', name: 'Mit dem Schimmelreiter reiten', x: 526, y: 203, ready: true},
   {id: 'stock', icon: '⚔️', name: 'Stockkampf gegen die schwarzen Kämpferle am Heimberg', x: 297, y: 151, ready: true},
   {id: 'weckle', icon: '🥖', name: 'Weckle backen mit dem Bäckle', x: 219, y: 463, ready: true},
-  {id: 'kegeln', icon: '🎳', name: 'Kegeln im Adler', x: 338, y: 306, ready: true},
+  {id: 'kegeln', icon: '🎳', name: 'Kegeln auf der Dorfstraße', x: 338, y: 306, ready: true},
   {id: 'maibaum', icon: '🌲', name: 'Maibaum stellen', x: 336, y: 370, ready: true},
   {id: 'grombira', icon: '🥔', name: 'Grombira-Ernte', x: 420, y: 300, ready: true},
   {id: 'schmuggler', icon: '🦇', name: 'Den Schmuggler verfolgen', x: 525, y: 252, ready: true},
@@ -1801,7 +1801,7 @@ function mapZoom(svg) {
 }
 const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln im Adler', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4218,7 +4218,7 @@ const CHRONIK = {
   hammel: ['Der Hammellauf', 'Zur Blasmusik ging’s ums Sportplatz-Rechteck, und wenn die Musik aufhörte, war der Hammel vergeben. Mancher lief zehn Runden und ging trotzdem nur mit einer Flasche Wein heim.'],
   brunnen: ['Der Dorfbrunnen', 'Am Dorfbrunnen wurde Wasser geholt und Neuigkeiten getauscht. Was dort am Morgen erzählt wurde, wusste abends ganz Hossingen.'],
   maibaum: ['Der Maibaum', 'Den Maibaum stellte man mit Muskelkraft und schwäbischem Fluchen auf. Einmal wäre er fast umgefallen. Seitdem ruft man beim Hau-ruck extra laut.'],
-  kegeln: ['Die Kegelbahn im Adler', 'Im Adler rollten die Kugeln bis spät in die Nacht. Wer alle Neune traf, zahlte die nächste Runde. So will es der Brauch.'],
+  kegeln: ['Die Kegelbahn auf der Straße', 'Eine Kegelbahn hatte der Adler nie. Also legten die Hossinger Bretter aufs Pflaster vor der Wirtschaft, und die Kugeln rollten bis spät in die Nacht. Wer alle Neune traf, zahlte die nächste Runde. So will es der Brauch.'],
   sack: ['Das Sackhüpfen auf dem Bol', 'Auf dem Bol hüpften Jung und Alt im Kartoffelsack. Gewonnen hat meistens, wer vorher am wenigsten gegessen hatte.'],
   kutsche: ['Die Burgsteige', 'Die Kutsche die Burgsteige hinunterzulenken, war nichts für schwache Nerven. In der Chronik steht: Bremsen ist keine Schande.'],
   drachen: ['Der Drache vom Gräbelesberg', 'Auf dem Gräbelesberg, so erzählt man, hauste einst ein Drache. Die Laufener konnte er nicht leiden, die Hossinger dafür umso mehr.'],
@@ -4397,6 +4397,25 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
+}
+// Als App auf den Startbildschirm: Android/Chrome mit echtem Knopf, iPhone mit Anleitung
+let appEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); appEvt = e; });
+function istApp() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+const TEILEN_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function showApp(zurueck = menu) {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua), safari = ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  let html;
+  if (istApp()) html = '<p>Läuft schon als App. Sauber!</p>';
+  else if (appEvt) html = '<p>Ein Tipp, und Hossingen liegt als App auf deinem Startbildschirm: ohne App Store, ohne Anmeldung.</p><button type="button" class="btn haupt" id="appinst" style="width:100%">📲 Jetzt installieren</button>';
+  else if (ios) html = `<p>Hossingen als App auf deinem iPhone, ohne App Store. So geht’s${safari ? '' : ' (am besten in Safari)'}:</p>
+    <ol class="appsteps"><li>Tippe ${safari ? 'unten in der Leiste' : 'oben oder unten'} auf <b>Teilen</b> ${TEILEN_ICON}. Siehst du die Leiste nicht, tippe einmal kurz auf die Adresszeile.</li>
+    <li>Wisch im Menü nach oben und tippe auf <b>„Zum Home-Bildschirm“</b> <span class="appk">⊞</span>. Fehlt der Eintrag, tippe ganz unten auf „Aktionen bearbeiten“.</li>
+    <li>Oben rechts auf <b>„Hinzufügen“</b> tippen. Fertig! Das Hossingen-Symbol liegt jetzt auf deinem Home-Bildschirm.</li></ol>`;
+  else if (android) html = `<p>Hossingen als App auf deinem Handy, ohne Play Store:</p>
+    <ol class="appsteps"><li>Tippe oben rechts auf die <b>drei Punkte ⋮</b>.</li><li>Tippe auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b>.</li><li>Mit <b>„Installieren“</b> bestätigen. Fertig!</li></ol>`;
+  else html = `<p>Am schönsten ist Hossingen auf dem Handy: Öffne <b>hossingen.com</b> dort und tipp hier auf „Als App aufs Handy“.</p><p>Am Computer: In Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol <span class="appk">⊕</span> klicken.</p>`;
+  overlay(`<h2>📲 Hossingen als App</h2>${html}<p class="small">Danach startest du das Spiel wie jede andere App: im Vollbild, ohne Adresszeile.</p><!--btns-->`, [{t: 'Zurück', alt: 1, f: zurueck}]);
+  const b = $('appinst'); if (b) b.onclick = async () => { const ev = appEvt; appEvt = null; ev.prompt(); try { const r = await ev.userChoice; if (r.outcome === 'accepted') { pop('Merci! Hossingen isch jetzt uf deim Handy.'); zurueck(); } } catch (e) {} };
 }
 function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
@@ -4663,22 +4682,36 @@ addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'maiba
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'maibaum') return; if (e.code === 'Space' && !e.repeat) { e.preventDefault(); tapMaibaum(); } if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; });
 addEventListener('keyup', e => { if (e.code === 'ArrowLeft') skiIn.keyL = 0; if (e.code === 'ArrowRight') skiIn.keyR = 0; });
 
-/* ---------- Minispiel: Kegeln im Adler ---------- */
-// Kegelbahn im Keller vom Adler: neun Kegel in der Raute, sechs Würfe „in die Vollen“. Wischen = werfen.
+/* ---------- Minispiel: Kegeln auf der Dorfstraße ---------- */
+// Kegelbahn auf der Straße vor dem Adler: neun Kegel in der Raute, sechs Würfe „in die Vollen“. Wischen = werfen.
 const KE_WURF = 6, KE_W = 1.3, KE_PZ = -9, KE_RB = .1, KE_RP = .065;
 let mke = null; const gke = {};
 function buildKegeln() {
-  const sc = new THREE.Scene(); sc.background = himmel(0x2a1e14); sc.fog = new THREE.Fog(0x2a1e14, 14, 30);
-  sc.add(new THREE.HemisphereLight(0xffe8c8, 0x3a2a1a, .7));
-  for (const z of [-1, -5, -9]) { const l = new THREE.PointLight(0xffd8a0, .8, 9); l.position.set(0, 2.2, z); sc.add(l); const lm = mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe0a0})); lm.position.set(0, 2.3, z); sc.add(lm); }
-  const bahn = mesh(new THREE.BoxGeometry(KE_W, .1, 13), M(0xd8b47a)); bahn.position.set(0, -.05, -4.5); sc.add(bahn);
-  for (const sx of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(.22, .06, 13), M(0x4a3a2a)); r.position.set(sx * (KE_W / 2 + .11), -.08, -4.5); sc.add(r);
-    const w = mesh(new THREE.BoxGeometry(.1, 2.6, 15), M(0x7a5430)); w.position.set(sx * 1.6, 1.2, -4.5); sc.add(w); }
-  const back = mesh(new THREE.BoxGeometry(3.4, 2.6, .2), M(0x3a2a1c)); back.position.set(0, 1.2, KE_PZ - 1.3); sc.add(back);
-  const boden = mesh(new THREE.PlaneGeometry(4, 16), M(0x5a4430), false); boden.rotation.x = -Math.PI / 2; boden.position.set(0, -.11, -4.5); sc.add(boden);
-  const tafel = mesh(new THREE.BoxGeometry(1.4, .7, .05), M(0x1e2a22)); tafel.position.set(0, 1.9, KE_PZ - 1.15); sc.add(tafel);
-  const tt = textCanvas(['Schwäbischer', 'Albverein'], {bg: '#1e2a22', fg: '#f3ede0', size: 40, pad: 14, radius: 6}), tx = new THREE.CanvasTexture(tt); tx.encoding = THREE.sRGBEncoding;
-  const ts = mesh(new THREE.PlaneGeometry(1.3, 1.3 * tt.height / tt.width), new THREE.MeshBasicMaterial({map: tx}), false); ts.position.set(0, 1.9, KE_PZ - 1.12); sc.add(ts);
+  // Dorfstraße vor dem Adler am Sommerabend: Bahn aus Brettern auf dem Pflaster, Fachwerkhäuser links und rechts
+  const sky = 0xf0b878; const sc = new THREE.Scene(); sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 16, 42);
+  sc.add(new THREE.HemisphereLight(0xffe8c8, 0x4a3a28, .5)); const sun = new THREE.DirectionalLight(0xffc880, .55); sun.position.set(-6, 8, 4); sc.add(sun);
+  const strasse = mesh(new THREE.PlaneGeometry(13, 40), M(0x6e6a62), false); strasse.rotation.x = -Math.PI / 2; strasse.position.set(0, -.12, -8); sc.add(strasse);
+  for (const sx of [-1, 1]) { const gs = mesh(new THREE.BoxGeometry(1.2, .1, 40), M(0x8c8478), false); gs.position.set(sx * 4.6, -.08, -8); sc.add(gs); } // Gehweg
+  const bahn = mesh(new THREE.BoxGeometry(KE_W, .1, 13), M(0xa8743c)); bahn.position.set(0, -.05, -4.5); sc.add(bahn);
+  for (const sx of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(.22, .14, 13), M(0x6a4a2a)); r.position.set(sx * (KE_W / 2 + .11), -.04, -4.5); sc.add(r);
+    for (let k = 0; k < 4; k++) { const ballen = mesh(new THREE.BoxGeometry(.5, .4, .9), M(0xb8963c)); ballen.position.set(sx * (KE_W / 2 + .55), .15, -1 - k * 2.6); sc.add(ballen); } }
+  const prall = mesh(new THREE.BoxGeometry(2.2, .5, .3), M(0x5a3a22)); prall.position.set(0, .2, KE_PZ - 1.3); sc.add(prall);
+  // Fachwerkhäuser
+  const balken = M(0x3a2414), wand = [0xd8ccb0, 0xd2c09c, 0xdcd2bc, 0xcab894], dach = [0xb8432f, 0xa33a2a, 0x9a3a28];
+  const haus = (x, z, w, h, d, i) => { const g = new THREE.Group(); const k = mesh(new THREE.BoxGeometry(w, h, d), M(wand[i % 4])); k.position.y = h / 2; g.add(k);
+    const r = mesh(new THREE.CylinderGeometry(0, w * .78, h * .7, 4, 1), M(dach[i % 3])); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, d / w * 1.05); r.position.y = h + h * .35; g.add(r);
+    const fx = Math.sign(-x) * (w / 2 + .01);
+    for (const yy of [.05, h * .5, h - .05]) { const bb = mesh(new THREE.BoxGeometry(.06, .12, d), balken, false); bb.position.set(fx, yy, 0); g.add(bb); }
+    for (let q = -2; q <= 2; q++) { const bb = mesh(new THREE.BoxGeometry(.06, h, .12), balken, false); bb.position.set(fx, h / 2, q * d / 4.4); g.add(bb); }
+    for (const [yy, q] of [[h * .28, -1], [h * .28, 1], [h * .75, -1], [h * .75, 1]]) { const f = mesh(new THREE.BoxGeometry(.05, .5, .45), M(0x6a4a2a, {emissive: 0xffb050, emissiveIntensity: .9}), false); f.position.set(fx, yy, q * d / 4.4 + q * .25); g.add(f); }
+    g.position.set(x, -.12, z); sc.add(g); };
+  [[-6.8, 1, 3, 3.6, 4], [-7, -4, 3.4, 4.2, 5], [-6.7, -9.5, 3, 3.4, 4.6], [-7.2, -15, 3.6, 4.4, 5], [6.9, 0, 3.2, 4, 4.6], [6.8, -5.5, 3, 3.4, 4.2], [7.1, -10.5, 3.6, 4.6, 5.2], [6.8, -16, 3, 3.6, 4.4]].forEach(([x, z, w, h, d], i) => haus(x, z, w, h, d, i));
+  // Wirtshausschild vom Adler und Lichterkette
+  const tt = textCanvas(['Gasthaus', 'Adler'], {bg: '#1e3a2a', fg: '#f2c14e', size: 40, pad: 14, radius: 8}), tx = new THREE.CanvasTexture(tt); tx.encoding = THREE.sRGBEncoding;
+  const ts = mesh(new THREE.PlaneGeometry(1.2, 1.2 * tt.height / tt.width), new THREE.MeshBasicMaterial({map: tx}), false); ts.position.set(-5.2, 2.4, -3.2); ts.rotation.y = Math.PI / 2 - .35; sc.add(ts);
+  const arm = mesh(new THREE.BoxGeometry(.9, .05, .05), balken, false); arm.position.set(-5.05, 2.95, -3.2); sc.add(arm);
+  for (const [x, z] of [[-3.6, -1.5], [3.6, -7], [-3.6, -12]]) { const mast = mesh(new THREE.CylinderGeometry(.05, .07, 2.8, 6), M(0x2a2a2a)); mast.position.set(x, 1.3, z); sc.add(mast); const kopf = mesh(new THREE.BoxGeometry(.25, .3, .25), new THREE.MeshBasicMaterial({color: 0xffe0a0})); kopf.position.set(x, 2.85, z); sc.add(kopf); const pl = new THREE.PointLight(0xffc070, .6, 6); pl.position.set(x, 2.6, z); sc.add(pl); }
+  const lampe = new THREE.PointLight(0xffc880, .8, 10); lampe.position.set(0, 2.6, KE_PZ + .5); sc.add(lampe);
   // Kegel
   const kgeo = new THREE.LatheGeometry([[0, 0], [.06, 0], [.065, .08], [.055, .2], [.035, .28], [.03, .32], [.045, .38], [.04, .43], [0, .45]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
   const kegel = []; const raute = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2], [-1, 3], [1, 3], [0, 4]];
@@ -4690,8 +4723,8 @@ function buildKegeln() {
   return {sc, cam: new THREE.PerspectiveCamera(55, 1, .05, 60), kegel, kugel, pfeil, zu};
 }
 function introKegeln() {
-  overlay(`<h2>Kegeln im Adler</h2>
-    <p>Freitagabend, Kegelbahn im Adler. Neun Kegel stehen in der Raute.</p>
+  overlay(`<h2>Kegeln auf der Dorfstraße</h2>
+    <p>Sommerabend vor dem Adler. Auf dem Pflaster liegt eine Bahn aus Brettern, links und rechts Strohballen. Neun Kegel stehen in der Raute.</p>
     <ul><li><b>Wisch mit dem Finger nach oben</b>, um die Kugel zu werfen. Wo du anfängst, startet die Kugel. Schräg wischen = schräg laufen, schnell wischen = fester Wurf.</li>
     <li>${KE_WURF} Würfe „in die Vollen“, jedes Mal stehen alle neun Kegel wieder.</li>
     <li>Alle Neune gibt 5 Extrapunkte. Der „Kranz“ (alle außer dem König in der Mitte) gibt 3.</li></ul><!--btns-->`,
