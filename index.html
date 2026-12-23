@@ -4150,6 +4150,8 @@ async function onlineZeigen(spiel, sendung, wert) { // setzt "Alle Hossinger" vo
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
   if (d.rang) platzAlle(card, d.rang, d.anzahl);
   box.innerHTML = '<h3>🌍 Alle Hossinger</h3>' + (d.liste.length ? onlineListe(d.liste, false, spiel) : '<p class="small">Noch keine Einträge. Sei der Erste!</p>');
+  // Die Liste nur für dieses Handy braucht es nicht mehr, sobald die allgemeine da ist
+  card.querySelectorAll('h3').forEach(h => { if (!/auf diesem Handy/.test(h.textContent)) return; const n = h.nextElementSibling; if (n && n.matches('ol, .board, p.small')) n.remove(); h.remove(); });
 }
 const TS_KEY = '0x4AAAAAAG8m4P-ZFOgXX-3J'; let tsLaden = null;
 function turnstile(ziel) { // Bot-Prüfung von Cloudflare; meist unsichtbar, selten ein Häkchen. Gibt eine Funktion zurück, die das Token liefert.

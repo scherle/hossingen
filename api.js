@@ -100,10 +100,11 @@ export async function bestenliste(request, env, ctx) {
       const roh = typeof d.text === 'string' ? d.text : '', links = (roh.match(/https?:\/\/|www\./gi) || []).length;
       if ((d.hp && String(d.hp).trim()) || !(+d.dauer >= 3000) || links > 2) return antwort({ok: true});
       // Cloudflare Turnstile: Ist ein Schlüssel hinterlegt, muss das Häkchen-Token gültig sein
+      let geprueft = true; // Schlägt die Prüfung fehl (z. B. iPhone-App, Werbeblocker), wird trotzdem gespeichert, aber markiert
       if (env.TURNSTILE_SECRET) {
         const f = new FormData(); f.append('secret', env.TURNSTILE_SECRET); f.append('response', String(d.ts || '')); f.append('remoteip', request.headers.get('cf-connecting-ip') || '');
         const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {method: 'POST', body: f}).then(r => r.json()).catch(() => ({success: false}));
-        if (!v.success) return antwort({fehler: 'Bot-Prüfung fehlgeschlagen'}, 403);
+        if (!v.success) geprueft = false;
       }
       const lang = d.spiel === 'allgemein' ? 4000 : 600, text = typeof d.text === 'string' ? d.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, lang) : '', name = typeof d.name === 'string' ? d.name.slice(0, 40) : '';
       if (d.spiel === 'allgemein' && text.length < 5) return antwort({fehler: 'Zu kurz'}, 422);
@@ -116,7 +117,7 @@ export async function bestenliste(request, env, ctx) {
       ]);
       // Mail an feedback@hossingen.com, ohne den Spieler warten zu lassen
       const titel = typeof d.spielname === 'string' ? d.spielname.slice(0, 60) : d.spiel, artT = ART_TEXT[d.art];
-      const betreff = d.spiel === 'allgemein' ? `Hossingen: ${artT}${name ? ' von ' + name : ''}` : `Hossingen Feedback: ${titel} – ${artT}`;
+      const betreff = (geprueft ? '' : '[ohne Bot-Prüfung] ') + (d.spiel === 'allgemein' ? `Hossingen: ${artT}${name ? ' von ' + name : ''}` : `Hossingen Feedback: ${titel} – ${artT}`);
       const inhalt = [d.spiel === 'allgemein' ? `Art: ${artT}` : `Spiel: ${titel}\nBewertung: ${artT}${punkte !== null ? `\nPunkte: ${punkte}` : ''}`,
         `Name: ${name || '(keiner)'}`, ...(bild ? ['Screenshot: im Anhang'] : []), `Zeit: ${new Date(jetzt).toLocaleString('de-DE', {timeZone: 'Europe/Berlin'})}`, '', text || '(kein Text)'].join('\n');
       const mail = mailSenden(env, betreff, inhalt, bild ? {name: `screenshot-${jetzt}.jpg`, typ: 'image/jpeg', base64: bild} : null).then(ok => ok && db.prepare('UPDATE feedback SET gemailt = 1 WHERE zeit = ? AND spiel = ? AND art = ?').bind(jetzt, d.spiel, d.art).run());
