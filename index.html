@@ -5810,7 +5810,7 @@ addEventListener('keyup', e => { if (e.code === 'Space') grr.keyHold = false; })
 
 /* ---------- Minispiel: Dorfkirche: Ziegel, Haus, Glocke ---------- */
 // Drei Teile: grüne (bemooste) Dachziegel der Kirche austauschen, das eingestürzte Haus daneben wieder aufmauern, die Glocke in den Turm ziehen und läuten.
-const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9;
+const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9, KI_UNK = 15, KI_BALKEN = [4.45, 5.6, 6.75], KI_SAG = -.2;
 let mki = null; const gki = {};
 function buildKirche() {
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6ccec); sc.fog = new THREE.Fog(0xa6ccec, 40, 90);
@@ -5836,23 +5836,50 @@ function buildKirche() {
   const gk = mesh(new THREE.SphereGeometry(.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xc8a040)); glocke.add(gk); const kl = mesh(new THREE.SphereGeometry(.1, 6, 5), M(0x5a4a2a)); kl.position.y = -.75; glocke.add(kl);
   const seil = mesh(new THREE.CylinderGeometry(.025, .025, 1, 5), M(0xc8b080)); sc.add(seil);
   // eingestürztes Haus rechts: Trümmer und Baustelle mit Kran-Arm
-  const truemmer = new THREE.Group(); sc.add(truemmer); for (let i = 0; i < 14; i++) { const t = mesh(new THREE.BoxGeometry(.4 + Math.random() * .5, .3, .3 + Math.random() * .3), M(0xd8cfb8)); t.position.set(5.6 + (Math.random() - .5) * 3.2, .15 + Math.random() * .3, -2.6 + (Math.random() - .5) * 2); t.rotation.set(Math.random(), Math.random(), Math.random()); truemmer.add(t); }
-  const fund = mesh(new THREE.BoxGeometry(3.4, .3, 2.6), M(0x9a9080)); fund.position.set(5.6, .15, -2.6); sc.add(fund);
+  // Das alte Haus rechts neben der Kirche: eingefallene Wände, schräges Dach, Fahnen im Fenster, Garten zugewuchert
+  const KW = M(0xe6dcc4), KW2 = M(0xd6c9a8);
+  for (const [w, h, d, x, y, z, m] of [[3.2, 3, .3, 5.6, 1.8, -3.75, KW], [.3, 3, 2.6, 4.15, 1.8, -2.6, KW], [.3, 1.6, 2.6, 7.05, 1.1, -2.6, KW2], [.3, .8, 1.1, 7.05, 2.3, -3.3, KW2], [1, 3, .3, 4.5, 1.8, -1.45, KW]]) { const w0 = mesh(new THREE.BoxGeometry(w, h, d), m); w0.position.set(x, y, z); sc.add(w0); }
+  { const fe = mesh(new THREE.PlaneGeometry(.62, .82), M(0x2a3440), false); fe.position.set(4.5, 2, -1.29); sc.add(fe);
+    for (const [w, h, x, y] of [[.7, .06, 4.5, 2.43], [.7, .06, 4.5, 1.57], [.06, .9, 4.17, 2], [.06, .9, 4.83, 2]]) { const r = mesh(new THREE.BoxGeometry(w, h, .06), M(0x7a5a3a), false); r.position.set(x, y, -1.27); sc.add(r); }
+    const fahne = new THREE.Group(); fahne.position.set(4.42, 1.98, -1.27); fahne.rotation.z = .12; sc.add(fahne); // Fahne im Fenster, rot und gelb
+    for (const [c, y] of [[0xc62828, .08], [0xf2c14e, -.08]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.4, .16), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); f.position.y = y; fahne.add(f); }
+    const stange = mesh(new THREE.BoxGeometry(.025, .55, .025), M(0x5a4030), false); stange.position.set(-.21, -.05, 0); fahne.add(stange);
+    const wim = new THREE.Shape(); wim.moveTo(-.05, 0); wim.lineTo(.05, 0); wim.lineTo(0, -.11); const wg = new THREE.ShapeGeometry(wim); // Wimpelkette quer übers Fenster
+    [0xc62828, 0xf2c14e, 0x2f6fb5, 0x3a9a4a, 0xf4f0e0, 0xc62828].forEach((c, i) => { const w = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); const u = i / 5; w.position.set(4.23 + u * .54, 2.33 - Math.sin(u * Math.PI) * .09, -1.25); w.rotation.z = (u - .5) * .3; sc.add(w); }); }
+  const kaputt = new THREE.Group(); sc.add(kaputt); // Reste der eingestürzten Vorderwand
+  for (const [w, h, x, y] of [[.7, 1.1, 5.35, .85], [.45, .55, 6.0, .57], [.5, .35, 6.9, .47]]) { const k = mesh(new THREE.BoxGeometry(w, h, .3), KW2); k.position.set(x, y, -1.45); k.rotation.z = (Math.random() - .5) * .15; kaputt.add(k); }
+  const truemmer = new THREE.Group(); sc.add(truemmer); for (let i = 0; i < 14; i++) { const t = mesh(new THREE.BoxGeometry(.3 + Math.random() * .4, .25, .25 + Math.random() * .25), M(0xd8cfb8)); t.position.set(5.2 + Math.random() * 2.4, .1 + Math.random() * .25, -1.1 + Math.random() * .7); t.rotation.set(Math.random(), Math.random(), Math.random()); truemmer.add(t); }
+  const kdach = new THREE.Group(); kdach.position.set(3.8, 3.3, -2.6); sc.add(kdach); // Drehpunkt links an der Traufe: rechts sackt es ab
+  for (const sgn of [1, -1]) { const pnl = mesh(new THREE.BoxGeometry(3.9, .12, 1.8), M(0xa8442c)); pnl.position.set(1.9, .52, sgn * .78); pnl.rotation.x = sgn * .62; kdach.add(pnl);
+    for (let i = 0; i < 5; i++) { const l = mesh(new THREE.BoxGeometry(3.9, .03, .05), M(0x7a2a18), false); l.position.set(0, .07, -.7 + i * .35); pnl.add(l); } }
+  const balken = [], ringe = []; for (let i = 0; i < 4; i++) { const bk = mesh(new THREE.BoxGeometry(.2, 1, .2), M(0xa8743c)); bk.visible = false; sc.add(bk); balken.push(bk); }
+  for (const x of KI_BALKEN) { const r = new THREE.Mesh(new THREE.RingGeometry(.22, .36, 24), new THREE.MeshBasicMaterial({color: 0xf2c14e, side: THREE.DoubleSide})); r.rotation.x = -Math.PI / 2; r.position.set(x, .32, -.95); r.visible = false; sc.add(r); ringe.push(r); }
+  // zugewucherter Garten vor dem Haus: Büsche (zweimal schneiden) und Unkraut (einmal)
+  const busch = []; const gruen = [0x3f7a2a, 0x4e8a32, 0x356a24, 0x5a9438];
+  for (let i = 0; i < 12; i++) { const g = new THREE.Group(), weed = i % 3 === 2, x = 3.5 + (i % 6) * .85 + (Math.random() - .5) * .3, z = -.55 + Math.floor(i / 6) * 1.1 + (Math.random() - .5) * .3; g.position.set(x, 0, z); sc.add(g);
+    if (weed) { for (let k = 0; k < 5; k++) { const c = mesh(new THREE.ConeGeometry(.06, .7 + Math.random() * .6, 4), M(0x6a8a2a)); c.position.set((Math.random() - .5) * .4, .4, (Math.random() - .5) * .3); c.rotation.z = (Math.random() - .5) * .5; g.add(c); }
+      for (let k = 0; k < 3; k++) { const bl = mesh(new THREE.SphereGeometry(.07, 6, 4), M(0xf2d23a), false); bl.position.set((Math.random() - .5) * .4, .75 + Math.random() * .3, (Math.random() - .5) * .3); g.add(bl); } }
+    else for (let k = 0; k < 3; k++) { const d = mesh(new THREE.DodecahedronGeometry(.32 + Math.random() * .18), M(pick(gruen))); d.position.set((Math.random() - .5) * .5, .35 + Math.random() * .25, (Math.random() - .5) * .35); g.add(d); }
+    busch.push({g, hp0: weed ? 1 : 2, hp: 0, s: 1, weed}); }
+  for (let i = 0; i < 7; i++) { const z = mesh(new THREE.BoxGeometry(.08, .7, .08), M(0x8a6a44)); z.position.set(3.3 + i * .78, .35, 1.6); z.rotation.z = (Math.random() - .5) * .3; sc.add(z); } // alter Gartenzaun
+  { const lz = mesh(new THREE.BoxGeometry(4.8, .07, .05), M(0x8a6a44)); lz.position.set(5.6, .55, 1.6); lz.rotation.z = .04; sc.add(lz); }
+  const blaetter = []; for (let i = 0; i < 18; i++) { const bl = mesh(new THREE.BoxGeometry(.09, .02, .06), M(0x4e8a32), false); bl.visible = false; sc.add(bl); blaetter.push({m: bl, v: new THREE.Vector3()}); }
+  const fund = mesh(new THREE.BoxGeometry(3.4, .3, 2.8), M(0x9a9080)); fund.position.set(5.6, .15, -2.6); sc.add(fund);
   const lagen = []; const stein = M(0xe8dcc0);
-  for (let i = 0; i < KI_LAGEN; i++) { const l = mesh(new THREE.BoxGeometry(1, .5, 2.4), i % 2 ? M(0xd8c8a4) : stein); l.visible = false; sc.add(l); lagen.push(l); }
-  const block = mesh(new THREE.BoxGeometry(1, .5, 2.4), M(0xf4e8c8)); block.visible = false; sc.add(block);
-  const fall = mesh(new THREE.BoxGeometry(1, .5, 2.4), M(0xd8c8a8)); fall.visible = false; sc.add(fall);
+  for (let i = 0; i < KI_LAGEN; i++) { const l = mesh(new THREE.BoxGeometry(1, .5, .3), i % 2 ? M(0xd8c8a4) : stein); l.visible = false; sc.add(l); lagen.push(l); }
+  const block = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xf4e8c8)); block.visible = false; sc.add(block);
+  const fall = mesh(new THREE.BoxGeometry(1, .5, .3), M(0xd8c8a8)); fall.visible = false; sc.add(fall);
   const hdach = mesh(new THREE.ConeGeometry(2.6, 1.8, 4), M(0xb4482e)); hdach.rotation.y = Math.PI / 4; hdach.scale.z = .8; hdach.visible = false; sc.add(hdach);
-  const kranS = mesh(new THREE.BoxGeometry(.25, 7.5, .25), M(0xe0a020)); kranS.position.set(8.8, 3.75, -2.6); sc.add(kranS); const kranA = mesh(new THREE.BoxGeometry(6, .2, .2), M(0xe0a020)); kranA.position.set(6.2, 7.5, -2.6); sc.add(kranA);
+  const kranS = mesh(new THREE.BoxGeometry(.25, 7.5, .25), M(0xe0a020)); kranS.position.set(8.8, 3.75, -1.45); sc.add(kranS); const kranA = mesh(new THREE.BoxGeometry(6, .2, .2), M(0xe0a020)); kranA.position.set(6.2, 7.5, -1.45); sc.add(kranA);
   const hseil = mesh(new THREE.CylinderGeometry(.02, .02, 1, 4), M(0x333333)); sc.add(hseil);
   const han = makeHannes(); sc.add(han.g);
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ziegel, dachV, glocke, seil, lagen, block, fall, hdach, truemmer, hseil, han};
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ziegel, dachV, glocke, seil, lagen, block, fall, hdach, truemmer, hseil, han, kaputt, kdach, balken, ringe, busch, blaetter};
 }
 function introKirche() {
   overlay(`<h2>Dorfkirche: Ziegel, Haus und Glocke</h2>
     <p>An der Dorfkirche gibt es viel zu tun. Drei Arbeiten, eine nach der anderen:</p>
     <ul><li><b>Dach:</b> Tipp die <b style="color:#2e7d32">grünen, bemoosten Ziegel</b> an, dann kommt ein neuer roter drauf. Es werden immer mehr! ${KI_DACH} Sekunden.</li>
-    <li><b>Haus:</b> Das eingestürzte Haus daneben wieder aufmauern. Der Kran schwenkt die Mauer hin und her: Tipp auf <b>Lass falla!</b>, wenn sie genau über der unteren steht. Was übersteht, bricht ab.</li>
+    <li><b>Altes Haus:</b> Neben der Kirche steht ein halb eingefallenes Haus, der Garten ist zugewuchert. Erst <b>Büsche und Unkraut antippen</b> (Büsche zweimal), ${KI_UNK} Sekunden. Dann das schräge Dach mit <b>Balken</b> sichern: Tipp auf <b>Balka nei!</b>, wenn der Balken über dem gelben Ring steht. Zum Schluss die Mauer neu hochziehen: Der Kran schwenkt die Steine, tipp auf <b>Lass falla!</b>, wenn sie genau über der unteren Lage stehen.</li>
     <li><b>Glocke:</b> Erst mit <b>Zieh!</b> die Glocke in den Turm ziehen, dann mit <b>Läuta!</b> anschubsen, immer wenn sie ganz außen ist.</li></ul><!--btns-->`,
     [{t: '🔔 Ab an d’Kirch', f: startKirche}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -5862,15 +5889,26 @@ function startKirche() {
   const b = mki; b.ziegel.forEach((z, i) => { z.gruen = false; z.mat.color.set(0xb4482e); z.m.position.y = .08; });
   for (let k = 0; k < 7; k++) { const z = pick(b.ziegel.filter(o => !o.gruen)); z.gruen = true; z.mat.color.set(0x2f6a1e); }
   b.lagen.forEach(l => l.visible = false); b.block.visible = false; b.fall.visible = false; b.hdach.visible = false; b.truemmer.visible = true; b.hseil.visible = false;
+  b.kaputt.visible = true; b.kdach.rotation.z = KI_SAG; b.balken.forEach(x => x.visible = false); b.ringe.forEach(x => x.visible = false); b.blaetter.forEach(x => x.m.visible = false);
+  b.busch.forEach(x => { x.hp = x.hp0; x.s = 1; x.g.visible = true; x.g.scale.setScalar(1); }); Object.assign(gki, {unkP: 0, balkenP: 0, gesetzt: 0, versuche: 0, weg: 0, schwung: 0});
   b.glocke.position.set(-4.2, .8, -.9); b.glocke.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'kirche'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updKirche; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Grüne Ziegel antippen!'; abtnHandler = tapKirche; hudKirche();
 }
 function hudKirche() {
-  const p = gki.phase; $('mthrows').textContent = p === 'dach' || p === 'count' ? `🧱 Dach · ${Math.max(0, Math.ceil(KI_DACH - (p === 'count' ? 0 : gki.t)))} s · ${gki.neu} neu` : p === 'haus' || p === 'haus2' ? `🏠 Haus · Lage ${Math.min(gki.lage + 1, KI_LAGEN)}/${KI_LAGEN}` : `🔔 Glocke · ${Math.max(0, Math.ceil(KI_GLOCKE - gki.t))} s`;
+  const p = gki.phase; $('mthrows').textContent = p === 'dach' || p === 'count' ? `🧱 Dach · ${Math.max(0, Math.ceil(KI_DACH - (p === 'count' ? 0 : gki.t)))} s · ${gki.neu} neu` : p === 'unkraut' ? `🌿 Garten · ${Math.max(0, Math.ceil(KI_UNK - gki.t))} s · ${gki.weg}/${mki.busch.length}` : p === 'balken' ? `🪵 Balka · ${gki.gesetzt}/${KI_BALKEN.length}` : p === 'haus' || p === 'haus2' ? `🏠 Mauer · Lage ${Math.min(gki.lage + 1, KI_LAGEN)}/${KI_LAGEN}` : `🔔 Glocke · ${Math.max(0, Math.ceil(KI_GLOCKE - gki.t))} s`;
   $('mscore').textContent = `${gki.pts} P`;
 }
+function kiBuschTap(x, y) {
+  let best = null, bd = Math.max(46, innerWidth * .1); const v = new THREE.Vector3();
+  for (const o of mki.busch) { if (o.hp <= 0) continue; o.g.getWorldPosition(v); v.y += .45; v.project(mki.cam); const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = o; } }
+  if (!best) return; best.hp--; gki.ziel = best; gki.schwung = .25; tone(900 + Math.random() * 300, .04, 'sawtooth', 500, .03);
+  for (let i = 0, n = 0; i < mki.blaetter.length && n < 5; i++) { const bl = mki.blaetter[i]; if (bl.m.visible) continue; n++; bl.m.visible = true; bl.m.position.copy(best.g.position).setY(.6); bl.v.set((Math.random() - .5) * 3, 2 + Math.random() * 2, (Math.random() - .5) * 2); }
+  if (best.hp <= 0) { gki.weg++; gki.pts += 8; gki.unkP += 8; pop(best.weed ? pick(['Weg mit dem Glump!', 'Raus!', 'Des Kraut isch weg.']) : pick(['Ratsch!', 'Busch weg!', 'Zack!'])); hudKirche();
+    if (gki.weg >= mki.busch.length) { const bon = Math.round((KI_UNK - gki.t) * 3); gki.pts += bon; gki.unkP += bon; pop(`Garten frei! Zeitbonus +${bon}`); kiBalkenStart(); } }
+}
 function kiZiegelTap(x, y) {
+  if (mode === 'mini' && mini.id === 'kirche' && gki.phase === 'unkraut') { initAudio(); kiBuschTap(x, y); return; }
   if (mode !== 'mini' || mini.id !== 'kirche' || gki.phase !== 'dach') return; initAudio();
   let best = null, bd = Math.max(34, innerWidth * .07); const v = new THREE.Vector3();
   for (const z of mki.ziegel) { if (!z.gruen) continue; z.m.getWorldPosition(v); v.project(mki.cam); const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = z; } }
@@ -5878,14 +5916,26 @@ function kiZiegelTap(x, y) {
 }
 function tapKirche() {
   if (mode !== 'mini' || mini.id !== 'kirche') return; initAudio();
-  if (gki.phase === 'haus' && !gki.faellt) { gki.faellt = true; gki.fy = 6.2; gki.fv = 0; tone(300, .06, 'triangle', 200, .04); }
+  if (gki.phase === 'balken' && gki.bkWarte <= 0) { const zx = KI_BALKEN[gki.gesetzt], d = Math.abs(gki.bkx - zx); gki.versuche++; gki.bkWarte = .6;
+    if (d < .45) { const bk = mki.balken[gki.gesetzt]; bk.visible = true; bk.position.set(gki.bkx, 0, -.95); bk.userData.x = gki.bkx; const pp = Math.max(10, Math.round(30 - d * 45)); gki.pts += pp; gki.balkenP += pp; gki.gesetzt++;
+      pop(d < .12 ? `Sitzt bombafescht! +${pp}` : d < .28 ? `Hebt. +${pp}` : `Bissle schepps, hebt aber. +${pp}`); tone(330 + (3 - d * 4) * 80, .12, 'square', 220, .06); hudKirche(); }
+    else { pop('Danaba! Dr Balka isch umgfalla.'); tone(120, .25, 'sawtooth', 80, .06); }
+    if (gki.gesetzt >= KI_BALKEN.length || gki.versuche >= 7) { if (gki.gesetzt >= KI_BALKEN.length) pop('S’Dach isch gsichert!'); gki.phase = 'balken2'; gki.t = 0; $('abtn').hidden = true; } }
+  else if (gki.phase === 'haus' && !gki.faellt) { gki.faellt = true; gki.fy = 6.2; gki.fv = 0; tone(300, .06, 'triangle', 200, .04); }
   else if (gki.phase === 'glocke1') { gki.h = Math.min(1, gki.h + .075); gki.zieh = .2; tone(200 + gki.h * 200, .05, 'triangle', null, .04); }
   else if (gki.phase === 'glocke2') { const aussen = Math.abs(gki.ga) > gki.amp * .7 && gki.amp > .05 || gki.amp < .05;
     if (aussen) { gki.amp = Math.min(1.3, gki.amp + .16); gki.gv += Math.sign(gki.ga || 1) * -.2; pop(pick(['Und hopp!', 'Schwung!', 'Nomol!'])); tone(260, .06, 'triangle', null, .04); }
     else { gki.amp = Math.max(0, gki.amp - .06); pop('Z’früh, wart bis se außa isch!'); tone(140, .1, 'sawtooth', 100, .04); } }
 }
+function kiUnkrautStart() {
+  gki.phase = 'unkraut'; gki.t = 0; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Büsche und Unkraut antippen! Büsche zweimal.'; pop('Erst amol der Garten, do kommt jo koiner durch!'); hudKirche();
+}
+function kiBalkenStart() {
+  if (gki.phase !== 'unkraut') return; gki.phase = 'balken'; gki.t = 0; gki.bkWarte = 0; gki.bkx = 5.6;
+  $('mhint').textContent = 'Balka nei!, wenn er überm gelben Ring steht'; const k = $('abtn'); k.hidden = false; k.textContent = '🪵 Balka nei!'; pop('S’Dach hängt schepps! Balka drunter!'); hudKirche();
+}
 function kiHausStart() {
-  gki.phase = 'haus'; gki.t = 0; gki.lage = 0; gki.bw = 3.2; gki.bx = 5.6; gki.faellt = false; mki.truemmer.visible = false;
+  gki.phase = 'haus'; gki.t = 0; gki.lage = 0; gki.bw = 2.2; gki.bx = 6.1; gki.faellt = false; mki.truemmer.visible = false; mki.kaputt.visible = false;
   $('mhint').textContent = 'Lass falla!, wenn die Mauer genau drüber isch'; const k = $('abtn'); k.hidden = false; k.textContent = '🧱 Lass falla!'; pop('Jetzt s’Haus!'); hudKirche();
 }
 function kiGlockeStart() {
@@ -5896,24 +5946,28 @@ function updKirche(dt) {
   const b = mki, cam = b.cam, port = camera.aspect < .85, T = performance.now() / 1000; cam.aspect = camera.aspect; cam.fov = port ? 66 : 52; cam.updateProjectionMatrix();
   const p = gki.phase;
   // Kamera je nach Arbeit
-  const ck = p === 'haus' || p === 'haus2' ? [5.6, 3, port ? 12 : 10, 5.6, 2.2, -2.6] : p.startsWith('glocke') ? [-3.2, 7, port ? 12 : 10, -5.8, 6.6, -2.6] : [-.5, 6.5, Math.max(8.5, -1.5 + 4.5 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), -.5, 4.8, -2];
+  const ck = p === 'unkraut' ? [5.6, 4.6, port ? 9.5 : 8, 5.6, .5, -.4] : p === 'balken' || p === 'balken2' || p === 'haus' || p === 'haus2' ? [5.6, 3, port ? 12 : 10, 5.6, 2.2, -2.6] : p.startsWith('glocke') ? [-3.2, 7, port ? 12 : 10, -5.8, 6.6, -2.6] : [-.5, 6.5, Math.max(8.5, -1.5 + 4.5 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), -.5, 4.8, -2];
   cam.position.lerp(new THREE.Vector3(ck[0], ck[1], ck[2]), Math.min(1, dt * 3)); cam.lookAt(ck[3], ck[4], ck[5]);
   if (p === 'count') { cam.position.set(ck[0], ck[1], ck[2]); gki.t += dt; const n = 3 - Math.floor(gki.t); if (n !== gki.lastN) { gki.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('S’Dach!'); tone(1320, .25, 'square', null, .06); gki.phase = 'dach'; gki.t = 0; } } }
   else if (p === 'dach') { gki.t += dt; gki.next -= dt;
     if (gki.next <= 0) { const fr = b.ziegel.filter(o => !o.gruen && o.t <= 0); if (fr.length) { const z = pick(fr); z.gruen = true; z.mat.color.set(0x2f6a1e); } gki.next = Math.max(.35, .95 - gki.t / KI_DACH * .55); }
     if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); }
     if (gki.t >= KI_DACH) { const rest = b.ziegel.filter(o => o.gruen).length; const ab = rest * 5; gki.pts = Math.max(0, gki.pts - ab); gki.dachP -= ab; pop(rest ? `${rest} grüne bleiba drauf (−${ab})` : 'S’Dach isch wie neu!'); gki.phase = 'pause1'; gki.t = 0; } }
-  else if (p === 'pause1') { gki.t += dt; if (gki.t > 1.8) kiHausStart(); }
+  else if (p === 'pause1') { gki.t += dt; if (gki.t > 1.8) kiUnkrautStart(); }
+  else if (p === 'unkraut') { gki.t += dt; if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); }
+    if (gki.t >= KI_UNK) { const rest = b.busch.filter(o => o.hp > 0).length; pop(rest ? `Z’lang! ${rest} Büsch bleibat stande.` : 'Garten frei!'); kiBalkenStart(); } }
+  else if (p === 'balken') { gki.t += dt; gki.bkWarte -= dt; gki.bkx = 5.6 + Math.sin(gki.t * (1.5 + gki.gesetzt * .25)) * 1.75; }
+  else if (p === 'balken2') { gki.t += dt; if (gki.t > 1.6) kiHausStart(); }
   else if (p === 'haus') { gki.t += dt; const y0 = .3 + gki.lage * .5;
-    if (!gki.faellt) { gki.bx = 5.6 + Math.sin(gki.t * (1.6 + gki.lage * .18)) * 2.6; b.block.visible = true; b.block.scale.x = gki.bw; b.block.position.set(gki.bx, 6.2, -2.6); }
+    if (!gki.faellt) { gki.bx = 6.1 + Math.sin(gki.t * (1.6 + gki.lage * .18)) * 2.0; b.block.visible = true; b.block.scale.x = gki.bw; b.block.position.set(gki.bx, 6.2, -1.45); }
     else { gki.fv += 18 * dt; gki.fy -= gki.fv * dt; b.block.position.y = Math.max(gki.fy, y0 + .25);
-      if (gki.fy <= y0 + .25) { gki.faellt = false; const unten = gki.lage === 0 ? {x: 5.6, w: 3.2} : gki.brei[gki.lage - 1]; const l = Math.max(gki.bx - gki.bw / 2, unten.x - unten.w / 2), r = Math.min(gki.bx + gki.bw / 2, unten.x + unten.w / 2), w = r - l;
+      if (gki.fy <= y0 + .25) { gki.faellt = false; const unten = gki.lage === 0 ? {x: 6.1, w: 2.2} : gki.brei[gki.lage - 1]; const l = Math.max(gki.bx - gki.bw / 2, unten.x - unten.w / 2), r = Math.min(gki.bx + gki.bw / 2, unten.x + unten.w / 2), w = r - l;
         if (w <= .15) { pop('Danebe! Die Mauer isch kaputt.'); tone(110, .3, 'sawtooth', 70, .08); b.block.visible = false; gki.phase = 'haus2'; gki.t = 0; }
-        else { const lg = b.lagen[gki.lage]; lg.visible = true; lg.scale.x = w; lg.position.set((l + r) / 2, y0 + .25, -2.6); gki.brei.push({x: (l + r) / 2, w});
-          const q = w / gki.bw, pp = Math.round(10 + q * 20); gki.pts += pp; gki.hausP += pp; if (w < gki.bw - .02) { b.fall.visible = true; b.fall.scale.x = gki.bw - w; b.fall.position.set(gki.bx > unten.x ? r + (gki.bw - w) / 2 : l - (gki.bw - w) / 2, y0 + .25, -2.6); gki.fallV = 0; }
+        else { const lg = b.lagen[gki.lage]; lg.visible = true; lg.scale.x = w; lg.position.set((l + r) / 2, y0 + .25, -1.45); gki.brei.push({x: (l + r) / 2, w});
+          const q = w / gki.bw, pp = Math.round(10 + q * 20); gki.pts += pp; gki.hausP += pp; if (w < gki.bw - .02) { b.fall.visible = true; b.fall.scale.x = gki.bw - w; b.fall.position.set(gki.bx > unten.x ? r + (gki.bw - w) / 2 : l - (gki.bw - w) / 2, y0 + .25, -1.45); gki.fallV = 0; }
           pop(q > .95 ? `Genau! +${pp}` : q > .7 ? `Passt. +${pp}` : `Arg schepps. +${pp}`); tone(400 + q * 300, .1, 'square', 200, .05);
-          gki.bw = w; gki.lage++; hudKirche(); if (gki.lage >= KI_LAGEN) { b.block.visible = false; b.hdach.visible = true; b.hdach.scale.x = Math.max(.5, w / 3.2 + .2); b.hdach.position.set((l + r) / 2, .3 + KI_LAGEN * .5 + .9, -2.6); gki.pts += 30; gki.hausP += 30; pop('S’Haus steht wieder! +30'); gki.phase = 'haus2'; gki.t = 0; } } } }
-    b.hseil.visible = !gki.faellt && b.block.visible; if (b.hseil.visible) { const top = 7.4, bot = b.block.position.y + .25; b.hseil.scale.y = top - bot; b.hseil.position.set(gki.bx, (top + bot) / 2, -2.6); } }
+          gki.bw = w; gki.lage++; hudKirche(); if (gki.lage >= KI_LAGEN) { b.block.visible = false; gki.pts += 30; gki.hausP += 30; pop('S’Haus steht wieder! +30'); gki.phase = 'haus2'; gki.t = 0; } } } }
+    b.hseil.visible = !gki.faellt && b.block.visible; if (b.hseil.visible) { const top = 7.4, bot = b.block.position.y + .25; b.hseil.scale.y = top - bot; b.hseil.position.set(gki.bx, (top + bot) / 2, -1.45); } }
   else if (p === 'haus2') { gki.t += dt; b.hseil.visible = false; if (gki.t > 1.8) kiGlockeStart(); }
   else if (p === 'glocke1') { gki.t += dt; if (gki.h < .995) gki.h = Math.max(0, gki.h - dt * .09); gki.zieh = Math.max(0, gki.zieh - dt);
     if (gki.h >= .995) { gki.h = 1; gki.phase = 'glocke2'; gki.amp = 0; gki.ga = 0; gki.gv = 0; $('abtn').textContent = '🔔 Läuta!'; $('mhint').textContent = 'Läuta!, wenn d’Glocke ganz außa isch'; pop('Drobe! Jetzt läuta!'); tone(660, .2, 'triangle'); }
@@ -5924,6 +5978,14 @@ function updKirche(dt) {
     if (gki.bims >= 6) { const bon = Math.max(0, Math.round((KI_GLOCKE - gki.t) * 3)); gki.pts += bon; gki.glockeP += bon; pop(`Ganz Hossinga hört’s! +${bon}`); kiGlockeEnde(); }
     else if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
   else if (p === 'ende') { gki.ende += dt; gki.ga = gki.amp * Math.sin(gki.t * 2.6); gki.t += dt; gki.amp *= Math.pow(.6, dt); if (gki.ende > 2.4) { doneKirche(); return; } }
+  // altes Haus: Dach richtet sich mit jedem Balken auf, Büsche schrumpfen, Blätter fliegen
+  { const ziel = KI_SAG * (1 - (gki.gesetzt || 0) / KI_BALKEN.length); b.kdach.rotation.z += (ziel - b.kdach.rotation.z) * Math.min(1, dt * 3);
+    const sn = Math.sin(b.kdach.rotation.z); b.balken.forEach((bk, i) => { if (!bk.visible) return; const x = i < 3 ? bk.userData.x : gki.bkx, top = 3.3 + (x - 3.8) * sn - .02, unten = i < 3 ? .3 : .55; bk.scale.y = top - unten; bk.position.y = (top + unten) / 2; });
+    const bk = b.balken[3]; bk.visible = p === 'balken' && gki.bkWarte <= 0; if (bk.visible) { bk.position.x = gki.bkx; bk.position.z = -.95; bk.rotation.z = Math.sin(T * 5) * .03; }
+    b.ringe.forEach((r, i) => r.visible = p === 'balken' && i === gki.gesetzt); if (b.ringe[gki.gesetzt]) b.ringe[gki.gesetzt].scale.setScalar(1 + Math.sin(T * 6) * .12);
+    for (const o of b.busch) { const z = o.hp <= 0 || (o.hp < o.hp0 && false) ? 0 : o.hp / o.hp0 * .4 + .6, zz = (p === 'balken' || p === 'balken2' || p === 'haus' || p === 'haus2' || p.startsWith('glocke') || p === 'ende') && o.hp > 0 ? .35 : z; o.s += (zz - o.s) * Math.min(1, dt * 10); o.g.scale.setScalar(Math.max(.001, o.s)); o.g.visible = o.s > .02; }
+    for (const bl of b.blaetter) if (bl.m.visible) { bl.v.y -= 9 * dt; bl.m.position.addScaledVector(bl.v, dt); bl.m.rotation.x += dt * 8; if (bl.m.position.y < 0) bl.m.visible = false; }
+    gki.schwung = Math.max(0, (gki.schwung || 0) - dt); }
   // Ziegel: neue blinken kurz auf
   for (const z of b.ziegel) if (z.t > 0) { z.t -= dt; z.m.position.y = .08 + z.t * .6; if (z.t <= 0) z.mat.color.set(0xb4482e); }
   if (b.fall.visible) { gki.fallV = (gki.fallV || 0) + 12 * dt; b.fall.position.y -= gki.fallV * dt; b.fall.rotation.z += dt * 3; if (b.fall.position.y < -1) { b.fall.visible = false; b.fall.rotation.z = 0; } }
@@ -5931,16 +5993,18 @@ function updKirche(dt) {
   const gp = p.startsWith('glocke') || p === 'ende' ? gki.h : 0, gy = .8 + gp * 9.1, gx = -4.2 + (-5.8 + 4.2) * Math.min(1, gp * 1.4); b.glocke.position.set(gx, gy, -.9 - .4 * gp); b.glocke.rotation.z = gki.ga;
   b.seil.scale.y = Math.max(.1, 10.6 - gy); b.seil.position.set(gx + .02, (gy + 10.6) / 2, -.9 - .4 * gp); b.seil.visible = gp < .99;
   // Marcilus
-  const h = b.han; if (p === 'haus' || p === 'haus2') { h.g.position.set(2.8, 0, -.4); h.g.rotation.y = -.9; h.armL.rotation.x = h.armR.rotation.x = 2.4; }
+  const h = b.han; if (p === 'unkraut') { const zo = gki.ziel ? gki.ziel.g.position : {x: 3.2, z: 1}; h.g.position.x += (zo.x - .5 - h.g.position.x) * Math.min(1, dt * 5); h.g.position.z += (zo.z + .6 - h.g.position.z) * Math.min(1, dt * 5); h.g.position.y = 0; h.g.rotation.y = 2.4; h.armR.rotation.x = gki.schwung > 0 ? 2.6 - (.25 - gki.schwung) * 10 : 1.2; h.armL.rotation.x = .4; }
+  else if (p === 'balken' || p === 'balken2') { h.g.position.set(gki.bkx - .45, 0, -.55); h.g.rotation.y = 0; h.armL.rotation.x = h.armR.rotation.x = 2.9; }
+  else if (p === 'haus' || p === 'haus2') { h.g.position.set(2.8, 0, -.4); h.g.rotation.y = -.9; h.armL.rotation.x = h.armR.rotation.x = 2.4; }
   else if (p.startsWith('glocke') || p === 'ende') { h.g.position.set(-3.6, 0, .4); h.g.rotation.y = .5; h.armL.rotation.x = h.armR.rotation.x = 2.6 - (gki.zieh > 0 ? 1.1 : 0) - (p === 'glocke2' ? .3 * Math.sin(gki.t * 2.6) : 0); }
   else { h.g.position.set(3.2, 0, .8); h.g.rotation.y = -.5; h.armR.rotation.x = 2.4 + Math.sin(T * 6) * .3; h.armL.rotation.x = .3; }
 }
 function kiGlockeEnde() { if (gki.phase === 'ende') return; gki.phase = 'ende'; gki.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; if (gki.bims < 6) pop(gki.h < 1 ? 'D’Glocke isch net nauf komma!' : `${gki.bims}× bimmelt`); }
 function doneKirche() {
-  gki.phase = 'done'; const s = gki.pts, stars = s >= 520 ? 3 : s >= 330 ? 2 : 1;
-  miniEnde({key: 'hossingen-kirche', s, a: `${gki.neu} Ziegel, ${gki.lage} Lagen, ${gki.bims}× Bim-Bam`, stars, icon: '🔔', again: startKirche, titel: 'Die fleißigsten Kirchenhelfer auf diesem Handy',
+  gki.phase = 'done'; const s = gki.pts, stars = s >= 640 ? 3 : s >= 420 ? 2 : 1;
+  miniEnde({key: 'hossingen-kirche', s, a: `${gki.neu} Ziegel, ${gki.weg} Büsch, ${gki.gesetzt} Balka, ${gki.lage} Lagen, ${gki.bims}× Bim-Bam`, stars, icon: '🔔', again: startKirche, titel: 'Die fleißigsten Kirchenhelfer auf diesem Handy',
     h2: stars === 3 ? 'D’Kirch isch wie neu!' : stars === 2 ? 'Schö gschafft' : 'Do isch no was z’doa',
-    text: `Dach: ${gki.neu} neue Ziegel. Haus: ${gki.lage} von ${KI_LAGEN} Lagen${gki.lage >= KI_LAGEN ? ' und das Dach drauf' : ''}. Glocke: ${gki.bims}× geläutet.<br>Dr Pfarrer: „${stars === 3 ? 'Vergelt’s Gott, des war a Werk!' : stars === 2 ? 'Do freut sich dr Herrgott.' : 'Mir betet, dass es hebt.'}“`});
+    text: `Kirchendach: ${gki.neu} neue Ziegel. Garten: ${gki.weg} von ${mki.busch.length} Büschen weg. Dach gsichert mit ${gki.gesetzt} Balka. Mauer: ${gki.lage} von ${KI_LAGEN} Lagen. Glocke: ${gki.bims}× geläutet.<br>Dr Pfarrer: „${stars === 3 ? 'Vergelt’s Gott, des war a Werk!' : stars === 2 ? 'Do freut sich dr Herrgott.' : 'Mir betet, dass es hebt.'}“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.target.closest('button')) return; kiZiegelTap(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kirche' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); tapKirche(); } });
