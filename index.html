@@ -92,11 +92,12 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .vs .b{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;animation:vsB 2.4s ease-in-out forwards}
 .vs .b:nth-child(odd){animation-name:vsB,vsZ1}.vs .b:nth-child(even){animation-name:vsB,vsZ2}.vs .b{animation-duration:2.4s,2.4s;animation-timing-function:ease-in-out,linear}
 @keyframes vsB{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}@keyframes vsZ1{from{transform:scale(1.02) translateX(-1.5%)}to{transform:scale(1.12) translateX(1.5%)}}@keyframes vsZ2{from{transform:scale(1.12) translateY(1%)}to{transform:scale(1.02) translateY(-1%)}}
-.vs .b.letzt{animation:vsL 3s ease-out forwards;background-size:contain;inset:0}@keyframes vsL{0%{opacity:0;transform:scale(1.1)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.vs .b.letzt{animation:vsL 3s ease-out forwards}@keyframes vsL{0%{opacity:0;transform:scale(1.1)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}
 .vs::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 45%,#000a 100%);pointer-events:none}
 .vs .tx{position:absolute;left:0;right:0;bottom:16%;z-index:2;text-align:center;color:#fff8e6;font:700 clamp(22px,6.4vw,40px)/1.2 'Grenze Gotisch',serif;text-shadow:0 2px 12px #000c,0 0 2px #000;padding:0 18px;opacity:0;transition:opacity .5s}
 .vs .tx.an{opacity:1}.vs .skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:3;background:#0007;color:#fff;border:1px solid #fff5;border-radius:20px;padding:6px 14px;font:700 13px Nunito,sans-serif}
 @media (prefers-reduced-motion: reduce){.vs .b{animation:vsB 2.4s linear forwards}}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 120% 95% at 50% 45%,#0000 58%,#1a120a38 100%)}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px Nunito,sans-serif;background:var(--deep)}
 #tiltm{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:76px;height:76px;border-radius:50%;background:#12301fcc;border:3px solid #fff;pointer-events:none;z-index:5}
 #tiltm::before,#tiltm::after{content:'';position:absolute;background:#ffffff55}#tiltm::before{left:50%;top:6px;bottom:6px;width:2px;margin-left:-1px}#tiltm::after{top:50%;left:6px;right:6px;height:2px;margin-top:-1px}
@@ -206,7 +207,7 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 </head>
 <body>
 <div id="load">Hossingen wird gebaut …</div>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div id="vig" aria-hidden="true"></div>
 <div id="hud" hidden>
   <span class="chip" id="hearts">♥♥♥</span>
   <span class="chip" id="score">Gerettet: 0</span>
@@ -277,6 +278,12 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene();
+// Himmel mit Verlauf statt einer flachen Farbe: oben kräftiger, am Horizont hell und warm (eine kleine Textur, kostet nichts)
+const HIMMEL = {}; function himmel(hex) { const key = new THREE.Color(hex).getHex(); if (HIMMEL[key]) return HIMMEL[key];
+  const c = new THREE.Color(key), hell = c.r * .3 + c.g * .5 + c.b * .2 > .45, oben = c.clone().multiplyScalar(hell ? .8 : .6); if (hell) oben.lerp(new THREE.Color(0x3f74b4), c.b > c.r ? .3 : .08);
+  const hor = c.clone().lerp(new THREE.Color(hell ? 0xfff4dc : key), .22), cv = document.createElement('canvas'); cv.width = 2; cv.height = 256; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#' + oben.getHexString()); g.addColorStop(.45, '#' + c.getHexString()); g.addColorStop(.62, '#' + hor.getHexString()); g.addColorStop(1, '#' + c.getHexString()); x.fillStyle = g; x.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.magFilter = THREE.LinearFilter; return HIMMEL[key] = t; }
 const camera = new THREE.PerspectiveCamera(60, 1, .1, 400);
 const hemi = new THREE.HemisphereLight(0xb8c4d4, 0x232b1c, .55); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3d6, 1.05);
@@ -821,7 +828,7 @@ function resetLevel() {
   Object.assign(P, {x: 0, y: 0, z: 4, vx: 0, vy: 0, vz: 0, ground: true, climb: false, boots: false, lives: 3, inv: 0, knock: 0, face: 0});
   st.score = st.levelStartScore; stats.spawned = 0; spawnT = 1.6;
   const lv = LEVELS[st.level];
-  scene.background = new THREE.Color(lv.sky); scene.fog.color.set(lv.sky); scene.fog.near = lv.fogN; scene.fog.far = lv.fogF;
+  scene.background = himmel(lv.sky); scene.fog.color.set(lv.sky); scene.fog.near = lv.fogN; scene.fog.far = lv.fogF;
   sun.color.set(lv.sun); sun.intensity = lv.si; hemi.color.set(lv.hemi); hemi.intensity = lv.hi;
   lamp.intensity = lv.lamp; moon.visible = !!lv.moon; cloudMat.color.set(lv.cloud); flashT = 4; flash = 0; ladderHint = false;
   resetFoes(); updHud();
@@ -1843,7 +1850,7 @@ function makeHannes() {
   return h;
 }
 function build7m() {
-  const sc = new THREE.Scene(), sky = 0x9cc0e2; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 45, 140);
+  const sc = new THREE.Scene(), sky = 0x9cc0e2; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 45, 140);
   const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
   sc.add(new THREE.HemisphereLight(0xe4f0ff, 0x4a6b2e, .8));
   const sl = new THREE.DirectionalLight(0xfff1d6, 1); sl.position.set(-8, 18, 14); sl.castShadow = true; sl.shadow.mapSize.set(STARK ? 2048 : 1024, STARK ? 2048 : 1024);
@@ -2117,7 +2124,7 @@ const OBST_AT = [[153, 'logLo'], [147, 'fladen'], [141, 'bats'], [134, 'sau'], [
   [51, 'logLo'], [45, 'fladen'], [39, 'reh'], [33, 'logHi'], [26, 'sau'], [20, 'bats'], [14, 'zaun'], [8, 'fuchs']];
 let mg = null; const gg = {};
 function buildGrenz() {
-  const sc = new THREE.Scene(), sky = 0xa9c6e0; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 60, 170);
+  const sc = new THREE.Scene(), sky = 0xa9c6e0; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 60, 170);
   const cam = new THREE.PerspectiveCamera(55, 1, .1, 300);
   sc.add(new THREE.HemisphereLight(0xd8e6f5, 0x3a5a24, .5));
   const sl = new THREE.DirectionalLight(0xfff1d6, .85); sl.castShadow = true; sl.shadow.mapSize.set(STARK ? 2048 : 1024, STARK ? 2048 : 1024);
@@ -2894,7 +2901,7 @@ function skiFahrer(springer) {
   return p;
 }
 function skiWelt(len) { // Hang als Gruppe, nach vorn (−z) geneigt
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 40, 110);
+  const sc = new THREE.Scene(); sc.background = himmel(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 40, 110);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b8, .9)); const sl = new THREE.DirectionalLight(0xfff6e6, .55); sl.position.set(-4, 10, 6); sc.add(sl);
   const w = new THREE.Group(); w.rotation.x = -Math.atan(SKI_SL); sc.add(w);
   const gr = mesh(new THREE.PlaneGeometry(80, len + 80), M(0xf4f7fb), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -len / 2 + 10; w.add(gr);
@@ -2995,7 +3002,7 @@ function doneSki() {
 // Anlauf, im richtigen Moment abspringen, im Flug das Gleichgewicht halten, mit Telemark landen. Drei Sprünge.
 const SCH_JUMPS = 3, SCH_EDGE = -30;
 function buildSchanze() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 60, 160);
+  const sc = new THREE.Scene(); sc.background = himmel(0xbcd4ea); sc.fog = new THREE.Fog(0xbcd4ea, 60, 160);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b8, .9)); const sl = new THREE.DirectionalLight(0xfff6e6, .55); sl.position.set(-6, 12, 6); sc.add(sl);
   const cam = new THREE.PerspectiveCamera(60, 1, .1, 300);
   // Naturschanze: Anlauf ist in den Waldhang gespurt, von z=0 (y=22) bis zur Kante z=−30 (y=6), dann Aufsprunghang
@@ -3142,7 +3149,7 @@ new MutationObserver(() => document.body.classList.toggle('abtnL', mini.on && LE
 const BU_RUNDEN = 3;
 let mb = null; const gb = {};
 function buildBurtel() {
-  const sc = new THREE.Scene(), sky = 0x17203a; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 18, 60);
+  const sc = new THREE.Scene(), sky = 0x17203a; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 18, 60);
   sc.add(new THREE.HemisphereLight(0x8fa6d8, 0x1a2414, .55));
   const moon = new THREE.DirectionalLight(0xc8d6ff, .55); moon.position.set(-6, 12, 4); sc.add(moon);
   const fire = new THREE.PointLight(0xffa040, 1.2, 14); fire.position.set(2.6, 2.2, -1.5); sc.add(fire);
@@ -3291,7 +3298,7 @@ const SCHU_JOKER = [{id: 'sl', t: 'Socke links', how: 'schuettel', hint: 'Im lin
   {id: 'al', t: 'Absatz links', how: 'klopf', hint: 'Dr linke Absatz klappert. Den muasch aufklopfa.'}, {id: 'ar', t: 'Absatz rechts', how: 'klopf', hint: 'Im rechta Absatz isch ebbes drin. Aufklopfa!'}];
 let mh = null; const gh = {};
 function buildSchuh() {
-  const sc = new THREE.Scene(), sky = 0x2a3550; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 12, 40);
+  const sc = new THREE.Scene(), sky = 0x2a3550; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 12, 40);
   sc.add(new THREE.HemisphereLight(0xb8c8f0, 0x2a2418, .6));
   const lamp = new THREE.PointLight(0xffc070, 1.4, 12); lamp.position.set(1.6, 3, 1); sc.add(lamp);
   const rock = mesh(new THREE.DodecahedronGeometry(4, 1), M(0x8a8478)); rock.scale.set(1.6, .5, 1.2); rock.position.set(0, -2.3, -.5); sc.add(rock);
@@ -3416,7 +3423,7 @@ const FE_BAUM = 3, FE_HIEB = 4, FE_LOGS = 9, FE_WEG = 34;
 let mf = null; const gf = {};
 function tanneGruen(par, x, z, s) { const t = skiTanne(par, x, z, s); t.traverse(o => { if (o.material && o.material.color && o.material.color.getHex() === 0xf4f7fb) o.visible = false; }); return t; }
 function buildFeuer() {
-  const sc = new THREE.Scene(), sky = 0x4a3a6a; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 25, 80);
+  const sc = new THREE.Scene(), sky = 0x4a3a6a; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 25, 80);
   const hemi = new THREE.HemisphereLight(0xffc8a0, 0x24301c, .7); sc.add(hemi);
   const sun = new THREE.DirectionalLight(0xff9a5a, .6); sun.position.set(-10, 4, -20); sc.add(sun);
   const glow = new THREE.PointLight(0xff8a30, 0, 30); glow.position.set(0, 4, -FE_WEG); sc.add(glow);
@@ -3554,7 +3561,7 @@ function kaempferle() {
   return Object.assign(p, {warn, stars});
 }
 function buildStock() {
-  const sc = new THREE.Scene(), sky = 0x9fb3c8; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 25, 70);
+  const sc = new THREE.Scene(), sky = 0x9fb3c8; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 25, 70);
   sc.add(new THREE.HemisphereLight(0xe8f0ff, 0x3a5228, .85)); const sl = new THREE.DirectionalLight(0xfff1d6, .6); sl.position.set(-6, 12, 8); sc.add(sl);
   const gr = mesh(new THREE.PlaneGeometry(120, 120), M(0x5f8a3a), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
   for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 22; if (Math.sin(a) > .55) continue; tanneGruen(sc, Math.cos(a) * r, Math.sin(a) * r, 1.6 + Math.random() * 1.2); }
@@ -3684,7 +3691,7 @@ function schimmel() {
   return {g, legs, rider};
 }
 function buildReiter() {
-  const sc = new THREE.Scene(), sky = 0xf0b48a; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 30, 90);
+  const sc = new THREE.Scene(), sky = 0xf0b48a; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 30, 90);
   sc.add(new THREE.HemisphereLight(0xffe0c0, 0x4a6b2e, .85)); const sl = new THREE.DirectionalLight(0xffd0a0, .6); sl.position.set(-8, 10, -6); sc.add(sl);
   const gr = mesh(new THREE.PlaneGeometry(60, RE_LEN + 80), M(0x6a9a40), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -RE_LEN / 2; sc.add(gr);
   for (let z = 10; z > -RE_LEN - 20; z -= 4) for (const sx of [-1, 1]) tanneGruen(sc, sx * (11 + Math.random() * 8), z, 1.2 + Math.random());
@@ -3934,7 +3941,7 @@ function haRundRechteck(hx, hz, r) { const sh = new THREE.Shape(); sh.moveTo(-hx
   sh.lineTo(-hx + r, hz); sh.absarc(-hx + r, hz - r, r, Math.PI / 2, Math.PI); sh.lineTo(-hx, -hz + r); sh.absarc(-hx + r, -hz + r, r, Math.PI, Math.PI * 1.5); return sh; }
 let mha = null; const gha = {};
 function buildHammel() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9cc4e4); sc.fog = new THREE.Fog(0x9cc4e4, 30, 70);
+  const sc = new THREE.Scene(); sc.background = himmel(0x9cc4e4); sc.fog = new THREE.Fog(0x9cc4e4, 30, 70);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(4, 10, 6); sc.add(sun);
   const wiese = mesh(new THREE.CircleGeometry(40, 40), M(0x78a84a), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
   // Roter Sportplatz (Hartplatz) mit weißen Linien
@@ -4264,7 +4271,7 @@ function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
 function vorspann() {
   try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
-  const SZ = [['bild/burtel.jpg', 'Es war einmal …'], ['bild/maibaum.jpg', '… ein Dorf auf der Schwäbischen Alb.'], ['bild/krone.jpg', 'Dort wohnten die Schmalzköpf.'], ['bild/drachen.jpg', 'Und auf dem Gräbelesberg ein Drache.'], ['cover.jpg?v=7', '']];
+  const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'der Kübele Hannes rollte sein Fass …'], ['bild/drachen.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
   const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
   el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
   SZ.forEach(([u]) => { const i = new Image(); i.src = u; });
@@ -4409,7 +4416,7 @@ const BR_N = 8, BR_GEF = [
   {t: 'Milchkanne', r: .22, h: .7, c: 0xc8ccd0}, {t: 'Waschzuber', r: .5, h: .32, c: 0xa07a50}];
 let mbr = null; const gbr = {};
 function buildBrunnen() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8cde8); sc.fog = new THREE.Fog(0xa8cde8, 25, 60);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa8cde8); sc.fog = new THREE.Fog(0xa8cde8, 25, 60);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x7a6a50, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(4, 9, 6); sc.add(sun);
   const pf = mesh(new THREE.PlaneGeometry(40, 40), M(0xb8ab92), false); pf.rotation.x = -Math.PI / 2; sc.add(pf);
   for (let i = 0; i < 40; i++) { const st = mesh(new THREE.BoxGeometry(.9, .04, .9), M(i % 2 ? 0xa89a80 : 0xc4b89e), false); st.position.set(-9 + (i % 10) * 2, .02, -6 + Math.floor(i / 10) * 2.2); sc.add(st); }
@@ -4512,7 +4519,7 @@ function doneBrunnen() {
 // Mit Schwalben (Stangen) wird der Maibaum im Takt „Hau ruck!“ aufgestellt. Der Wind drückt ihn zur Seite: gegenhalten mit Kippen oder Finger.
 let mmb = null; const gmb = {};
 function buildMaibaum() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9cc8ec); sc.fog = new THREE.Fog(0x9cc8ec, 35, 90);
+  const sc = new THREE.Scene(); sc.background = himmel(0x9cc8ec); sc.fog = new THREE.Fog(0x9cc8ec, 35, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x6a7a4a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-5, 12, 8); sc.add(sun);
   const pf = mesh(new THREE.PlaneGeometry(80, 80), M(0xb8ab92), false); pf.rotation.x = -Math.PI / 2; sc.add(pf);
   // Kulisse: Heimatmuseum, Dorfbrunnen, Häuser, Wald
@@ -4613,7 +4620,7 @@ addEventListener('keyup', e => { if (e.code === 'ArrowLeft') skiIn.keyL = 0; if 
 const KE_WURF = 6, KE_W = 1.3, KE_PZ = -9, KE_RB = .1, KE_RP = .065;
 let mke = null; const gke = {};
 function buildKegeln() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a1e14); sc.fog = new THREE.Fog(0x2a1e14, 14, 30);
+  const sc = new THREE.Scene(); sc.background = himmel(0x2a1e14); sc.fog = new THREE.Fog(0x2a1e14, 14, 30);
   sc.add(new THREE.HemisphereLight(0xffe8c8, 0x3a2a1a, .7));
   for (const z of [-1, -5, -9]) { const l = new THREE.PointLight(0xffd8a0, .8, 9); l.position.set(0, 2.2, z); sc.add(l); const lm = mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({color: 0xffe0a0})); lm.position.set(0, 2.3, z); sc.add(lm); }
   const bahn = mesh(new THREE.BoxGeometry(KE_W, .1, 13), M(0xd8b47a)); bahn.position.set(0, -.05, -4.5); sc.add(bahn);
@@ -4712,7 +4719,7 @@ addEventListener('pointerup', e => { if (mode !== 'mini' || mini.id !== 'kegeln'
 const SA_LEN = 40;
 let msa = null; const gsa = {};
 function buildSack() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 40, 90);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 40, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-6, 10, 5); sc.add(sun);
   const wiese = mesh(new THREE.PlaneGeometry(60, 90), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.z = -20; sc.add(wiese);
   for (let i = 0; i < 5; i++) { const l = mesh(new THREE.BoxGeometry(.05, .02, SA_LEN + 4), M(0xffffff), false); l.position.set(-3 + i * 1.5, .01, -SA_LEN / 2); sc.add(l); }
@@ -4788,7 +4795,7 @@ const kuX = z => 5 * Math.sin(z / 26) + 2.6 * Math.sin(z / 9.5 + 1); // Straßen
 const kuK = z => Math.abs(-5 / 676 * Math.sin(z / 26) - 2.6 / 90.25 * Math.sin(z / 9.5 + 1)); // Krümmung
 let mku = null; const gku = {};
 function buildKutsche() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xb4d4ec); sc.fog = new THREE.Fog(0xb4d4ec, 30, 90);
+  const sc = new THREE.Scene(); sc.background = himmel(0xb4d4ec); sc.fog = new THREE.Fog(0xb4d4ec, 30, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x5a6a3a, .9)); const sun = new THREE.DirectionalLight(0xfff2d8, .6); sun.position.set(-5, 10, 4); sc.add(sun);
   const w = new THREE.Group(); w.rotation.x = -Math.atan(KU_SL); sc.add(w);
   const gr = mesh(new THREE.PlaneGeometry(90, KU_LEN + 80), M(0x6e9a48), false); gr.rotation.x = -Math.PI / 2; gr.position.z = -KU_LEN / 2; w.add(gr);
@@ -4876,7 +4883,7 @@ addEventListener('keyup', e => { if (e.code === 'ArrowLeft') skiIn.keyL = 0; if 
 const DR_H = 8, DR_V = 9, DR_TIME = 60, DR_G = 12;
 let mdr = null; const gdr = {};
 function buildDrachen() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf0c890); sc.fog = new THREE.Fog(0xf0c890, 30, 80);
+  const sc = new THREE.Scene(); sc.background = himmel(0xf0c890); sc.fog = new THREE.Fog(0xf0c890, 30, 80);
   sc.add(new THREE.HemisphereLight(0xfff0d8, 0x6a5a3a, .9)); const sun = new THREE.DirectionalLight(0xffe0b0, .7); sun.position.set(-8, 14, 2); sc.add(sun);
   const gr = mesh(new THREE.PlaneGeometry(60, 400), M(0x86a85a), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
   const str = mesh(new THREE.PlaneGeometry(5, 400), M(0xcdbf9e), false); str.rotation.x = -Math.PI / 2; str.position.y = .02; sc.add(str);
@@ -4913,11 +4920,18 @@ function buildDrachen() {
   const bomben = []; for (let i = 0; i < 8; i++) { const m = mesh(new THREE.SphereGeometry(.25, 7, 6), M(0x6a4a2a)); m.visible = false; sc.add(m); bomben.push({m, on: false}); }
   // Gräbelesberg: bewaldeter Buckel hinter dem Start, oben die Drachenhöhle
   const berg = new THREE.Group(); berg.position.set(0, 0, 16); sc.add(berg);
-  const kuppe = mesh(new THREE.SphereGeometry(12, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x7a9a4a)); kuppe.scale.y = .62; berg.add(kuppe);
-  const fels = mesh(new THREE.DodecahedronGeometry(1.8, 0), M(0x9a948a)); fels.position.set(3.6, 6.4, .5); fels.scale.set(1.4, .9, 1.1); berg.add(fels);
-  const hoehle = mesh(new THREE.CircleGeometry(.9, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(3.4, 6.1, -.6); hoehle.rotation.y = Math.PI; berg.add(hoehle);
-  for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = 4 + (i % 4) * 1.9, x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z < -1 && Math.abs(x) < 3) || (z > 2 && Math.abs(x) < 6)) continue; const y = 7.44 * Math.sqrt(Math.max(0, 1 - (r / 12) ** 2)); tanneGruen(berg, x, z, .9 + (i % 3) * .2).position.y = y - .3; }
-  const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 9.4, 0); schild.userData.noClamp = 1; berg.add(schild);
+  // Albtrauf: flache Hochebene oben, vorne eine schroffe Kalkfelskante mit Geröll und der Drachenhöhle
+  const kalk = new THREE.MeshLambertMaterial({color: 0xd2c9b4, flatShading: true}), kalk2 = new THREE.MeshLambertMaterial({color: 0xb9af98, flatShading: true});
+  const kg = new THREE.BoxGeometry(30, 7.4, 22, 24, 7, 2), pa = kg.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); if (z < -10.9 && y < 3.6) { pa.setZ(i, z + (Math.random() - .5) * 1.6 - (y + 3.7) * .12); pa.setX(i, x + (Math.random() - .5) * .5); } }
+  kg.computeVertexNormals(); const klotz = new THREE.Mesh(kg, kalk); klotz.position.set(0, 3.7, 6); berg.add(klotz);
+  const wiese = mesh(new THREE.PlaneGeometry(30, 21.4), M(0x7f9f4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.set(0, 7.42, 6.3); berg.add(wiese);
+  for (let i = 0; i < 22; i++) { const f = new THREE.Mesh(new THREE.DodecahedronGeometry(.8 + Math.random() * 1.3, 0), i % 3 ? kalk : kalk2); f.position.set(-14 + i * 1.33 + (Math.random() - .5), 1.5 + Math.random() * 5.4, -5.2 - Math.random() * .6); f.scale.set(1, 1.3 + Math.random() * .8, .7); f.rotation.set(Math.random(), Math.random(), Math.random()); berg.add(f); }
+  for (let i = 0; i < 26; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.25 + Math.random() * .5, 0), kalk2); r.position.set((Math.random() - .5) * 28, .15, -6 - Math.random() * 2.5); berg.add(r); } // Geröll unten
+  const fels = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 0), kalk); fels.position.set(-4.5, 8.1, -3); fels.scale.set(1.3, .8, 1); berg.add(fels); // Felsnase oben an der Kante
+  const hoehle = mesh(new THREE.CircleGeometry(1.1, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(4, 3.2, -6.15); hoehle.rotation.y = Math.PI; berg.add(hoehle);
+  for (let i = 0; i < 30; i++) { const x = (Math.random() - .5) * 28, z = 1.5 + Math.random() * 14; if (Math.abs(x) < 3 && z < 4) continue; tanneGruen(berg, x, z, .9 + (i % 3) * .2).position.y = 7.1; }
+  const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 10.2, -2); schild.userData.noClamp = 1; berg.add(schild);
   // Wald für den Heimflug: am Ende fliegt der Drache eine Runde über den Wald zurück auf den Gräbelesberg
   const wald = new THREE.Group(); wald.visible = false; sc.add(wald);
   for (let i = 0; i < 70; i++) { const x = (Math.random() - .5) * 34, z = -Math.random() * 52; tanneGruen(wald, x, z, 1 + Math.random() * .6); }
@@ -4936,7 +4950,7 @@ function introDrachen() {
 function startDrachen() {
   if (!mdr) mdr = buildDrachen();
   Object.assign(gdr, {heim: null, phase: 'start', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, falsch: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
-  const b = mdr; b.berg.position.z = 16; b.wald.visible = false; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
+  const b = mdr; b.berg.position.z = 16; b.berg.rotation.y = 0; b.wald.visible = false; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
   b.tuerme.forEach((t, i) => drTurm(t, -40 - i * 45)); b.leute.forEach((l, i) => drLeut(l, -10 - i * 7)); b.bomben.forEach(o => { o.on = false; o.m.visible = false; });
   skiIn.x = null; mini.on = true; mini.id = 'drachen'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updDrachen; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: kippen oder Finger ziehen';
@@ -4945,7 +4959,7 @@ function startDrachen() {
 const DR_HEIM = 7;
 function drHeim(b) { // Ende: Bogen über den Wald, Landung auf dem Gräbelesberg, wo er gestartet ist
   gdr.phase = 'ende'; gdr.t2 = 0; $('abtn').hidden = true; b.ziel.visible = false; $('mhint').hidden = true; const z0 = gdr.z;
-  b.wald.position.set(0, 0, z0 - 8); b.wald.visible = true; b.berg.position.set(0, 0, z0 - 72);
+  b.wald.position.set(0, 0, z0 - 8); b.wald.visible = true; b.berg.position.set(0, 0, z0 - 72); b.berg.rotation.y = Math.PI; // Felskante zeigt zum heimkehrenden Drachen
   b.haeuser.forEach(h => { if (h.position.z < z0 + 4) h.position.z += 400; }); b.tuerme.forEach(t => { if (t.position.z < z0 + 4) t.position.z += 400; });
   b.leute.forEach(l => { if (l.p.g.position.z < z0 + 4) l.p.g.position.z += 400; });
   gdr.heim = {p0: {x: gdr.x, y: DR_H, z: z0}, c: {x: gdr.x > 0 ? -11 : 11, y: DR_H + 4, z: z0 - 40}, l: {x: 0, y: 7.9, z: z0 - 72 + .4}};
@@ -5035,7 +5049,7 @@ function faFass(col) {
   f.position.y = .47; g.add(f); return {g, f};
 }
 function buildFass() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 35, 90);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 35, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x6a7a4a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-6, 10, 5); sc.add(sun);
   const wiese = mesh(new THREE.PlaneGeometry(70, FA_LEN + 60), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.z = -FA_LEN / 2; sc.add(wiese);
   const str = mesh(new THREE.PlaneGeometry(FA_HALB * 2 + .4, FA_LEN + 20), M(0xb0a48a), false); str.rotation.x = -Math.PI / 2; str.position.set(0, .01, -FA_LEN / 2); sc.add(str);
@@ -5143,7 +5157,7 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'fass' || 
 const GR_ZEIT = 45, GR_COLS = 3, GR_ROWS = 4;
 let mgr = null; const ggr = {};
 function buildGrombira() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 30, 70);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa6d0ee); sc.fog = new THREE.Fog(0xa6d0ee, 30, 70);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x6a5a3a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .75); sun.position.set(-5, 10, 6); sc.add(sun);
   const wiese = mesh(new THREE.PlaneGeometry(80, 80), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
   const acker = mesh(new THREE.PlaneGeometry(8.4, 10), M(0x6a4a2c), false); acker.rotation.x = -Math.PI / 2; acker.position.set(0, .01, -1); sc.add(acker);
@@ -5238,7 +5252,7 @@ addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'gromb
 const MK_ZEIT = 45;
 let mmk = null; const gmk = {};
 function buildMaikaefer() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf0b47a); sc.fog = new THREE.Fog(0xf0b47a, 25, 70);
+  const sc = new THREE.Scene(); sc.background = himmel(0xf0b47a); sc.fog = new THREE.Fog(0xf0b47a, 25, 70);
   sc.add(new THREE.HemisphereLight(0xffe2c0, 0x4a5a3a, .8)); const sun = new THREE.DirectionalLight(0xffc890, .75); sun.position.set(-8, 5, 4); sc.add(sun);
   const hang = mesh(new THREE.PlaneGeometry(90, 90, 1, 1), M(0x6e9a44), false); hang.rotation.x = -Math.PI / 2; sc.add(hang);
   const sonne = mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({color: 0xffd27a, fog: false})); sonne.position.set(-14, 5, -40); sc.add(sonne);
@@ -5331,7 +5345,7 @@ const TA_BACH = 70, TA_LEN = 135, TA_HB = 1.7, TA_HW = 5.5, TA_Y0 = .45, TA_Y1 =
 let mta = null; const gta = {};
 function taHalb(z) { return z < TA_BACH ? TA_HB : z < TA_BACH + 10 ? TA_HB + (TA_HW - TA_HB) * (z - TA_BACH) / 10 : TA_HW; }
 function buildTauchen() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2f6f7a); sc.fog = new THREE.Fog(0x2f6f7a, 3, 24);
+  const sc = new THREE.Scene(); sc.background = himmel(0x2f6f7a); sc.fog = new THREE.Fog(0x2f6f7a, 3, 24);
   sc.add(new THREE.HemisphereLight(0xbfe8f0, 0x3a4a2a, .9)); const sun = new THREE.DirectionalLight(0xe8fff4, .6); sun.position.set(2, 10, 3); sc.add(sun);
   const bed = mesh(new THREE.PlaneGeometry(40, TA_LEN + 40), M(0x7a6a48), false); bed.rotation.x = -Math.PI / 2; bed.position.z = -TA_LEN / 2; sc.add(bed);
   const ob = mesh(new THREE.PlaneGeometry(40, TA_LEN + 40), new THREE.MeshLambertMaterial({color: 0x8fd0d8, transparent: true, opacity: .55, side: THREE.DoubleSide}), false); ob.rotation.x = Math.PI / 2; ob.position.set(0, 3, -TA_LEN / 2); sc.add(ob);
@@ -5432,7 +5446,7 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if 
 const SM_LANE = 1.6, SM_ZEIT = 60;
 let msm = null; const gsm = {};
 function buildSchmuggler() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x16223a); sc.fog = new THREE.Fog(0x16223a, 9, 42);
+  const sc = new THREE.Scene(); sc.background = himmel(0x16223a); sc.fog = new THREE.Fog(0x16223a, 9, 42);
   sc.add(new THREE.HemisphereLight(0x8a9aca, 0x2a2a1a, .95)); const mond = new THREE.DirectionalLight(0xb0c4f0, .55); mond.position.set(-4, 10, -6); sc.add(mond);
   const mo = mesh(new THREE.CircleGeometry(1.4, 20), new THREE.MeshBasicMaterial({color: 0xf0ecd0, fog: false})); mo.position.set(-10, 14, -45); sc.add(mo);
   const boden = mesh(new THREE.PlaneGeometry(40, 120), M(0x3a4a2a), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
@@ -5551,7 +5565,7 @@ function moTraube(faul) {
   return g;
 }
 function buildMost() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xe8c890); sc.fog = new THREE.Fog(0xe8c890, 20, 50);
+  const sc = new THREE.Scene(); sc.background = himmel(0xe8c890); sc.fog = new THREE.Fog(0xe8c890, 20, 50);
   sc.add(new THREE.HemisphereLight(0xfff0d8, 0x6a5a3a, .9)); const sun = new THREE.DirectionalLight(0xffe8c0, .7); sun.position.set(-5, 9, 6); sc.add(sun);
   const bo = mesh(new THREE.PlaneGeometry(40, 30), M(0x9a8a6a), false); bo.rotation.x = -Math.PI / 2; sc.add(bo);
   // Scheune im Hintergrund, Weinberg-Hang mit Rebstöcken
@@ -5799,7 +5813,7 @@ function rrRitter() {
   return {p, kg, kegel, frage, ruf};
 }
 function buildRaubritter() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8c8e6); sc.fog = new THREE.Fog(0xa8c8e6, 30, 80);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa8c8e6); sc.fog = new THREE.Fog(0xa8c8e6, 30, 80);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x6a6a5a, .85)); const sun = new THREE.DirectionalLight(0xfff0d8, .7); sun.position.set(-6, 12, 4); sc.add(sun);
   const hof = mesh(new THREE.PlaneGeometry(18, RR_LEN + 20), M(0xb0a488), false); hof.rotation.x = -Math.PI / 2; hof.position.z = -RR_LEN / 2; sc.add(hof);
   const weg = mesh(new THREE.PlaneGeometry(1.6, RR_LEN + 4), M(0x9a8a6c), false); weg.rotation.x = -Math.PI / 2; weg.position.set(0, .01, -RR_LEN / 2); sc.add(weg);
@@ -5898,7 +5912,7 @@ addEventListener('keyup', e => { if (e.code === 'Space') grr.keyHold = false; })
 const KI_DACH = 22, KI_LAGEN = 6, KI_GLOCKE = 30, KI_ROWS = 4, KI_COLS = 9, KI_UNK = 15, KI_BALKEN = [6.45, 6.9, 7.35], KI_SAG = -.7;
 let mki = null; const gki = {};
 function buildKirche() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa6ccec); sc.fog = new THREE.Fog(0xa6ccec, 40, 90);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa6ccec); sc.fog = new THREE.Fog(0xa6ccec, 40, 90);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x7a7a5a, .85)); const sun = new THREE.DirectionalLight(0xfff2d8, .7); sun.position.set(-6, 12, 8); sc.add(sun);
   const gr = mesh(new THREE.PlaneGeometry(80, 60), M(0x7aab4c), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
   const pl = mesh(new THREE.PlaneGeometry(20, 8), M(0xb8ab92), false); pl.rotation.x = -Math.PI / 2; pl.position.set(0, .01, 3); sc.add(pl);
@@ -6255,7 +6269,7 @@ function keGeist() {
   return {g, mat};
 }
 function buildKelten() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x07070c); sc.fog = new THREE.Fog(0x07070c, 8, 22);
+  const sc = new THREE.Scene(); sc.background = himmel(0x07070c); sc.fog = new THREE.Fog(0x07070c, 8, 22);
   const amb = new THREE.AmbientLight(0x404a66, .55); sc.add(amb);
   const boden = mesh(new THREE.PlaneGeometry(18, 26), M(0x4a4034), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
   for (let i = 0; i < 60; i++) { const s = mesh(new THREE.DodecahedronGeometry(.15 + Math.random() * .2), M(0x5a5044)); s.position.set((Math.random() - .5) * 15, .05, (Math.random() - .5) * 22); sc.add(s); }
@@ -6480,7 +6494,7 @@ function doneGoela() {
 const BG_ZEIT = 60, BG_HAUF = 1.0, BG_LKW = -1.0, BG_VOLL = 6;
 let mbg = null; const gbg = {};
 function buildBagger() {
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8cce8); sc.fog = new THREE.Fog(0xa8cce8, 30, 80);
+  const sc = new THREE.Scene(); sc.background = himmel(0xa8cce8); sc.fog = new THREE.Fog(0xa8cce8, 30, 80);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x7a6a4a, .85)); const l = new THREE.DirectionalLight(0xfff0d8, .7); l.position.set(-5, 10, 6); sc.add(l);
   const boden = mesh(new THREE.PlaneGeometry(80, 60), M(0x9a7a52), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
   const wiese = mesh(new THREE.PlaneGeometry(80, 30), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.set(0, .01, -28); sc.add(wiese);
