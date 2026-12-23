@@ -1707,13 +1707,14 @@ const GAMES = [
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 244, y: 372, ready: true},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433, ready: true},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292, ready: true},
+  {id: 'kisten', icon: '📦', name: 'Getränkekisten klettern mit Arthur', x: 222, y: 318, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1799,9 +1800,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4238,6 +4239,7 @@ const CHRONIK = {
   goela: ['Die Färberei bei Göla', 'Bei Göla wurden Stoffe in allen Farben gefärbt. Die Arbeiter erkannte man daran, dass ihre Hände abends blau, rot und grün waren.'],
   bagger: ['Der Bagger vom Graf', 'Wenn beim Graf der Bagger anrückte, schauten die Buben stundenlang zu. Wer selbst einmal schaufeln durfte, erzählte noch Jahre davon.'],
   gaertnerei: ['Die alte Gärtnerei', 'In der alten Gärtnerei wuchs alles, was das Dorf brauchte. Gießen, aber nicht ersäufen: Das war die erste Lektion für jeden Lehrling.'],
+  kisten: ['Der Kistenturm', 'Am oberen Dorfrand stapelte Arthur einmal so viele Getränkekisten, dass er vom Turm aus bis Lautlingen schauen konnte. Gehalten hat ihn ein Seil am alten Baum, und unten haben alle gejubelt.'],
 };
 const CHRONIK_INTRO = 'In der Gewitternacht hat der Sturm die alte Hossinger Dorfchronik aus dem Heimatmuseum geblasen. Ihre 34 Seiten liegen jetzt übers ganze Dorf verstreut. Hilf Marcilus, sie wiederzufinden: <b>Jedes Dorfspiel bringt eine Seite zurück.</b> Wer alle findet, erfährt das Geheimnis von Hossingen.';
 const CHRONIK_ENDE = 'Die Chronik ist wieder ganz! Auf der letzten Seite steht in ganz alter Schrift: „Der größte Schatz von Hossingen liegt nicht im Keltengrab und nicht im Dobelweiher. Es sind seine Leut, die Schmalzköpf, die zusammen schaffen, feiern und lachen.“ Marcilus bringt die Chronik zurück ins Heimatmuseum. Du bist jetzt offiziell <b>Hossinger Chronist</b>.';
@@ -6858,6 +6860,126 @@ function doneGaertnerei() {
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.target.closest('button')) return; gaTap(e.clientX, e.clientY); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'gaertnerei' || e.repeat) return; if (e.code === 'Space') { e.preventDefault(); gaFuellen(); } });
+/* ---------- Getränkekisten klettern mit Arthur ---------- */
+let mkk = null; const gkk = {}; const KK_W = .9, KK_H = .42, KK_D = .62;
+function kkTex(farbe, aufschrift, oben) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = oben ? 180 : 120; const x = c.getContext('2d');
+  x.fillStyle = farbe; x.fillRect(0, 0, c.width, c.height);
+  if (oben) { // Flaschenhälse mit Kronkorken
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(8, 8, 240, 164);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const cx = 30 + i * 49, cy = 26 + j * 43; x.fillStyle = '#3a2a12'; x.beginPath(); x.arc(cx, cy, 17, 0, 7); x.fill(); x.fillStyle = j % 2 ? '#d8d8d0' : '#e2b040'; x.beginPath(); x.arc(cx, cy, 11, 0, 7); x.fill(); }
+  } else {
+    x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, 0, 256, 10); x.fillRect(0, 110, 256, 10);
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect ? x.roundRect(88, 18, 80, 24, 12) : x.rect(88, 18, 80, 24); x.fill(); // Griffloch
+    x.fillStyle = '#fff'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText(aufschrift, 128, 86);
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+const KK_ARTEN = [['#c0302a', 'Lammbräu'], ['#e0b020', 'Sprudel'], ['#2a5aa8', 'Wasser'], ['#2a7a3a', 'Apfelsaft'], ['#6a4426', 'Adler-Bräu']];
+function kkMats() { return KK_ARTEN.map(([f, a]) => { const s = new THREE.MeshStandardMaterial({map: kkTex(f, a), roughness: .8}), o = new THREE.MeshStandardMaterial({map: kkTex(f, a, 1), roughness: .8}), u = M(new THREE.Color(f).getHex()); return [s, s, o, u, s, s]; }); }
+function buildKisten() {
+  const sc = new THREE.Scene(), sky = 0x9ec6ea; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 30, 90);
+  sc.add(new THREE.HemisphereLight(0xeef6ff, 0x5a7a3a, .85)); const l = new THREE.DirectionalLight(0xfff2d8, .8); l.position.set(-6, 14, 9); sc.add(l);
+  const wiese = mesh(new THREE.PlaneGeometry(200, 200), M(0x6f9a48), false); wiese.rotation.x = -Math.PI / 2; sc.add(wiese);
+  const hof = mesh(new THREE.PlaneGeometry(9, 6), M(0x9a9286), false); hof.rotation.x = -Math.PI / 2; hof.position.set(0, .01, .5); sc.add(hof);
+  // Häuser vom oberen Dorfrand
+  const wand = [0xf2e6cc, 0xe8d8b4, 0xf4efe4, 0xe2cfa8], dachM = M(0xa8442e);
+  [[-7, -7, 0], [-2.5, -9, 1], [3, -8.5, 2], [7.5, -6.5, 3], [-10, -2, 1], [10.5, -1.5, 0]].forEach(([x, z, i]) => {
+    const h = mesh(new THREE.BoxGeometry(3.6, 3.2, 3.2), M(wand[i])); h.position.set(x, 1.6, z); sc.add(h);
+    const d = mesh(new THREE.CylinderGeometry(.01, 2.6, 2, 4), dachM); d.rotation.y = Math.PI / 4; d.scale.set(1.05, 1, .95); d.position.set(x, 4.2, z); sc.add(d);
+    for (const fx of [-.8, .8]) { const f = mesh(new THREE.BoxGeometry(.6, .7, .05), M(0x4a6a8a)); f.position.set(x + fx, 2, z + 1.62); sc.add(f); } });
+  // Baum mit dem Sicherungsseil (geht nach oben aus dem Bild)
+  const stamm = mesh(new THREE.CylinderGeometry(.35, .5, 9, 8), M(0x6a4a2a)); stamm.position.set(-3.2, 4.5, -1.6); sc.add(stamm);
+  for (let i = 0; i < 6; i++) { const k = mesh(new THREE.SphereGeometry(2.2 - i * .15, 8, 6), M(0x3f7a32)); k.position.set(-3.2 + Math.sin(i * 2) * .8, 8 + i * 1.8, -1.6 + Math.cos(i * 2) * .6); sc.add(k); }
+  const seilM = new THREE.MeshBasicMaterial({color: 0xe8462a}), seil = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 5), seilM); sc.add(seil);
+  // Kistenstapel am Rand (Nachschub)
+  const mats = kkMats();
+  for (let i = 0; i < 9; i++) { const k = mesh(new THREE.BoxGeometry(KK_W, KK_H, KK_D), mats[i % mats.length]); k.position.set(2.4 + (i % 3) * .95, KK_H / 2 + Math.floor(i / 3) * KK_H, 1.2 - (i % 2) * .1); k.rotation.y = .3; sc.add(k); }
+  // Zuschauer
+  const leute = [[0xc84a3a, -2.6, .9], [0x3a7ac8, -1.8, 1.6], [0xe0b030, 1.7, 1.7], [0x5a9a4a, 2.5, 1.1], [0x8a4ab0, -3.3, 1.8]].map(([c, x, z]) => { const p = person({body: c, legs: 0x3a3a4a}); p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI + (x > 0 ? .6 : -.6); sc.add(p.g); return p; });
+  // Arthur: Kletterhelm und Gurt
+  const ar = person({body: 0x2f8a7a, legs: 0x2a2a30, hair: 0x6a4a2a}); ar.g.rotation.y = Math.PI;
+  const helm = mesh(new THREE.SphereGeometry(.27, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xf0c020)); helm.position.y = 1.55; ar.g.add(helm);
+  const gurt = mesh(new THREE.BoxGeometry(.6, .1, .36), M(0x222222)); gurt.position.y = .66; ar.g.add(gurt); sc.add(ar.g);
+  const halt = mesh(new THREE.BoxGeometry(KK_W, KK_H, KK_D), mats[0]); sc.add(halt);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 200), mats, kisten: [], ar, halt, seil, leute};
+}
+function introKisten() {
+  overlay(`<h2>Getränkekisten klettern mit Arthur</h2>
+    <p>Am oberen Dorfrand stapelt Arthur Getränkekisten und steigt jedes Mal oben drauf. Wie hoch traust du dich?</p>
+    <ul><li>Arthur hält die nächste Kiste und schwenkt sie hin und her. <b>Tippen</b> stellt sie ab, genau da, wo sie gerade ist.</li>
+    <li>Steht sie <b>genau über der unteren</b>, gibt es Extrapunkte, und mehrere hintereinander zählen immer mehr.</li>
+    <li>Hängt zu viel Gewicht über der Kante, <b>kippt der Turm</b>. Keine Sorge, Arthur hängt am Seil.</li>
+    <li>Je höher, desto schneller schwenkt die Kiste. Nach oben gibt es keine Grenze.</li></ul><!--btns-->`,
+    [{t: '📦 Ab auf d’Kisten', f: startKisten}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startKisten() {
+  if (!mkk) mkk = buildKisten();
+  mkk.kisten.forEach(k => mkk.sc.remove(k.m)); mkk.kisten.length = 0;
+  Object.assign(gkk, {phase: 'count', t: 0, lastN: 4, pts: 0, combo: 0, perfekt: 0, best: 0, sw: 0, ende: 0, kipp: null, steig: 0, cam: 0, jubel: 0, ab: 0, hoehe: 0});
+  kkNeu(0, true); kkHalt();
+  mini.on = true; mini.id = 'kisten'; mini.sc = mkk.sc; mini.cam = mkk.cam; mini.upd = updKisten; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Tippen: Kiste abstellen'; hudKisten();
+}
+function kkNeu(x, boden) { const n = mkk.kisten.length, mat = boden ? mkk.mats[0] : mkk.halt.material, m = mesh(new THREE.BoxGeometry(KK_W, KK_H, KK_D), mat); m.position.set(x, KK_H / 2 + n * KK_H, 0); mkk.sc.add(m); mkk.kisten.push({m, x, v: new THREE.Vector3(), w: new THREE.Vector3()}); }
+function kkHalt() { mkk.halt.material = pick(mkk.mats); gkk.sw = Math.random() * 6; }
+function hudKisten() { const n = mkk.kisten.length - 1; $('mthrows').textContent = `📦 ${n} · ${(n * .3).toFixed(1).replace('.', ',')} m`; $('mscore').textContent = `${gkk.pts} P`; }
+const kkTempo = n => Math.min(5.2, 1.7 + n * .09);
+const kkHaltX = () => Math.sin(gkk.sw) * 1.15;
+function kkTap() {
+  if (mode !== 'mini' || mini.id !== 'kisten' || gkk.phase !== 'spiel' || gkk.steig > 0) return; initAudio();
+  const ks = mkk.kisten, unten = ks[ks.length - 1]; let x = unten.x + kkHaltX(), dx = x - unten.x;
+  if (Math.abs(dx) < .07) { x = unten.x; gkk.combo++; gkk.perfekt++; gkk.pts += 10 + 5 * gkk.combo; gkk.jubel = 1;
+    pop(gkk.combo > 2 ? `Perfekt! ${gkk.combo}× hintereinander +${10 + 5 * gkk.combo}` : pick(['Perfekt! Wie aus oim Guss!', 'Genau drauf! Saubr!', 'Perfekt!'])); tone(880 + gkk.combo * 60, .12, 'triangle', 1320, .06); }
+  else { gkk.combo = 0; gkk.pts += 10; tone(300, .1, 'square', 220, .05); if (Math.abs(dx) > KK_W * .3) pop(pick(['Hui, des wackelt!', 'Obacht, Arthur!', 'Des isch knapp!'])); }
+  kkNeu(x); kkHalt(); gkk.steig = .45;
+  // Hält der Turm? Schwerpunkt von allem darüber (Arthur zählt wie anderthalb Kisten) muss auf der Kiste darunter liegen
+  let summe = x * 1.5, gew = 1.5;
+  for (let i = ks.length - 1; i >= 1; i--) { summe += ks[i].x; gew++; const sp = summe / gew; if (Math.abs(sp - ks[i - 1].x) > KK_W / 2) { kkKipp(i, Math.sign(sp - ks[i - 1].x)); break; } }
+  hudKisten();
+}
+function kkKipp(ab, r) {
+  gkk.hoehe = mkk.kisten.length - 2; gkk.phase = 'kipp'; gkk.ende = 0; gkk.kipp = {ab, r}; $('mhint').hidden = true;
+  mkk.kisten.forEach((k, i) => { if (i >= ab) { k.v.set(r * (1 + (i - ab) * .35 + Math.random() * .5), 1 + Math.random() * 1.5, (Math.random() - .5) * 2); k.w.set((Math.random() - .5) * 3, (Math.random() - .5) * 3, -r * (2 + Math.random() * 3)); } });
+  pop(pick(['Heilandsack! Dr Turm kippt!', 'Kruzifix! Hebed mi!', 'Herrgottsack, jetzt goht’s abwärts!'])); tone(180, .6, 'sawtooth', 60, .08);
+}
+function updKisten(dt) {
+  const b = mkk, cam = b.cam, T = performance.now() / 1000, ks = b.kisten, n = ks.length, p = gkk.phase, top = ks[n - 1];
+  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 50; cam.updateProjectionMatrix();
+  if (p === 'count') { gkk.t += dt; const c = 3 - Math.floor(gkk.t); if (c !== gkk.lastN) { gkk.lastN = c; if (c > 0) { pop(String(c)); tone(660, .12, 'square', null, .05); } else { pop('Los, Arthur!'); tone(1320, .25, 'square', null, .06); gkk.phase = 'spiel'; } } }
+  if (p === 'spiel' || p === 'count') gkk.sw += dt * (p === 'spiel' ? kkTempo(n - 1) : 1);
+  // Turm wackelt leicht, je höher desto mehr
+  const wack = p === 'kipp' ? 0 : Math.sin(T * 1.7) * Math.min(.05, n * .0016);
+  for (let i = 0; i < n; i++) { const k = ks[i]; if (p === 'kipp' && i >= gkk.kipp.ab) { k.v.y -= 9.8 * dt; k.m.position.addScaledVector(k.v, dt); k.m.rotation.x += k.w.x * dt; k.m.rotation.y += k.w.y * dt; k.m.rotation.z += k.w.z * dt;
+      if (k.m.position.y < KK_H / 2) { k.m.position.y = KK_H / 2; k.v.multiplyScalar(.4); k.v.y = Math.abs(k.v.y) * .3; k.w.multiplyScalar(.5); } }
+    else { const h = KK_H / 2 + i * KK_H; k.m.position.set(k.x + Math.sin(wack) * h, h, 0); k.m.rotation.z = -wack; } }
+  // Arthur
+  const ar = b.ar, sy = n * KK_H; gkk.steig = Math.max(0, gkk.steig - dt);
+  if (p === 'kipp') { gkk.ende += dt; const z = Math.min(1, gkk.ende / .8), hx = (gkk.kipp.ab > 0 ? ks[gkk.kipp.ab - 1].x : 0); ar.g.position.set(hx + gkk.kipp.r * .4 * Math.sin(T * 2.4) * (1 - z * .4), sy - z * 1.1, 0); ar.g.rotation.z = Math.sin(T * 2.4) * .3;
+    ar.armL.rotation.x = ar.armR.rotation.x = -2.6; ar.legL.rotation.x = Math.sin(T * 9) * .6; ar.legR.rotation.x = -Math.sin(T * 9) * .6; b.halt.visible = false; if (gkk.ende > 3) { doneKisten(); return; } }
+  else { const tx = top.m.position.x, kl = gkk.steig > 0 ? gkk.steig / .45 : 0; ar.g.position.set(tx, sy - kl * KK_H, 0); ar.g.rotation.z = -wack;
+    ar.legL.rotation.x = kl ? -1.2 * kl : 0; ar.legR.rotation.x = 0; ar.armL.rotation.x = ar.armR.rotation.x = Math.PI; ar.armL.rotation.z = -.35; ar.armR.rotation.z = .35;
+    b.halt.visible = kl === 0; b.halt.position.set(top.x + kkHaltX(), sy + 2.05, 0); b.halt.rotation.z = Math.cos(gkk.sw) * .12;
+    ar.armL.rotation.z = -.35 - (kkHaltX() < 0 ? .3 : 0); ar.armR.rotation.z = .35 + (kkHaltX() > 0 ? .3 : 0); }
+  // Seil vom Gurt nach oben
+  const sp = ar.g.position; b.seil.position.set(sp.x, sp.y + .7 + 15, -.05); b.seil.scale.y = 30;
+  // Zuschauer jubeln
+  gkk.jubel = Math.max(0, gkk.jubel - dt); b.leute.forEach((l, i) => { const j = gkk.jubel > 0 || p === 'kipp'; l.armL.rotation.x = l.armR.rotation.x = j ? Math.PI - .3 + Math.sin(T * 12 + i) * .3 : .1; l.g.position.y = j ? Math.abs(Math.sin(T * 10 + i)) * .15 : 0; });
+  // Kamera folgt nach oben
+  // Bildausschnitt: vom Boden (oder 6 m unter Arthur) bis über die gehaltene Kiste
+  const hi = sy + 3.2, lo = p === 'kipp' ? 0 : Math.max(0, sy - 5.5), mitte = (hi + lo) / 2; gkk.cam += (mitte - gkk.cam) * Math.min(1, dt * 2.5);
+  const tv = Math.tan(cam.fov * Math.PI / 360), ab = Math.max((hi - lo) / 2 / tv + 1, 3 / (tv * cam.aspect), 6);
+  gkk.ab = gkk.ab ? gkk.ab + (ab - gkk.ab) * Math.min(1, dt * 2) : ab;
+  cam.position.set(1, gkk.cam + .8, gkk.ab); cam.lookAt(0, gkk.cam, 0);
+}
+function doneKisten() {
+  gkk.phase = 'done'; const n = gkk.hoehe, s = gkk.pts, stars = n >= 30 ? 3 : n >= 14 ? 2 : 1;
+  miniEnde({key: 'hossingen-kisten', s, a: `${n} Kisten, ${gkk.perfekt}× perfekt`, stars, icon: '📦', again: startKisten, titel: 'Die besten Kistenkletterer auf diesem Handy',
+    h2: stars === 3 ? 'Arthur winkt vo ganz doba!' : stars === 2 ? 'Do hot dr Arthur Aussicht' : 'Des war erscht dr Afang',
+    text: `${n} Kisten hast du gestapelt, das sind ${(n * .3).toFixed(1).replace('.', ',')} Meter. ${gkk.perfekt}× genau drauf.<br>Arthur: „${stars === 3 ? 'Vo do oba sieht mr bis Lautlinga!' : stars === 2 ? 'Nomol, des goht no höher!' : 'Des Seil hot’s ghalta. Nomol!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'kisten' || e.target.closest('button')) return; kkTap(); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'kisten' || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); kkTap(); } });
 
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -6878,14 +7000,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
