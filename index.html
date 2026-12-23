@@ -4271,7 +4271,7 @@ function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
 function vorspann() {
   try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
-  const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'der Kübele Hannes rollte sein Fass …'], ['bild/graebelesberg.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
+  const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'Marcilus rollte sein Fass …'], ['bild/graebelesberg.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
   const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
   el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
   SZ.forEach(([u]) => { const i = new Image(); i.src = u; });
