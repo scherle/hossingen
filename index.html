@@ -4271,7 +4271,7 @@ function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
 function vorspann() {
   try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
-  const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'der Kübele Hannes rollte sein Fass …'], ['bild/drachen.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
+  const SZ = [['bild/maibaum.jpg', 'Es war einmal ein Dorf auf der Schwäbischen Alb …'], ['bild/schuh.jpg', 'Dort klopfte der Schuhmacher seine Sohlen,'], ['bild/krone.jpg', 'in der Krone feierten die Schmalzköpf,'], ['bild/hannes.jpg', 'der Kübele Hannes rollte sein Fass …'], ['bild/graebelesberg.jpg', '… und auf dem Gräbelesberg wohnte ein Drache.']];
   const el = document.createElement('div'); el.className = 'vs'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vorspann: Es war einmal in Hossingen');
   el.innerHTML = '<div class="tx"></div><button class="skip" type="button">Überspringen ›</button>'; document.body.appendChild(el);
   SZ.forEach(([u]) => { const i = new Image(); i.src = u; });
@@ -4920,18 +4920,23 @@ function buildDrachen() {
   const bomben = []; for (let i = 0; i < 8; i++) { const m = mesh(new THREE.SphereGeometry(.25, 7, 6), M(0x6a4a2a)); m.visible = false; sc.add(m); bomben.push({m, on: false}); }
   // Gräbelesberg: bewaldeter Buckel hinter dem Start, oben die Drachenhöhle
   const berg = new THREE.Group(); berg.position.set(0, 0, 16); sc.add(berg);
-  // Albtrauf: flache Hochebene oben, vorne eine schroffe Kalkfelskante mit Geröll und der Drachenhöhle
-  const kalk = new THREE.MeshLambertMaterial({color: 0xd2c9b4, flatShading: true}), kalk2 = new THREE.MeshLambertMaterial({color: 0xb9af98, flatShading: true});
-  const kg = new THREE.BoxGeometry(30, 7.4, 22, 24, 7, 2), pa = kg.attributes.position;
-  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); if (z < -10.9 && y < 3.6) { pa.setZ(i, z + (Math.random() - .5) * 1.6 - (y + 3.7) * .12); pa.setX(i, x + (Math.random() - .5) * .5); } }
-  kg.computeVertexNormals(); const klotz = new THREE.Mesh(kg, kalk); klotz.position.set(0, 3.7, 6); berg.add(klotz);
-  const wiese = mesh(new THREE.PlaneGeometry(30, 21.4), M(0x7f9f4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.set(0, 7.42, 6.3); berg.add(wiese);
-  for (let i = 0; i < 22; i++) { const f = new THREE.Mesh(new THREE.DodecahedronGeometry(.8 + Math.random() * 1.3, 0), i % 3 ? kalk : kalk2); f.position.set(-14 + i * 1.33 + (Math.random() - .5), 1.5 + Math.random() * 5.4, -5.2 - Math.random() * .6); f.scale.set(1, 1.3 + Math.random() * .8, .7); f.rotation.set(Math.random(), Math.random(), Math.random()); berg.add(f); }
-  for (let i = 0; i < 26; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.25 + Math.random() * .5, 0), kalk2); r.position.set((Math.random() - .5) * 28, .15, -6 - Math.random() * 2.5); berg.add(r); } // Geröll unten
-  const fels = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 0), kalk); fels.position.set(-4.5, 8.1, -3); fels.scale.set(1.3, .8, 1); berg.add(fels); // Felsnase oben an der Kante
-  const hoehle = mesh(new THREE.CircleGeometry(1.1, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(4, 3.2, -6.15); hoehle.rotation.y = Math.PI; berg.add(hoehle);
-  for (let i = 0; i < 30; i++) { const x = (Math.random() - .5) * 28, z = 1.5 + Math.random() * 14; if (Math.abs(x) < 3 && z < 4) continue; tanneGruen(berg, x, z, .9 + (i % 3) * .2).position.y = 7.1; }
-  const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 10.2, -2); schild.userData.noClamp = 1; berg.add(schild);
+  // Gräbelesberg wie in echt: steiler, bewaldeter Bergstock mit flacher Kuppe und hellem Kalkfelsband oben an der Stirnseite
+  const kalk = new THREE.MeshLambertMaterial({color: 0xddd5c2, flatShading: true}), kalk2 = new THREE.MeshLambertMaterial({color: 0xc4b9a2, flatShading: true});
+  const kg = new THREE.CylinderGeometry(9.5, 17, 7.4, 22, 3), pa = kg.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); if (y > -3.6 && y < 3.6) { pa.setX(i, pa.getX(i) * (1 + (Math.random() - .5) * .08)); pa.setZ(i, pa.getZ(i) * (1 + (Math.random() - .5) * .08)); } }
+  kg.computeVertexNormals(); const klotz = new THREE.Mesh(kg, new THREE.MeshLambertMaterial({color: 0x30542a, flatShading: true})); klotz.position.set(0, 3.7, 5); klotz.scale.z = .85; berg.add(klotz);
+  const kuppe = mesh(new THREE.CircleGeometry(9.4, 22), M(0x56703a), false); kuppe.rotation.x = -Math.PI / 2; kuppe.scale.y = .85; kuppe.position.set(0, 7.42, 5); berg.add(kuppe);
+  // Felsband: helle Kalkwand an der Stirnseite unter der Kuppe
+  for (let i = 0; i < 16; i++) { const t = (i / 15 - .5) * 1.5, f = new THREE.Mesh(new THREE.DodecahedronGeometry(.9 + Math.random() * .8, 0), i % 3 ? kalk : kalk2);
+    f.position.set(Math.sin(t) * 10.6, 5.6 + Math.random() * 1.6, 5 - Math.cos(t) * 10.6 * .85); f.scale.set(1.1, 1.5, .55); f.rotation.y = -t; berg.add(f); }
+  const hoehle = mesh(new THREE.CircleGeometry(.8, 12, 0, Math.PI), M(0x1e1a16), false); hoehle.position.set(2.2, 5.3, -4.4); hoehle.rotation.y = Math.PI + .2; berg.add(hoehle);
+  // Wald an den Hängen: Tannen und Laubbäume in Herbstfarben
+  const laubM = [0x8a9a3a, 0xc98a2a, 0xd8b23a, 0xa8502a, 0x5f7f34].map(c => new THREE.MeshLambertMaterial({color: c, flatShading: true})), laubG = new THREE.IcosahedronGeometry(.9, 0);
+  for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, f = Math.random() * .92, r = 17 - 7.5 * f + .3, x = Math.sin(a) * r, z = 5 - Math.cos(a) * r * .85, y = 7.4 * f;
+    if (f > .7 && Math.cos(a) > .55) continue; // Felsband frei lassen
+    if (i % 3) tanneGruen(berg, x, z, .8 + Math.random() * .5).position.y = y - .2; else { const l = new THREE.Mesh(laubG, laubM[i % 5]); l.position.set(x, y + .8, z); l.scale.set(1, 1.2, 1); berg.add(l); } }
+  for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, r = 2.5 + Math.random() * 6.5, x = Math.sin(a) * r, z = 5 - Math.cos(a) * r * .85; if (Math.abs(x) < 2.2 && z < 3) continue; tanneGruen(berg, x, z, .9 + Math.random() * .4).position.y = 7.2; }
+  const schild = nameSprite('Gräbelesberg', .7); schild.position.set(-3, 11, 1); schild.userData.noClamp = 1; berg.add(schild);
   // Wald für den Heimflug: am Ende fliegt der Drache eine Runde über den Wald zurück auf den Gräbelesberg
   const wald = new THREE.Group(); wald.visible = false; sc.add(wald);
   for (let i = 0; i < 70; i++) { const x = (Math.random() - .5) * 34, z = -Math.random() * 52; tanneGruen(wald, x, z, 1 + Math.random() * .6); }
