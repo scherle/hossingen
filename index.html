@@ -136,13 +136,21 @@ body:has(#mpick:not([hidden]) button:nth-child(3)) #mhint{bottom:calc(160px + en
 body.pick4 #mpick{grid-template-columns:repeat(4,1fr);gap:8px}body.pick4 #mpick button{font-size:28px;height:56px;padding:0}body.pick4 #mpick button[data-a=bring]{font-size:15px;line-height:1.1}
 #hbest{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(92vw,440px);background:#fff8e6f2;color:#241a10;border-radius:18px;padding:8px 14px 10px;text-align:center;box-shadow:0 4px 14px #0004;border:3px solid #f2c14e}
 #hbest i{display:block;font:800 13px Nunito,sans-serif;color:#7a1d14;font-style:normal}#hbest b{display:block;font:800 18px/1.25 Nunito,sans-serif}#hbest span{display:block;font-size:30px;line-height:1.2;margin-top:2px}
-#hbest em{display:block;height:6px;border-radius:3px;background:#0002;margin-top:6px;overflow:hidden}#hbest s{display:block;height:100%;background:#3a9a4a;text-decoration:none}#hbest.eilig s{background:#d2332f}body.desk #hbest{top:calc(100% + 52px)}@media (orientation: landscape) and (min-width: 700px){#hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #hbest{left:auto;right:12px;transform:none;width:330px}body.poptief #pop,body.desk.poptief #pop{top:22%}}body.poptief #pop{top:calc(env(safe-area-inset-top) + 250px)}body.desk.poptief #pop{top:300px}#hbest.falsch{border-color:#d2332f;background:#ffe2dcf2}
+#hbest em{display:block;height:6px;border-radius:3px;background:#0002;margin-top:6px;overflow:hidden}#hbest s{display:block;height:100%;background:#3a9a4a;text-decoration:none}#hbest.eilig s{background:#d2332f}body.desk #hbest{top:calc(100% + 52px)}@media (orientation: landscape) and (min-width: 700px){#hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #hbest{left:auto;right:12px;transform:none;width:330px}body.poptief #pop,body.desk.poptief #pop,body.grusel #pop,body.desk.grusel #pop{top:22%}}body.poptief #pop,body.grusel #pop{top:calc(env(safe-area-inset-top) + 250px)}body.desk.poptief #pop,body.desk.grusel #pop{top:300px}#hbest.falsch{border-color:#d2332f;background:#ffe2dcf2}
 #bpanel{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(92vw,440px);background:#fff8e6f2;color:#241a10;border-radius:18px;padding:8px 14px 12px;text-align:center;box-shadow:0 4px 14px #0004;border:3px solid #f2c14e}
 #bpanel i{display:block;font:800 14px Nunito,sans-serif;color:#7a1d14;font-style:normal;margin-bottom:6px}
 #bpanel .hbar{position:relative;height:22px;border-radius:11px;background:#0002;overflow:hidden}#bpanel .hbar u{position:absolute;top:0;bottom:0;background:#5ab04a88}#bpanel .hbar s{position:absolute;left:0;top:0;bottom:0;background:#d8a830;border-right:3px solid #7a5a12;text-decoration:none}
 #bpanel .takt{height:66px;display:flex;align-items:center;justify-content:center;gap:18px}#bpanel .takt span{font:800 17px Nunito,sans-serif;color:#0005;min-width:64px}#bpanel .takt span.dran{color:#241a10}
 #bpanel .ring{position:relative;width:38px;height:38px;border-radius:50%;border:4px solid #7a5a12}#bpanel .ring.jetzt{border-color:#3a9a4a;background:#3a9a4a33}#bpanel .ring em{position:absolute;inset:-4px;border-radius:50%;border:3px solid #d2332f}
 body.desk #bpanel{top:calc(100% + 80px)}
+body.pick3 #mpick{grid-template-columns:repeat(3,1fr);gap:8px}body.pick3 #mpick button:last-child:nth-child(odd){grid-column:auto}body.pick3 #mpick button{height:64px;font-size:16px;padding:4px 4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+body.pick3 #mpick button b{display:block;width:86%;height:8px;border-radius:4px;background:#0002;overflow:hidden}body.pick3 #mpick button u{display:block;height:100%;width:0;background:linear-gradient(90deg,#f4e6a8,#e8a828 45%,#e8a828 70%,#8a4a14 85%,#2a1a10)}
+body.pick3 #mpick button[data-st=gold]{background:#ffd23a;border-color:#3a9a4a;box-shadow:0 4px 0 #3a9a4a,0 0 16px #ffd23a}body.pick3 #mpick button[data-st=dunkel]{background:#e86a3a;color:#fff}body.pick3 #mpick button[data-st=roh]{background:#f4ecd0}
+#bpanel.pommes .kunden{display:flex;gap:6px;justify-content:center}#bpanel.pommes .kunden div{flex:1;max-width:33%;background:#0000000d;border-radius:10px;padding:4px 4px 6px;font:700 13px Nunito,sans-serif}
+#bpanel.pommes .kunden span{display:block}#bpanel.pommes .kunden em{display:block;font-style:normal;font-size:16px;min-height:22px}#bpanel.pommes .kunden b{display:block;height:6px;border-radius:3px;background:#0002;overflow:hidden}#bpanel.pommes .kunden u{display:block;height:100%;background:#3a9a4a}
+#bpanel.pommes .kunden .leer{max-width:none;color:#0007}
+#bpanel.grusel{background:#0e0e18ee;color:#f4e8c8;border-color:#5a4a8a}#bpanel.grusel i{color:#c8a8ff}#bpanel.grusel p{margin:0;font:italic 600 16px/1.35 Georgia,serif;min-height:66px;text-align:left}
+#upsplat{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:30vmin;background:radial-gradient(circle,#fffffff0 35%,#ffffffa0 60%,#fff0 85%);pointer-events:none;z-index:5}
 @media (orientation: landscape) and (min-width: 700px){#bpanel{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #bpanel,body.desk #hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 52px)}}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
 .fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
@@ -1669,7 +1677,7 @@ let last = performance.now(), menuT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (mini.on) { if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
+  if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
   if (!$('tiltm').hidden) $('tiltm').hidden = true;
   if (mode === 'play') { update(dt); frameCam(dt); }
   else if (mode === 'menu') { // ruhiger Kameraflug
@@ -1714,7 +1722,7 @@ const GAMES = [
   {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485, ready: true},
   {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537, ready: true},
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542, ready: true},
-  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 330, y: 502, ready: true},
+  {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 328, y: 505, ready: true},
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 244, y: 372, ready: true},
   {id: 'maikaefer', icon: '🐞', name: 'Maikäfer fangen auf dem Scheibenbühl', x: 431, y: 433, ready: true},
   {id: 'gaertnerei', icon: '🪴', name: 'Pflanzen gießen in der alten Gärtnerei', x: 392, y: 292, ready: true},
@@ -1722,13 +1730,17 @@ const GAMES = [
   {id: 'hockete', icon: '🍻', name: 'Bewirtung bei der Hockete auf der Steige', x: 338, y: 208, ready: true},
   {id: 'bauernhof', icon: '🐄', name: 'Kühe füttern und melken auf dem Bauernhof', x: 468, y: 372, ready: true},
   {id: 'neubau', icon: '🏗️', name: 'Häuser bauen im Neubaugebiet', x: 417, y: 505, ready: true},
+  {id: 'laterne', icon: '🏮', name: 'Laternenumzug vom Kindergarten', x: 334, y: 463, ready: true},
+  {id: 'voelkerball', icon: '🏐', name: 'Völkerball gegen Lautlingen in der Sporthalle', x: 327, y: 527, ready: true},
+  {id: 'pommes', icon: '🍟', name: 'Pommes machen auf dem Festplatz', x: 330, y: 484, ready: true},
+  {id: 'party', icon: '🛌', name: 'Übernachtungsparty im Gemeindehaus', x: 291, y: 407, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1814,9 +1826,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4159,7 +4171,7 @@ function platzAlle(card, rang, anzahl) {
 async function onlineZeigen(spiel, sendung, wert) { // setzt "Alle Hossinger" vor die Handy-Bestenliste der aktuellen Karte
   onlineGezeigt = spiel;
   if (!apiOk()) return; const card = $('card'), box = document.createElement('div'); box.innerHTML = '<h3>🌍 Alle Hossinger</h3><p class="small">Lädt …</p>';
-  const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  const ref = [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach, .fb')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box); // nie in die Chronik-Seite hinein
   if (sendung) await sendung;
   const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}${wert != null ? '&wert=' + onlinePunkte(spiel, wert) : ''}`);
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
@@ -4199,7 +4211,7 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
   const card = $('card'), box = document.createElement('div'); box.className = 'fb';
   box.innerHTML = `<p><b>Wie war das Spiel?</b></p><div class="chips">${FB_ARTEN.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="mehr" hidden><div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea>${SHOT_HTML}<button type="button" class="send">Abschicka</button></div>`;
-  const ref = card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  const ref = [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach, .fb')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box); // nie in die Chronik-Seite hinein
   let art = null; const mehr = box.querySelector('.mehr'), start = Date.now(), shot = shotWahl(box);
   let tsToken = null; box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; if (!tsToken) tsToken = turnstile(box.querySelector('.ts')); });
   box.querySelector('.send').onclick = async () => {
@@ -4257,6 +4269,10 @@ const CHRONIK = {
   hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
   bauernhof: ['Der Stall vom Bauernhof', 'Jeden Morgen und jeden Abend wurde gemolken, von Hand und im Takt. Wer aus dem Takt kam, dem hat die Kuh den Eimer umgetreten. Danach hat es keiner mehr vergessen.'],
   neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
+  party: ['Die Nacht im Gemeindehaus', 'Einmal im Jahr übernachteten die Kinder im Gemeindehaus. Erst flogen die Kissen, dann gab es im Dunkeln eine Gruselgeschichte. Geschlafen hat in dieser Nacht keiner.'],
+  pommes: ['Pommes und Coverband', 'Auf dem Festplatz spielte die Coverband bis tief in die Nacht. Und an der Pommesbude stand die Schlange länger als vor der Bühne.'],
+  voelkerball: ['Völkerball gegen Lautlingen', 'In der Sporthalle traf Hossingen auf die Lautlinger. Wer ausweichen konnte, war ein Held, und wer traf, wurde noch Jahre später auf der Straße gegrüßt.'],
+  laterne: ['Der Laternenumzug', 'Jeden Herbst zogen die Kinder vom Kindergarten mit ihren Laternen durchs dunkle Dorf und sangen. Und jedes Jahr blies der Wind irgendwo eine Kerze aus.'],
 };
 const CHRONIK_INTRO = 'In der Gewitternacht hat der Sturm die alte Hossinger Dorfchronik aus dem Heimatmuseum geblasen. Ihre 34 Seiten liegen jetzt übers ganze Dorf verstreut. Hilf Marcilus, sie wiederzufinden: <b>Jedes Dorfspiel bringt eine Seite zurück.</b> Wer alle findet, erfährt das Geheimnis von Hossingen.';
 const CHRONIK_ENDE = 'Die Chronik ist wieder ganz! Auf der letzten Seite steht in ganz alter Schrift: „Der größte Schatz von Hossingen liegt nicht im Keltengrab und nicht im Dobelweiher. Es sind seine Leut, die Schmalzköpf, die zusammen schaffen, feiern und lachen.“ Marcilus bringt die Chronik zurück ins Heimatmuseum. Du bist jetzt offiziell <b>Hossinger Chronist</b>.';
@@ -4398,7 +4414,7 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   neueSeite = null;
   const neu = abzNeu(); if (neu.length) html += `<div class="abzneu">${neu.map(a => `<span>${a[1]}</span> Neues Abzeichen: <b>${esc(a[2])}</b>`).join('<br>')}</div>`;
   if (e) html += `<button class="btn teilen">${duell && duell.g === id ? '⚔️ Revanche schicken' : '📣 Teilen & Freunde herausfordern'}</button>`;
-  box.innerHTML = html; const ref = card.querySelector('.fb') || card.querySelector('h3'); if (ref) ref.before(box); else card.append(box);
+  box.innerHTML = html; const ref = card.querySelector('.fb') || [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box);
   box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
   if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
@@ -7126,7 +7142,7 @@ function doneHockete() {
     text: `${gho.ok} Gäste hast du bedient, ${gho.perfekt}× ganz flott.<br>Dr Wirt: „${stars === 3 ? 'Du kannsch nächst Johr wieder komma!' : stars === 2 ? 'Net schlecht für dr erschte Obend.' : 'Merk dir’s halt, du Schmalzkopf!'}“`});
 }
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'hockete' || e.repeat) return; if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); hoTap('bring'); } if (e.code === 'Backspace') { e.preventDefault(); hoTap('leer'); } });
-new MutationObserver(() => { const an = mini.on && !$('mpick').hidden; document.body.classList.toggle('pick4', an && mini.id === 'hockete'); document.body.classList.toggle('poptief', an && ['hockete', 'bauernhof'].includes(mini.id)); }).observe($('mpick'), {attributes: true, attributeFilter: ['hidden']});
+new MutationObserver(() => { const an = mini.on && !$('mpick').hidden; document.body.classList.toggle('pick4', an && mini.id === 'hockete'); document.body.classList.toggle('poptief', an && ['hockete', 'bauernhof', 'pommes'].includes(mini.id)); document.body.classList.toggle('pick3', an && mini.id === 'pommes'); }).observe($('mpick'), {attributes: true, attributeFilter: ['hidden']});
 /* ---------- Kühe füttern und melken auf dem Bauernhof ---------- */
 // Erst füttern (der Balken muss im grünen Feld stehen), dann im Takt melken: links, rechts, links … Drei Fehler, dann isch Feierabend.
 const BH_NAMEN = ['Berta', 'Rosi', 'Emma', 'Frieda', 'Lotte', 'Zenzi', 'Hanne', 'Gretl'];
@@ -7393,6 +7409,543 @@ addEventListener('pointerup', e => { if (nbIn.id === e.pointerId) nbIn.id = null
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'neubau') return; if (e.code === 'ArrowLeft') nbIn.l = 1; if (e.code === 'ArrowRight') nbIn.r = 1; if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); nbAblassen(); } });
 addEventListener('keyup', e => { if (e.code === 'ArrowLeft') nbIn.l = 0; if (e.code === 'ArrowRight') nbIn.r = 0; });
 
+/* ---------- Laternenumzug vom Kindergarten ---------- */
+// Die Kinder laufen mit ihren Laternen durchs dunkle Dorf. Der Wind bläst die Kerzen aus: flackert eine, schnell die Hand davor; ist sie aus, schnell wieder anzünden.
+const LT_FARBEN = [0xff7a2a, 0xffd23a, 0xff4a6a, 0x6ad04a, 0x4ab8ff, 0xc070ff], LT_ABST = 1.05;
+let mlt = null; const glt = {};
+function ltGlanz() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.35, 'rgba(255,200,120,.45)'); g.addColorStop(1, 'rgba(255,180,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+}
+function ltKind(i, glanz) {
+  const p = person({body: pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8, 0xe86a9a]), legs: pick([0x3a4a6a, 0x5a3a2a, 0x2a2a3a]), hair: pick([0x5a3a1e, 0xd8b060, 0x2a1a10, 0x9a4a1a]), hat: Math.random() < .5 ? pick([0xd2332f, 0x2f6fb5, 0xf0d020]) : null, s: .62});
+  p.g.rotation.y = -Math.PI / 2; // läuft nach rechts (+x)
+  const stab = mesh(new THREE.CylinderGeometry(.015, .015, .8, 4), M(0x6a4a2a), false); stab.position.set(0, -.35, -.28); stab.rotation.x = -.9; p.armR.add(stab);
+  const farbe = LT_FARBEN[i % LT_FARBEN.length], lat = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 10), new THREE.MeshBasicMaterial({color: farbe}));
+  lat.scale.y = .9; lat.position.set(0, -.62, -.62); p.armR.add(lat);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glanz, color: farbe, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); halo.scale.setScalar(1.5); lat.add(halo);
+  const warn = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(textCanvas(['💨'], {size: 40, bg: '#ffd84a', border: '#ffffff'})), transparent: true, depthTest: false}));
+  warn.scale.set(.7, .6, 1); warn.position.y = 1.55; warn.visible = false; p.g.add(warn);
+  return {p, lat, halo, warn, farbe, zust: 'an', t: 0, nr: i};
+}
+function buildLaterne() {
+  const sc = new THREE.Scene(), nacht = 0x0e1630; sc.background = new THREE.Color(nacht); sc.fog = new THREE.Fog(nacht, 12, 40);
+  sc.add(new THREE.HemisphereLight(0x5a6a9a, 0x1a1a2a, .55)); const mond = new THREE.DirectionalLight(0xb8c8ff, .35); mond.position.set(-5, 10, 6); sc.add(mond);
+  const glanz = ltGlanz();
+  const sterne = new THREE.Group(); sc.add(sterne);
+  for (let i = 0; i < 120; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.04 + Math.random() * .05, 4, 3), new THREE.MeshBasicMaterial({color: 0xfff8e0, fog: false})); s.position.set((Math.random() - .5) * 60, 6 + Math.random() * 14, -20 - Math.random() * 6); sterne.add(s); }
+  const mondK = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({color: 0xfff4c8, fog: false})); mondK.position.set(-6, 13, -24); sterne.add(mondK);
+  const boden = mesh(new THREE.PlaneGeometry(400, 40), M(0x2a3a2a), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const str = mesh(new THREE.PlaneGeometry(400, 3.4), M(0x4a4a52), false); str.rotation.x = -Math.PI / 2; str.position.set(0, .02, 0); sc.add(str);
+  // Häuser mit hellen Fenstern, werden beim Laufen nach vorne gesetzt
+  const haeuser = []; const wandF = [0xe8dcc0, 0xd8c0a0, 0xc8d0d8, 0xe0c8c0];
+  for (let i = 0; i < 9; i++) { const h = new THREE.Group(), w = 3 + Math.random() * 1.2, hh = 2.6 + Math.random() * .8;
+    const k = mesh(new THREE.BoxGeometry(w, hh, 2.4), M(pick(wandF))); k.position.y = hh / 2; h.add(k);
+    const d = mesh(new THREE.ConeGeometry(w * .78, 1.6, 4), M(0x7a2e22)); d.rotation.y = Math.PI / 4; d.scale.z = .55; d.position.y = hh + .8; h.add(d);
+    for (const fx of [-w / 4, w / 4]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.55, .6), new THREE.MeshBasicMaterial({color: Math.random() < .7 ? 0xffd27a : 0x2a3050})); f.position.set(fx, hh * .62, 1.21); h.add(f); }
+    h.position.set(-12 + i * 4.6, 0, -4.2); sc.add(h); haeuser.push(h); }
+  const lampen = []; for (let i = 0; i < 5; i++) { const l = new THREE.Group(), m = mesh(new THREE.CylinderGeometry(.05, .06, 2.8, 6), M(0x2a2a2a)); m.position.y = 1.4; l.add(m);
+    const k = new THREE.Mesh(new THREE.BoxGeometry(.3, .35, .3), new THREE.MeshBasicMaterial({color: 0xffe0a0})); k.position.y = 2.9; l.add(k);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glanz, color: 0xffd890, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.setScalar(2.2); s.position.y = 2.9; l.add(s);
+    l.position.set(-10 + i * 9, 0, -2.2); sc.add(l); lampen.push(l); }
+  const kinder = []; for (let i = 0; i < 6; i++) { const k = ltKind(i, glanz); k.p.g.visible = false; sc.add(k.p.g); kinder.push(k); }
+  const tante = person({body: 0x7a4a8a, legs: 0x2a2a3a, hair: 0x9a5a2a}); tante.g.rotation.y = -Math.PI / 2; sc.add(tante.g);
+  const tl = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), new THREE.MeshBasicMaterial({color: 0xffe070})); tl.position.set(0, -.7, -.3); tante.armR.add(tl);
+  const ts = new THREE.Sprite(new THREE.SpriteMaterial({map: glanz, color: 0xffe070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); ts.scale.setScalar(1.2); ts.material.opacity = .6; tl.add(ts);
+  const mar = makeHannes(); mar.g.rotation.y = -Math.PI / 2; sc.add(mar.g);
+  const blaetter = []; for (let i = 0; i < 26; i++) { const b = mesh(new THREE.PlaneGeometry(.16, .1), new THREE.MeshBasicMaterial({color: pick([0xc86a2a, 0xa8742a, 0x8a5a2a]), side: THREE.DoubleSide}), false); b.visible = false; sc.add(b); blaetter.push(b); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), kinder, tante, mar, haeuser, lampen, sterne, blaetter};
+}
+function introLaterne() {
+  overlay(`<h2>Laternenumzug vom Kindergarten</h2>
+    <p>Es isch dunkel, die Kinder vom Kindergarten ziehen mit ihren Laternen durchs Dorf. Aber dr Wind bläst!</p>
+    <ul><li>Flackert eine Laterne (💨), schnell aufs Kind <b>tippen</b>: Hand davor, gerettet.</li>
+    <li>Ist sie aus, schnell <b>tippen</b> und wieder anzünden. Je schneller, desto mehr Punkte.</li>
+    <li>Bleibt sie zu lang aus, fängt das Kind an zu heulen. Nach <b>3 heulenden Kindern</b> isch dr Umzug vorbei.</li>
+    <li>Es kommen immer mehr Kinder dazu, und dr Wind wird stärker.</li></ul><!--btns-->`,
+    [{t: '🏮 Umzug starten', f: startLaterne}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startLaterne() {
+  if (!mlt) mlt = buildLaterne();
+  Object.assign(glt, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, x: 0, zeit: 0, anzahl: 3, gerettet: 0, angez: 0, boe: 0, boeT: 6, ende: 0});
+  mlt.kinder.forEach((k, i) => { k.zust = 'an'; k.t = 0; k.heul = 0; k.p.g.visible = i < glt.anzahl; });
+  mini.on = true; mini.id = 'laterne'; mini.sc = mlt.sc; mini.cam = mlt.cam; mini.upd = updLaterne; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Flackert’s oder isch’s aus: aufs Kind tippen';
+  hudLaterne();
+}
+function hudLaterne() { $('mthrows').textContent = `${'❤️'.repeat(3 - glt.fehler)}${'🖤'.repeat(glt.fehler)} · ${Math.floor(glt.x)} m`; $('mscore').textContent = `${glt.pts} P`; }
+function ltKindX(i) { return glt.x - i * LT_ABST; }
+function ltTap(i) {
+  if (mode !== 'mini' || mini.id !== 'laterne' || glt.phase !== 'spiel') return; initAudio();
+  const k = mlt.kinder[i]; if (!k || i >= glt.anzahl) return;
+  if (k.zust === 'flacker') { k.zust = 'an'; k.t = 0; k.schutz = .6; glt.gerettet++; glt.pts += 15; pop('Grad no gschützt! +15'); tone(880, .08, 'triangle', 990, .05); }
+  else if (k.zust === 'aus') { const pl = 10 + Math.max(0, Math.round((glt.ausZeit - k.t) * 6)); k.zust = 'an'; k.t = 0; glt.angez++; glt.pts += pl; pop(`Brennt wieder! +${pl}`); tone(660, .1, 'sine', 1100, .05); }
+  else return; hudLaterne();
+}
+function ltAus(k) { k.zust = 'aus'; k.t = 0; tone(220, .25, 'sine', 120, .04); if (Math.random() < .5) pop(pick(['„Mei Laterne isch aus!“', '„Hilfe, ’s isch dunkel!“', '„Wäh, aus!“'])); }
+function updLaterne(dt) {
+  const b = mlt, cam = b.cam, T = performance.now() / 1000, p = glt.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 48; cam.updateProjectionMatrix();
+  if (p === 'count') { glt.t += dt; const n = 3 - Math.floor(glt.t); if (n !== glt.lastN) { glt.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('„Laterne, Laterne, Sonne, Mond und Sterne!“'); tone(1320, .25, 'square', null, .06); glt.phase = 'spiel'; } } }
+  else if (p === 'ende') { glt.ende += dt; if (glt.ende > 2.6) { doneLaterne(); return; } }
+  const laeuft = p === 'spiel' || p === 'count';
+  if (p === 'spiel') {
+    glt.zeit += dt; const v = 1.4; glt.x += v * dt;
+    if (glt.anzahl < 6 && glt.zeit > glt.anzahl * 16 - 32) { const k = b.kinder[glt.anzahl]; k.zust = 'an'; k.t = 0; k.p.g.visible = true; k.p.g.position.x = ltKindX(glt.anzahl) - 6; glt.anzahl++; pop('A neis Kind lauft mit!'); }
+    glt.flackT = .8 + glt.zeit * .25 / 60; glt.ausZeit = Math.max(2, 4 - glt.zeit / 50); const warnZeit = Math.max(.75, 1.5 - glt.zeit / 120);
+    // Windböe: mehrere Laternen auf einmal
+    glt.boeT -= dt; if (glt.boeT <= 0) { glt.boeT = Math.max(4, 10 - glt.zeit / 20) + Math.random() * 4; glt.boe = 1.2; pop('Windstoß!'); tone(120, .6, 'sawtooth', 300, .02);
+      const n = Math.min(glt.anzahl, 1 + Math.floor(glt.zeit / 40) + (Math.random() < .5 ? 1 : 0)); const frei = b.kinder.slice(0, glt.anzahl).filter(k => k.zust === 'an'); for (let j = 0; j < n && frei.length; j++) { const k = frei.splice(Math.floor(Math.random() * frei.length), 1)[0]; k.zust = 'flacker'; k.t = 0; } }
+    b.kinder.slice(0, glt.anzahl).forEach(k => {
+      k.t += dt; if (k.schutz > 0) k.schutz -= dt;
+      if (k.zust === 'an' && !(k.schutz > 0) && Math.random() < dt * glt.flackT / glt.anzahl * .9) { k.zust = 'flacker'; k.t = 0; }
+      else if (k.zust === 'flacker' && k.t > warnZeit) ltAus(k);
+      else if (k.zust === 'aus' && k.t > glt.ausZeit) { k.zust = 'an'; k.t = 0; k.heul = 2.2; glt.fehler++; pop(pick(['„Bäääh!“ Des Kind heult.', '„Uaaah, i will hoim!“', 'Jetzt heult’s. Heilandsack!'])); tone(330, .7, 'sawtooth', 200, .05); hudLaterne();
+        if (glt.fehler >= 3) { glt.phase = 'ende'; glt.ende = 0; $('mhint').hidden = true; pop('Dr Umzug isch aus, alle hoim!'); } }
+    });
+    glt.pts += 0; if (Math.floor(glt.x) !== glt.lastM) { glt.lastM = Math.floor(glt.x); if (glt.lastM % 10 === 0) glt.pts += 2; hudLaterne(); }
+  }
+  // Figuren
+  b.kinder.forEach((k, i) => { if (!k.p.g.visible) return; const zx = ltKindX(i), g = k.p.g; g.position.x += (zx - g.position.x) * Math.min(1, dt * 3); g.position.z = (i % 2 ? .35 : -.35); g.position.y = 0;
+    const sw = laeuft ? Math.sin(T * 7 + i) * .5 : 0; k.p.legL.rotation.x = sw; k.p.legR.rotation.x = -sw; k.p.armL.rotation.x = -sw * .6; k.p.armR.rotation.x = -.5 + Math.sin(T * 3 + i) * .08;
+    const an = k.zust !== 'aus', fl = k.zust === 'flacker' ? (Math.sin(T * 40 + i) > 0 ? 1 : .25) : 1;
+    k.lat.material.color.setHex(an ? k.farbe : 0x2a2a30); k.halo.visible = an; k.halo.material.opacity = .9 * fl; k.halo.scale.setScalar(an ? 1.3 + Math.sin(T * 9 + i) * .08 : 1);
+    k.warn.visible = k.zust !== 'an'; if (k.warn.visible) k.warn.scale.set(.7 + Math.sin(T * 12) * .06, .6, 1);
+    if (k.heul > 0) { k.heul -= dt; g.position.y = Math.abs(Math.sin(T * 14)) * .05; k.p.armL.rotation.x = -2.6; } });
+  const vorne = ltKindX(-1.3), hinten = ltKindX(glt.anzahl - .2);
+  b.tante.g.position.set(vorne, 0, 0); const sw = laeuft ? Math.sin(T * 6) * .45 : 0; b.tante.legL.rotation.x = sw; b.tante.legR.rotation.x = -sw; b.tante.armR.rotation.x = -.4;
+  b.mar.g.position.set(hinten, 0, .2); b.mar.legL.rotation.x = -sw; b.mar.legR.rotation.x = sw;
+  // Häuser und Lampen wandern mit
+  b.haeuser.forEach(h => { if (h.position.x < glt.x - 22) h.position.x += 9 * 4.6; }); b.lampen.forEach(l => { if (l.position.x < glt.x - 20) l.position.x += 45; });
+  b.sterne.position.x = glt.x * .9;
+  // Blätter bei der Böe
+  if (glt.boe > 0) glt.boe -= dt; b.blaetter.forEach((bl, i) => { if (glt.boe > 0 && !bl.visible && Math.random() < dt * 20) { bl.visible = true; bl.position.set(glt.x - 9, .3 + Math.random() * 2, (Math.random() - .5) * 3); bl.userData.v = 7 + Math.random() * 4; }
+    if (bl.visible) { bl.position.x += bl.userData.v * dt; bl.position.y += Math.sin(T * 5 + i) * dt; bl.rotation.set(T * 4 + i, T * 3, 0); if (bl.position.x > glt.x + 8) bl.visible = false; } });
+  // Kamera: schräg von vorne, damit die Kinderreihe ins Bild passt
+  const mitte = (vorne + hinten) / 2, breite = vorne - hinten + 1.6, tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
+  if (hoch) { cam.position.set(vorne + 2.6, 2.8, 5.4); cam.lookAt(mitte + .2, .5, -.2); }
+  else { const ab = Math.max(4.5, breite * .5 / tf); cam.position.set(mitte + 1.5, 2, ab); cam.lookAt(mitte, .7, 0); }
+}
+function doneLaterne() {
+  glt.phase = 'done'; const s = glt.pts, m = Math.floor(glt.x), stars = m >= 250 ? 3 : m >= 120 ? 2 : 1;
+  miniEnde({key: 'hossingen-laterne', s, a: `${m} m, ${glt.gerettet}× gschützt, ${glt.angez}× angezündet`, stars, icon: '🏮', again: startLaterne, titel: 'Die besten Laternenträger auf diesem Handy',
+    h2: stars === 3 ? 'Dr schönste Umzug seit Johr!' : stars === 2 ? 'Schee war’s' : 'Arg windig heit',
+    text: `${m} Meter durchs dunkle Dorf, ${glt.gerettet} Laternen vor dem Wind geschützt und ${glt.angez} wieder angezündet.<br>D’Kindergärtnerin: „${stars === 3 ? 'Kommsch nägschts Johr wieder mit?' : stars === 2 ? 'Do hend d’Kinder gstrahlt.' : 'Des nägschte Mol nemmet mir Taschenlampa, du Schmalzkopf.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'laterne' || e.target.closest('button') || glt.phase !== 'spiel') return;
+  // nächstes Kind zum Fingertipp suchen (Bildschirmposition der Laterne)
+  const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(); let best = -1, bd = 1e9;
+  mlt.kinder.slice(0, glt.anzahl).forEach((k, i) => { k.lat.getWorldPosition(v); v.project(mlt.cam); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height;
+    const d = Math.hypot(sx - e.clientX, (sy - e.clientY) * .5) - (k.zust !== 'an' ? 40 : 0); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0 && bd < 150) ltTap(best); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'laterne') return; const n = +e.key; if (n >= 1 && n <= glt.anzahl) { e.preventDefault(); ltTap(glt.anzahl - n); }
+ });
+/* ---------- Völkerball gegen Lautlingen in der Sporthalle ---------- */
+// Erst ausweichen (der rote Kreis zeigt, wo der Ball hinfliegt), dann selber werfen, wenn die Zielscheibe auf einem Lautlinger steht.
+const VB_SPUR = [-2, 0, 2], VB_ZG = -4.6, VB_ZS = 4;
+let mvb = null; const gvb = {};
+function buildVoelker() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xd8d4c8); sc.fog = new THREE.Fog(0xd8d4c8, 22, 45);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a5a, .85)); const l = new THREE.DirectionalLight(0xffffff, .55); l.position.set(3, 12, 6); sc.add(l);
+  // Hallenboden mit Linien
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const x = c.getContext('2d');
+  for (let i = 0; i < 32; i++) { x.fillStyle = ['#d8a868', '#cf9e5e', '#dcae70'][i % 3]; x.fillRect(i * 16, 0, 16, 1024); }
+  x.strokeStyle = '#2a6ac8'; x.lineWidth = 8; x.strokeRect(40, 40, 432, 944); x.beginPath(); x.moveTo(40, 512); x.lineTo(472, 512); x.stroke();
+  x.strokeStyle = '#e04a3a'; x.lineWidth = 6; x.beginPath(); x.arc(256, 512, 70, 0, 7); x.stroke();
+  const bt = new THREE.CanvasTexture(c); bt.encoding = THREE.sRGBEncoding;
+  const boden = mesh(new THREE.PlaneGeometry(11, 22), new THREE.MeshStandardMaterial({map: bt, roughness: .6}), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const um = mesh(new THREE.PlaneGeometry(60, 60), M(0xb89060), false); um.rotation.x = -Math.PI / 2; um.position.y = -.01; sc.add(um);
+  // Wände, Sprossenwand, Basketballkorb, Banner
+  const wand = mesh(new THREE.PlaneGeometry(30, 9), M(0xe8e2d0), false); wand.position.set(0, 5, -11.5); wand.scale.y = 1.3; sc.add(wand);
+  for (const sx of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(26, 9), M(0xe0dac8), false); w.position.set(sx * 7.5, 4.5, 0); w.rotation.y = -sx * Math.PI / 2; sc.add(w);
+    for (let i = 0; i < 6; i++) { const s = mesh(new THREE.BoxGeometry(.08, 3, .08), M(0xb88a4a)); s.position.set(sx * 7.4, 1.5, -6 + i * .5); sc.add(s); }
+    for (let j = 0; j < 9; j++) { const q = mesh(new THREE.BoxGeometry(.06, .06, 2.6), M(0xc89a5a)); q.position.set(sx * 7.35, .3 + j * .32, -4.75); sc.add(q); } }
+  const brett = mesh(new THREE.BoxGeometry(1.8, 1.05, .06), M(0xf4f4f4)); brett.position.set(0, 3.6, -11.2); sc.add(brett);
+  const korb = mesh(new THREE.TorusGeometry(.23, .03, 6, 16), M(0xe06a2a)); korb.rotation.x = Math.PI / 2; korb.position.set(0, 3.1, -10.9); sc.add(korb);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['Hossingen gegen Lautlingen'], {size: 46, bg: '#1f4a32', fg: '#ffe9a8'}))}));
+  banner.position.set(0, 7.2, -11.4); sc.add(banner);
+  // Lautlinger (rot) und die eigene Mannschaft (grün)
+  const gegner = []; for (let i = 0; i < 6; i++) { const p = person({body: 0xc8302a, legs: 0x2a2a3a, hair: pick([0x2a1a10, 0x8a5a2a, 0xd8b060])}); p.g.rotation.y = Math.PI; sc.add(p.g); gegner.push({p, x: 0, ziel: 0, aus: false, weg: 0}); }
+  const team = []; for (const [tx, tz] of [[-4.2, 3], [4.2, 3.2], [-3.3, 6], [3.5, 6.2]]) { const p = person({body: 0x2f8a4a, legs: 0x2a2a3a, hair: pick([0x2a1a10, 0x8a5a2a])}); p.g.position.set(tx, 0, tz); p.g.rotation.y = 0; sc.add(p.g); team.push(p); }
+  const mar = makeHannes(); mar.g.rotation.y = 0; sc.add(mar.g);
+  const ball = mesh(new THREE.SphereGeometry(.2, 14, 10), M(0xe8402a, {flatShading: false, roughness: .5})); sc.add(ball);
+  const streif = mesh(new THREE.TorusGeometry(.2, .025, 5, 16), M(0xffffff)); ball.add(streif);
+  const ziel = new THREE.Mesh(new THREE.RingGeometry(.45, .62, 24), new THREE.MeshBasicMaterial({color: 0xe02020, transparent: true, opacity: .85, side: THREE.DoubleSide})); ziel.rotation.x = -Math.PI / 2; ziel.position.y = .03; sc.add(ziel);
+  const visier = new THREE.Group(); sc.add(visier);
+  const vr = new THREE.Mesh(new THREE.RingGeometry(.4, .62, 24), new THREE.MeshBasicMaterial({color: 0xffd020, side: THREE.DoubleSide})); vr.rotation.x = -Math.PI / 2; vr.position.y = .04; visier.add(vr);
+  const vp = new THREE.Mesh(new THREE.ConeGeometry(.3, .6, 4), new THREE.MeshBasicMaterial({color: 0xffd020})); vp.rotation.x = Math.PI; vp.position.y = 2.4; visier.add(vp);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), gegner, team, mar, ball, ziel, visier};
+}
+function introVoelker() {
+  overlay(`<h2>Völkerball gegen Lautlingen</h2>
+    <p>In dr Sporthalle geht’s gegen Lautlingen. Die roten Lautlinger werfen, du weichst aus und wirfst zurück.</p>
+    <ul><li>Wirft ein Lautlinger, zeigt dir der <b>rote Kreis</b>, wo der Ball hinfliegt. <b>Links oder rechts tippen</b> (oder ← →) und raus da!</li>
+    <li>Hast du den Ball, wandert die <b>gelbe Zielscheibe</b>. Steht sie auf einem Lautlinger: <b>🏐 Werfen</b>.</li>
+    <li>Sind alle Lautlinger abgeworfen, kommt die nächste Runde, schneller. Nach <b>3 Treffern</b> gegen dich isch Schluss.</li></ul><!--btns-->`,
+    [{t: '🏐 Anpfiff', f: startVoelker}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startVoelker() {
+  if (!mvb) mvb = buildVoelker();
+  Object.assign(gvb, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, runde: 0, treffer: 0, ausgew: 0, spur: 1, px: 0, schritt: null, st: 0, ende: 0, wuerfe: 0, seit: 0});
+  vbRunde(); mini.on = true; mini.id = 'voelkerball'; mini.sc = mvb.sc; mini.cam = mvb.cam; mini.upd = updVoelker; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Glei goht’s los';
+  const k = $('abtn'); k.hidden = true; k.textContent = '🏐 Werfen'; abtnHandler = vbWurf; hudVoelker();
+}
+function vbRunde() { mvb.gegner.forEach((g, i) => { g.aus = false; g.weg = 0; g.x = -3.5 + i * 1.4; g.ziel = g.x; g.p.g.visible = true; g.p.g.position.set(g.x, 0, VB_ZG - (i % 2) * .8); g.p.g.rotation.set(0, Math.PI, 0); }); }
+function hudVoelker() { const drin = mvb.gegner.filter(g => !g.aus).length; $('mthrows').textContent = `${'❤️'.repeat(3 - gvb.fehler)}${'🖤'.repeat(gvb.fehler)} · 🔴 ${drin}`; $('mscore').textContent = `${gvb.pts} P`; }
+function vbTempo() { return Math.min(1, gvb.runde * .22 + gvb.wuerfe * .012); }
+function vbGegnerWurf() {
+  const drin = mvb.gegner.filter(g => !g.aus); if (!drin.length) return; const w = pick(drin), tp = vbTempo();
+  let ziel = gvb.spur; if (Math.random() < .2 + tp * .35) ziel = Math.max(0, Math.min(2, gvb.spur + pick([-1, 1]))); // Täuschung
+  Object.assign(gvb, {schritt: 'ausholen', st: 0, werfer: w, zielSpur: ziel, aus: .75 - tp * .3, flug: 1.05 - tp * .45});
+  $('mhint').textContent = 'Obacht! Links oder rechts tippen'; $('abtn').hidden = true;
+}
+function vbWurf() {
+  if (mode !== 'mini' || mini.id !== 'voelkerball' || gvb.phase !== 'spiel' || gvb.schritt !== 'zielen') return; initAudio();
+  Object.assign(gvb, {schritt: 'meinFlug', st: 0, wx: mvb.visier.position.x}); $('abtn').hidden = true; tone(240, .1, 'triangle', 140, .08); gvb.wuerfe++;
+}
+function vbSpur(d) { if (mode !== 'mini' || mini.id !== 'voelkerball' || gvb.phase !== 'spiel') return; initAudio(); const n = Math.max(0, Math.min(2, gvb.spur + d)); if (n !== gvb.spur) { gvb.spur = n; tone(500, .04, 'sine', 600, .03); } }
+function updVoelker(dt) {
+  const b = mvb, cam = b.cam, T = performance.now() / 1000, p = gvb.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 66 : 52; cam.updateProjectionMatrix();
+  cam.position.set(gvb.px * (hoch ? .6 : .35), hoch ? 4.3 : 3.9, hoch ? 9.4 : 9.2); cam.lookAt(gvb.px * (hoch ? .45 : .2), .7, hoch ? -2 : -.6);
+  if (p === 'count') { gvb.t += dt; const n = 3 - Math.floor(gvb.t); if (n !== gvb.lastN) { gvb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Anpfiff!'); tone(2900, .3, 'sine', 3050, .05); gvb.phase = 'spiel'; vbGegnerWurf(); } } }
+  else if (p === 'ende') { gvb.ende += dt; if (gvb.ende > 2.4) { doneVoelker(); return; } }
+  // Spieler gleitet in seine Spur
+  const zx = VB_SPUR[gvb.spur]; gvb.px += (zx - gvb.px) * Math.min(1, dt * 14); b.mar.g.position.set(gvb.px, 0, VB_ZS);
+  const lauf = Math.abs(zx - gvb.px) > .05; b.mar.legL.rotation.x = lauf ? Math.sin(T * 20) * .6 : 0; b.mar.legR.rotation.x = -b.mar.legL.rotation.x;
+  // Gegner laufen hin und her
+  const tp = vbTempo();
+  b.gegner.forEach((g, i) => { const m = g.p.g;
+    if (g.aus) { g.weg += dt; m.position.x += (m.position.x < 0 ? -1 : 1) * dt * 4; m.rotation.y = m.position.x < 0 ? -Math.PI / 2 : Math.PI / 2; if (m.position.x < -6.8 || m.position.x > 6.8) m.visible = false; return; }
+    if (Math.abs(g.ziel - g.x) < .1) g.ziel = -4 + Math.random() * 8; const v = 1 + tp * 2.4; g.x += Math.sign(g.ziel - g.x) * Math.min(Math.abs(g.ziel - g.x), v * dt); m.position.x = g.x;
+    const lw = Math.sin(T * 9 + i) * .4; g.p.legL.rotation.x = lw; g.p.legR.rotation.x = -lw; g.p.armR.rotation.x = 0; });
+  b.ziel.visible = false; b.visier.visible = false;
+  if (p === 'spiel' || p === 'ende') {
+    gvb.st += dt; const s = gvb.schritt, ball = b.ball;
+    if (s === 'ausholen') { const w = gvb.werfer.p; w.armR.rotation.x = Math.PI * .9 * Math.min(1, gvb.st / gvb.aus); ball.position.set(gvb.werfer.x + .35, 2.1, w.g.position.z);
+      if (gvb.st >= gvb.aus) { gvb.schritt = 'flug'; gvb.st = 0; gvb.von = ball.position.clone(); tone(180, .12, 'triangle', 100, .08); } }
+    else if (s === 'flug') { const t = Math.min(1, gvb.st / gvb.flug), ax = VB_SPUR[gvb.zielSpur]; b.ziel.visible = true; b.ziel.position.set(ax, .03, VB_ZS); b.ziel.scale.setScalar(1 + Math.sin(T * 14) * .08);
+      ball.position.set(gvb.von.x + (ax - gvb.von.x) * t, 2.1 + (1.1 - 2.1) * t + Math.sin(t * Math.PI) * 1.2, gvb.von.z + (VB_ZS - gvb.von.z) * t); ball.rotation.x += dt * 12;
+      if (t >= 1) { if (Math.abs(gvb.px - ax) < .8) { gvb.fehler++; pop(pick(['Abgworfa! Heilandsack!', 'Au! Mitten druff!', 'Kruzifix, troffa!'])); tone(120, .5, 'sawtooth', 70, .08); b.mar.g.rotation.z = .3; setTimeout(() => { if (mvb) mvb.mar.g.rotation.z = 0; }, 400); }
+        else { gvb.ausgew++; gvb.pts += 10; pop(pick(['Ausgwicha! +10', 'Vorbei! +10', 'Nix gsi! +10'])); tone(880, .08, 'triangle', 1100, .05); }
+        hudVoelker(); gvb.schritt = 'roll'; gvb.st = 0; gvb.rollVon = ball.position.clone();
+        if (gvb.fehler >= 3) { gvb.phase = 'ende'; gvb.ende = 0; gvb.schritt = null; $('mhint').hidden = true; $('abtn').hidden = true; pop('Abpfiff! Lautlingen gwinnt.'); } } }
+    else if (s === 'roll') { const t = Math.min(1, gvb.st / .6); ball.position.set(gvb.rollVon.x + (gvb.px + .4 - gvb.rollVon.x) * t, Math.max(.2, gvb.rollVon.y * (1 - t) + .9 * t), gvb.rollVon.z + (VB_ZS - .3 - gvb.rollVon.z) * t);
+      if (t >= 1) { // jeder zweite Ball kommt zu dir zum Werfen
+        if (++gvb.seit >= (gvb.wuerfe ? 2 : 1)) { gvb.seit = 0; gvb.schritt = 'zielen'; gvb.st = 0; gvb.vx = 0; gvb.vd = 1; $('abtn').hidden = false; $('mhint').textContent = 'Gelb auf Rot? Werfen!'; }
+        else vbGegnerWurf(); } }
+    else if (s === 'zielen') { ball.position.set(gvb.px + .4, 1.3, VB_ZS - .3); b.mar.armR.rotation.x = Math.PI * .85; const v = 3.2 + tp * 4; gvb.vx += gvb.vd * v * dt; if (Math.abs(gvb.vx) > 4) { gvb.vx = Math.sign(gvb.vx) * 4; gvb.vd *= -1; }
+      b.visier.visible = true; b.visier.position.set(gvb.vx, 0, VB_ZG - .4); }
+    else if (s === 'meinFlug') { const t = Math.min(1, gvb.st / .5); ball.position.set(gvb.px + .4 + (gvb.wx - gvb.px - .4) * t, 1.3 + Math.sin(t * Math.PI) * .9, VB_ZS - .3 + (VB_ZG - .4 - VB_ZS + .3) * t); b.mar.armR.rotation.x = Math.PI * .85 * (1 - t);
+      if (t >= 1) { const g = b.gegner.filter(g => !g.aus).sort((a, c) => Math.abs(a.x - gvb.wx) - Math.abs(c.x - gvb.wx))[0];
+        if (g && Math.abs(g.x - gvb.wx) < .5) { g.aus = true; gvb.treffer++; gvb.pts += 25; pop(pick(['Troffa! Der isch drauß! +25', 'Bumm! Raus mit dem Lautlinger! +25', 'Volltreffer! +25'])); tone(660, .15, 'square', 990, .06); }
+        else { pop(pick(['Danebe!', 'Der hot sich duckt!', 'Knapp vorbei!'])); tone(200, .15, 'square', null, .04); }
+        hudVoelker(); const drin = b.gegner.filter(g => !g.aus).length;
+        if (!drin) { gvb.runde++; gvb.pts += 100; pop(`Alle Lautlinger drauß! Runde ${gvb.runde} gwonna! +100`); tone(784, .4, 'triangle', 1046, .07); gvb.schritt = 'pause'; gvb.st = 0; }
+        else { gvb.schritt = 'roll2'; gvb.st = 0; } } }
+    else if (s === 'roll2') { if (gvb.st > .5) vbGegnerWurf(); }
+    else if (s === 'pause') { if (gvb.st > 2) { vbRunde(); hudVoelker(); vbGegnerWurf(); } }
+    if (s !== 'zielen' && s !== 'meinFlug') b.mar.armR.rotation.x = 0;
+  }
+  b.team.forEach((t, i) => { t.armL.rotation.x = t.armR.rotation.x = -.3 + Math.sin(T * 3 + i) * .2; });
+}
+function doneVoelker() {
+  gvb.phase = 'done'; $('abtn').hidden = true; const s = gvb.pts, stars = gvb.treffer >= 15 ? 3 : gvb.treffer >= 7 ? 2 : 1;
+  miniEnde({key: 'hossingen-voelkerball', s, a: `${gvb.treffer} Lautlinger abgworfa, ${gvb.ausgew}× ausgwicha`, stars, icon: '🏐', again: startVoelker, titel: 'Die besten Völkerballer auf diesem Handy',
+    h2: stars === 3 ? 'Lautlingen hot koi Chance!' : stars === 2 ? 'A ordentlichs Spiel' : 'Lautlingen hot gwonna',
+    text: `${gvb.treffer} Lautlinger abgeworfen, ${gvb.runde} Runden gewonnen und ${gvb.ausgew}× ausgewichen.<br>Dr Trainer: „${stars === 3 ? 'So schickt mr die Lautlinger hoim!' : stars === 2 ? 'Nägschts Mol packet mr se ganz.' : 'Ausweicha, net Wurzla schlaga, du Schmalzkopf!'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'voelkerball' || e.target.closest('button')) return; vbSpur(e.clientX < innerWidth / 2 ? -1 : 1); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'voelkerball') return;
+  if (e.code === 'ArrowLeft') { e.preventDefault(); vbSpur(-1); } if (e.code === 'ArrowRight') { e.preventDefault(); vbSpur(1); }
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); vbWurf(); } });
+/* ---------- Pommes machen auf dem Festplatz ---------- */
+// Drei Körbe in der Fritteuse: rein, goldgelb rausholen, an die Leute verkaufen. Dahinter spielt die Coverband, und bei der Zugabe wird’s voll.
+const PF_LEUTE = ['Gerda', 'Kalle', 'Bärbel', 'Toni', 'Uschi', 'Manne', 'Helga', 'Schorsch', 'Resi', 'Fritz', 'Moni', 'Ede'];
+const PF_ROH = new THREE.Color(0xf4e6a8), PF_GOLD = new THREE.Color(0xe8a828), PF_BRAUN = new THREE.Color(0x8a4a14), PF_SCHWARZ = new THREE.Color(0x2a1a10);
+let mpf = null; const gpf = {};
+function buildPommes() {
+  const sc = new THREE.Scene(), abend = 0x2a2448; sc.background = himmel(0x3a3060); sc.fog = new THREE.Fog(abend, 18, 50);
+  sc.add(new THREE.HemisphereLight(0xffe0c0, 0x2a2030, .7)); const l = new THREE.PointLight(0xffe8b0, 1.2, 14); l.position.set(0, 3.2, 1.5); sc.add(l);
+  const platz = mesh(new THREE.PlaneGeometry(80, 60), M(0x6a7a4a), false); platz.rotation.x = -Math.PI / 2; sc.add(platz);
+  // Bude: Theke, Dach mit Streifen, Schild
+  const theke = mesh(new THREE.BoxGeometry(5.2, 1.05, .7), M(0x9a6a3a)); theke.position.set(0, .52, -.4); sc.add(theke);
+  const platte = mesh(new THREE.BoxGeometry(5.4, .08, .9), M(0xd8d0c0)); platte.position.set(0, 1.08, -.4); sc.add(platte);
+  const sc2 = document.createElement('canvas'); sc2.width = 256; sc2.height = 64; const sx = sc2.getContext('2d'); for (let i = 0; i < 8; i++) { sx.fillStyle = i % 2 ? '#ffffff' : '#d2332f'; sx.fillRect(i * 32, 0, 32, 64); }
+  const dach = mesh(new THREE.BoxGeometry(5.8, .1, 2.2), new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(sc2)})); dach.position.set(0, 3.4, .3); dach.rotation.x = -.18; sc.add(dach);
+  for (const px of [-2.7, 2.7]) { const s = mesh(new THREE.BoxGeometry(.12, 3.4, .12), M(0x7a5030)); s.position.set(px, 1.7, -.6); sc.add(s); }
+  const schild = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .62), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['🍟 Pommes 🍟'], {size: 44, bg: '#ffd23a', fg: '#7a1d14', border: '#7a1d14'}))}));
+  schild.position.set(0, 3, -.62); schild.rotation.y = Math.PI; sc.add(schild);
+  // Fritteuse mit drei Körben (vorne, wir stehen dahinter)
+  const fr = mesh(new THREE.BoxGeometry(3.6, .9, 1), M(0xb8bcc4, {flatShading: false, roughness: .35, metalness: .5})); fr.position.set(0, .45, 1.5); sc.add(fr);
+  const oel = mesh(new THREE.BoxGeometry(3.3, .02, .75), M(0xc8901a, {flatShading: false, roughness: .2})); oel.position.set(0, .88, 1.5); sc.add(oel);
+  const koerbe = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); g.position.set(-1.1 + i * 1.1, 1, 1.5); sc.add(g);
+    const k = mesh(new THREE.BoxGeometry(.85, .32, .6), new THREE.MeshStandardMaterial({color: 0x8a8a90, wireframe: true})); k.position.y = .1; g.add(k);
+    const griff = mesh(new THREE.BoxGeometry(.06, .06, .6), M(0x2a2a2a)); griff.position.set(0, .3, .55); griff.rotation.x = -.6; g.add(griff);
+    const fries = new THREE.Group(); g.add(fries); const mat = M(0xf4e6a8);
+    for (let j = 0; j < 22; j++) { const f = mesh(new THREE.BoxGeometry(.05, .05, .32), mat, false); f.position.set((Math.random() - .5) * .7, Math.random() * .2, (Math.random() - .5) * .4); f.rotation.set(Math.random() * .6, Math.random() * 3, 0); fries.add(f); }
+    const blasen = []; for (let j = 0; j < 8; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 5, 4), new THREE.MeshBasicMaterial({color: 0xffe8a0})); b.visible = false; sc.add(b); blasen.push(b); }
+    const qualm = []; for (let j = 0; j < 6; j++) { const q = new THREE.Mesh(new THREE.SphereGeometry(.18, 6, 5), new THREE.MeshBasicMaterial({color: 0x3a3a3a, transparent: true, opacity: .5})); q.visible = false; sc.add(q); qualm.push(q); }
+    koerbe.push({g, fries, mat, blasen, qualm, x: g.position.x}); }
+  const tuete = []; for (let i = 0; i < 8; i++) { const t = new THREE.Group(), c = mesh(new THREE.ConeGeometry(.14, .34, 8, 1, true), M(0xf4f0e8)); c.rotation.x = Math.PI; t.add(c);
+    for (let j = 0; j < 5; j++) { const f = mesh(new THREE.BoxGeometry(.035, .2, .035), M(0xe8a828), false); f.position.set((Math.random() - .5) * .14, .2, (Math.random() - .5) * .14); t.add(f); }
+    t.position.set(-2.3 + i * .24, 1.3, -.4); t.visible = false; sc.add(t); tuete.push(t); }
+  // Bühne mit Coverband
+  const buehne = mesh(new THREE.BoxGeometry(9, 1.1, 4), M(0x3a2a1a)); buehne.position.set(0, .55, -13); sc.add(buehne);
+  const rueck = mesh(new THREE.BoxGeometry(9, 5, .2), M(0x1a1a22)); rueck.position.set(0, 3.6, -15); sc.add(rueck);
+  const bandSchild = new THREE.Mesh(new THREE.PlaneGeometry(5.4, .9), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['Die Albtrauf-Rocker'], {size: 44, bg: '#1a1a22', fg: '#ffd23a'}))}));
+  bandSchild.position.set(0, 4.4, -14.85); sc.add(bandSchild);
+  const band = []; for (const [bx, farbe, art] of [[-2.8, 0xd2332f, 'git'], [-.9, 0x2a2a2a, 'sing'], [1, 0x2f6fb5, 'bass'], [3, 0x3a3a3a, 'drum']]) {
+    const p = person({body: farbe, legs: 0x1a1a2a, hair: pick([0x2a1a10, 0xd8b060, 0x8a4a1a])}); p.g.position.set(bx, 1.1, -13.2); p.g.rotation.y = Math.PI; sc.add(p.g);
+    if (art === 'git' || art === 'bass') { const gi = mesh(new THREE.BoxGeometry(.7, .22, .08), M(art === 'git' ? 0xe8a020 : 0x6a2a8a)); gi.position.set(0, 1, .22); gi.rotation.z = .5; p.g.add(gi); }
+    if (art === 'sing') { const mk = mesh(new THREE.CylinderGeometry(.02, .02, 1.5, 4), M(0x888888)); mk.position.set(0, .75, .45); p.g.add(mk); }
+    if (art === 'drum') { const tr = mesh(new THREE.CylinderGeometry(.4, .4, .4, 12), M(0xd8d8e0)); tr.rotation.x = Math.PI / 2; tr.position.set(0, .45, .6); p.g.add(tr); }
+    band.push({p, art}); }
+  const spots = []; for (let i = 0; i < 4; i++) { const s = new THREE.SpotLight(pick([0xff3a6a, 0x3aa0ff, 0xffd23a, 0x6aff6a]), 2, 16, .35, .5); s.position.set(-3.5 + i * 2.3, 7, -10); s.target.position.set(-3 + i * 2, 1, -13); sc.add(s, s.target); spots.push(s); }
+  // Publikum vor der Bühne und die Kunden an der Theke
+  const publikum = []; for (let i = 0; i < 14; i++) { const p = person({body: pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8, 0xf0f0f0]), legs: 0x3a3a4a, hair: pick([0x2a1a10, 0xd8b060, 0x8a4a1a, 0x9a9a9a])});
+    p.g.position.set(-4.5 + Math.random() * 9, 0, -9.5 + Math.random() * 3); p.g.rotation.y = (Math.random() - .5) * .4; sc.add(p.g); publikum.push(p); }
+  const kunden = []; for (let i = 0; i < 3; i++) { const p = person({body: 0x2f6fb5, legs: 0x3a3a4a}); p.g.visible = false; sc.add(p.g); kunden.push(p); }
+  const mar = makeHannes(); mar.g.position.set(-3.1, 0, .6); mar.g.rotation.y = -1.2; sc.add(mar.g);
+  for (let i = 0; i < 6; i++) { const lk = new THREE.Mesh(new THREE.SphereGeometry(.09, 6, 5), new THREE.MeshBasicMaterial({color: [0xff4a4a, 0xffd23a, 0x4ab8ff][i % 3]})); lk.position.set(-2.6 + i * 1.04, 3.3 - Math.sin(i / 5 * Math.PI) * .25, -.9); sc.add(lk); }
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), koerbe, tuete, band, spots, publikum, kunden, mar};
+}
+function introPommes() {
+  overlay(`<h2>Pommes machen auf dem Festplatz</h2>
+    <p>Auf dem Festplatz spielt die Coverband, und alle wollen Pommes. Du stehst an der Fritteuse.</p>
+    <ul><li><b>Korb tippen</b>: Pommes rein. Nochmal tippen: raus.</li>
+    <li>Raus, wenn der Knopf <b>goldgelb</b> leuchtet. Zu früh sind sie labberig, zu spät werden sie schwarz und qualmen.</li>
+    <li>Fertige Tüten gehen an die Leute an der Theke. Wer zu lang wartet, geht. Bei der <b>Zugabe</b> wird’s voll!</li>
+    <li>Verbrannt oder ein Gast geht: Fehler. Nach <b>3 Fehlern</b> isch die Bude zu.</li></ul><!--btns-->`,
+    [{t: '🍟 Fritteuse an', f: startPommes}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startPommes() {
+  if (!mpf) mpf = buildPommes();
+  Object.assign(gpf, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, zeit: 0, theke: 0, verkauft: 0, gaeste: 0, schlange: [], neuT: 1.5, zugabe: 0, zugabeT: 40, ende: 0, beat: 0});
+  gpf.korb = [0, 1, 2].map(() => ({z: 'leer', t: 0}));
+  mpf.koerbe.forEach(k => { k.g.position.y = 1.35; k.fries.visible = false; });
+  mini.on = true; mini.id = 'pommes'; mini.sc = mpf.sc; mini.cam = mpf.cam; mini.upd = updPommes; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Korb tippen: Pommes rein';
+  const box = $('mpick'); box.hidden = false; box.innerHTML = [0, 1, 2].map(i => `<button data-i="${i}"><span>⬇️ Rein</span><b><u></u></b></button>`).join('');
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); bt.classList.add('on'); setTimeout(() => bt.classList.remove('on'), 120); pfTap(+bt.dataset.i); });
+  bhBox().hidden = false; bhBox().className = 'pommes'; document.body.classList.add('pick3', 'poptief'); pfPanel(); hudPommes();
+}
+function hudPommes() { $('mthrows').textContent = `${'❤️'.repeat(3 - gpf.fehler)}${'🖤'.repeat(gpf.fehler)} · 🍟 ${gpf.verkauft}`; $('mscore').textContent = `${gpf.pts} P`; }
+function pfGar() { const w = Math.max(1.1, 2.3 - gpf.zeit / 90); return {g0: 3.6, g1: 3.6 + w, sw: 3.6 + w + 1.6}; }
+function pfPanel() { const b = bhBox(); if (gpf.phase === 'done') return;
+  b.innerHTML = `<i>Theke: ${gpf.theke ? '🍟'.repeat(Math.min(6, gpf.theke)) : 'leer'}${gpf.zugabe > 0 ? ' · 🎸 Zugabe!' : ''}</i><div class="kunden">${gpf.schlange.map(k => `<div><span>${k.name}</span><em>${'🍟'.repeat(k.will - k.hat)}</em><b><u style="width:${Math.max(0, k.ged / k.max * 100)}%"></u></b></div>`).join('') || '<div class="leer">Grad koi Kundschaft</div>'}</div>`; }
+function pfTap(i) {
+  if (mode !== 'mini' || mini.id !== 'pommes' || gpf.phase !== 'spiel') return; initAudio(); const k = gpf.korb[i], g = pfGar();
+  $('mhint').hidden = true; if (k.z === 'leer') { k.z = 'drin'; k.t = 0; mpf.koerbe[i].fries.visible = true; tone(300, .25, 'sawtooth', 600, .03); return; }
+  if (k.z === 'drin') { k.z = 'leer';
+    if (k.t < g.g0) { gpf.pts = Math.max(0, gpf.pts - 5); pop(pick(['Labberig! Die send no roh.', 'Z’früh! Des isch Pampe.'])); tone(200, .15, 'square', null, .04); }
+    else if (k.t <= g.g1) { const gut = 1 - Math.abs(k.t - (g.g0 + g.g1) / 2) / ((g.g1 - g.g0) / 2); gpf.theke++; gpf.pts += 10 + Math.round(gut * 10); pop(gut > .6 ? 'Goldgelb! Perfekt!' : 'Schee knusprig!'); tone(880, .1, 'triangle', 1180, .05); }
+    else { gpf.theke++; gpf.pts += 3; pop('Arg dunkel … gibt’s halt so.'); tone(400, .1, 'square', 300, .04); }
+    mpf.koerbe[i].fries.visible = false; pfServier(); hudPommes(); pfPanel(); }
+}
+function pfServier() { while (gpf.theke > 0 && gpf.schlange.length) { const k = gpf.schlange[0]; k.hat++; gpf.theke--; gpf.verkauft++;
+  if (k.hat >= k.will) { gpf.schlange.shift(); const pl = 15 * k.will + Math.round(k.ged / k.max * 15); gpf.pts += pl; gpf.gaeste++; pop(`${k.name}: „${pick(['Merci!', 'Lecker!', 'Do hosch a Trinkgeld!', 'Grad recht!'])}“ +${pl}`); tone(1046, .1, 'triangle', 1320, .05); } } }
+function pfFehler(t) { gpf.fehler++; pop(t); tone(120, .5, 'sawtooth', 70, .08); hudPommes(); if (gpf.fehler >= 3) { gpf.phase = 'ende'; gpf.ende = 0; $('mpick').hidden = true; $('mhint').hidden = true; pop('D’Bude isch zu!'); } }
+function updPommes(dt) {
+  const b = mpf, cam = b.cam, T = performance.now() / 1000, p = gpf.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 64 : 50; cam.updateProjectionMatrix();
+  if (hoch) { cam.position.set(0, 4.3, 6.9); cam.lookAt(0, 1.3, -2.5); } else { cam.position.set(0, 3, 5.4); cam.lookAt(0, 1.5, -4); }
+  if (p === 'count') { gpf.t += dt; const n = 3 - Math.floor(gpf.t); if (n !== gpf.lastN) { gpf.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('„One, two, three, four!“'); tone(1320, .25, 'square', null, .06); gpf.phase = 'spiel'; } } }
+  else if (p === 'ende') { gpf.ende += dt; if (gpf.ende > 2.4) { donePommes(); return; } }
+  const g = pfGar();
+  if (p === 'spiel') {
+    gpf.zeit += dt;
+    // Zugabe: die Band legt los, die Leute kommen in Scharen
+    gpf.zugabeT -= dt; if (gpf.zugabeT <= 0) { gpf.zugabe = 10; gpf.zugabeT = 45; pop('„Zugabe! Zugabe!“ Jetzt wird’s voll!'); } if (gpf.zugabe > 0) gpf.zugabe -= dt;
+    gpf.neuT -= dt; if (gpf.neuT <= 0 && gpf.schlange.length < 3) { const druck = Math.min(1, gpf.zeit / 150);
+      gpf.neuT = (gpf.zugabe > 0 ? 2.5 : 7 - druck * 3) + Math.random() * 2; const max = Math.max(11, 22 - gpf.zeit / 12);
+      gpf.schlange.push({name: pick(PF_LEUTE), will: 1 + (Math.random() < .3 + druck * .4 ? 1 : 0) + (Math.random() < druck * .3 ? 1 : 0), hat: 0, ged: max, max}); pfServier(); }
+    gpf.schlange.forEach(k => k.ged -= dt); const weg = gpf.schlange.findIndex(k => k.ged <= 0);
+    if (weg >= 0) { const k = gpf.schlange.splice(weg, 1)[0]; pfFehler(`${k.name}: „Des dauert mir z’lang!“ Weg isch er.`); }
+    gpf.korb.forEach((k, i) => { if (k.z !== 'drin') return; k.t += dt; if (k.t > g.sw) { k.z = 'leer'; b.koerbe[i].fries.visible = false; b.koerbe[i].qualmT = 2; pfFehler('Qualm! Die Pommes send schwarz! Heilandsack!'); } });
+    if (Math.floor(gpf.zeit * 4) !== gpf.pf) { gpf.pf = Math.floor(gpf.zeit * 4); pfPanel(); }
+  }
+  // Knöpfe: Fortschritt und Farbe
+  $('mpick').querySelectorAll('button').forEach((bt, i) => { const k = gpf.korb[i]; if (!k) return; const u = bt.querySelector('u'), sp = bt.querySelector('span');
+    let st = 'leer'; if (k.z === 'drin') st = k.t < g.g0 ? 'roh' : k.t <= g.g1 ? 'gold' : 'dunkel';
+    if (bt.dataset.st !== st) { bt.dataset.st = st; sp.textContent = {leer: '⬇️ Rein', roh: '🫧 …', gold: '⬆️ Raus!', dunkel: '🔥 Raus!!'}[st]; }
+    u.style.width = k.z === 'drin' ? Math.min(100, k.t / g.sw * 100) + '%' : '0'; });
+  // Körbe, Farbe der Pommes, Blasen, Qualm
+  b.koerbe.forEach((kb, i) => { const k = gpf.korb[i]; const ziel = k.z === 'drin' ? .95 : 1.35; kb.g.position.y += (ziel - kb.g.position.y) * Math.min(1, dt * 8);
+    if (k.z === 'drin') { const t = k.t; if (t < g.g0) kb.mat.color.copy(PF_ROH).lerp(PF_GOLD, t / g.g0); else if (t <= g.g1) kb.mat.color.copy(PF_GOLD); else kb.mat.color.copy(PF_BRAUN).lerp(PF_SCHWARZ, Math.min(1, (t - g.g1) / (g.sw - g.g1))); }
+    kb.blasen.forEach((bl, j) => { bl.visible = k.z === 'drin'; if (bl.visible) { const ph = (T * 1.6 + j * .37) % 1; bl.position.set(kb.x + Math.sin(j * 7) * .35, .9 + ph * .12, 1.5 + Math.cos(j * 5) * .25); bl.scale.setScalar(1 - ph); } });
+    if (kb.qualmT > 0) kb.qualmT -= dt; const qa = kb.qualmT > 0 || (k.z === 'drin' && k.t > g.g1);
+    kb.qualm.forEach((q, j) => { q.visible = qa; if (qa) { const ph = (T * .7 + j / 6) % 1; q.position.set(kb.x + Math.sin(T + j) * .2, 1.2 + ph * 2, 1.5); q.scale.setScalar(.6 + ph * 1.4); q.material.opacity = .55 * (1 - ph); } }); });
+  b.tuete.forEach((t, i) => t.visible = i < Math.min(8, gpf.theke));
+  // Kunden an der Theke
+  b.kunden.forEach((pk, i) => { const k = gpf.schlange[i]; pk.g.visible = !!k; if (!k) return; pk.g.position.set(-1.6 + i * 1.6, 0, -1.4); pk.g.rotation.y = Math.PI; pk.armR.rotation.x = k.ged / k.max < .35 ? -1.2 + Math.sin(T * 10) * .4 : -.2; if (pk.name !== k.name) { pk.name = k.name; pk.g.children[2].material.color.setHex(pick([0xd2332f, 0x2f6fb5, 0x3a9a4a, 0xe8a020, 0x8a4ab8])); } });
+  // Band und Publikum
+  const bpm = gpf.zugabe > 0 ? 3.2 : 2.2, beat = Math.floor(T * bpm);
+  if (p === 'spiel' && beat !== gpf.beat) { gpf.beat = beat; tone(gpf.zugabe > 0 ? 70 : 60, .08, 'sine', 40, .035); }
+  b.band.forEach((m, i) => { const s = Math.sin(T * bpm * Math.PI * 2 + i); m.p.armR.rotation.x = m.art === 'drum' ? -1 + s * .6 : -.8 + s * .25; m.p.g.position.y = 1.1 + Math.max(0, s) * (gpf.zugabe > 0 ? .12 : .04); m.p.armL.rotation.x = m.art === 'sing' ? -2.6 : -.9; });
+  b.spots.forEach((s, i) => { s.intensity = (gpf.zugabe > 0 ? 3 : 1.6) * (.6 + .4 * Math.sin(T * bpm * 3 + i * 2)); s.target.position.x = -3 + i * 2 + Math.sin(T + i) * 1.5; });
+  b.publikum.forEach((pp, i) => { pp.g.position.y = Math.max(0, Math.sin(T * bpm * Math.PI + i)) * (gpf.zugabe > 0 ? .25 : .08); pp.armL.rotation.x = pp.armR.rotation.x = gpf.zugabe > 0 && i % 2 ? -2.8 : 0; });
+  b.mar.armR.rotation.x = gpf.korb.some(k => k.z === 'drin') ? -1 + Math.sin(T * 4) * .1 : -.2;
+}
+function donePommes() {
+  gpf.phase = 'done'; bhBox().hidden = true; const s = gpf.pts, stars = gpf.verkauft >= 30 ? 3 : gpf.verkauft >= 14 ? 2 : 1;
+  miniEnde({key: 'hossingen-pommes', s, a: `${gpf.verkauft} Tüten, ${gpf.gaeste} zufriedene Gäste`, stars, icon: '🍟', again: startPommes, titel: 'Die besten Pommesbrater auf diesem Handy',
+    h2: stars === 3 ? 'Dr Pommeskönig vom Festplatz!' : stars === 2 ? 'Die Leut send satt' : 'Mehr Qualm als Pommes',
+    text: `${gpf.verkauft} Tüten Pommes verkauft, ${gpf.gaeste} Gäste zufrieden.<br>Dr Sänger von der Band: „${stars === 3 ? 'Dir widmet mir dr nägschte Song!' : stars === 2 ? 'Nach dr Zugabe hol i mir no a Tüte.' : 'I hätt au gern oine ghet, du Schmalzkopf!'}“`});
+}
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'pommes' || e.repeat) return; const n = +e.key; if (n >= 1 && n <= 3) { e.preventDefault(); pfTap(n - 1); } });
+/* ---------- Übernachtungsparty im Gemeindehaus ---------- */
+// Teil 1: Kissenschlacht. Kinder tauchen hinter den Matratzen auf: abwerfen! Aber nicht den Betreuer, und schnell sein, wenn eins schon ausholt.
+// Teil 2: Gruselgeschichte im Dunkeln. Wenn die Kerze ausgeht: „Buh!“ Zu früh oder zu spät, und keiner erschrickt.
+const UP_PLAETZE = [[-2, -2.2], [0, -2.2], [2, -2.2], [-2.2, -5], [0, -5], [2.2, -5]];
+const UP_GESCHICHTEN = [
+  ['Es war amol a dunkle Nacht auf dr Alb …', 'Im Gemeindehaus hot’s knarzt, ganz leis …', 'Und dann … ging … d’Kerz … aus …'],
+  ['Dr Burtales-Bua lauft nachts ohne Kopf rum …', 'Er sucht sein Kopf in jedem Haus …', 'Und heit … isch er … grad … DO!'],
+  ['Im Dobelweiher wohnt a alts Wesen …', 'Wer z’nah ans Wasser goht, hört’s flüstra …', 'Und plötzlich … packt’s … di …'],
+  ['Hinterm Schlössle hört mr nachts Ketta rassla …', 'D’Raubritter suchet no ihr Gold …', 'Und wer’s findet … den … holet se …'],
+  ['Auf’m Heimberg kämpfet nachts die schwarza Kämpferle …', 'Wer sie sieht, verliert sei Stimm …', 'Und jetzt … send se … hinter … dir …'],
+  ['D’Hexe Hermeline guckt in ihr Kugel …', 'Sie sieht alle Kinder, die no wach send …', 'Und sie kommt … glei … RAUS …'],
+  ['Im Keltengrab liegt a Schatz …', 'Aber dr Schatz hot an Wächter …', 'Und dr Wächter … isch … aufgwacht …']];
+let mup = null; const gup = {};
+function buildParty() {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a2a3a); sc.fog = new THREE.Fog(0x2a2a3a, 16, 34);
+  const hemi = new THREE.HemisphereLight(0xfff0d8, 0x4a3a2a, .8); sc.add(hemi); const sonne = new THREE.DirectionalLight(0xfff0d0, .5); sonne.position.set(2, 8, 6); sc.add(sonne);
+  // Saal: Parkett, Wände, Fenster mit Nacht, Sprossenfenster
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#a6703a'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 16; i++) for (let j = -1; j < 4; j++) { x.fillStyle = ['#b07a42', '#a6703a', '#ba844a'][(i + j) % 3]; x.fillRect(i * 16, j * 64 + (i % 2) * 32, 16, 64); }
+  const pt = new THREE.CanvasTexture(c); pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(4, 4); pt.encoding = THREE.sRGBEncoding;
+  const boden = mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({map: pt, roughness: .8}), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const wand = mesh(new THREE.PlaneGeometry(20, 7), M(0xe8dcc0), false); wand.position.set(0, 3.5, -8); sc.add(wand);
+  for (const sx of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(20, 7), M(0xe0d4b8), false); w.position.set(sx * 6.5, 3.5, 0); w.rotation.y = -sx * Math.PI / 2; sc.add(w); }
+  for (const fx of [-4, 0, 4]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.6), new THREE.MeshBasicMaterial({color: 0x1a2448})); f.position.set(fx, 3.6, -7.98); sc.add(f);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff4c8})); m.position.set(fx + .5, 4, -7.95); if (fx === 4) sc.add(m); }
+  const girl = []; for (let i = 0; i < 14; i++) { const w = new THREE.Mesh(new THREE.ConeGeometry(.16, .3, 3), new THREE.MeshBasicMaterial({color: [0xd2332f, 0xf0d020, 0x2f6fb5, 0x3a9a4a][i % 4]})); w.rotation.x = Math.PI; w.position.set(-6 + i * .92, 5.6 - Math.sin(i / 13 * Math.PI) * .5, -7.9); sc.add(w); girl.push(w); }
+  const schild = new THREE.Mesh(new THREE.PlaneGeometry(4.2, .7), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['Übernachtungsparty!'], {size: 44, bg: '#fff6dc', fg: '#7a1d14', border: '#d2332f'}))}));
+  schild.position.set(0, 4.95, -7.95); schild.scale.setScalar(.8); sc.add(schild);
+  // Matratzen-Barrikaden und Schlafsäcke
+  for (const [mx, mz] of UP_PLAETZE) { const m = mesh(new THREE.BoxGeometry(1.5, .72, .45), M(pick([0x5a8ac8, 0xd86a8a, 0x6ab86a, 0xe8c050]))); m.position.set(mx, .38, mz + .4); m.rotation.y = (Math.random() - .5) * .2; sc.add(m);
+    const k = mesh(new THREE.BoxGeometry(.6, .2, .45), M(0xf4f4f0)); k.position.set(mx + .45, .86, mz + .45); k.rotation.z = .2; sc.add(k); }
+  for (let i = 0; i < 6; i++) { const s = mesh(new THREE.BoxGeometry(.7, .14, 1.8), M(pick([0x2a5a9a, 0x9a2a4a, 0x2a7a4a, 0x8a5a1a]))); s.position.set(-4.5 + i * 1.8, .07, 1.5 + (i % 2) * .4); s.rotation.y = (Math.random() - .5) * .4; sc.add(s); }
+  // Kinder hinter den Matratzen, dazu der Betreuer
+  const kinder = UP_PLAETZE.map(([px, pz]) => { const p = person({body: pick([0xf0a0c0, 0xa0c8f0, 0xf0e080, 0xb0e0a0, 0xd0b0f0]), legs: pick([0x8a9ad8, 0xe8a0b0, 0x9ad8a0]), hair: pick([0x5a3a1e, 0xd8b060, 0x2a1a10, 0x9a4a1a]), s: .72});
+    p.g.position.set(px, -1.2, pz); p.g.rotation.y = Math.PI; sc.add(p.g); const kissen = mesh(new THREE.BoxGeometry(.6, .4, .18), M(0xfafaf4)); kissen.position.set(0, 1.95, .05); kissen.visible = false; p.g.add(kissen);
+    return {p, kissen, x: px, z: pz, h: 0, ziel: 0, art: null, t: 0, wegT: 0}; });
+  const betreuer = person({body: 0x2a7a4a, legs: 0x2a2a3a, hair: 0x6a6a6a}); betreuer.g.position.set(0, -2, -5); betreuer.g.rotation.y = Math.PI; sc.add(betreuer.g);
+  const pfeife = mesh(new THREE.BoxGeometry(.1, .06, .06), M(0xd8d8d8)); pfeife.position.set(0, 1.15, .18); betreuer.g.add(pfeife);
+  const wurf = mesh(new THREE.BoxGeometry(.5, .32, .16), M(0xfafaf4)); wurf.visible = false; sc.add(wurf);
+  const federn = []; for (let i = 0; i < 24; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.08, .04), new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide})); f.visible = false; sc.add(f); federn.push({m: f, v: new THREE.Vector3(), t: 0}); }
+  // Teil 2: Kreis aus Schlafsäcken, Kerze, Marcilus mit Taschenlampe
+  const kreis = new THREE.Group(); kreis.visible = false; sc.add(kreis);
+  const zuhoerer = []; for (let i = 0; i < 6; i++) { const a = Math.PI * .15 + i / 5 * Math.PI * .7, p = person({body: pick([0xf0a0c0, 0xa0c8f0, 0xf0e080, 0xb0e0a0, 0xd0b0f0]), legs: 0x5a5aa0, hair: pick([0x5a3a1e, 0xd8b060, 0x2a1a10, 0x9a4a1a]), s: .62});
+    p.g.position.set(Math.cos(a) * 2.2, -.25, 1 + Math.sin(a) * 1.4); p.g.lookAt(0, -.25, -.4); p.g.rotation.y += Math.PI; kreis.add(p.g);
+    const sack = mesh(new THREE.BoxGeometry(.55, .4, .8), M(pick([0x2a5a9a, 0x9a2a4a, 0x2a7a4a, 0x8a5a1a]))); sack.position.set(p.g.position.x, .2, p.g.position.z); sack.rotation.y = p.g.rotation.y; kreis.add(sack); zuhoerer.push(p); }
+  const kerze = mesh(new THREE.CylinderGeometry(.07, .07, .35, 10), M(0xf4f0e0)); kerze.position.set(0, .18, .8); kreis.add(kerze);
+  const flamme = new THREE.Mesh(new THREE.ConeGeometry(.05, .14, 8), new THREE.MeshBasicMaterial({color: 0xffc040})); flamme.position.set(0, .43, .8); kreis.add(flamme);
+  const kLicht = new THREE.PointLight(0xffa040, 1.6, 7); kLicht.position.set(0, .7, .8); kreis.add(kLicht);
+  const erz = makeHannes(); erz.g.position.set(0, 0, -.7); kreis.add(erz.g); erz.g.rotation.y = Math.PI;
+  const lampe = mesh(new THREE.CylinderGeometry(.06, .08, .3, 8), M(0x2a2a2a)); lampe.position.set(0, -.6, 0); lampe.rotation.x = Math.PI; erz.armR.add(lampe);
+  const tLicht = new THREE.SpotLight(0xfff4d0, 0, 4, .5, .6); tLicht.position.set(0, .9, -.3); tLicht.target.position.set(0, 1.9, -.5); kreis.add(tLicht, tLicht.target);
+  return {sc, hemi, sonne, cam: new THREE.PerspectiveCamera(55, 1, .1, 80), kinder, betreuer, wurf, federn, kreis, zuhoerer, flamme, kLicht, tLicht, erz, girl};
+}
+function introParty() {
+  overlay(`<h2>Übernachtungsparty im Gemeindehaus</h2>
+    <p>Die ganze Bande schläft heut im Gemeindehaus. Aber vorher wird gekämpft und gegruselt.</p>
+    <ul><li><b>Teil 1, Kissenschlacht:</b> Kinder tauchen hinter den Matratzen auf. <b>Antippen</b> und abwerfen! Holt eins schon aus (Kissen hoch), schnell sein.</li>
+    <li>Den <b>Betreuer</b> (grün, mit Pfeife) nicht treffen!</li>
+    <li><b>Teil 2, Gruselgeschichte:</b> Licht aus. Wenn die <b>Kerze ausgeht</b>, sofort <b>👻 Buh!</b> Zu früh oder zu spät, und keiner erschrickt.</li>
+    <li>Nach <b>3 Patzern</b> isch Nachtruhe.</li></ul><!--btns-->`,
+    [{t: '🛌 Party starten', f: startParty}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startParty() {
+  if (!mup) mup = buildParty();
+  Object.assign(gup, {phase: 'count', teil: 1, t: 0, lastN: 4, pts: 0, fehler: 0, zeit: 0, dauer: 35, treffer: 0, erschreckt: 0, neuT: .6, ende: 0, wurfT: 0, splat: 0, g: null, geschichten: 0});
+  mup.kinder.forEach(k => { k.h = 0; k.ziel = 0; k.art = null; k.p.g.position.y = -1.2; k.kissen.visible = false; }); mup.betreuer.g.position.y = -2;
+  mup.kreis.visible = false; mup.hemi.intensity = .8; mup.sonne.intensity = .5; mup.sc.background.setHex(0x2a2a3a); mup.sc.fog.color.setHex(0x2a2a3a);
+  mini.on = true; mini.id = 'party'; mini.sc = mup.sc; mini.cam = mup.cam; mini.upd = updParty; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Teil 1: Kissenschlacht! Tippe auf die Kinder';
+  bhBox().hidden = true; upSplat(0); hudParty();
+}
+function hudParty() { $('mthrows').textContent = `${'❤️'.repeat(3 - gup.fehler)}${'🖤'.repeat(gup.fehler)} · ${gup.teil === 1 ? '⏱️ ' + Math.max(0, Math.ceil(gup.dauer - gup.zeit)) + ' s' : '👻 ' + gup.erschreckt}`; $('mscore').textContent = `${gup.pts} P`; }
+function upSplat(v) { let s = $('upsplat'); if (!s) { s = document.createElement('div'); s.id = 'upsplat'; s.textContent = '🪶'; document.body.append(s); } s.style.opacity = v; s.hidden = v <= 0; }
+function upFehler(t) { gup.fehler++; if (t) pop(t); tone(130, .5, 'sawtooth', 70, .08); hudParty(); if (gup.fehler >= 3) { gup.phase = 'ende'; gup.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(gup.teil === 1 ? 'Dr Betreuer pfeift: Nachtruhe!' : 'Alle schlafet. Nachtruhe!'); } }
+function upTap(i) {
+  if (mode !== 'mini' || mini.id !== 'party' || gup.phase !== 'spiel' || gup.teil !== 1) return; initAudio(); const k = mup.kinder[i]; if (!k || !k.art || k.h < .5) return;
+  mup.wurf.visible = true; gup.wurfVon = mup.cam.position.clone().add(new THREE.Vector3(0, -.8, -1)); gup.wurfZu = new THREE.Vector3(k.x, 1.2, k.z); gup.wurfT = 0; tone(260, .08, 'triangle', 160, .06);
+  if (k.art === 'betreuer') { k.art = null; k.ziel = 0; upFehler('Des war dr Betreuer! Der pfeift jetzt.'); tone(2900, .3, 'sine', 3050, .05); return; }
+  const pl = k.art === 'holt' ? 20 : 10; gup.pts += pl; gup.treffer++; pop(k.art === 'holt' ? `Grad no erwischt! +${pl}` : pick([`Bätsch! +${pl}`, `Troffa! +${pl}`, `Volltreffer! +${pl}`])); k.art = null; k.ziel = 0; k.kissen.visible = false;
+  mup.federn.slice(0, 10).forEach(f => { if (f.t > 0) return; f.t = 1; f.m.visible = true; f.m.position.set(k.x, 1.3, k.z); f.v.set((Math.random() - .5) * 2, 1 + Math.random() * 1.5, (Math.random() - .5) * 2); }); hudParty();
+}
+function upTeil2() {
+  gup.teil = 2; gup.phase = 'umbau'; gup.t = 0; mup.kinder.forEach(k => { k.art = null; k.ziel = 0; }); pop('Licht aus! Jetzt kommt a Gruselgeschicht …'); $('mhint').textContent = 'Wenn d’Kerz ausgeht: Buh!';
+}
+function upNeueGeschichte() {
+  const g = UP_GESCHICHTEN[gup.geschichten % UP_GESCHICHTEN.length], n = gup.geschichten;
+  gup.g = {zeilen: g, z: 0, c: 0, schritt: 'lesen', t: 0, pause: 1 + Math.random() * 2.2, fakes: Math.min(3, Math.floor(n / 2)) + (Math.random() < .5 ? 0 : 1), fenster: Math.max(.42, .9 - n * .06), aus: 0};
+  bhBox().hidden = false; bhBox().className = 'grusel'; bhBox().innerHTML = '<i>Marcilus erzählt …</i><p></p>';
+  const k = $('abtn'); k.hidden = false; k.textContent = '👻 Buh!'; abtnHandler = upBuh;
+}
+function upBuh() {
+  if (mode !== 'mini' || mini.id !== 'party' || gup.phase !== 'spiel' || gup.teil !== 2 || !gup.g) return; initAudio(); const g = gup.g;
+  tone(160, .35, 'sawtooth', 90, .1);
+  if (g.schritt !== 'dunkel') { if (g.schritt === 'erschreckt' || g.schritt === 'nix') return; pop(pick(['Z’früh! „Pfff, des war jo gar net gruselig.“', 'Z’früh! D’Kerz brennt no!', 'Z’früh! Alle lachet.'])); g.schritt = 'nix'; g.t = 0; upFehler2(); return; }
+  const rt = g.t, gut = Math.max(0, 1 - rt / g.fenster), wie = Math.max(2, Math.round(2 + gut * 4)), pl = 20 + Math.round(gut * 30);
+  gup.pts += pl; gup.erschreckt += wie; gup.geschichten++; g.schritt = 'erschreckt'; g.t = 0; g.wie = wie; pop(`${wie} Kinder kreischet! „Aaaah!“ +${pl}`); tone(900, .3, 'square', 1400, .06); hudParty();
+}
+function upFehler2() { gup.geschichten++; upFehler(gup.fehler >= 2 ? 'Des war nix.' : ''); }
+function updParty(dt) {
+  const b = mup, cam = b.cam, T = performance.now() / 1000, p = gup.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 66 : 52; cam.updateProjectionMatrix();
+  if (p === 'count') { gup.t += dt; const n = 3 - Math.floor(gup.t); if (n !== gup.lastN) { gup.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Kissenschlacht!'); tone(1320, .25, 'square', null, .06); gup.phase = 'spiel'; } } }
+  else if (p === 'ende') { gup.ende += dt; if (gup.ende > 2.6) { doneParty(); return; } }
+  if (gup.teil === 1 || p === 'umbau' && gup.t < 1.5) {
+    if (hoch) { cam.position.set(0, 3, 6.2); cam.lookAt(0, .6, -3.6); } else { cam.position.set(0, 2.6, 4.4); cam.lookAt(0, .7, -3.6); }
+    if (p === 'spiel') { gup.zeit += dt; const dr = Math.min(1, gup.zeit / gup.dauer);
+      gup.neuT -= dt; if (gup.neuT <= 0) { gup.neuT = .95 - dr * .45 + Math.random() * .4; const frei = b.kinder.filter(k => !k.art && k.h < .05);
+        if (frei.length) { const k = pick(frei), r = Math.random(); k.art = r < .14 ? 'betreuer' : r < .14 + .25 + dr * .2 ? 'holt' : 'kind'; k.ziel = 1; k.t = 0; k.halt = (k.art === 'holt' ? 1.25 - dr * .4 : 1.6 - dr * .5); } }
+      b.kinder.forEach(k => { if (!k.art) return; if (k.h > .9) k.t += dt;
+        if (k.t > k.halt) { if (k.art === 'holt') { gup.splat = 1.2; upFehler(pick(['Patsch! Kissen ins Gsicht!', 'Bätsch! Du bisch troffa!', 'Au! Direkt auf d’Nas!'])); tone(220, .2, 'triangle', 120, .08); } k.art = null; k.ziel = 0; } });
+      if (Math.ceil(gup.dauer - gup.zeit) !== gup.lastS) { gup.lastS = Math.ceil(gup.dauer - gup.zeit); hudParty(); }
+      if (gup.zeit >= gup.dauer && gup.phase === 'spiel') upTeil2(); }
+    b.kinder.forEach(k => { k.h += (k.ziel - k.h) * Math.min(1, dt * 10); const bet = k.art === 'betreuer';
+      k.p.g.visible = !bet; k.p.g.position.y = -1.25 + k.h * 1.5; k.kissen.visible = k.art === 'holt'; k.p.armL.rotation.x = k.p.armR.rotation.x = k.art === 'holt' ? -2.9 + Math.sin(T * 14) * .15 : -.3;
+      if (bet) { b.betreuer.g.position.set(k.x, -1.9 + k.h * 1.85, k.z); b.betreuer.armR.rotation.x = -1.5; } });
+    if (!b.kinder.some(k => k.art === 'betreuer')) b.betreuer.g.position.y += (-2 - b.betreuer.g.position.y) * Math.min(1, dt * 8);
+  }
+  // fliegendes Kissen, Federn, Kissen im Gesicht
+  if (b.wurf.visible) { gup.wurfT += dt / .22; const t = Math.min(1, gup.wurfT); b.wurf.position.lerpVectors(gup.wurfVon, gup.wurfZu, t); b.wurf.position.y += Math.sin(t * Math.PI) * .5; b.wurf.rotation.set(t * 6, t * 4, 0); if (t >= 1) b.wurf.visible = false; }
+  b.federn.forEach(f => { if (f.t <= 0) return; f.t -= dt * .6; f.v.y -= dt * 1.5; f.v.multiplyScalar(.97); f.m.position.addScaledVector(f.v, dt); f.m.rotation.set(T * 5, T * 3 + f.t, 0); if (f.t <= 0 || f.m.position.y < 0) { f.m.visible = false; f.t = 0; } });
+  if (gup.splat > 0) gup.splat -= dt; upSplat(Math.max(0, Math.min(1, gup.splat)));
+  // Teil 2
+  if (gup.teil === 2) { b.kreis.visible = gup.t > 1.2 || p !== 'umbau';
+    if (p === 'umbau') { gup.t += dt; const d = Math.min(1, gup.t / 1.5); b.hemi.intensity = .8 - d * .68; b.sonne.intensity = .5 - d * .48; b.sc.background.setHex(0x05050c); b.sc.fog.color.setHex(0x05050c);
+      if (gup.t > 1.2) b.kinder.forEach(k => k.p.g.visible = false);
+      if (gup.t > 2.2) { gup.phase = 'spiel'; upNeueGeschichte(); } }
+    if (gup.t > 1.2 || p !== 'umbau') { if (hoch) { cam.position.set(0, 2.1, 4.3); cam.lookAt(0, .9, -.4); } else { cam.position.set(0, 1.9, 4); cam.lookAt(0, .9, -.6); } }
+    const g = gup.g; let licht = 1;
+    if (g && p === 'spiel') { g.t += dt; const box = bhBox().querySelector('p');
+      if (g.schritt === 'lesen') { const zeile = g.zeilen[g.z]; g.c += dt * 26; box.textContent = g.zeilen.slice(0, g.z).join(' ') + (g.z ? ' ' : '') + zeile.slice(0, Math.floor(g.c));
+        if (g.c > zeile.length + 18) { g.z++; g.c = 0; if (g.z >= g.zeilen.length) { g.schritt = 'warten'; g.t = 0; g.outAt = g.pause + g.fakes * .9; g.plan = []; for (let i = 0; i < g.fakes; i++) g.plan.push(.3 + Math.random() * Math.max(.2, g.outAt - .9)); } } }
+      else if (g.schritt === 'warten') { // Kerze flackert, manchmal fast aus (Täuschung)
+        const fake = g.plan.some(t0 => g.t >= t0 && g.t < t0 + .35); if (fake && !g.fakeTon) tone(90, .2, 'sine', 70, .03); g.fakeTon = fake;
+        licht = fake ? .08 : .75 + Math.sin(T * 23) * .15 + Math.sin(T * 7) * .1;
+        if (g.t >= g.outAt) { g.schritt = 'dunkel'; g.t = 0; tone(60, .5, 'sine', 40, .05); } }
+      else if (g.schritt === 'dunkel') { licht = 0; if (g.t > g.fenster) { g.schritt = 'nix'; g.t = 0; pop(pick(['Z’spät! „Gähn … i schlaf scho.“', 'Z’spät! Die send scho eignickt.', 'Z’spät! „Und jetzt?“'])); upFehler2(); } }
+      else if (g.schritt === 'erschreckt' || g.schritt === 'nix') { licht = g.schritt === 'erschreckt' ? 1.3 : 1; if (g.t > 2) { if (gup.phase === 'spiel') upNeueGeschichte(); } } }
+    b.flamme.visible = licht > .02; b.flamme.scale.setScalar(.6 + licht * .5); b.kLicht.intensity = 1.6 * licht; b.tLicht.intensity = gup.g && gup.g.schritt === 'dunkel' ? 0 : 1.4;
+    b.erz.armR.rotation.x = -1.9; b.erz.armL.rotation.x = gup.g && gup.g.schritt === 'erschreckt' ? -2.8 : -.4;
+    const sch = gup.g && gup.g.schritt === 'erschreckt' && gup.g.t < 1.2; b.zuhoerer.forEach((z, i) => { z.g.position.y = -.25 + (sch && i < gup.g.wie ? Math.abs(Math.sin(T * 18 + i)) * .3 : 0); z.armL.rotation.x = z.armR.rotation.x = sch && i < gup.g.wie ? -2.9 : -.5; }); }
+}
+function doneParty() {
+  gup.phase = 'done'; bhBox().hidden = true; upSplat(0); $('abtn').hidden = true; const s = gup.pts, stars = s >= 520 ? 3 : s >= 260 ? 2 : 1;
+  miniEnde({key: 'hossingen-party', s, a: `${gup.treffer} Kissentreffer, ${gup.erschreckt} Kinder erschreckt`, stars, icon: '🛌', again: startParty, titel: 'Die wildesten Partygäste auf diesem Handy',
+    h2: stars === 3 ? 'Die Party vom Johr!' : stars === 2 ? 'Do hot’s gscheppert' : 'Nachtruhe, aber zackig',
+    text: `${gup.treffer} Treffer in der Kissenschlacht und ${gup.erschreckt} Kinder bei der Gruselgeschichte erschreckt.<br>Dr Betreuer: „${stars === 3 ? 'So a Party hot’s Gemeindehaus no net gseha!' : stars === 2 ? 'Jetzt aber schlafa, ihr Schmalzköpf!' : 'Morga isch au no a Tag, du Schmalzkopf.'}“`});
+}
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'party' || e.target.closest('button') || gup.teil !== 1 || gup.phase !== 'spiel') return;
+  const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(); let best = -1, bd = 1e9;
+  mup.kinder.forEach((k, i) => { if (!k.art) return; v.set(k.x, k.art === 'betreuer' ? 1.3 : .9, k.z); v.project(mup.cam); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height;
+    const d = Math.hypot(sx - e.clientX, sy - e.clientY); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0 && bd < Math.max(70, innerWidth * .12)) upTap(best); });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'party' || e.repeat) return;
+  if (gup.teil === 2 && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); upBuh(); }
+  const n = +e.key; if (gup.teil === 1 && n >= 1 && n <= 6) { e.preventDefault(); upTap([3, 4, 5, 0, 1, 2][n - 1]); } });
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const deskSetzen = v => { desk = v; document.body.classList.toggle('desk', v); if (!v) $('keyhint').hidden = true; };
@@ -7412,14 +7965,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen', party: '[1]–[6] Kind abwerfen · [Leertaste] Buh!', pommes: '[1]–[3] Korb rein und raus', voelkerball: '[←][→] ausweichen · [Leertaste] werfen', laterne: '[1]–[6] Laterne von links · Maus: aufs Kind klicken',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
@@ -7427,7 +7980,7 @@ function tastenText() {
   const teile = [TASTEN[mini.id] || 'Maus: klicken und ziehen wie mit dem Finger'];
   if (!EIGEN.has(mini.id) && sichtbar('abtn')) teile.push(`[Leertaste] ${$('abtn').firstChild?.textContent?.trim() || 'Knopf'}`);
   const n = sichtbar('mpick') ? $('mpick').querySelectorAll('button').length : 0;
-  if (n && !['schuh', 'maus', 'goela', 'brunnen', 'hockete', 'bauernhof'].includes(mini.id)) teile.push(n === 1 ? '[1] Knopf unten' : `[1]–[${n}] Knöpfe unten`);
+  if (n && !['schuh', 'maus', 'goela', 'brunnen', 'hockete', 'bauernhof', 'pommes', 'party'].includes(mini.id)) teile.push(n === 1 ? '[1] Knopf unten' : `[1]–[${n}] Knöpfe unten`);
   return K(teile.join(' · '));
 }
 setInterval(() => { if (!desk) return; const t = tastenText(), el = $('keyhint'); if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = t; } el.hidden = !t; }, 250);
