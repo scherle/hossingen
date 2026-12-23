@@ -149,10 +149,12 @@ body.pick3 #mpick button[data-st=gold]{background:#ffd23a;border-color:#3a9a4a;b
 #bpanel.pommes .kunden{display:flex;gap:6px;justify-content:center}#bpanel.pommes .kunden div{flex:1;max-width:33%;background:#0000000d;border-radius:10px;padding:4px 4px 6px;font:700 13px Nunito,sans-serif}
 #bpanel.pommes .kunden span{display:block}#bpanel.pommes .kunden em{display:block;font-style:normal;font-size:16px;min-height:22px}#bpanel.pommes .kunden b{display:block;height:6px;border-radius:3px;background:#0002;overflow:hidden}#bpanel.pommes .kunden u{display:block;height:100%;background:#3a9a4a}
 #bpanel.pommes .kunden .leer{max-width:none;color:#0007}
+#bpanel.loben .pegel{height:14px;border-radius:7px;background:#0002;overflow:hidden;border:2px solid #fff}#bpanel.loben .pegel span{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d2332f)}#bpanel.loben u{display:block;height:4px;margin-top:6px;border-radius:2px;background:#3a8a4a;text-decoration:none}#bpanel.loben em{display:block;margin-top:4px;font-style:normal}
+body.loben #mpick{rotate:var(--cbw,0deg)}body.loben #pop{top:auto;bottom:calc(250px + env(safe-area-inset-bottom))}
 #hxkugel{pointer-events:auto;position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;text-align:center}#hxkugel .glas{position:relative;width:min(300px,40vh,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #e8d8ff;box-shadow:0 0 34px #9a6aff,inset 0 0 30px #fff8;background:#2a1a40;touch-action:none}
 #hxkugel img,#hxkugel canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hxkugel canvas{cursor:grab}#hxkugel p{position:relative;margin:8px auto 0;display:inline-block;min-width:150px;padding:5px 14px;border-radius:14px;background:#1a1028d0;color:#f0e8ff;font:800 15px Nunito,sans-serif;overflow:hidden}#hxkugel p:empty{display:none}#hxkugel p i{position:absolute;left:0;bottom:0;height:3px;background:#ffc040}
-body.hexe #mpick{grid-template-columns:1fr;gap:8px}body.hexe #mpick button{grid-column:auto!important;height:auto;min-height:50px;padding:6px 12px;font-size:16px;line-height:1.2}body.hexe #mpick button.ok{background:#4aa85a;color:#fff}body.hexe #mpick button.falsch{background:#d2332f;color:#fff}body.hexe #mpick button:disabled{opacity:1}
-@media (min-aspect-ratio:1/1){body.hexe #mpick{grid-template-columns:1fr 1fr 1fr}body.hexe #mpick button:last-child:nth-child(odd){grid-column:auto}}body.hexe #mhint{bottom:auto!important;top:calc(76px + min(300px,40vh,80vw) + 50px + env(safe-area-inset-top))}body.hexe #pop{top:auto;bottom:calc(240px + env(safe-area-inset-bottom))}
+body.hexe #mpick,body.loben #mpick{grid-template-columns:1fr;gap:8px}body.hexe #mpick button,body.loben #mpick button{grid-column:auto!important;height:auto;min-height:50px;padding:6px 14px 6px 28px;font-size:16px;line-height:1.2}body.hexe #mpick button.ok,body.loben #mpick button.ok{background:#4aa85a;color:#fff}body.hexe #mpick button.falsch,body.loben #mpick button.falsch{background:#d2332f;color:#fff}body.hexe #mpick button:disabled,body.loben #mpick button:disabled{opacity:1}
+@media (min-aspect-ratio:1/1){body.hexe #mpick,body.loben #mpick{grid-template-columns:1fr 1fr 1fr}body.hexe #mpick button:last-child:nth-child(odd){grid-column:auto}}body.hexe #mhint{bottom:auto!important;top:calc(76px + min(300px,40vh,80vw) + 50px + env(safe-area-inset-top))}body.hexe #pop{top:auto;bottom:calc(240px + env(safe-area-inset-bottom))}
 #bpanel.holz .stamm{position:relative;height:34px;border-radius:17px;background:linear-gradient(#e8c890,#c8a060);border:3px solid #7a5030;overflow:hidden}#bpanel.holz .stamm u{position:absolute;top:0;bottom:0;background:#3a9a4acc;border-left:2px solid #1a5a2a;border-right:2px solid #1a5a2a}
 #bpanel.holz .stamm s{position:absolute;top:4px;bottom:4px;border-radius:50%;background:radial-gradient(#3a2210,#6a4020 60%,#8a6030);text-decoration:none}#bpanel.holz .stamm b{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#222;border-radius:3px;box-shadow:0 0 0 2px #fff}
 #bpanel.holz em{display:block;height:6px;border-radius:3px;background:#0002;margin-top:8px;overflow:hidden}#bpanel.holz em span{display:block;height:100%;background:#d2332f}
@@ -1746,13 +1748,14 @@ const GAMES = [
   {id: 'holz', icon: '🪓', name: 'Holz machen im Wald', x: 600, y: 300, ready: true},
   {id: 'schlitten', icon: '🛷', name: 'Schlittenfahren am Hang', x: 62, y: 445, ready: true},
   {id: 'hexe', icon: '🔮', name: 'Hexe Hermeline und die Glaskugel', x: 205, y: 250, ready: true},
+  {id: 'loben', icon: '🎄', name: 'Christbaumloben von Haus zu Haus', x: 140, y: 380, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
 const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Friedhof', burtel: 'Burtales-Bua', schuh: 'Schuhmacherfelsen', feuer: 'Oberbuch', reiter: 'Schimmelreiter', stock: 'Heimberg', weckle: 'Bäckle',
   kegeln: 'Kegeln', maibaum: 'Maibaum', grombira: 'Grombira', schmuggler: 'Muisloch', fass: 'Fassrollen', most: 'Most', grenz: 'Grenzlauf', schanze: 'Skischanze', tauchen: 'Dobelweiher', brunnen: 'Dorfbrunnen',
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
-  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', feuerwehr: 'Feuerwehr', schaefer: 'Schäfer', holz: 'Holz machen', schlitten: 'Schlittenfahren', hexe: 'Hexe Hermeline', maus: 'Hugo'};
-const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty, feuerwehr: introFeuerwehr, schaefer: introSchaefer, holz: introHolz, schlitten: introSchlitten, hexe: introHexe};
+  sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', feuerwehr: 'Feuerwehr', schaefer: 'Schäfer', holz: 'Holz machen', schlitten: 'Schlittenfahren', hexe: 'Hexe Hermeline', loben: 'Christbaumloben', maus: 'Hugo'};
+const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty, feuerwehr: introFeuerwehr, schaefer: introSchaefer, holz: introHolz, schlitten: introSchlitten, hexe: introHexe, loben: introLoben};
 let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
@@ -1838,9 +1841,9 @@ function mapZoom(svg) {
     if (!z) { v = {x: 0, y: 0, w: WMAX, h: WMAX * VA}; set(); } else zoom(z, r.left + r.width / 2, r.top + r.height / 2); });
   set();
 }
-const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe'];
+const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel', loben: 'Christbaumloben von Haus zu Haus'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -4281,6 +4284,7 @@ const CHRONIK = {
   hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
   bauernhof: ['Der Stall vom Bauernhof', 'Jeden Morgen und jeden Abend wurde gemolken, von Hand und im Takt. Wer aus dem Takt kam, dem hat die Kuh den Eimer umgetreten. Danach hat es keiner mehr vergessen.'],
   neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
+  loben: ['Christbaumloben', 'Zwischen den Jahren zog man in Hossingen von Haus zu Haus und lobte die Christbäume. Wer schön lobte, bekam einen Schnaps, und wer überall lobte, fand den Heimweg nur noch mit Mühe.'],
   hexe: ['Hexe Hermeline', 'Unter einer Doline soll eine Höhle liegen, in der Hermeline im Licht von oben in ihre Glaskugel schaute. Wer sich traute, durfte mitgucken. Erkannt hat man darin immer ein Stück Hossingen.'],
   schlitten: ['Schlittenfahren', 'Wenn es geschneit hatte, war am Hang hinter dem Dorf mehr los als auf jedem Fest. Wer bis unten kam, ohne einen Baum zu küssen, durfte sich Schlittakönig nennen.'],
   holz: ['Holz machen', 'Im Herbst ging halb Hossingen in den Wald. Wer am Abend die höchste Holzbeige hatte, durfte sich beim Vesper das größte Stück Speck nehmen.'],
@@ -7967,10 +7971,16 @@ addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'party' ||
 // Ringsum fangen Häuser und Scheunen Feuer. Mit dem Finger den Wasserstrahl lenken und löschen, bevor eins abbrennt.
 const FW_WINKEL = [-46, -23, 0, 23, 46], FW_R = 11;
 let mfw = null; const gfw = {};
+// Gemalte Kulisse hinter einer 3D-Szene: ein großes Bild aus bild/kulisse/, ohne Nebel und Licht
+function kulisse(sc, name, {x = 0, y = 0, z = -30, w = 64, h = 36, ry = 0} = {}) {
+  const mat = new THREE.MeshBasicMaterial({color: 0xffffff, fog: false, transparent: true, opacity: 0});
+  new THREE.TextureLoader().load(`bild/kulisse/${name}.jpg`, t => { mat.map = t; mat.opacity = 1; mat.transparent = false; mat.needsUpdate = true; });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = -1; sc.add(m); return m; }
 function buildFeuerwehr() {
-  const sc = new THREE.Scene(), sky = 0x9ab8d8; sc.background = himmel(sky); sc.fog = new THREE.Fog(sky, 30, 80);
+  const sc = new THREE.Scene(), sky = 0xdfe8ee; sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(0xd8dcc8, 30, 80);
+  kulisse(sc, 'feuerwehr', {y: 15, z: -36, w: 92, h: 51.75});
   sc.add(new THREE.HemisphereLight(0xffffff, 0x5a6a3a, .8)); const l = new THREE.DirectionalLight(0xfff0d8, .7); l.position.set(-6, 14, 8); sc.add(l);
-  const boden = mesh(new THREE.PlaneGeometry(120, 120), M(0x7aa24e), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
+  const boden = mesh(new THREE.PlaneGeometry(120, 72), M(0xb8ac98), false); boden.rotation.x = -Math.PI / 2; boden.position.z = 0; sc.add(boden);
   const platz = mesh(new THREE.CircleGeometry(9, 32), M(0xa8a098), false); platz.rotation.x = -Math.PI / 2; platz.position.y = .02; sc.add(platz);
   const haeuser = FW_WINKEL.map((w, i) => { const a = w * Math.PI / 180, g = new THREE.Group(); g.position.set(Math.sin(a) * FW_R, 0, -Math.cos(a) * FW_R); g.rotation.y = -a; sc.add(g);
     const scheune = i % 2 === 1, wf = scheune ? 0x9a5a30 : pick([0xf0e4c8, 0xe8d0b0, 0xf4ece0]);
@@ -8016,7 +8026,7 @@ function startFeuerwehr() {
 function hudFeuerwehr() { $('mthrows').textContent = `${'❤️'.repeat(3 - gfw.fehler)}${'🖤'.repeat(gfw.fehler)} · 🔥 ${gfw.geloescht}`; $('mscore').textContent = `${gfw.pts} P`; }
 function updFeuerwehr(dt) {
   const b = mfw, cam = b.cam, T = performance.now() / 1000, p = gfw.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 78 : 56; cam.updateProjectionMatrix();
-  if (hoch) { cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 1.6, -5); } else { cam.position.set(0, 5.6, 9.8); cam.lookAt(0, 2, -6); }
+  if (hoch) { cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 1.6, -5); } else { cam.position.set(0, 5.2, 9.8); cam.lookAt(0, 3.4, -6); }
   if (p === 'count') { gfw.t += dt; const n = 3 - Math.floor(gfw.t); if (n !== gfw.lastN) { gfw.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Alarm! Wasser marsch!'); tone(1320, .25, 'square', null, .06); gfw.phase = 'spiel'; } } }
   else if (p === 'ende') { gfw.ende += dt; if (gfw.ende > 2.4) { doneFeuerwehr(); return; } }
   // Zielen: Tastatur oder Finger
@@ -8483,6 +8493,138 @@ function doneHexe() {
     text: `${ghx.richtig} Bilder aus Hossingen erkannt, ${ghx.wenig}× fast ohne Wischen.<br>Hermeline: „${stars === 3 ? 'Bleib do, du wirsch mei Lehrling!' : stars === 2 ? 'Komm wieder, wenn dr Mond voll isch.' : 'Hihihi, gang hoim, du Schmalzkopf!'}“`});
 }
 new MutationObserver(() => { const an = mini.on && mini.id === 'hexe' && !$('mhud').hidden; document.body.classList.toggle('hexe', an); const k = $('hxkugel'); if (k && !an) k.hidden = true; }).observe(document.getElementById('mhud'), {attributes: true, attributeFilter: ['hidden']});
+/* ---------- Christbaumloben ---------- */
+// Von Haus zu Haus durchs verschneite Dorf. In jeder Stube den Christbaum loben, aber nur, was wirklich dran hängt. Danach gibt's einen Schnaps.
+const CB_DEKO = [
+  {k: 'stroh', t: 'Was für schöne Strohsterne!'}, {k: 'rot', t: 'Die roten Kugeln glänzen aber!'}, {k: 'silber', t: 'Die silbernen Kugeln, a Pracht!'},
+  {k: 'lametta', t: 'So viel Lametta, wie früher!'}, {k: 'kerzen', t: 'Echte Kerzen, des traut sich net jeder!'}, {k: 'lichter', t: 'Die bunte Lichterkette, herrlich!'},
+  {k: 'holz', t: 'Die Holzfigürle, selber gschnitzt?'}, {k: 'stern', t: 'Der goldene Stern obendrauf!'}, {k: 'engel', t: 'Des Engele an der Spitze, wie schee!'}, {k: 'schief', t: 'Schön schief, des hot Charakter!'}];
+const CB_GAST = ['Grüß Gott, kommet rei!', 'Ah, dr Marcilus! Hock di na.', 'Schuh aus, gell!', 'Do gugg her, unser Baum!', 'Komm rei, s’isch kalt!'];
+let mcb = null; const gcb = {};
+function buildLoben() {
+  const sc = new THREE.Scene(), sky = 0x2a3a5a; sc.background = himmel(sky); sc.fog = new THREE.Fog(0x2a3a5a, 18, 50);
+  sc.add(new THREE.HemisphereLight(0xc8d8ff, 0x404858, .6)); const mond = new THREE.DirectionalLight(0xc8d8ff, .45); mond.position.set(-5, 12, 6); sc.add(mond);
+  // Dorfstraße mit Häusern (x läuft mit)
+  const schnee = mesh(new THREE.PlaneGeometry(400, 40), M(0xe8eef8), false); schnee.rotation.x = -Math.PI / 2; schnee.position.x = 150; sc.add(schnee);
+  const weg = mesh(new THREE.PlaneGeometry(400, 2), M(0xc8d0dc), false); weg.rotation.x = -Math.PI / 2; weg.position.set(150, .01, 1); sc.add(weg);
+  const haeuser = []; for (let i = 0; i < 40; i++) { const g = new THREE.Group(), w = pick([0xf0e4c8, 0xe8d0b0, 0xf4ece0, 0xdcc8a8]); g.position.set(i * 9, 0, -3); sc.add(g);
+    const k = mesh(new THREE.BoxGeometry(5, 3.4, 4), M(w)); k.position.y = 1.7; g.add(k); const d = mesh(new THREE.ConeGeometry(4, 2.2, 4), M(0xf4f8ff)); d.rotation.y = Math.PI / 4; d.scale.z = .75; d.position.y = 4.5; g.add(d);
+    const tuer = mesh(new THREE.BoxGeometry(1, 1.9, .06), M(0x6a3a1a)); tuer.position.set(0, .95, 2.02); g.add(tuer);
+    for (const fx of [-1.6, 1.6]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({color: 0xffd890})); f.position.set(fx, 2, 2.01); g.add(f); }
+    const kranz = new THREE.Mesh(new THREE.TorusGeometry(.22, .07, 6, 12), new THREE.MeshLambertMaterial({color: 0x2a6a2a})); kranz.position.set(0, 1.5, 2.08); g.add(kranz);
+    const lampe = new THREE.PointLight(0xffc870, .7, 6); lampe.position.set(0, 2.4, 2.8); g.add(lampe); haeuser.push(g); }
+  const mar = makeHannes(); mar.g.rotation.y = -Math.PI / 2; sc.add(mar.g);
+  const schal = mesh(new THREE.BoxGeometry(.45, .12, .35), M(0xd2332f)); schal.position.y = 1.22; mar.g.add(schal);
+  const flocken = []; for (let i = 0; i < 60; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.05, 4, 3), new THREE.MeshBasicMaterial({color: 0xffffff})); f.position.set(Math.random() * 30, Math.random() * 9, -4 + Math.random() * 10); sc.add(f); flocken.push(f); }
+  // Stube (weit weg aufgebaut, x = -100)
+  const stube = new THREE.Group(); stube.position.set(-100, 0, 0); sc.add(stube);
+  const sb = mesh(new THREE.PlaneGeometry(14, 10), M(0x8a5a32), false); sb.rotation.x = -Math.PI / 2; stube.add(sb);
+  const sw = mesh(new THREE.PlaneGeometry(14, 6), M(0xe8d8b8), false); sw.position.set(0, 3, -2.6); stube.add(sw);
+  const sw2 = mesh(new THREE.PlaneGeometry(10, 6), M(0xe0cfae), false); sw2.position.set(-4.5, 3, 1); sw2.rotation.y = Math.PI / 2; stube.add(sw2);
+  const tep = mesh(new THREE.PlaneGeometry(3.6, 2.4), M(0x9a2a2a), false); tep.rotation.x = -Math.PI / 2; tep.position.set(0, .01, -.6); stube.add(tep);
+  const fen = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), new THREE.MeshBasicMaterial({color: 0x2a3a6a})); fen.position.set(2.8, 3, -2.58); stube.add(fen);
+  const kreuz = mesh(new THREE.BoxGeometry(1.6, .08, .04), M(0xf0f0f0)); kreuz.position.set(2.8, 3, -2.55); stube.add(kreuz); const kreuz2 = mesh(new THREE.BoxGeometry(.08, 1.4, .04), M(0xf0f0f0)); kreuz2.position.set(2.8, 3, -2.55); stube.add(kreuz2);
+  const sofa = mesh(new THREE.BoxGeometry(2.4, .8, .9), M(0x4a6a3a)); sofa.position.set(-2.6, .4, .2); sofa.rotation.y = Math.PI / 2; stube.add(sofa);
+  const herr = new THREE.Group(); herr.position.set(2.3, 0, .2); herr.rotation.y = -.9; stube.add(herr);
+  const stubLicht = new THREE.PointLight(0xffd8a0, 1.1, 12); stubLicht.position.set(0, 4, 2); stube.add(stubLicht);
+  const baum = new THREE.Group(); baum.position.set(0, 0, -1.2); stube.add(baum);
+  const smar = makeHannes(); smar.g.position.set(-1.2, 0, 1.4); smar.g.rotation.y = Math.PI - .3; stube.add(smar.g);
+  const glas = new THREE.Group(); const gl = new THREE.Mesh(new THREE.CylinderGeometry(.06, .04, .14, 8), new THREE.MeshLambertMaterial({color: 0xd8f0ff, transparent: true, opacity: .7})); glas.add(gl);
+  const inhalt = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .08, 8), new THREE.MeshBasicMaterial({color: 0xf0e0a0})); inhalt.position.y = -.02; glas.add(inhalt); glas.visible = false; stube.add(glas);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), haeuser, mar, flocken, stube, baum, herr, glas, stubLicht};
+}
+function cbBaum(deko) {
+  const b = mcb.baum; while (b.children.length) b.remove(b.children[0]);
+  const schief = deko.includes('schief'), gruen = M(pick([0x1f5a2a, 0x2a6a32, 0x245a30])), T = new THREE.Group(); b.add(T); T.rotation.z = schief ? .16 : 0;
+  const topf = mesh(new THREE.CylinderGeometry(.35, .28, .45, 10), M(0x8a3a2a)); topf.position.y = .22; b.add(topf);
+  const stamm = mesh(new THREE.CylinderGeometry(.08, .1, .5, 6), M(0x5a3a1a)); stamm.position.y = .6; T.add(stamm);
+  const lagen = [[1.05, 1.1, .85], [.85, 1, 1.5], [.62, .9, 2.1], [.38, .8, 2.6]]; lagen.forEach(([r, h, y]) => { const c = mesh(new THREE.ConeGeometry(r, h, 9), gruen); c.position.y = y; T.add(c); });
+  const punkt = (i, n) => { const y = .8 + (i / n) * 1.9, r = (1 - (y - .8) / 2.3) * .95 + .02, a = i * 2.39; return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r); };
+  const deko1 = (k, n, mk) => { for (let i = 0; i < n; i++) { const p = punkt(i + Math.random(), n); if (p.z < -.2) p.z *= -1; const m = mk(i); m.position.copy(p); T.add(m); } };
+  if (deko.includes('rot')) deko1('rot', 12, () => new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshLambertMaterial({color: 0xd2232a, emissive: 0x400000})));
+  if (deko.includes('silber')) deko1('silber', 12, () => new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshLambertMaterial({color: 0xe8eef4, emissive: 0x303840})));
+  if (deko.includes('stroh')) deko1('stroh', 11, () => { const g = new THREE.Group(); for (let j = 0; j < 4; j++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.24, .025, .01), new THREE.MeshBasicMaterial({color: 0xe8c860})); s.rotation.z = j * Math.PI / 4; g.add(s); } return g; });
+  if (deko.includes('holz')) deko1('holz', 8, i => { const g = new THREE.Group(); const k = mesh(new THREE.BoxGeometry(.1, .16, .06), M(0xb08048)); g.add(k); const kp = mesh(new THREE.SphereGeometry(.05, 6, 5), M(0xc89a60)); kp.position.y = .11; g.add(kp); return g; });
+  if (deko.includes('kerzen')) deko1('kerzen', 10, () => { const g = new THREE.Group(); const k = mesh(new THREE.CylinderGeometry(.025, .025, .14, 6), M(0xf4f0e0)); g.add(k); const f = new THREE.Mesh(new THREE.ConeGeometry(.025, .07, 5), new THREE.MeshBasicMaterial({color: 0xffb030})); f.position.y = .1; f.userData.flamme = 1; g.add(f); return g; });
+  if (deko.includes('lichter')) deko1('lichter', 26, i => { const l = new THREE.Mesh(new THREE.SphereGeometry(.04, 5, 4), new THREE.MeshBasicMaterial({color: [0xff4040, 0x40ff60, 0x4080ff, 0xffd040][i % 4]})); l.userData.blink = i; return l; });
+  if (deko.includes('lametta')) for (let i = 0; i < 26; i++) { const p = punkt(i + .5, 26); if (p.z < -.2) p.z *= -1; const l = new THREE.Mesh(new THREE.PlaneGeometry(.025, .32), new THREE.MeshBasicMaterial({color: 0xd8e0ea, side: THREE.DoubleSide})); l.position.copy(p); l.position.y -= .12; T.add(l); }
+  if (deko.includes('stern')) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(.2, 0), new THREE.MeshLambertMaterial({color: 0xf0c030, emissive: 0x6a4a00})); st.scale.z = .35; st.position.y = 3.15; T.add(st); }
+  if (deko.includes('engel')) { const e = new THREE.Group(); const k = mesh(new THREE.ConeGeometry(.12, .3, 8), M(0xf8f8ff)); e.add(k); const kp = mesh(new THREE.SphereGeometry(.07, 8, 6), M(0xf1c7a0)); kp.position.y = .2; e.add(kp);
+    for (const sx of [-1, 1]) { const f = mesh(new THREE.BoxGeometry(.16, .12, .02), M(0xfff4c0)); f.position.set(sx * .12, .06, -.03); f.rotation.z = sx * .4; e.add(f); } e.position.y = 3.12; T.add(e); }
+}
+function introLoben() {
+  overlay(`<h2>Christbaumloben</h2>
+    <p>Zwischen den Jahren zieht Marcilus von Haus zu Haus und lobt die Christbäume. Wer schön lobt, kriegt einen Schnaps.</p>
+    <ul><li>Schau dir den Baum genau an und tipp auf das <b>Lob, das passt</b>. Wer lobt, was gar nicht dran hängt, beleidigt die Leute: ein Fehler.</li>
+    <li>Danach gibt’s einen <b>Schnaps</b>: 🥃 annehmen bringt Punkte, macht aber den Pegel voll. „Noi, danke“ senkt ihn wieder.</li>
+    <li>Je voller der Pegel, desto mehr schwankt alles. Bei vollem Pegel oder nach <b>3 Fehlern</b> geht’s hoim.</li></ul><!--btns-->`,
+    [{t: '🎄 Los gehts', f: startLoben}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+}
+function startLoben() {
+  if (!mcb) mcb = buildLoben();
+  Object.assign(gcb, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, haus: 0, pegel: 0, schnaps: 0, x: -6, ziel: 0, ende: 0, lt: 0});
+  mini.on = true; mini.id = 'loben'; mini.sc = mcb.sc; mini.cam = mcb.cam; mini.upd = updLoben; mode = 'mini';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mpick').innerHTML = ''; $('mhint').hidden = true;
+  document.body.classList.add('loben'); cbPanel(); hudLoben();
+}
+function hudLoben() { $('mthrows').textContent = `${'❤️'.repeat(Math.max(0, 3 - gcb.fehler))}${'🖤'.repeat(Math.min(3, gcb.fehler))} · 🎄 ${gcb.haus} · 🥃 ${gcb.schnaps}`; $('mscore').textContent = `${gcb.pts} P`; }
+function cbPanel(txt) { const b = bhBox(); b.hidden = false; b.className = 'loben'; b.innerHTML = `<i>Schnapspegel</i><div class="pegel"><span style="width:${Math.min(100, gcb.pegel)}%"></span></div>${txt ? `<em>${txt}</em>` : ''}`; }
+function cbLaufen() { gcb.phase = 'laufen'; gcb.ziel = (gcb.haus + 1) * 9; $('mpick').hidden = true; cbPanel(); }
+function cbStube() {
+  gcb.phase = 'stube'; gcb.haus++; const n = gcb.haus, anzahl = Math.min(5, 2 + Math.floor(n / 2));
+  const spitze = Math.random() < .5 ? 'stern' : 'engel', rest = CB_DEKO.map(d => d.k).filter(k => !['stern', 'engel', 'schief'].includes(k)).sort(() => Math.random() - .5);
+  let deko = [spitze, ...rest.slice(0, anzahl - 1)]; if (deko.includes('rot') && deko.includes('silber') && Math.random() < .5) deko = deko.filter(k => k !== 'silber'); if (Math.random() < .2) deko.push('schief');
+  gcb.deko = deko; cbBaum(deko);
+  const h = mcb.herr; while (h.children.length) h.remove(h.children[0]); const p = person({body: pick([0x8a2a2a, 0x2a4a8a, 0x3a6a3a, 0x6a4a8a]), legs: 0x3a3a4a, hair: pick([0x9a9a9a, 0x2a1a10, 0xd8b060, 0xf0f0f0])}); h.add(p.g); gcb.wirt = p;
+  const richtig = pick(deko), falsch = CB_DEKO.map(d => d.k).filter(k => !deko.includes(k)).sort(() => Math.random() - .5).slice(0, 2);
+  const opts = [richtig, ...falsch].sort(() => Math.random() - .5); gcb.richtig = richtig;
+  gcb.uhr = Math.max(5, 11 - n * .35); gcb.uhrMax = gcb.uhr; gcb.st = 0;
+  const mp = $('mpick'); mp.innerHTML = opts.map(k => `<button data-k="${k}">${CB_DEKO.find(d => d.k === k).t}</button>`).join(''); mp.hidden = true;
+  mp.querySelectorAll('button').forEach(bt => bt.onclick = () => cbLob(bt.dataset.k, bt));
+  pop(`„${pick(CB_GAST)}“`); cbPanel();
+}
+function cbLob(k, bt) {
+  if (gcb.phase !== 'stube' || gcb.st < .6) return; initAudio(); const mp = $('mpick');
+  mp.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  if (gcb.deko.includes(k)) { bt.classList.add('ok'); const pl = 20 + Math.round(gcb.uhr / gcb.uhrMax * 20); gcb.pts += pl; pop(`„${pick(['Gell! Hot mei Frau gmacht.', 'Danke, des freit mi!', 'Endlich sieht’s mol oiner!'])}“ +${pl}`); tone(784, .15, 'triangle', 1046, .05); hudLoben();
+    setTimeout(cbAngebot, 1100); }
+  else { bt.classList.add('falsch'); mp.querySelectorAll('button').forEach(b => { if (gcb.deko.includes(b.dataset.k)) b.classList.add('ok'); }); cbFehler(pick(['„Wo siehsch du des? Naus!“', '„Hosch du Tomata auf de Auga?“', '„Des isch beleidigend, du Schmalzkopf!“'])); if (gcb.phase !== 'ende') setTimeout(cbLaufen, 1500); }
+}
+function cbAngebot() { if (gcb.phase !== 'stube') return; gcb.phase = 'schnaps'; const mp = $('mpick');
+  mp.innerHTML = `<button data-a="ja">🥃 Prost, gern!</button><button data-a="nein">Noi, danke</button>`; mp.hidden = false; pop(`„${pick(['A Schnäpsle druf?', 'Jetzt trinket mr oin!', 'Selbstbrennt, probier!'])}“`);
+  mp.querySelector('[data-a=ja]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.schnaps++; gcb.pts += 15; gcb.pegel += 16 + Math.random() * 6; mcb.glas.visible = true; tone(330, .2, 'triangle', 220, .05); pop(pick(['„Prost!“ +15', '„Zum Wohl!“ +15', '„Hui, der brennt!“ +15'])); hudLoben(); cbPanel();
+    if (gcb.pegel >= 100) { gcb.phase = 'ende'; gcb.ende = 0; mp.hidden = true; setTimeout(() => pop('Hicks! Jetzt isch gnug, ab hoim!'), 900); } else { gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1300); } };
+  mp.querySelector('[data-a=nein]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.pegel = Math.max(0, gcb.pegel - 12); pop(pick(['„Noi? Na halt net.“', '„Isch au recht.“', '„Schad, der wär guat gwä.“'])); tone(440, .12, 'triangle', null, .04); cbPanel(); gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1000); }; }
+function cbFehler(t) { gcb.fehler++; pop(t); tone(140, .5, 'sawtooth', 70, .07); hudLoben(); if (gcb.fehler >= 3) { gcb.phase = 'ende'; gcb.ende = 0; setTimeout(() => { $('mpick').hidden = true; pop('Koiner macht dir mehr uf!'); }, 1200); } }
+function updLoben(dt) {
+  const b = mcb, cam = b.cam, T = performance.now() / 1000, p = gcb.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 66 : 50; cam.updateProjectionMatrix();
+  const w = Math.min(1, gcb.pegel / 100), wob = w * w; document.body.style.setProperty('--cbw', (Math.sin(T * 1.7) * wob * 4).toFixed(2) + 'deg');
+  const innen = ['stube', 'schnaps', 'trinkt'].includes(p) || (p === 'ende' && gcb.wasInnen);
+  if (innen) { gcb.wasInnen = true; if (hoch) { cam.position.set(-100.2, 2.4, 4.4); cam.lookAt(-100.1, 1.7, -1); } else { cam.position.set(-99.6, 2.6, 5.6); cam.lookAt(-100.1, 1.7, -1); } }
+  else { gcb.wasInnen = false; const cx = gcb.x + (hoch ? 0 : 1.5); cam.position.set(cx, hoch ? 3.6 : 3, hoch ? 12.5 : 9); cam.lookAt(cx, 1.8, -1); }
+  cam.position.x += Math.sin(T * 1.3) * wob * .5; cam.position.y += Math.sin(T * 2.1) * wob * .25; cam.rotateZ(Math.sin(T * 1.7) * wob * .12);
+  if (p === 'count') { gcb.t += dt; const n = 3 - Math.floor(gcb.t); if (n !== gcb.lastN) { gcb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Auf zum erschta Haus!'); tone(1320, .25, 'square', null, .06); cbLaufen(); } } }
+  else if (p === 'laufen') { b.glas.visible = false; const dx = gcb.ziel - gcb.x; gcb.x += Math.min(dx, dt * 4.2); b.mar.g.position.set(gcb.x, 0, 1 + Math.sin(T * 3) * wob * .4); b.mar.g.rotation.z = Math.sin(T * 3) * wob * .25;
+    b.mar.legL.rotation.x = Math.sin(T * 9) * .6; b.mar.legR.rotation.x = -Math.sin(T * 9) * .6; b.mar.armL.rotation.x = -Math.sin(T * 9) * .4; b.mar.armR.rotation.x = Math.sin(T * 9) * .4;
+    if (dx < .05) { tone(980, .08, 'triangle', 1180, .04); setTimeout(() => tone(780, .1, 'triangle', null, .04), 120); cbStube(); } }
+  else if (p === 'stube') { gcb.st += dt; if (gcb.st > .6 && $('mpick').hidden) { $('mpick').hidden = false; }
+    if (gcb.st > .6) { gcb.uhr -= dt; if (gcb.uhr <= 0) { $('mpick').querySelectorAll('button').forEach(bt => { bt.disabled = true; if (gcb.deko.includes(bt.dataset.k)) bt.classList.add('ok'); }); cbFehler(pick(['„Sagsch gar nix? Unhöflich!“', '„Gfällt dir der Baum net, oder was?“'])); if (gcb.phase !== 'ende') { gcb.phase = 'warte'; setTimeout(cbLaufen, 1500); } } }
+    const box = bhBox(); if (box && box.className === 'loben') { let u = box.querySelector('u'); if (!u) { u = document.createElement('u'); box.appendChild(u); } u.style.width = Math.max(0, gcb.uhr / gcb.uhrMax * 100) + '%'; } }
+  else if (p === 'ende') { gcb.ende += dt; if (gcb.ende > 2.6) { doneLoben(); return; } }
+  if (gcb.wirt) { gcb.wirt.armR.rotation.x = p === 'schnaps' || p === 'trinkt' ? -1.4 : -.3 + Math.sin(T * 2) * .1; }
+  if (b.glas.visible) b.glas.position.set(-101.05, 1.25 + Math.sin(T * 3) * .03, 1.15);
+  b.baum.traverse(o => { if (o.userData.blink !== undefined) o.visible = Math.floor(T * 2 + o.userData.blink * .37) % 3 !== 0; if (o.userData.flamme) o.scale.y = 1 + Math.sin(T * 15 + o.id) * .25; });
+  b.stubLicht.intensity = 1.1 + Math.sin(T * 13) * .05;
+  b.flocken.forEach(f => { f.position.y -= dt * 1.1; if (f.position.y < 0) { f.position.set(gcb.x - 12 + Math.random() * 28, 8 + Math.random() * 2, -4 + Math.random() * 10); } });
+}
+function doneLoben() {
+  gcb.phase = 'done'; document.body.classList.remove('loben'); document.body.style.removeProperty('--cbw'); bhBox().hidden = true; $('mpick').hidden = true;
+  const s = gcb.pts, gelobt = gcb.haus - gcb.fehler, stars = gelobt >= 14 ? 3 : gelobt >= 7 ? 2 : 1;
+  miniEnde({key: 'hossingen-loben', s, a: `${gcb.haus} Häuser, ${gcb.schnaps} Schnäps`, stars, icon: '🎄', again: startLoben, titel: 'Die besten Christbaumlober auf diesem Handy',
+    h2: stars === 3 ? 'Dr Christbaumlobkönig!' : stars === 2 ? 'Schee globt!' : 'Do war no Luft nach oba',
+    text: `${gcb.haus} Häuser besucht, ${gcb.schnaps} Schnäps getrunken${gcb.pegel >= 100 ? ', und am Ende gings wankend hoim' : ''}.<br>Im Dorf sagt mr: „${stars === 3 ? 'Der hot an jedem Baum was Schöns gfunda!' : stars === 2 ? 'Nägschts Johr kommt er wieder, hoffentlich.' : 'Der lobt ja Sacha, wo gar net dran hänget, der Schmalzkopf!'}“`});
+}
+new MutationObserver(() => { const an = mini.on && mini.id === 'loben' && !$('mhud').hidden; if (!an) { document.body.classList.remove('loben'); document.body.style.removeProperty('--cbw'); } }).observe(document.getElementById('mhud'), {attributes: true, attributeFilter: ['hidden']});
 /* ---------- Am Computer: Tasten erkennen und anzeigen ---------- */
 let desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const deskSetzen = v => { desk = v; document.body.classList.toggle('desk', v); if (!v) $('keyhint').hidden = true; };
@@ -8502,14 +8644,14 @@ const TASTEN = {
   schmuggler: '[←][→][↑][↓] laufen', raubritter: '[Leertaste] halten: schleichen · [←][→][↑][↓] Hand · [Enter] werfen',
   kirche: '[Leertaste] für den Knopf · [←][→][↑][↓] Hand · [Enter] Ziegel antippen', lamm: '[Leertaste] halten: schüren bzw. zapfen',
   kelten: '[←][→][↑][↓] laufen · [Leertaste] halten: leuchten', bagger: '[←][→] drehen · [Leertaste] halten: Schaufel runter',
-  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen', hexe: 'Wischen mit der Maus · Antwort anklicken', schlitten: '[←][→] lenken', holz: '[Leertaste] spalten', schaefer: '[←][→][↑][↓] Hund lenken', feuerwehr: '[←][→] Strahl lenken und spritzen · [Leertaste] spritzen', party: '[1]–[6] Kind abwerfen · [Leertaste] Buh!', pommes: '[1]–[3] Korb rein und raus', voelkerball: '[←][→] ausweichen · [Leertaste] werfen', laterne: '[1]–[6] Laterne von links · Maus: aufs Kind klicken',
+  gaertnerei: '[←][→][↑][↓] Hand zur Pflanze · [Enter] gießen · [Leertaste] Kanne füllen', kisten: '[Leertaste] Kiste abstellen', hockete: '[1]–[6] aufs Tablett · [7] leeren · [Enter] bringen', bauernhof: '[Leertaste] Heu · [Enter] melken · [←][→] im Takt melken', neubau: '[←][→] Kran fahren · [Leertaste] ablassen', loben: 'Antwort anklicken', hexe: 'Wischen mit der Maus · Antwort anklicken', schlitten: '[←][→] lenken', holz: '[Leertaste] spalten', schaefer: '[←][→][↑][↓] Hund lenken', feuerwehr: '[←][→] Strahl lenken und spritzen · [Leertaste] spritzen', party: '[1]–[6] Kind abwerfen · [Leertaste] Buh!', pommes: '[1]–[3] Korb rein und raus', voelkerball: '[←][→] ausweichen · [Leertaste] werfen', laterne: '[1]–[6] Laterne von links · Maus: aufs Kind klicken',
   '7m': '[←][→][↑][↓] zielen · [Leertaste] halten für Wucht, loslassen wirft', kegeln: '[←][→] Stelle · [↑][↓] Drall · [Leertaste] halten für Wucht, loslassen schiebt',
   stock: '[←][→][↑][↓] in Richtung des Angreifers blocken · [Leertaste] umhauen', rat: '[←][→][↑][↓] Hand bewegen · [Enter] antippen',
   grombira: '[←][→][↑][↓] Hand bewegen · [Enter] auflesen', museum: '[←][→][↑][↓] Hand bewegen · [Enter] halten und Pfeile: Teil ziehen',
   tauchen: '[←][→][↑][↓] schwimmen', maikaefer: '[←][→] Karton schieben · [Leertaste] schütteln', most: '[←][→][↑][↓] Hand bewegen · [Enter] tippen · [Leertaste] drehen',
   maus: '[1]–[4] Versteck wählen', goela: '[1]–[3] Farbe · [4] eintunken', brunnen: '[Leertaste] pumpen · [1] Gnua!', sack: '[Leertaste] Hopp!',
 };
-const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe']);
+const EIGEN = new Set(['7m', 'stock', 'kegeln', 'grenz', 'krone', 'schanze', 'burtel', 'schuh', 'feuer', 'reiter', 'weckle', 'maibaum', 'kutsche', 'drachen', 'fass', 'schmuggler', 'raubritter', 'kirche', 'lamm', 'kelten', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben']);
 const sichtbar = id => { const el = $(id); return el && !el.hidden; };
 function tastenText() {
   if (mode === 'play') return K(TASTEN.main);
