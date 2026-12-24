@@ -128,6 +128,11 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #rmid{position:absolute;left:50%;bottom:170px;transform:translateX(-50%)}
 #mrun #rmid button{flex:0 0 auto;width:118px;height:84px;border-radius:24px;background:var(--gold);color:var(--ink);font-size:19px;box-shadow:0 5px 0 #a57a12;animation:rcp .5s ease-in-out infinite alternate}
 @keyframes rcp{to{transform:scale(1.08)}}
+.blnav{display:flex;gap:8px;align-items:stretch;position:sticky;top:-2px;z-index:2;background:inherit;padding:2px 0}
+.blnav button{flex:0 0 46px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0;color:#1f4a32;font:800 26px/1 Nunito,sans-serif;padding:0 0 3px;cursor:pointer}
+.blnav button:active{background:#f3e3b8}
+#offl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:rgba(20,45,30,.88);color:#fff;font:700 12px Nunito,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
+.ladebalken{height:8px;border-radius:9px;background:#e8dcc0;overflow:hidden}.ladebalken b{display:block;height:100%;width:40%;background:#1f4a32;border-radius:9px;animation:lb 1s ease-in-out infinite alternate}@keyframes lb{from{margin-left:0}to{margin-left:60%}}
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
@@ -238,6 +243,7 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 </style>
 </head>
 <body>
+<div id="offl" hidden aria-live="polite"></div>
 <div id="load">Hossingen wird gebaut …</div>
 <canvas id="c"></canvas><div id="vig" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1778,7 +1784,7 @@ const GAMES = [
   {id: 'raubritter', icon: '🛡️', name: 'Die Raubritter vom Schlössle veräppeln', x: 326, y: 592, ready: true},
   {id: 'kirche', icon: '🔔', name: 'Dorfkirche: grüne Ziegel, Haus aufbauen, Glocke hochziehen', x: 305, y: 393, ready: true},
   {id: 'lamm', icon: '🍺', name: 'Bier brauen im Lammbräu', x: 297, y: 296, ready: true},
-  {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118, ready: true},
+  {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 380, y: 242, ready: true},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79, ready: true},
   {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485, ready: true},
   {id: 'bagger', icon: '🚜', name: 'Bagger fahren bei Graf Hoch- und Tiefbau', x: 245, y: 537, ready: true},
@@ -1799,7 +1805,7 @@ const GAMES = [
   {id: 'schaefer', icon: '🐕', name: 'Der Schäfer auf der Alb', x: 85, y: 335, ready: true},
   {id: 'holz', icon: '🪓', name: 'Holz machen im Wald', x: 600, y: 300, ready: true},
   {id: 'schlitten', icon: '🛷', name: 'Schlittenfahren am Hang', x: 62, y: 445, ready: true},
-  {id: 'hexe', icon: '🔮', name: 'Hexe Hermeline und die Glaskugel', x: 205, y: 250, ready: true},
+  {id: 'hexe', icon: '🔮', name: 'Hexe Hermeline und die Glaskugel', x: 332, y: 95, ready: true},
   {id: 'loben', icon: '🎄', name: 'Christbaumloben von Haus zu Haus', x: 140, y: 380, ready: true},
   {id: 'maus', icon: '🐭', name: 'Wo ist die Maus? Mit Hugo', x: 265, y: 442, ready: true}
 ];
@@ -1808,7 +1814,40 @@ const SHORT = {'7m': '7m Greut', krone: 'Krone', rat: 'Rathaus', ski: 'Ski Am Fr
   museum: 'Heimatmuseum', raubritter: 'Burgruine', kirche: 'Dorfkirche', lamm: 'Lammbräu', kelten: 'Keltengrab', drachen: 'Gräbelesberg', goela: 'Göla', bagger: 'Graf', kutsche: 'Burgsteige', hammel: 'Hammellauf',
   sack: 'Bol', maikaefer: 'Scheibenbühl', gaertnerei: 'alte Gärtnerei', kisten: 'Kistenklettern', hockete: 'Hockete', bauernhof: 'Bauernhof', neubau: 'Neubaugebiet', laterne: 'Kindergarten', voelkerball: 'Sporthalle', pommes: 'Festplatz', party: 'Gemeindehaus', feuerwehr: 'Feuerwehr', schaefer: 'Schäfer', holz: 'Holz machen', schlitten: 'Schlittenfahren', hexe: 'Hexe Hermeline', loben: 'Christbaumloben', maus: 'Hugo'};
 const INTRO = {'7m': intro7m, grenz: introGrenz, krone: introKrone, maus: introMaus, rat: introRat, ski: introSki, schanze: introSchanze, burtel: introBurtel, schuh: introSchuh, feuer: introFeuer, stock: introStock, reiter: introReiter, weckle: introWeckle, hammel: introHammel, brunnen: introBrunnen, maibaum: introMaibaum, kegeln: introKegeln, sack: introSack, kutsche: introKutsche, drachen: introDrachen, fass: introFass, grombira: introGrombira, maikaefer: introMaikaefer, schmuggler: introSchmuggler, most: introMost, tauchen: introTauchen, museum: introMuseum, raubritter: introRaubritter, kirche: introKirche, lamm: introLamm, kelten: introKelten, goela: introGoela, bagger: introBagger, gaertnerei: introGaertnerei, kisten: introKisten, hockete: introHockete, bauernhof: introHof, neubau: introNeubau, laterne: introLaterne, voelkerball: introVoelker, pommes: introPommes, party: introParty, feuerwehr: introFeuerwehr, schaefer: introSchaefer, holz: introHolz, schlitten: introSchlitten, hexe: introHexe, loben: introLoben};
-let szeneBild = null; for (const k in INTRO) { const f = INTRO[k]; INTRO[k] = (...a) => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } }; } // gemaltes Bild auf der Startkarte jedes Dorfspiels
+let szeneBild = null; for (const k in INTRO) { const f = INTRO[k], los = a => { szeneBild = k; try { f(...a); } finally { szeneBild = null; } };
+  INTRO[k] = (...a) => { if (bildBereit[k]) return los(a); spielBilderLaden(k).then(() => los(a)); }; } // erst alle Bilder des Spiels laden, dann starten
+/* ---------- Offline: alle Dateien aufs Handy laden; vor jedem Spiel sicherstellen, dass seine Bilder da sind ---------- */
+const bildBereit = {};
+function bildFehler(img) { const n = +(img.dataset.n || 0); if (n >= 3) { img.style.visibility = 'hidden'; return; } img.dataset.n = n + 1; setTimeout(() => { const b = img.src.replace(/[?&]r=\d+$/, ''); img.src = b + (b.includes('?') ? '&' : '?') + 'r=' + (n + 1); }, 700 * (n + 1)); }
+function bildLaden(src, versuch = 0) { return new Promise(ok => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(true));
+  i.onerror = () => versuch < 3 ? setTimeout(() => bildLaden(src, versuch + 1).then(ok), 600 * (versuch + 1)) : ok(false); i.src = versuch ? `${src}${src.includes('?') ? '&' : '?'}r=${versuch}` : src; }); }
+function spielBilderLaden(k) {
+  const liste = [`bild/${k}.jpg`, `bild/${k}-k.jpg`, `bild/ende/${k}-s.jpg`, `bild/ende/${k}-n.jpg`].concat(typeof KULISSEN !== 'undefined' && (KULISSEN.has(k) || RUECKWAND.has(k)) ? [`bild/kulisse/${k}.jpg`] : []);
+  let fertig = false; const t = setTimeout(() => { if (!fertig) overlay(`<h2>Moment …</h2><p>Die Bilder fürs Spiel werden geladen.</p><div class="ladebalken"><b></b></div>`, []); }, 250);
+  return Promise.race([Promise.all(liste.map(x => bildLaden(x))), new Promise(ok => setTimeout(ok, 25000))]).then(() => { fertig = true; clearTimeout(t); bildBereit[k] = true; });
+}
+const offline = {an: false, fertig: 0, gesamt: 0, ok: false};
+async function offlineLaden() {
+  try {
+    if (!('serviceWorker' in navigator) || !window.caches || location.protocol !== 'https:') return;
+    await navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.().catch(() => {});
+    const r = await fetch('offline.json', {cache: 'no-store'}); if (!r.ok) return; const {dateien} = await r.json();
+    const c = await caches.open('hossingen'), meta = await c.match('/__offline-meta').then(a => a ? a.json() : {}).catch(() => ({}));
+    const offen = Object.keys(dateien).filter(p => meta[p] !== dateien[p]);
+    for (const p of Object.keys(meta)) if (!dateien[p]) { c.delete('/' + p); delete meta[p]; }
+    offline.gesamt = Object.keys(dateien).length; offline.fertig = offline.gesamt - offen.length; offline.an = offen.length > 0; offlineAnzeige();
+    let i = 0, seitMeta = 0; const sichern = () => c.put('/__offline-meta', new Response(JSON.stringify(meta), {headers: {'Content-Type': 'application/json'}}));
+    const arbeiter = async () => { while (i < offen.length) { const p = offen[i++];
+      for (let v = 0; v < 3; v++) { try { const a = await fetch(p, {cache: 'reload'}); if (a.ok) { await c.put('/' + p, a); meta[p] = dateien[p]; break; } } catch (e) {} await new Promise(ok => setTimeout(ok, 800 * (v + 1))); }
+      offline.fertig++; if (++seitMeta >= 15) { seitMeta = 0; await sichern(); } offlineAnzeige(); } };
+    await Promise.all([1, 2, 3, 4, 5].map(arbeiter)); await sichern();
+    offline.an = false; offline.ok = Object.keys(dateien).every(p => meta[p] === dateien[p]); offlineAnzeige();
+  } catch (e) { console.warn('offline', e); }
+}
+function offlineAnzeige() { const el = $('offl'); if (!el) return; const zeig = offline.an || offline.ok;
+  el.textContent = offline.an ? `⬇️ Lädt fürs Offline-Spielen: ${Math.round(offline.fertig / Math.max(1, offline.gesamt) * 100)} %` : '✓ Offline spielbar';
+  el.hidden = !zeig || !(mode === 'menu' || mode === 'map'); }
+setTimeout(offlineLaden, 1500); setInterval(offlineAnzeige, 1000); // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -4404,8 +4443,8 @@ function showChronik(zurueck = showMap) {
   overlay(`<h2>📜 Die Hossinger Chronik</h2><p>${CHRONIK_INTRO}</p>
     <div class="fortschritt"><i style="width:${n / ORDER.length * 100}%"></i><span>${n} von ${ORDER.length} Seiten</span></div>
     ${n === ORDER.length ? `<div class="chronik ende"><h3>Das Geheimnis von Hossingen</h3><p>${CHRONIK_ENDE}</p></div>` : ''}
-    ${ORDER.map((id, i) => m[id] ? `<div class="chronik"><img class="cbild" src="bild/${id}-k.jpg" alt="" loading="lazy" width="320" height="180"><h3>Seite ${i + 1}: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p></div>`
-      : `<div class="chronik zu"><img class="cbild" src="bild/${id}-k.jpg" alt="" loading="lazy" width="320" height="180"><h3>Seite ${i + 1}: noch verweht</h3><p class="small">Liegt irgendwo bei „${esc(LISTE[id])}“.</p></div>`).join('')}<!--btns-->`,
+    ${ORDER.map((id, i) => m[id] ? `<div class="chronik"><img class="cbild" src="bild/${id}-k.jpg" alt="" width="320" height="180" onerror="bildFehler(this)"><h3>Seite ${i + 1}: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p></div>`
+      : `<div class="chronik zu"><img class="cbild" src="bild/${id}-k.jpg" alt="" width="320" height="180" onerror="bildFehler(this)"><h3>Seite ${i + 1}: noch verweht</h3><p class="small">Liegt irgendwo bei „${esc(LISTE[id])}“.</p></div>`).join('')}<!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
 }
 
@@ -4606,7 +4645,7 @@ function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hos
 function showBestenliste(sel = 'gesamt') {
   const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hauptspiel: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
-    <select id="blsel" style="width:100%;font:700 16px Nunito,sans-serif;color:#221a12;-webkit-text-fill-color:#221a12;padding:10px 36px 10px 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1f4a32 50%),linear-gradient(135deg,#1f4a32 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;border-radius:12px;border:2px solid #c9b48a;background-color:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
+    <div class="blnav"><button type="button" id="blprev" aria-label="Vorheriges Spiel">‹</button><select id="blsel" style="flex:1;min-width:0;width:100%;font:700 16px Nunito,sans-serif;color:#221a12;-webkit-text-fill-color:#221a12;padding:10px 36px 10px 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1f4a32 50%),linear-gradient(135deg,#1f4a32 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;border-radius:12px;border:2px solid #c9b48a;background-color:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select><button type="button" id="blnext" aria-label="Nächstes Spiel">›</button></div>
     <div id="blbox"><p class="small">Lädt …</p></div><!--btns-->
     <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort. Mehr unter „Impressum &amp; Datenschutz“.</p>`,
     [{t: 'Zur Landkarte', f: showMap}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
@@ -4617,6 +4656,10 @@ function showBestenliste(sel = 'gesamt') {
     box.innerHTML = !d ? '<p class="small">Gerade keine Verbindung. Probier’s später nochmal.</p>' : !d.liste.length ? '<p class="small">Noch keine Einträge. Sei der Erste!</p>'
       : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt'); };
   s.onchange = () => laden(s.value); laden(sel);
+  const blaettern = d => { const n = s.options.length; s.selectedIndex = (s.selectedIndex + d + n) % n; tone(560 + d * 60, .05, 'triangle'); laden(s.value); };
+  $('blprev').onclick = () => blaettern(-1); $('blnext').onclick = () => blaettern(1);
+  let wx = null, wy = 0; box.addEventListener('touchstart', e => { wx = e.touches[0].clientX; wy = e.touches[0].clientY; }, {passive: true});
+  box.addEventListener('touchend', e => { if (wx === null) return; const dx = e.changedTouches[0].clientX - wx, dy = e.changedTouches[0].clientY - wy; wx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) blaettern(dx < 0 ? 1 : -1); });
 }
 function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
   sfx(stars >= 2 ? 'jubel' : stars ? 'klirren' : 'aww', .75);
