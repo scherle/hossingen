@@ -1112,7 +1112,7 @@ async function vorlesen(spans) { vorlesenStop(); const lauf = vlLauf, b = docume
   initAudio(); if (master && ac) { vlMusik = master.gain.value; master.gain.setTargetAtTime(Math.min(vlMusik, .15), ac.currentTime, .2); }
   for (const sp of spans) for (const t of sp.dataset.t.split(' ')) { if (lauf !== vlLauf || !sp.isConnected) return;
     sp.classList.add('an'); sp.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-    await new Promise(ok => { const a = vlAudio = new Audio(`bild/tobi/tobi${t}.m4a`); a.onended = a.onerror = () => setTimeout(ok, 250); a.play().catch(() => ok()); });
+    await new Promise(ok => { const a = vlAudio = new Audio(`bild/tobi/tobi${t}.mp3`); a.onended = a.onerror = () => setTimeout(ok, 250); a.play().catch(() => ok()); });
     if (lauf !== vlLauf) return; sp.classList.remove('an'); }
   if (lauf === vlLauf) vorlesenStop(); }
 addEventListener('click', e => { const b = e.target.closest('.vorlesen'); if (b) { if (vlAudio) vorlesenStop(); else vorlesen([...b.parentNode.querySelectorAll('.vl')]); return; }
