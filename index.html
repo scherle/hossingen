@@ -137,7 +137,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .appein{background:#fff8e6;border:2px solid #e8c766;border-radius:14px;padding:10px 12px;margin:8px 0}.appein h3{margin:0 0 4px}.appein ol{margin:4px 0 6px 18px;padding:0}.appein .zeile{display:flex;gap:8px}.appein .zeile .btn{flex:1;min-height:44px}
 .empfwahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.empfwahl button{border:3px solid #d8c8a0;border-radius:14px;background:#fffaf0;padding:6px;font:800 17px Nunito,sans-serif;color:#1f4a32;cursor:pointer}.empfwahl button.an{border-color:#1f4a32;box-shadow:0 0 0 3px #1f4a3233}.empfwahl img,.empfwahl video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;margin-bottom:6px;background:#123222}.empfalt{display:grid;gap:8px}.empfalt .btn{text-align:center;text-decoration:none}
 .vorlesen{display:block;width:100%;margin:6px 0 10px;padding:10px;border-radius:12px;border:2px solid #1f4a32;background:#fffaf0;color:#1f4a32;font:800 16px Nunito,sans-serif;cursor:pointer}.vl{cursor:pointer;border-radius:4px;transition:background .2s}.vl.an{background:#f3d77a;box-shadow:0 0 0 3px #f3d77a}
-.pushbox{margin:8px 0}.pushbox .btn{width:100%}
+.blspiel{display:grid;gap:8px;margin:10px 0 4px}.blspiel .btn{width:100%}.blspiel small{font-weight:700;opacity:.85}
+.pushbox{margin:8px 0}.pushbox .btn{width:100%}.card .pushbox .btn{background:#fffaf0!important;color:#1f4a32!important;border:2px solid #1f4a32;box-shadow:none!important;font-size:16px}
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
@@ -4725,7 +4726,7 @@ function showBestenliste(sel = 'gesamt') {
   const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hauptspiel: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
     <div class="blnav"><button type="button" id="blprev" aria-label="Vorheriges Spiel">‹</button><select id="blsel" style="flex:1;min-width:0;width:100%;font:700 16px Nunito,sans-serif;color:#221a12;-webkit-text-fill-color:#221a12;padding:10px 36px 10px 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1f4a32 50%),linear-gradient(135deg,#1f4a32 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;border-radius:12px;border:2px solid #c9b48a;background-color:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select><button type="button" id="blnext" aria-label="Nächstes Spiel">›</button></div>
-    <div id="blbox"><p class="small">Lädt …</p></div>${apiOk() ? pushKnopf() : ''}<!--btns-->
+    <div id="blbox"><p class="small">Lädt …</p></div><div id="blspiel" class="blspiel"></div>${apiOk() ? pushKnopf() : ''}<!--btns-->
     <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort. Mehr unter „Impressum &amp; Datenschutz“.</p>`,
     [{t: 'Zur Landkarte', f: showMap}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   const s = $('blsel'), box = $('blbox'); s.value = sel; pushKnopfAn($('card'));
@@ -4733,7 +4734,15 @@ function showBestenliste(sel = 'gesamt') {
     if (!apiOk()) { box.innerHTML = '<p class="small">Die gemeinsame Bestenliste gibt es nur, wenn das Spiel online bei Cloudflare läuft.</p>'; return; }
     const d = await api(v === 'gesamt' ? `gesamt?geraet=${geraetId()}` : `top?spiel=${v}&geraet=${geraetId()}`); if (s.value !== v) return;
     box.innerHTML = !d ? '<p class="small">Gerade keine Verbindung. Probier’s später nochmal.</p>' : !d.liste.length ? '<p class="small">Noch keine Einträge. Sei der Erste!</p>'
-      : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt'); };
+      : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt');
+    blSpielKnoepfe(v, d && d.liste.find(x => x.platz === 1)); };
+  const blSpielKnoepfe = (v, erster) => { const z = $('blspiel'); if (!z) return; if (v === 'gesamt') { z.innerHTML = ''; return; }
+    const anderer = erster && !erster.ich;
+    z.innerHTML = `<button type="button" class="btn blstart">▶ ${v === 'main' ? 'Hauptspiel' : 'Spiel'} starten</button>${anderer ? `<button type="button" class="btn alt blduell">⚔️ ${esc(erster.name)} herausfordern <small>(${esc(wertTxt(v, erster.punkte))})</small></button>` : ''}`;
+    const los = () => { if (!playerName) { pop('Erst einen Namen eingeben'); return menu(); } if (v === 'main') startLevel(); else INTRO[v](); };
+    z.querySelector('.blstart').onclick = () => { duell = null; los(); };
+    if (anderer) z.querySelector('.blduell').onclick = () => { duell = {g: v, p: +erster.punkte, n: String(erster.name).slice(0, 16), h: null}; los(); }; };
+  blSpielKnoepfe(sel, null);
   s.onchange = () => laden(s.value); laden(sel);
   const blaettern = d => { const n = s.options.length; s.selectedIndex = (s.selectedIndex + d + n) % n; tone(560 + d * 60, .05, 'triangle'); laden(s.value); };
   $('blprev').onclick = () => blaettern(-1); $('blnext').onclick = () => blaettern(1);
