@@ -123,7 +123,16 @@ export async function zaehler(request, env, weg) {
       db.prepare('SELECT spiel, COUNT(*) AS n FROM online WHERE zeit > ? GROUP BY spiel').bind(Date.now() - ONLINE_FENSTER),
       db.prepare('SELECT SUM(erledigt = 0) AS offen, COUNT(*) AS alle FROM feedback'),
     ]);
-    return json({tage: tage.results, spiele: spiele.results, spiele7: spiele7.results, besucherGesamt: gesamt.results[0].n, mitBestenliste: geraete.results[0].n, online: jetzt.results[0].n, wo: wo.results, feedback: fb.results[0]});
+    // Spielerübersicht: je Gerät der aktuelle Spitzname, Runden, Spiele, beste Sterne, erstes und letztes Mal; dazu neue Spieler pro Tag
+    const [spieler, neu] = await db.batch([
+      db.prepare(`WITH b AS (SELECT geraet, spiel, MAX(sterne) AS st FROM punkte GROUP BY geraet, spiel), s AS (SELECT geraet, SUM(st) AS sterne FROM b GROUP BY geraet),
+        p AS (SELECT geraet, COUNT(*) AS runden, COUNT(DISTINCT spiel) AS spiele, MIN(zeit) AS erst, MAX(zeit) AS zuletzt FROM punkte GROUP BY geraet),
+        n AS (SELECT geraet, name FROM punkte WHERE id IN (SELECT MAX(id) FROM punkte GROUP BY geraet))
+        SELECT n.name, p.runden, p.spiele, s.sterne, p.erst, p.zuletzt, EXISTS (SELECT 1 FROM push_abo a WHERE a.geraet = p.geraet) AS push
+        FROM p JOIN n ON n.geraet = p.geraet JOIN s ON s.geraet = p.geraet ORDER BY p.zuletzt DESC LIMIT 500`),
+      db.prepare(`SELECT date(erst / 1000, 'unixepoch', '+1 hour') AS tag, COUNT(*) AS n FROM (SELECT MIN(zeit) AS erst FROM punkte GROUP BY geraet) GROUP BY tag ORDER BY tag`),
+    ]).catch(() => [{results: []}, {results: []}]);
+    return json({spieler: spieler.results, neuSpieler: neu.results, tage: tage.results, spiele: spiele.results, spiele7: spiele7.results, besucherGesamt: gesamt.results[0].n, mitBestenliste: geraete.results[0].n, online: jetzt.results[0].n, wo: wo.results, feedback: fb.results[0]});
   }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
   return json({fehler: 'Nicht gefunden'}, 404);
