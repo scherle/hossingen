@@ -7,7 +7,7 @@ for wurzel, ordner, dateien in os.walk('.'):
     ordner[:] = [o for o in ordner if not o.startswith('.') and o not in ('functions', 'node_modules')]
     for d in dateien:
         p = os.path.join(wurzel, d)[2:]
-        if p in AUS or d.startswith('.'): continue
+        if p in AUS or d.startswith('.') or p.endswith('.mp4'): continue
         liste[p] = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:10]
 v = hashlib.sha1(json.dumps(liste, sort_keys=True).encode()).hexdigest()[:10]
 json.dump({'v': v, 'dateien': liste}, open('offline.json', 'w'), separators=(',', ':'), sort_keys=True)

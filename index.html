@@ -135,6 +135,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .ladebalken{height:8px;border-radius:9px;background:#e8dcc0;overflow:hidden}.ladebalken b{display:block;height:100%;width:40%;background:#1f4a32;border-radius:9px;animation:lb 1s ease-in-out infinite alternate}@keyframes lb{from{margin-left:0}to{margin-left:60%}}
 .card .duellerg .wazurueck{display:flex;align-items:center;justify-content:center;margin-top:10px;background:#25d366!important;color:#fff;text-decoration:none;min-height:46px;border-radius:12px;box-shadow:0 3px 0 #128c4a!important;font-weight:800}
 .appein{background:#fff8e6;border:2px solid #e8c766;border-radius:14px;padding:10px 12px;margin:8px 0}.appein h3{margin:0 0 4px}.appein ol{margin:4px 0 6px 18px;padding:0}.appein .zeile{display:flex;gap:8px}.appein .zeile .btn{flex:1;min-height:44px}
+.empfwahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.empfwahl button{border:3px solid #d8c8a0;border-radius:14px;background:#fffaf0;padding:6px;font:800 17px Nunito,sans-serif;color:#1f4a32;cursor:pointer}.empfwahl button.an{border-color:#1f4a32;box-shadow:0 0 0 3px #1f4a3233}.empfwahl img,.empfwahl video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;margin-bottom:6px;background:#123222}.empfalt{display:grid;gap:8px}.empfalt .btn{text-align:center;text-decoration:none}
+.vorlesen{display:block;width:100%;margin:6px 0 10px;padding:10px;border-radius:12px;border:2px solid #1f4a32;background:#fffaf0;color:#1f4a32;font:800 16px Nunito,sans-serif;cursor:pointer}.vl{cursor:pointer;border-radius:4px;transition:background .2s}.vl.an{background:#f3d77a;box-shadow:0 0 0 3px #f3d77a}
 .pushbox{margin:8px 0}.pushbox .btn{width:100%}
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
@@ -1053,6 +1055,7 @@ function merkSterne(html) {
   const all = meister(); if (!all[id] && id !== 'main') neueSeite = id; all[id] = Math.max(all[id] || 0, m[1].length); try { localStorage.setItem('hossingen-meister', JSON.stringify(all)); } catch (e) {}
 }
 function overlay(html, buttons) {
+  if (vlAudio) vorlesenStop();
   merkSterne(html);
   if (mode === 'minidone' && mini.id && !html.includes('endbild')) { const m = html.match(/class="stars">(★*)/); if (m) html = html.replace('</h2>', `</h2><img class="endbild" alt="" src="bild/ende/${mini.id}-${m[1].length ? 's' : 'n'}.jpg" onerror="this.remove()">`); }
   if (szeneBild && !html.includes('class="cover')) html = `<img class="cover szene" src="bild/${szeneBild}.jpg" alt="" width="960" height="540" decoding="async">` + html;
@@ -1084,10 +1087,10 @@ function boardHtml(hi = -1) {
   if (!b.length) return '<p class="small">Noch keine Einträge. Sei der Erste!</p>';
   return '<ol class="board">' + b.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(e.n)}</b><em>${e.a > 3 ? 'Ziel' : 'Abschn. ' + esc(e.a)}</em><strong>${esc(e.s)}</strong></li>`).join('') + '</ol>';
 }
-const STORY = `<p>Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb. In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher. Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</p>
-  <p>Doch keiner der Schmalzköpf hatte wirklich Unrecht getan. Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial. Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</p>
-  <p>Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt. Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
-  <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</p>`;
+const STORY = `<button type="button" class="vorlesen">🔊 Vorlesen lassen (gesprochen von Tobi)</button><p><span class="vl" data-t="1">Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb.</span> <span class="vl" data-t="2">In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher.</span> <span class="vl" data-t="3">Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</span></p>
+  <p><span class="vl" data-t="4">Doch keiner der Schmalzköpf hatte wirklich Unrecht getan.</span> <span class="vl" data-t="5">Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial.</span> <span class="vl" data-t="6">Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</span></p>
+  <p><span class="vl" data-t="7 8">Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt.</span> Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
+  <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. <span class="vl" data-t="9">Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</span></p>`;
 const WORTE = [['Schmalzköpf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
@@ -1100,6 +1103,20 @@ const HOWTO = `<ul>
   <li><b>Ziel:</b> das Gasthaus Adler in Hossingen. Lauf zum Tisch mit dem gelben Schnaps, dem Hossinger.</li>
   <li><b>Schimmelreiter</b> (oben auf der Wiese): Komm ihm nicht unter die Hufe. Warte, bis er vorbei ist, oder spring im richtigen Moment drüber.</li>
 </ul>`;
+// Tobi liest die Geschichte vor: Satz für Satz, der gelesene Satz wird markiert; Tippen auf einen Satz liest nur diesen
+let vlAudio = null, vlLauf = 0;
+function vorlesenStop() { vlLauf++; if (vlAudio) { vlAudio.pause(); vlAudio = null; } document.querySelectorAll('.vl.an').forEach(e => e.classList.remove('an')); const b = document.querySelector('.vorlesen'); if (b) b.textContent = '🔊 Vorlesen lassen (gesprochen von Tobi)';
+  if (master && ac && vlMusik !== null) { master.gain.setTargetAtTime(vlMusik, ac.currentTime, .3); vlMusik = null; } }
+let vlMusik = null;
+async function vorlesen(spans) { vorlesenStop(); const lauf = vlLauf, b = document.querySelector('.vorlesen'); if (b) b.textContent = '⏹ Vorlesen stoppen';
+  initAudio(); if (master && ac) { vlMusik = master.gain.value; master.gain.setTargetAtTime(Math.min(vlMusik, .15), ac.currentTime, .2); }
+  for (const sp of spans) for (const t of sp.dataset.t.split(' ')) { if (lauf !== vlLauf || !sp.isConnected) return;
+    sp.classList.add('an'); sp.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    await new Promise(ok => { const a = vlAudio = new Audio(`bild/tobi/tobi${t}.m4a`); a.onended = a.onerror = () => setTimeout(ok, 250); a.play().catch(() => ok()); });
+    if (lauf !== vlLauf) return; sp.classList.remove('an'); }
+  if (lauf === vlLauf) vorlesenStop(); }
+addEventListener('click', e => { const b = e.target.closest('.vorlesen'); if (b) { if (vlAudio) vorlesenStop(); else vorlesen([...b.parentNode.querySelectorAll('.vl')]); return; }
+  const sp = e.target.closest('.vl'); if (sp) vorlesen([sp]); else if (vlAudio && !e.target.closest('details')) vorlesenStop(); });
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
 function menu() {
   if (duell) return duellStart();
@@ -1120,7 +1137,7 @@ function menu() {
     <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>${istApp() ? '' : '<button class="linkbtn applink">📲 Als App aufs Handy</button>'}<button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
     [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && (cont || anleitungGesehen() ? startLevel() : anleitungKarte())},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
-      .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], KACHELN(menu)));
+      .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], [EMPF_KNOPF(menu)], KACHELN(menu)));
   const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true); const al = $('card').querySelector('.applink'); if (al) al.onclick = () => showApp(menu);
   if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
     box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5)) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
@@ -1941,6 +1958,28 @@ const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
+/* ---------- Freunde einladen: Flyer-Bild oder Video per WhatsApp & Co. teilen ---------- */
+const EMPF_KNOPF = zur => ({t: '📣 Freunde einladen: Bild oder Video schicken', alt: 1, cls: 'werben', f: () => showEmpfehlen(zur)});
+const EMPF_TEXT = () => `Kennsch scho? „Es war einmal in Hossingen“: 48 Dorfspiele aus Hossingen, kostenlos im Handy, ohne App Store. ${playerName ? `${playerName} hat’s dir geschickt. ` : ''}Gib’s weiter an alle Hossinger! 👉 https://hossingen.com/?q=empf`;
+const empfDatei = {};
+function empfLaden(art) { if (empfDatei[art]) return empfDatei[art];
+  const [url, name, typ] = art === 'video' ? ['empfehlen.mp4', 'hossingen.mp4', 'video/mp4'] : ['bild/flyer.jpg', 'hossingen.jpg', 'image/jpeg'];
+  return empfDatei[art] = fetch(url).then(r => r.ok ? r.blob() : Promise.reject()).then(b => new File([b], name, {type: typ})).catch(() => { delete empfDatei[art]; return null; }); }
+function showEmpfehlen(zur = menu) {
+  overlay(`<h2>📣 Freunde einladen</h2><p>Schick Hossingen in deine WhatsApp-Gruppen. Je mehr mitspielen, desto spannender die Bestenliste!</p>
+    <div class="empfwahl"><button type="button" data-a="bild" class="an"><img src="bild/flyer.jpg" alt=""><span>🖼 Bild</span></button><button type="button" data-a="video"><video src="empfehlen.mp4" poster="intro.jpg" muted playsinline preload="none"></video><span>🎬 Video</span></button></div>
+    <button type="button" class="btn haupt empfgo" style="width:100%">📲 Bild teilen</button><p class="small empfinfo"></p><div class="empfalt"></div><!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zur}]);
+  const card = $('card'), go = card.querySelector('.empfgo'), info = card.querySelector('.empfinfo'); let art = 'bild';
+  const bereit = () => { go.disabled = true; info.textContent = art === 'video' ? 'Video wird vorbereitet …' : ''; const wahl = art; empfLaden(art).then(f => { if (wahl !== art) return; go.disabled = false; info.textContent = f ? '' : 'Konnte nicht geladen werden. Probier’s nochmal.'; }); };
+  card.querySelectorAll('.empfwahl button').forEach(b => b.onclick = () => { art = b.dataset.a; card.querySelectorAll('.empfwahl button').forEach(x => x.classList.toggle('an', x === b)); go.textContent = art === 'video' ? '📲 Video teilen' : '📲 Bild teilen'; bereit(); });
+  bereit();
+  go.onclick = async () => { initAudio(); const f = await empfLaden(art), text = EMPF_TEXT();
+    try { if (f && navigator.canShare?.({files: [f]})) { await navigator.share({files: [f], text}); hstatsPlus(x => { x.geteilt++; }); nachAbz(); return; }
+      if (navigator.share) { await navigator.share({text}); hstatsPlus(x => { x.geteilt++; }); nachAbz(); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    const alt = card.querySelector('.empfalt'); // ohne Teilen-Menü: WhatsApp-Link und Datei speichern
+    alt.innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp-Nachricht</a>${f ? `<a class="btn alt" download="${f.name}" href="${URL.createObjectURL(f)}">${art === 'video' ? '🎬 Video' : '🖼 Bild'} speichern</a>` : ''}<p class="small">Speichere das ${art === 'video' ? 'Video' : 'Bild'} und häng es in WhatsApp an die Nachricht an.</p>`; };
+}
 const KACHELN = zur => { const k = [...(apiOk() ? [{t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
   {t: `<b>📜</b>Chronik ${seiten()}/${ORDER.length}`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen ${abzHabe().length}/${ABZ.length}`, cls: 'kachel', f: () => showAbzeichen(zur)},
   {t: '<b>💡</b>Idee / Sage', cls: 'kachel', f: () => { const v = $('pname')?.value.trim(); if (v) playerName = v.slice(0, 16); showIdee(zur); }}]; if (k.length === 3) k.forEach(b => b.cls += ' k3'); return k; };
@@ -1958,7 +1997,7 @@ function showMap() {
     ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <button class="linkbtn implink">§ Impressum &amp; Datenschutz</button>`,
     [{t: (st.level > 0 ? `▶ Hauptspiel, Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler') + sterneTxt('main'), cls: 'haupt', f: startLevel},
-     ...KACHELN(showMap),
+     EMPF_KNOPF(showMap), ...KACHELN(showMap),
      ...ORDER.map((id, n) => { const g = GAMES.find(x => x.id === id), frei = dorfFrei();
        const ns = meister()[id] || 0, zst = !frei ? 'zu' : ns >= 3 ? 'meister' : ns ? 'gespielt' : 'neu';
        const stat = zst === 'zu' ? '' : zst === 'neu' ? '<span class="neu-pill">Neu</span>' : zst === 'meister' ? '<span class="st"><i class="an">★★★</i></span><span class="pokal">🏆</span>' : `<span class="st"><i class="an">${'★'.repeat(ns)}</i>${'★'.repeat(3 - ns)}</span>`;
