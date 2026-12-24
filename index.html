@@ -30,9 +30,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #jump{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:4px solid #fff;background:var(--red);color:#fff;font:800 17px Nunito,sans-serif;box-shadow:0 6px 0 #8b1b18,0 10px 20px #0006;touch-action:none}
 #fire{position:fixed;left:calc(36px + env(safe-area-inset-left));bottom:calc(146px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 60%,#ffd27a,#ff7a1a 55%,#c2410c);color:#fff;font:800 14px Nunito,sans-serif;text-shadow:0 1px 2px #0008;box-shadow:0 5px 0 #7c2d12,0 8px 16px #0006;touch-action:none}
 #fire:active,#fire.on{transform:translateY(3px);box-shadow:0 2px 0 #7c2d12}
-#fire.pulse{animation:pulse .7s ease-in-out infinite alternate}
+#fire.pulse,#jump.pulse{animation:pulse .7s ease-in-out infinite alternate}
 @keyframes pulse{to{box-shadow:0 5px 0 #7c2d12,0 0 0 10px #ff7a1a66,0 0 30px #ffb03a}}
-@media(prefers-reduced-motion:reduce){#fire.pulse{animation:none;outline:4px solid #ffd27a}}
+@media(prefers-reduced-motion:reduce){#fire.pulse,#jump.pulse{animation:none;outline:4px solid #ffd27a}}
 #jump:active,#jump.on{transform:translateY(4px);box-shadow:0 2px 0 #8b1b18}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#ffffff22;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006}
@@ -1045,6 +1045,7 @@ function merkSterne(html) {
 }
 function overlay(html, buttons) {
   merkSterne(html);
+  if (mode === 'minidone' && mini.id && !html.includes('endbild')) { const m = html.match(/class="stars">(★*)/); if (m) html = html.replace('</h2>', `</h2><img class="endbild" alt="" src="bild/ende/${mini.id}-${m[1].length ? 's' : 'n'}.jpg" onerror="this.remove()">`); }
   if (szeneBild && !html.includes('class="cover')) html = `<img class="cover szene" src="bild/${szeneBild}.jpg" alt="" width="960" height="540" decoding="async">` + html;
   const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${/^(Zurück|Zum Startbildschirm|Zur Landkarte|Zur Karte)/.test(b.t) ? 'nav' : ''} ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
@@ -1108,7 +1109,7 @@ function menu() {
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
     <div class="fuss"><button class="snd linkbtn" data-long="1" aria-pressed="${soundOn}">${soundOn ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'}</button>${istApp() ? '' : '<button class="linkbtn applink">📲 Als App aufs Handy</button>'}<button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
-    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && startLevel()},
+    [{t: cont ? `▶ Weiter mit Abschnitt ${st.level + 1}` : '▶ Spiel starten', cls: 'haupt', f: () => takeName() && (cont || anleitungGesehen() ? startLevel() : anleitungKarte())},
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
       .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], KACHELN(menu)));
   const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true); const al = $('card').querySelector('.applink'); if (al) al.onclick = () => showApp(menu);
@@ -1124,7 +1125,20 @@ function takeName() {
   playerName = v; try { localStorage.setItem('hossingen-name', v); } catch (e) {}
   return true;
 }
+// Kurze Anleitung vor dem allerersten Spiel; danach helfen Tipps im Spiel, wenn es passiert
+const tipp = {};
+function anleitungGesehen() { try { return !!localStorage.getItem('hossingen-anleitung'); } catch (e) { return true; } }
+function anleitungKarte() {
+  const desk = !matchMedia('(pointer:coarse)').matches;
+  overlay(`<h2>So goht’s, Marcilus</h2>
+    <ul class="kurz"><li><b>👉 Laufen:</b> ${desk ? 'Pfeiltasten oder WASD.' : 'Finger rechts auf den Bildschirm legen und ziehen.'}</li>
+    <li><b>🛢 Hopp!</b> Von oben aufs Fass springen, dann ist der Schmalzkopf darin frei. ${desk ? '(Leertaste)' : '(Knopf unten links)'}</li>
+    <li><b>🔥 Feuer:</b> Nur damit besiegst du den Burtales-Bua. Fässer kannst du auch wegschießen, gerettet ist dann aber keiner. ${desk ? '(Taste F)' : ''}</li>
+    <li><b>🍺 Ziel:</b> hinauf zum Gasthaus Adler, zum gelben Hossinger.</li></ul><!--btns-->`,
+    [{t: '▶ Los goht’s!', cls: 'haupt', f: () => { try { localStorage.setItem('hossingen-anleitung', '1'); } catch (e) {} startLevel(); }}]);
+}
 function startLevel() {
+  if (st.level === 0) { tipp.fass = tipp.fass2 = 0; } $('jump').classList.remove('pulse');
   document.activeElement?.blur?.();
   st.levelStartScore = st.score; resetLevel(); hideOv(); mode = 'play'; showPlayUI(true);
   try { if (!document.fullscreenElement && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
@@ -1214,7 +1228,7 @@ function burst(x, y, z) {
 }
 const SHIRTS = [0xc94f3d, 0x3f8f5c, 0xe0a83a, 0x7b5ea7, 0x3a7ca5, 0xd96f9b, 0x8a6a3a];
 function rescue(b) {
-  st.score++; updHud(); pop(`${pick(['Gerettet', 'Befreit', 'Frei'])}: ${hossName()}! +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
+  $('jump').classList.remove('pulse'); st.score++; updHud(); pop(`${pick(['Gerettet', 'Befreit', 'Frei'])}: ${hossName()}! +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
   tone(523, .09, 'triangle'); setTimeout(() => tone(784, .14, 'triangle'), 80); setTimeout(() => tone(1046, .18, 'triangle'), 170);
   const by0 = b.g.position.y - BR; burst(b.x, b.g.position.y, b.z); scene.remove(b.g);
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
@@ -1231,6 +1245,7 @@ function fassWeg(b) { // Fass weggeschossen: kein Unfall, aber der Schmalzkopf d
 function hit(b) {
   P.climb = false; P.lives--; P.inv = 1.6; P.knock = .35; P.vz = 10; P.vy = 5; P.ground = false; updHud();
   tone(200, .2, 'sawtooth', 80, .08); pop(`Autsch! „Du ${pick(SCHIMPF)}!“`);
+  if (st.score === 0 && tipp.fass && !tipp.fass2 && barrels.includes(b)) { tipp.fass2 = 1; setTimeout(() => { if (mode !== 'play') return; pop('Ned ausweicha, druffhopsa! Hopp drücka, wenn’s Fass kommt.'); popT = 3.2; $('jump').classList.add('pulse'); }, 1400); }
   if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
   if (P.lives <= 0) setTimeout(gameOver, 500);
 }
@@ -1392,7 +1407,7 @@ function updateFoes(dt) {
       const s = Math.sin(e.t * 9) * .6; e.f.legL.rotation.x = s; e.f.legR.rotation.x = -s; e.f.armR.rotation.x = .35 + Math.sin(e.t * 4) * .3;
     } else {
       const dx = P.x - e.x, dz = pz - e.z, d = Math.hypot(dx, dz);
-      if (!e.active && d < 26) { e.active = true; if (!bossSeen) { bossSeen = true; pop('Der Burtales-Bua! Nur Feuer hilft!'); popT = 2.6; $('fire').classList.add('pulse'); tone(110, .6, 'sawtooth', 70, .08); } }
+      if (!e.active && d < 26) { e.active = true; if (!bossSeen) { bossSeen = true; pop('Der Burtales-Bua! Nur Feuer hilft: drück auf Feuer!'); popT = 3; $('fire').classList.add('pulse'); tone(110, .6, 'sawtooth', 70, .08); } }
       if (e.active && d > 1) { const sp = (1.6 + st.level * .4) * dt; e.x += dx / d * sp; e.z += dz / d * sp; }
       e.x = Math.max(-4, Math.min(4, e.x)); e.z = Math.min(e.z, CZ - 2.5);
       e.g.position.set(e.x, groundY(e.z), e.z); faceTo(e.g, P.x, pz);
@@ -1654,6 +1669,7 @@ function update(dt) {
     } else b.yb = gb;
     const by = b.yb + (b.fall ? 0 : hop);
     b.g.position.set(b.x, by, b.z); b.roll.rotation.x += b.v * dt / BR;
+    if (!tipp.fass && st.score === 0 && mode === 'play' && b.z < P.z && P.z - b.z < 9 && Math.abs(b.x - P.x) < 3) { tipp.fass = 1; pop('Tipp: Hopp! Von oba aufs Fass springa, dann isch dr Schmalzkopf frei!'); popT = 3.4; $('jump').classList.add('pulse'); }
     if (b.z > 14) { scene.remove(b.g); barrels.splice(i, 1); continue; }
     // Kollision
     if (P.lives > 0 && Math.abs(P.x - b.x) < BH + .28 && Math.abs(P.z - b.z) < BR + .32) {
@@ -1765,7 +1781,7 @@ const GAMES = [
   {id: 'kelten', icon: '💀', name: 'Gold aus dem Keltengrab holen', x: 260, y: 118, ready: true},
   {id: 'drachen', icon: '🪁', name: 'Flugdrachen vom Gräbelesberg', x: 292, y: 79, ready: true},
   {id: 'goela', icon: '🧵', name: 'Textil färben in der Fabrik Göla', x: 215, y: 485, ready: true},
-  {id: 'bagger', icon: '🚜', name: 'Bagger fahren beim Graf', x: 245, y: 537, ready: true},
+  {id: 'bagger', icon: '🚜', name: 'Bagger fahren bei Graf Hoch- und Tiefbau', x: 245, y: 537, ready: true},
   {id: 'kutsche', icon: '🐴', name: 'Kutsche fahren die Burgsteige runter zum Schlössle', x: 295, y: 542, ready: true},
   {id: 'hammel', icon: '🐑', name: 'Hammellauf', x: 328, y: 505, ready: true},
   {id: 'sack', icon: '🛍️', name: 'Sackhüpfen auf dem Bol', x: 244, y: 372, ready: true},
@@ -1879,7 +1895,7 @@ function mapZoom(svg) {
 }
 const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben'];
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
-  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren beim Graf', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel', loben: 'Christbaumloben von Haus zu Haus'};
+  burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren bei Graf Hoch- und Tiefbau', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel', loben: 'Christbaumloben von Haus zu Haus'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
 function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst das Hauptspiel bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
@@ -2483,10 +2499,10 @@ function askTilt() {
 }
 // Kommen keine Neigungsdaten an, fragt jeder Tipp in einem Neigungsspiel die Erlaubnis noch mal an (iOS braucht dafür einen Tipp)
 let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
-const TILT_IDS = ['bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
+const TILT_IDS = ['neubau', 'bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
-  const st = {ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
+  const st = {neubau: typeof gnb !== 'undefined' ? gnb : null, ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
   const an = mode === 'mini' && st && performance.now() - (st._sT || -1e9) < 400; if (el.hidden !== !an) el.hidden = !an; if (!an) return;
   const live = !!(st.ori0 && tiltLive()), sp = el.querySelector('span'), txt = live ? 'Mitte = Start' : 'Neigung aus: antippen';
   if (sp.textContent !== txt) sp.textContent = txt; el.style.opacity = live ? 1 : .6; if (!live) { el.querySelector('b').style.transform = ''; return; }
@@ -3272,85 +3288,132 @@ function buildBurtel() {
 function introBurtel() {
   overlay(`<h2>Dem Burtales-Bua den Kopf abschlagen</h2>
     <p>Nachts an der Burgruine nimmt der Burtales-Bua seinen Kopf unterm Arm hervor und setzt ihn sich auf. Jetzt bist du dran, Marcilus.</p>
-    <ul><li><b>Duck!</b> wenn er das Schwert hebt, sonst kostet es ein Herz.</li>
-    <li><b>Schlag!</b> gleich nachdem sein Schwert unten ist, dann ist er offen und seine Augen leuchten grün. Schlägst du zu früh, pariert er.</li>
-    <li>Fliegt der Kopf, rollt er den Hang hinunter. Lenk mit Finger oder Handy-Neigung und schnapp ihn dir, bevor der kopflose Ritter ihn erwischt.</li></ul>
+    <ul><li><b>Duck!</b> (oder nach unten wischen), wenn er seitlich ausholt und seine Augen gelb werden. Sein Hieb geht auf Kopfhöhe. Wer kurz vorher duckt, duckt perfekt und kriegt mehr Zeit.</li>
+    <li><b>Schlag!</b> (oder zur Seite wischen), wenn seine Augen grün leuchten: Dann taumelt er und der Kopf ist frei. Zu früh, und er pariert.</li>
+    <li>Fliegt der Kopf, rollt er den Hang hinunter. Lenk mit Handy-Neigung oder Finger, spring mit <b>Hopp!</b> über die Steine und schnapp ihn dir, bevor der kopflose Ritter ihn erwischt.</li></ul>
     <p>${BU_RUNDEN} Runden, 3 Herzen.</p><!--btns-->`,
     [{t: '🏰 Zur Burgruine', f: () => { askTilt(); startBurtel(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startBurtel() {
   if (!mb) mb = buildBurtel();
+  mb.bua.armR.rotation.order = 'YXZ'; mb.han.armR.rotation.order = 'YXZ'; $('mpick').dataset.bu = '';
   Object.assign(gb, {round: 0, won: 0, hearts: 3, pts: 0});
   mini.on = true; mini.id = 'burtel'; mini.sc = mb.sc; mini.cam = mb.cam; mini.upd = updBurtel; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true;
-  const box = $('mpick'); box.innerHTML = '<button data-a="duck" style="background:#8fb7e0;box-shadow:0 4px 0 #4b6f95">Duck!</button><button data-a="hau" style="background:#d2332f;color:#fff;box-shadow:0 4px 0 #8b1b18">Schlag!</button>';
-  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); actBurtel(bt.dataset.a); });
   roundBurtel();
 }
+function buKnoepfe(jagd) { // Kampf: Duck/Schlag, Verfolgung: Hopp über die Steine
+  const box = $('mpick'); if (box.dataset.bu === (jagd ? 'j' : 'k')) return; box.dataset.bu = jagd ? 'j' : 'k';
+  box.innerHTML = jagd ? '<button data-a="hopp" style="background:#e0a020;box-shadow:0 4px 0 #8a6010">Hopp!</button>'
+    : '<button data-a="duck" style="background:#8fb7e0;box-shadow:0 4px 0 #4b6f95">Duck!</button><button data-a="hau" style="background:#d2332f;color:#fff;box-shadow:0 4px 0 #8b1b18">Schlag!</button>';
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); actBurtel(bt.dataset.a); });
+}
+function buBlitz(farbe) { let el = $('bublitz'); if (!el) { el = document.createElement('div'); el.id = 'bublitz'; el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .25s'; document.body.appendChild(el); }
+  el.style.transition = 'none'; el.style.background = farbe; el.style.opacity = .55; requestAnimationFrame(() => { el.style.transition = 'opacity .3s'; el.style.opacity = 0; }); }
+function buFunken(x, y, z, n = 10, farbe = 0xffd27a) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.045, 4, 3), new THREE.MeshBasicMaterial({color: farbe})); m.position.set(x, y, z); mb.w.add(m); gb.funken.push({m, v: new THREE.Vector3((Math.random() - .5) * 6, Math.random() * 4 + 1, (Math.random() - .5) * 4 + 1.5), t: .45}); } }
 function hudBurtel() { $('mthrows').textContent = `Runde ${Math.min(gb.round + 1, BU_RUNDEN)}/${BU_RUNDEN} · ${'♥'.repeat(gb.hearts)}${'♡'.repeat(3 - gb.hearts)}`; $('mscore').textContent = `${gb.pts} P`; }
 function roundBurtel() {
   if (gb.round >= BU_RUNDEN || gb.hearts <= 0) { doneBurtel(); return; }
-  Object.assign(gb, {phase: 'auf', t: 0, st: 'idle', st_t: 0, wait: 1.2, duck: 0, swing: 0, blocks: 0, hx: 0, hz: -3, hvx: 0, hvz: 0, px: 0, pz: 2.2, bx: 0, bz: -.6, ori0: null, stumble: 0});
-  const b = mb.bua; b.g.position.set(0, 0, -.6); b.g.rotation.set(0, Math.PI, 0); b.head.rotation.set(0, Math.PI, 0); b.eyes.forEach(e => e.material.color.set(0xff4a1a));
-  mb.han.g.position.set(0, 0, 2.2); mb.han.g.rotation.set(0, 0, 0); skiIn.x = null;
-  $('mpick').hidden = false; $('mhint').hidden = true; hudBurtel(); pop(`Runde ${gb.round + 1}: Dr Burtales-Bua setzt sein Kopf auf …`); tone(110, .5, 'sawtooth', 80, .06);
+  (gb.funken || []).forEach(f => mb.w.remove(f.m));
+  Object.assign(gb, {phase: 'auf', t: 0, st: 'idle', st_t: 0, wait: 1.2, duck: 0, duckAt: -9, lunge: 0, lungeHit: false, hitDone: false, blocks: 0, hitstop: 0, shake: 0, knock: 0, parry: 0, bonus: 0,
+    hx: 0, hz: -3, hvx: 0, hvz: 0, px: -.15, pz: 1.45, pvx: 0, spd: 0, jy: 0, jvy: 0, dive: 0, bx: 0, bz: -.6, ori0: null, stumble: 0, funken: []});
+  const b = mb.bua; b.g.position.set(0, 0, -.6); b.g.rotation.set(0, Math.PI, 0); b.armR.rotation.set(.3, 0, 0); b.head.rotation.set(0, Math.PI, 0); b.eyes.forEach(e => e.material.color.set(0xff4a1a));
+  const h = mb.han; h.g.position.set(-.15, 0, 1.45); h.g.rotation.set(0, 0, 0); h.g.scale.set(1, 1, 1); h.armR.rotation.set(.3, 0, 0); skiIn.x = null;
+  buKnoepfe(false); $('mpick').hidden = false; $('mhint').hidden = false; $('mhint').textContent = 'Wischen: ↓ ducken · ← → schlagen'; hudBurtel();
+  pop(`Runde ${gb.round + 1}: Dr Burtales-Bua setzt sein Kopf auf …`); tone(110, .5, 'sawtooth', 80, .06);
 }
 function actBurtel(a) {
   if (mode !== 'mini' || mini.id !== 'burtel') return; initAudio();
+  if (a === 'hopp' || (gb.phase === 'jagd' && a === 'hau')) { if (gb.phase === 'jagd' && gb.jy <= 0 && gb.jvy <= 0) { gb.jvy = 6.8; tone(420, .08, 'triangle', 640, .04); } return; }
   if (gb.phase !== 'kampf') return;
-  if (a === 'duck') { gb.duck = .55; tone(300, .06, 'triangle', 200, .04); return; }
-  if (gb.swing > 0) return; gb.swing = .3;
+  if (a === 'duck') { if (gb.duck < .2) { gb.duck = .6; gb.duckAt = gb.t; tone(300, .06, 'triangle', 200, .04); } return; }
+  if (gb.lunge > 0 || gb.knock > 0) return; gb.lunge = .34; gb.lungeHit = false; gb.duck = 0; tone(240, .05, 'triangle', 420, .03);
+}
+function buTreffer() { // Moment, in dem die Keule ankommt
+  const b = mb.bua;
   if (gb.st === 'offen') { // Kopf ab!
-    gb.phase = 'flieg'; gb.t = 0; const p = 40 + Math.round(gb.st_t < .25 ? 30 : 15); gb.pts += p; pop(`Zack! Dr Kopf isch ab! +${p}`);
+    gb.phase = 'flieg'; gb.t = 0; const p = 40 + (gb.st_t < .25 ? 30 : 15) + gb.bonus; gb.pts += p; pop(`Zack! Dr Kopf isch ab! +${p}`);
     (sfx('schwert'), tone)(90, .1, 'square', 60, .12); setTimeout(() => tone(1200, .2, 'triangle', 600, .06), 80);
-    gb.hx = 0; gb.hz = -1.2; gb.hy = 2.4; gb.hvy = 4; gb.hvz = -5; gb.hvx = (Math.random() - .5) * 2; hudBurtel(); $('mpick').hidden = true;
-  } else { gb.blocks++; pop(pick(['Klong! Pariert.', 'Z’ früh, er hot’s gseha!', 'Klirr! Ned so hudla!'])); (sfx('schwert', .5), tone)(1500, .08, 'square', 900, .05); if (gb.st === 'idle') gb.wait = Math.min(gb.wait, .25); }
+    gb.hitstop = .13; gb.shake = .45; buBlitz('#fff'); buFunken(b.head.position.x, b.head.position.y, b.head.position.z + .2, 14, 0xffffff);
+    gb.hx = b.head.position.x; gb.hz = b.head.position.z; gb.hy = b.head.position.y; gb.hvy = 5; gb.hvz = -5.5; gb.hvx = (Math.random() - .5) * 2.5; hudBurtel(); $('mpick').hidden = true; $('mhint').hidden = true;
+    if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  } else { // pariert: Schwert fährt dazwischen, Funken, Marcilus prallt zurück
+    gb.blocks++; gb.parry = .35; gb.knock = .3; gb.shake = .2; pop(pick(['Klong! Pariert.', 'Z’ früh, er hot’s gseha!', 'Klirr! Ned so hudla!', 'Warte, bis seine Auga grü sin!']));
+    (sfx('schwert', .5), tone)(1500, .08, 'square', 900, .05); buFunken(gb.px * .5, 2.1, .55, 12);
+    if (gb.st === 'idle') gb.wait = Math.min(gb.wait, .3);
+  }
 }
 const _bv3 = new THREE.Vector3();
 function updBurtel(dt) {
-  const B = mb, b = B.bua, h = B.han, cam = B.cam; gb.t += dt; gb.st_t += dt;
-  cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 52; cam.updateProjectionMatrix();
+  const B = mb, b = B.bua, h = B.han, cam = B.cam;
+  if (gb.hitstop > 0) { gb.hitstop -= dt; dt *= .06; } // kurzer Ruck beim Treffer
+  gb.t += dt; gb.st_t += dt;
+  cam.aspect = camera.aspect; const fov0 = camera.aspect < .85 ? 66 : 52;
   B.fire.intensity = 1.1 + Math.sin(gb.t * 13) * .15 + Math.sin(gb.t * 7) * .1;
   const stumpY = 1.86 * 1.25 + .3, under = _bv3.set(.62 * 1.25, 1.2, -.2 - .6);
-  gb.duck = Math.max(0, gb.duck - dt); gb.swing = Math.max(0, gb.swing - dt);
+  gb.duck = Math.max(0, gb.duck - dt); gb.shake = Math.max(0, gb.shake - dt); gb.knock = Math.max(0, gb.knock - dt); gb.parry = Math.max(0, gb.parry - dt);
+  for (let i = gb.funken.length - 1; i >= 0; i--) { const f = gb.funken[i]; f.t -= dt; f.v.y -= 12 * dt; f.m.position.addScaledVector(f.v, dt); if (f.t <= 0) { B.w.remove(f.m); gb.funken.splice(i, 1); } }
   if (gb.phase === 'auf') { // Kopf unterm Arm hervor und aufsetzen
     const k = Math.min(1, gb.t / 1.8), e = k * k * (3 - 2 * k);
     b.head.position.set(under.x * (1 - e), under.y + (stumpY - under.y) * e + Math.sin(e * Math.PI) * .5, -.6 + (under.z + .6) * (1 - e));
-    b.armL.rotation.x = 2.4 * Math.sin(e * Math.PI) + .9 * (1 - e) * 0; b.armL.rotation.z = 0;
+    b.armL.rotation.x = 2.4 * Math.sin(e * Math.PI); b.armR.rotation.set(.3, 0, 0);
     if (gb.t > 2.1) { gb.phase = 'kampf'; gb.t = 0; gb.st = 'idle'; gb.st_t = 0; gb.wait = 1; pop('Duck dich, dann schlag zu!'); }
   } else if (gb.phase === 'kampf') {
-    b.head.position.set(b.g.position.x, stumpY, b.g.position.z); b.armL.rotation.x = 0;
-    const tel = Math.max(.42, .95 - gb.round * .13 - gb.blocks * .05);
-    if (gb.st === 'idle') { b.armR.rotation.x += (.3 - b.armR.rotation.x) * Math.min(1, dt * 6); if (gb.st_t > gb.wait) { gb.st = 'hebt'; gb.st_t = 0; tone(200, tel, 'sawtooth', 320, .03); } }
-    else if (gb.st === 'hebt') { b.armR.rotation.x = .3 + 2.5 * Math.min(1, gb.st_t / tel); if (gb.st_t > tel) { gb.st = 'hau'; gb.st_t = 0; } }
-    else if (gb.st === 'hau') { b.armR.rotation.x = 2.8 - 2.6 * Math.min(1, gb.st_t / .14);
-      if (gb.st_t > .14) { if (gb.duck <= 0) { gb.hearts--; pop(pick(['Autsch! Erwischt.', 'Des hot weh do!', 'Bam, aufs Hirn!'])); (sfx('autsch'), tone)(80, .3, 'sawtooth', 50, .1); hudBurtel(); if (gb.hearts <= 0) { doneBurtel(); return; } }
-        else tone(600, .05, 'triangle'); gb.st = 'offen'; gb.st_t = 0; b.eyes.forEach(e => e.material.color.set(0x4aff6a)); } }
-    else if (gb.st === 'offen') { b.armR.rotation.x = .2; if (gb.st_t > Math.max(.45, .75 - gb.round * .1)) { gb.st = 'idle'; gb.st_t = 0; gb.wait = .5 + Math.random() * .9; b.eyes.forEach(e => e.material.color.set(0xff4a1a)); } }
+    b.armL.rotation.x = 0; b.g.rotation.x = 0;
+    const tel = Math.max(.4, .9 - gb.round * .13 - gb.blocks * .05), ar = b.armR.rotation;
+    if (gb.parry > 0) { ar.x = 1.15; ar.y = -.2; b.g.rotation.y = Math.PI - .15; } // Schwert quer vor dem Kopf
+    else if (gb.st === 'idle') { ar.x += (.35 - ar.x) * Math.min(1, dt * 6); ar.y += (0 - ar.y) * Math.min(1, dt * 6); b.g.rotation.y = Math.PI + Math.sin(gb.t * 2) * .05;
+      if (gb.st_t > gb.wait) { gb.st = 'hebt'; gb.st_t = 0; gb.hitDone = false; b.eyes.forEach(e => e.material.color.set(0xffb020)); tone(200, tel, 'sawtooth', 320, .03); } }
+    else if (gb.st === 'hebt') { const k = Math.min(1, gb.st_t / tel), e = k * k; ar.x = .35 + (1.25 - .35) * Math.min(1, k * 2); ar.y = 1.8 * e; b.g.rotation.y = Math.PI + .4 * e; // holt seitlich aus
+      if (gb.st_t > tel) { gb.st = 'hau'; gb.st_t = 0; (sfx('schwert', .35), tone)(900, .1, 'sawtooth', 300, .03); } }
+    else if (gb.st === 'hau') { const k = Math.min(1, gb.st_t / .17); ar.x = 1.25; ar.y = 1.8 - 3.4 * k; b.g.rotation.y = Math.PI + .4 - .75 * k; // waagrechter Hieb auf Kopfhöhe
+      if (!gb.hitDone && k > .5) { gb.hitDone = true;
+        if (gb.duck <= 0) { gb.hearts--; gb.knock = .45; gb.shake = .35; buBlitz('#c0392b'); pop(pick(['Autsch! Erwischt.', 'Des hot weh do!', 'Bam, aufs Hirn!'])); (sfx('autsch'), tone)(80, .3, 'sawtooth', 50, .1); hudBurtel(); if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {} if (gb.hearts <= 0) { doneBurtel(); return; } }
+        else { const perfekt = gb.t - gb.duckAt < .28; gb.bonus = perfekt ? 15 : 0; pop(perfekt ? 'Perfekt gduckt! Jetzt druff!' : 'Gduckt!'); tone(perfekt ? 900 : 600, .06, 'triangle'); } }
+      if (k >= 1) { gb.st = 'offen'; gb.st_t = 0; b.eyes.forEach(e => e.material.color.set(0x4aff6a)); } }
+    else if (gb.st === 'offen') { ar.x += (.5 - ar.x) * Math.min(1, dt * 8); ar.y = -1.6; b.g.rotation.y = Math.PI - .35; b.g.rotation.x = .12; // schwankt nach vorn, Kopf frei
+      if (gb.st_t > Math.max(.5, .85 - gb.round * .1) + (gb.bonus ? .25 : 0)) { gb.st = 'idle'; gb.st_t = 0; gb.wait = .45 + Math.random() * .8; gb.bonus = 0; b.eyes.forEach(e => e.material.color.set(0xff4a1a)); } }
+    b.head.position.set(b.g.position.x + Math.sin(b.g.rotation.y - Math.PI) * .1, stumpY - b.g.rotation.x * .4, b.g.position.z + b.g.rotation.x * 1.2);
+    if (gb.lunge > 0) { gb.lunge = Math.max(0, gb.lunge - dt); if (!gb.lungeHit && gb.lunge < .34 * .55) { gb.lungeHit = true; buTreffer(); } }
   } else if (gb.phase === 'flieg') { // Kopf fliegt, landet, Jagd beginnt
-    gb.hvy -= 12 * dt; gb.hy = Math.max(.3, gb.hy + gb.hvy * dt); gb.hz += gb.hvz * dt; gb.hx += gb.hvx * dt; b.head.rotation.x += dt * 10;
-    b.head.position.set(gb.hx, gb.hy, gb.hz); b.g.rotation.z = Math.sin(gb.t * 9) * .1;
-    if (gb.t > 1.1) { gb.phase = 'jagd'; gb.t = 0; gb.bx = 4; gb.bz = -.6; gb.hvz = -(7.2 + gb.round * .5); $('mhint').hidden = false; $('mhint').textContent = 'Lenken: Finger ziehen oder Handy kippen'; pop('Hinterher! Schnapp dir den Kopf!'); }
+    gb.hvy -= 12 * dt; gb.hy = Math.max(.3, gb.hy + gb.hvy * dt); gb.hz += gb.hvz * dt; gb.hx += gb.hvx * dt; b.head.rotation.x += dt * 12;
+    b.head.position.set(gb.hx, gb.hy, gb.hz); b.g.rotation.z = Math.sin(gb.t * 9) * .12; b.armR.rotation.set(.3, 0, 0); b.g.rotation.x = 0;
+    if (gb.lunge > 0) gb.lunge = Math.max(0, gb.lunge - dt);
+    if (gb.t > 1.1) { gb.phase = 'jagd'; gb.t = 0; const sx = Math.random() < .5 ? -1 : 1; gb.bx = sx * 5.5; gb.bz = Math.min(-2.5, gb.hz + 3); // seitlich vorn, damit er nicht die Sicht verdeckt gb.px = -.15; gb.pz = 1.45; gb.spd = 4.5; b.g.rotation.z = 0;
+      gb.hvz = -(7.2 + gb.round * .5); buKnoepfe(true); $('mpick').hidden = false; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: Handy kippen oder Finger ziehen · Hopp über Steine'; pop('Hinterher! Schnapp dir den Kopf!'); }
   } else if (gb.phase === 'jagd') {
     // Kopf rollt den Hang hinunter, wird langsamer, schlägt Haken
     gb.hvz += (-(3.2 + gb.round * .3) - gb.hvz) * dt * .35; gb.hz += gb.hvz * dt; gb.hx = Math.max(-6, Math.min(6, gb.hx + Math.sin(gb.t * (1.6 + gb.round * .4)) * dt * (2.5 + gb.round)));
     b.head.position.set(gb.hx, .3, gb.hz); b.head.rotation.x -= gb.hvz * dt * 3;
-    const [s] = skiSteer(gb); gb.stumble = Math.max(0, gb.stumble - dt);
-    const sp = gb.stumble > 0 ? 2.5 : 7; gb.px = Math.max(-7, Math.min(7, gb.px + s * 6 * dt)); gb.pz -= sp * dt;
-    for (const st of B.stones) if (gb.stumble <= 0 && Math.abs(st.position.z - gb.pz) < .5 && Math.abs(st.position.x - gb.px) < .7) { gb.stumble = .7; pop('Stolpert über an Stoi!'); tone(120, .15, 'square', 80, .06); }
+    // Marcilus: beschleunigt, lenkt mit Schwung, springt über Steine
+    let [s] = skiSteer(gb); s = Math.max(-1.2, Math.min(1.2, s * 1.25)); gb.stumble = Math.max(0, gb.stumble - dt);
+    const vmax = 7.6 + gb.round * .35; gb.spd += ((gb.stumble > 0 ? 2.2 : vmax) - gb.spd) * Math.min(1, dt * (gb.stumble > 0 ? 8 : 1.6));
+    gb.pvx += (s * 7.5 - gb.pvx) * Math.min(1, dt * 7); gb.px = Math.max(-7, Math.min(7, gb.px + gb.pvx * dt)); gb.pz -= gb.spd * dt;
+    if (gb.jy > 0 || gb.jvy > 0) { gb.jvy -= 18 * dt; gb.jy = Math.max(0, gb.jy + gb.jvy * dt); if (gb.jy === 0) gb.jvy = 0; }
+    if (gb.jy < .3) for (const st of B.stones) if (gb.stumble <= 0 && Math.abs(st.position.z - gb.pz) < .5 && Math.abs(st.position.x - gb.px) < .7) { gb.stumble = .55; gb.shake = .15; pop(pick(['Stolpert über an Stoi!', 'Hopp hätt’sch macha solla!'])); tone(120, .15, 'square', 80, .06); }
     // der kopflose Ritter läuft auf den Kopf zu
     const dx = gb.hx - gb.bx, dz = gb.hz - gb.bz, d = Math.hypot(dx, dz), bs = 5.6 + gb.round * .5; gb.bx += dx / d * bs * dt; gb.bz += dz / d * bs * dt;
     b.g.position.set(gb.bx, 0, gb.bz); b.g.rotation.set(0, Math.atan2(-dx, -dz), 0); b.legL.rotation.x = Math.sin(gb.t * 12) * .7; b.legR.rotation.x = -b.legL.rotation.x;
-    if (Math.hypot(gb.hx - gb.px, gb.hz - gb.pz) < 1.1) { gb.won++; gb.phase = 'ende'; gb.t = 0; const p = 60 + Math.max(0, Math.round(30 - gb.t)); gb.pts += p + gb.hearts * 10; pop(`Gfanga! Dr Kopf ghört dir. +${p + gb.hearts * 10}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 90)); hudBurtel(); }
-    else if (d < 1) { gb.phase = 'ende'; gb.t = 0; gb.lost = true; pop('Dr Bua hot sein Kopf wieder!'); tone(110, .5, 'sawtooth', 70, .08); }
+    const dh = Math.hypot(gb.hx - gb.px, gb.hz - gb.pz); if (dh < 2.4 && gb.hz < gb.pz) gb.dive = Math.min(1, gb.dive + dt * 4); else gb.dive = Math.max(0, gb.dive - dt * 4);
+    if (dh < 1.3) { gb.won++; gb.phase = 'ende'; gb.t = 0; const p = 60 + Math.max(0, Math.round(30 - gb.t)); gb.pts += p + gb.hearts * 10; gb.shake = .25; pop(`Gfanga! Dr Kopf ghört dir. +${p + gb.hearts * 10}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 90)); hudBurtel(); $('mpick').hidden = true; $('mhint').hidden = true; }
+    else if (d < 1) { gb.phase = 'ende'; gb.t = 0; gb.lost = true; pop('Dr Bua hot sein Kopf wieder!'); tone(110, .5, 'sawtooth', 70, .08); $('mpick').hidden = true; $('mhint').hidden = true; }
   } else if (gb.phase === 'ende') { if (gb.t > 2.2) { gb.lost = false; gb.round++; roundBurtel(); return; } }
-  // Hannes
-  const jag = gb.phase === 'jagd' || gb.phase === 'ende';
-  if (jag) { h.g.position.set(gb.px, 0, gb.pz); h.g.rotation.y = 0; const r = gb.phase === 'jagd' ? Math.sin(gb.t * 13) * .8 : 0; h.legL.rotation.x = r; h.legR.rotation.x = -r; h.armR.rotation.x = 0; }
-  else { h.g.position.set(-.7, gb.duck > 0 ? -.45 : 0, 2.2); h.legL.rotation.x = h.legR.rotation.x = gb.duck > 0 ? 1 : 0; h.armR.rotation.x = gb.swing > 0 ? 2.6 * Math.sin((1 - gb.swing / .3) * Math.PI) : .3; }
+  // Marcilus
+  const jag = gb.phase === 'jagd' || gb.phase === 'ende', hr = h.armR.rotation;
+  if (jag) { h.g.scale.set(1, 1, 1); h.g.position.set(gb.px, gb.jy, gb.pz); const run = gb.phase === 'jagd' ? Math.sin(gb.t * (6 + gb.spd * 1.1)) * .85 : 0;
+    h.g.rotation.set(-.12 - gb.dive * .5, 0, -gb.pvx * .05); h.legL.rotation.x = gb.jy > 0 ? .9 : run; h.legR.rotation.x = gb.jy > 0 ? -.4 : -run; hr.set(gb.dive * 1.6 - run * .6, 0, 0); h.armL.rotation.x = gb.dive * 1.6 + run * .6; }
+  else { // Kampf: ducken, ausfallschritt mit waagrechtem Schlag, zurückprallen
+    const dk = gb.duck > 0 ? 1 : 0; gb._dk = (gb._dk || 0) + (dk - (gb._dk || 0)) * Math.min(1, dt * 18);
+    const lk = gb.lunge > 0 ? 1 - gb.lunge / .34 : 0, vor = Math.sin(lk * Math.PI) * .8, zur = Math.sin(Math.min(1, gb.knock / .45) * Math.PI) * .45;
+    h.g.scale.set(1, 1 - gb._dk * .4, 1); h.g.position.set(-.15, 0, 1.45 - vor + zur); h.g.rotation.set(-vor * .25 + zur * .3, 0, 0);
+    h.legL.rotation.x = gb._dk * 1.1 - vor * .6; h.legR.rotation.x = gb._dk * 1.1 + vor * .4;
+    if (gb.lunge > 0) { hr.x = 1.55; hr.y = 1.4 - 2.6 * Math.min(1, Math.max(0, (lk - .1) / .5)); } else { hr.x += (.4 + gb._dk * .6 - hr.x) * Math.min(1, dt * 10); hr.y += (0 - hr.y) * Math.min(1, dt * 10); }
+  }
   // Kamera
-  if (jag || gb.phase === 'flieg') { const cz = (jag ? gb.pz : 2.2) + 6, cx = (jag ? gb.px : 0) * .5; cam.position.set(cx, 4.2, cz); B.w.updateMatrixWorld(); cam.lookAt(B.w.localToWorld(_hv.set(cx, .5, cz - 10))); }
+  cam.fov = fov0 + (jag ? Math.max(0, gb.spd - 5.5) * 1.4 : 0); cam.updateProjectionMatrix();
+  if (jag || gb.phase === 'flieg') { const cz = (jag ? gb.pz : 1.45) + 6, cx = (jag ? gb.px : 0) * .6; cam.position.set(cx, 4.2, cz); B.w.updateMatrixWorld(); cam.lookAt(B.w.localToWorld(_hv.set(cx, .5, cz - 10))); if (jag) cam.rotateZ(-gb.pvx * .012); }
   else { const port = camera.aspect < .85; cam.position.set(port ? .9 : 1.6, 2.7, port ? 6.6 : 5.8); B.w.updateMatrixWorld(); cam.lookAt(B.w.localToWorld(_hv.set(-.3, 1.3, -.2))); } // über die Schulter: Marcilus vorne links im Bild
+  if (gb.shake > 0) { const k = gb.shake * .35; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
   if (cam.parent !== B.w) B.w.add(cam);
 }
 function doneBurtel() {
@@ -3359,15 +3422,17 @@ function doneBurtel() {
   const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gb.won}× Kopf gfanga`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
   const stars = gb.won >= 3 ? 3 : gb.won >= 2 ? 2 : 1;
-  overlay(`<h2>${gb.hearts <= 0 ? 'Dr Bua hot di verwischt!' : gb.won >= 2 ? 'Dr Burtales-Bua isch kopflos!' : 'Dr Bua lacht no'}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+  overlay(`<h2>${gb.hearts <= 0 ? 'Dr Bua hot di verwischt!' : gb.won >= 2 ? 'Dr Burtales-Bua isch kopflos!' : 'Dr Bua lacht no'}</h2><img class="endbild" alt="" src="bild/ende/burtel-${gb.won >= 2 && gb.hearts > 0 ? 's' : 'n'}.jpg" onerror="this.remove()"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p>Du hast den Kopf <b>${gb.won} von ${BU_RUNDEN} Mal</b> erwischt: <b>${s} Punkte</b>${rank >= 0 ? `, das ist <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p>
     <p>${pick(HOSS.spitz)}: „${stars === 3 ? 'Jetzt traut sich dr Bua nemme ruff zum Burtel!' : stars === 2 ? 'Fascht! Nomol, dann hosch’n.' : 'Gang lieber hoim, bevor’s ganz dunkel wird.'}“</p><!--btns-->
     <h3>Die mutigsten Hossinger auf diesem Handy</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: '🏰 Nochmal', f: () => { askTilt(); startBurtel(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
-addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'burtel' || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; });
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'burtel' || e.target.closest('button')) return; initAudio(); skiIn.x = e.clientX; skiIn.id = e.pointerId; gb.wx = e.clientX; gb.wy = e.clientY; });
+addEventListener('pointerup', e => { if (mode !== 'mini' || mini.id !== 'burtel' || gb.phase !== 'kampf' || gb.wx == null || e.target.closest('button')) return; const dx = e.clientX - gb.wx, dy = e.clientY - gb.wy; gb.wx = null;
+  if (dy > 30 && dy > Math.abs(dx)) actBurtel('duck'); else if (Math.abs(dx) > 30 || dy < -30) actBurtel('hau'); });
 addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'burtel' && skiIn.id === e.pointerId && skiIn.x !== null) skiIn.x = e.clientX; });
-addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'burtel' || e.repeat) return; if (e.code === 'ArrowDown') actBurtel('duck'); if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); actBurtel('hau'); }
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'burtel' || e.repeat) return; if (e.code === 'ArrowDown') actBurtel('duck'); if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); actBurtel(gb.phase === 'jagd' ? 'hopp' : 'hau'); }
   if (e.code === 'ArrowLeft') skiIn.keyL = 1; if (e.code === 'ArrowRight') skiIn.keyR = 1; });
 
 
@@ -4314,12 +4379,12 @@ const CHRONIK = {
   lamm: ['Das Lammbräu', 'Im Lammbräu wurde Bier gebraut, das man bis nach Lautlingen lobte. Das Rezept steht nicht in der Chronik, und das ist auch gut so.'],
   kelten: ['Das Keltengrab', 'Lange vor den Hossingern lebten hier die Kelten. In ihrem Grab soll ein Goldkessel liegen, bewacht von Geistern, die nur das Licht fürchten.'],
   goela: ['Die Färberei bei Göla', 'Bei Göla wurden Stoffe in allen Farben gefärbt. Die Arbeiter erkannte man daran, dass ihre Hände abends blau, rot und grün waren.'],
-  bagger: ['Der Bagger vom Graf', 'Wenn beim Graf der Bagger anrückte, schauten die Buben stundenlang zu. Wer selbst einmal schaufeln durfte, erzählte noch Jahre davon.'],
+  bagger: ['Der Bagger von Graf Hoch- und Tiefbau', 'Wenn Graf Hoch- und Tiefbau mit dem Bagger anrückte, schauten die Buben stundenlang zu. Wer selbst einmal schaufeln durfte, erzählte noch Jahre davon.'],
   gaertnerei: ['Die alte Gärtnerei', 'In der alten Gärtnerei wuchs alles, was das Dorf brauchte. Gießen, aber nicht ersäufen: Das war die erste Lektion für jeden Lehrling.'],
   kisten: ['Der Kistenturm', 'Am oberen Dorfrand stapelte Arthur einmal so viele Getränkekisten, dass er vom Turm aus bis Lautlingen schauen konnte. Gehalten hat ihn ein Seil am alten Baum, und unten haben alle gejubelt.'],
   hockete: ['Die Hockete auf der Steige', 'Halbwegs hinauf zum Gräbelesberg saß man im Sommer auf Bierbänken unter der Lichterkette. Wer bediente, musste sich alles merken, denn aufgeschrieben hat bei der Hockete noch nie einer etwas.'],
   bauernhof: ['Der Stall vom Bauernhof', 'Jeden Morgen und jeden Abend wurde gemolken, von Hand und im Takt. Wer aus dem Takt kam, dem hat die Kuh den Eimer umgetreten. Danach hat es keiner mehr vergessen.'],
-  neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
+  neubau: ['Das Neubaugebiet', 'Am Ortsrand wuchs Hossingen Haus für Haus. Der Kran von Graf Hoch- und Tiefbau stand monatelang dort, und die Kinder schauten zu, wie Keller, Stockwerke und Dächer durch die Luft schwebten.'],
   loben: ['Christbaumloben', 'Zwischen den Jahren zog man in Hossingen von Haus zu Haus und lobte die Christbäume. Wer schön lobte, bekam einen Schnaps, und wer überall lobte, fand den Heimweg nur noch mit Mühe.'],
   hexe: ['Hexe Hermeline', 'Unter einer Doline soll eine Höhle liegen, in der Hermeline im Licht von oben in ihre Glaskugel schaute. Wer sich traute, durfte mitgucken. Erkannt hat man darin immer ein Stück Hossingen.'],
   schlitten: ['Schlittenfahren', 'Wenn es geschneit hatte, war am Hang hinter dem Dorf mehr los als auf jedem Fest. Wer bis unten kam, ohne einen Baum zu küssen, durfte sich Schlittakönig nennen.'],
@@ -6670,7 +6735,7 @@ function doneGoela() {
     text: `${ggo.n} Stoffe gefärbt, ${ggo.exakt} davon genau wie das Muster.<br>Dr Meister: „${stars === 3 ? 'Di stell i glei ei!' : stars === 2 ? 'Do ka mr was draus näha.' : 'Des verkaufet mir als Kunscht.'}“`});
 }
 
-/* ---------- Minispiel: Bagger fahren beim Graf ---------- */
+/* ---------- Minispiel: Bagger fahren bei Graf Hoch- und Tiefbau ---------- */
 // Wischen dreht den Bagger, "Schaufel" halten senkt den Arm. Über dem Erdhaufen füllt sich die Schaufel, über dem Laster wird sie ausgekippt.
 const BG_ZEIT = 60, BG_HAUF = 1.0, BG_LKW = -1.0, BG_VOLL = 6;
 let mbg = null; const gbg = {};
@@ -6680,7 +6745,7 @@ function buildBagger() {
   const boden = mesh(new THREE.PlaneGeometry(80, 60), M(0x9a7a52), false); boden.rotation.x = -Math.PI / 2; sc.add(boden);
   const wiese = mesh(new THREE.PlaneGeometry(80, 30), M(0x7aab4c), false); wiese.rotation.x = -Math.PI / 2; wiese.position.set(0, .01, -28); sc.add(wiese);
   for (let i = 0; i < 9; i++) tanneGruen(sc, -16 + i * 4 + Math.random(), -18 - Math.random() * 4, 1 + Math.random() * .5);
-  const schild = textCanvas(['Graf Bau'], {bg: '#e0a020', fg: '#1a1a1a', size: 44, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
+  const schild = textCanvas(['Graf', 'Hoch- und Tiefbau'], {bg: '#e0a020', fg: '#1a1a1a', size: 44, pad: 12, radius: 6}), st = new THREE.CanvasTexture(schild); st.encoding = THREE.sRGBEncoding;
   const sm = mesh(new THREE.PlaneGeometry(2.4, 2.4 * schild.height / schild.width), new THREE.MeshBasicMaterial({map: st}), false); sm.position.set(0, 2.6, -9); sc.add(sm);
   for (const x of [-1, 1]) { const p = mesh(new THREE.BoxGeometry(.12, 2.6, .12), M(0x5a5a5a)); p.position.set(x, 1.3, -9.05); sc.add(p); }
   // Erdhaufen links
@@ -6757,8 +6822,8 @@ function buildBagger() {
   return {fC, fT, fS, fStufe: -1, sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 120), ober, boom, stiel, schaufel, erde, erdeK, erdeH, lkw, lp, ladung, hk, kruemel, fahrer, rund};
 }
 function introBagger() {
-  overlay(`<h2>Bagger fahren beim Graf</h2>
-    <p>Dr Graf braucht en Baggerfahrer: Die Erde vom Haufen muss auf den Laster.</p>
+  overlay(`<h2>Bagger fahren bei Graf Hoch- und Tiefbau</h2>
+    <p>Graf Hoch- und Tiefbau braucht en Baggerfahrer: Die Erde vom Haufen muss auf den Laster.</p>
     <ul><li><b>Handy kippen</b> (oder wischen) links und rechts dreht den Bagger.</li>
     <li><b>⛏️ Schaufel</b> halten senkt den Arm. Über dem <b>Erdhaufen</b> schaufelt er, dann loslassen und hoch.</li>
     <li>Zum <b>Laster</b> drehen und wieder <b>Schaufel</b> halten: dann wird ausgekippt. Daneben verschüttet!</li>
@@ -6794,7 +6859,7 @@ function updBagger(dt) {
       pop(gbg.fill > .9 ? `Rumms! +${pp}` : `A halbe Schaufel. +${pp}`); (sfx('bagger'), tone)(140, .25, 'sawtooth', 80, .06); gbg.fill = 0; gbg.vollPop = false;
       if (gbg.last >= BG_VOLL) { gbg.lkwN++; gbg.pts += 50; gbg.fahrt = 3; pop('Dr Laster isch voll! +50'); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } hudBagger(); }
     else if (!amL && !amH && gbg.a > .85 && gbg.fill > .1) { gbg.versch++; gbg.pts = Math.max(0, gbg.pts - 5); bgKruemel(bgSchaufelPos(), 8); gbg.fill = 0; gbg.vollPop = false; pop(pick(['Danebe! Verschüttet −5', 'Des ghört auf da Laster, du Grasdaggl! −5'])); (sfx('aww', .4), tone)(160, .15, 'sawtooth', 110, .05); hudBagger(); }
-    if (gbg.t >= BG_ZEIT) { gbg.phase = 'ende'; gbg.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend beim Graf!'); }
+    if (gbg.t >= BG_ZEIT) { gbg.phase = 'ende'; gbg.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend bei Graf Hoch- und Tiefbau!'); }
     if (Math.floor(gbg.t * 4) !== gbg.ht) { gbg.ht = Math.floor(gbg.t * 4); hudBagger(); } }
   else if (p === 'ende') { gbg.ende += dt; gbg.a = Math.max(0, gbg.a - dt); if (gbg.ende > 2) { doneBagger(); return; } }
   // Laster fährt weg und ein leerer kommt
@@ -6815,8 +6880,8 @@ function updBagger(dt) {
 function doneBagger() {
   gbg.phase = 'done'; const s = gbg.pts, stars = s >= 420 ? 3 : s >= 240 ? 2 : 1;
   miniEnde({key: 'hossingen-bagger', s, a: `${gbg.lkwN} Laster, ${gbg.schaufeln} Schaufeln`, stars, icon: '🚜', again: startBagger, titel: 'Die besten Baggerfahrer auf diesem Handy',
-    h2: stars === 3 ? 'Dr Graf stellt di ei!' : stars === 2 ? 'A ordentlicher Baggerfahrer' : 'Übung macht da Meischter',
-    text: `${gbg.schaufeln} Schaufeln auf den Laster, ${gbg.lkwN} Laster voll gemacht, ${gbg.versch}× verschüttet.<br>Dr Graf: „${stars === 3 ? 'Morga um siebne fangsch a!' : stars === 2 ? 'Des goht scho.' : 'Do grab i ja mit dr Schaufel schneller.'}“`});
+    h2: stars === 3 ? 'Graf Hoch- und Tiefbau stellt di ei!' : stars === 2 ? 'A ordentlicher Baggerfahrer' : 'Übung macht da Meischter',
+    text: `${gbg.schaufeln} Schaufeln auf den Laster, ${gbg.lkwN} Laster voll gemacht, ${gbg.versch}× verschüttet.<br>Dr Polier von Graf Hoch- und Tiefbau: „${stars === 3 ? 'Morga um siebne fangsch a!' : stars === 2 ? 'Des goht scho.' : 'Do grab i ja mit dr Schaufel schneller.'}“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'bagger' || e.target.closest('button')) return; initAudio(); gbg.pid = e.pointerId; gbg.x0 = e.clientX; gbg.z0 = gbg.ziel; });
 addEventListener('pointermove', e => { if (mode === 'mini' && mini.id === 'bagger' && gbg.pid === e.pointerId) gbg.ziel = Math.max(-1.4, Math.min(1.4, gbg.z0 - (e.clientX - gbg.x0) / innerWidth * 3.4)); });
@@ -7381,6 +7446,8 @@ function buildNeubau() {
   const ausleger = mesh(new THREE.BoxGeometry(22, .5, .5), gelb); ausleger.position.set(4, 12, 0); kran.add(ausleger);
   const gegen = mesh(new THREE.BoxGeometry(1.4, 1, 1), M(0x8a8a8a)); gegen.position.set(-7.5, 11.6, 0); kran.add(gegen);
   const kabine = mesh(new THREE.BoxGeometry(1.1, 1, 1), M(0xf4f0e0)); kabine.position.set(-3.7, 11.2, 0); kran.add(kabine);
+  { const c = textCanvas(['Graf Hoch- und Tiefbau'], {bg: '#f0c020', fg: '#1a1a1a', size: 44, pad: 8, radius: 4}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    for (const z of [.26, -.26]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 6 * c.height / c.width), new THREE.MeshBasicMaterial({map: t})); m.position.set(2.5, 12, z); if (z < 0) m.rotation.y = Math.PI; kran.add(m); } }
   const katze = mesh(new THREE.BoxGeometry(.7, .4, .7), M(0x4a4a4a)); sc.add(katze);
   const seil = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 5), new THREE.MeshBasicMaterial({color: 0x222222})); sc.add(seil);
   const haken = mesh(new THREE.TorusGeometry(.18, .05, 5, 10, Math.PI * 1.5), M(0x3a3a3a)); sc.add(haken);
@@ -7390,17 +7457,18 @@ function buildNeubau() {
 }
 function introNeubau() {
   overlay(`<h2>Häuser bauen im Neubaugebiet</h2>
-    <p>Im Neubaugebiet wird gebaut, und du sitzt im Kran. Haus für Haus entsteht die neue Straße.</p>
-    <ul><li><b>Wischen</b> (oder ← →) fährt die Laufkatze. Die Last <b>pendelt</b> nach, also sanft fahren!</li>
+    <p>Im Neubaugebiet baut Graf Hoch- und Tiefbau, und du sitzt im Kran. Haus für Haus entsteht die neue Straße.</p>
+    <ul><li><b>Handy kippen</b>, wischen oder ← → fährt die Laufkatze. Die Last <b>pendelt</b> nach, also sanft fahren!</li>
+    <li>Gekippt hängt das Teil <b>schräg</b> am Seil. Zum Ablassen das Handy wieder <b>gerade</b> halten, sonst sitzt es schief oder rutscht runter.</li>
     <li><b>⬇️ Ablassen</b> setzt das Teil ab: Keller, Erdgeschoss, Obergeschoss, Dach.</li>
     <li>Je genauer es auf dem Teil darunter sitzt, desto mehr Punkte. Daneben fällt es runter, das ist ein Fehler.</li>
-    <li>Mit jedem Haus kommt mehr Wind. Nach <b>3 Fehlern</b> isch Feierabend.</li></ul><!--btns-->`,
-    [{t: '🏗️ Ab in dr Kran', f: startNeubau}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    <li>Mit jedem Haus kommt mehr Wind. Nach <b>3 Fehlern</b> isch Feierabend. Stehen alle <b>${NB_ZIEL} Häuser</b>, ist die Straße voll.</li></ul><!--btns-->`,
+    [{t: '🏗️ Ab in dr Kran', f: () => { askTilt(); startNeubau(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startNeubau() {
   if (!mnb) mnb = buildNeubau();
   mnb.haeuser.forEach(h => h.teile.forEach(t => mnb.sc.remove(t))); mnb.haeuser.length = 0; if (gnb.last) mnb.sc.remove(gnb.last);
-  Object.assign(gnb, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, haus: 0, teil: 0, x: 0, ziel: 0, v: 0, th: 0, om: 0, fall: null, last: null, ende: 0, perfekt: 0, wind: 0, camX: 0, zeig: 0});
+  Object.assign(gnb, {ori0: null, roll: 0, phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, haus: 0, teil: 0, x: 0, ziel: 0, v: 0, th: 0, om: 0, fall: null, last: null, ende: 0, perfekt: 0, wind: 0, camX: 0, zeig: 0});
   nbNeuesHaus(); gnb.x = gnb.ziel; nbNeueLast();
   mini.on = true; mini.id = 'neubau'; mini.sc = mnb.sc; mini.cam = mnb.cam; mini.upd = updNeubau; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false;
@@ -7410,22 +7478,23 @@ function nbNeuesHaus() { const px = gnb.haus * NB_ABST, grube = mesh(new THREE.P
   mnb.haeuser.push({x: px, teile: [grube], farbe: pick(NB_FARBEN), top: 0, topX: px}); gnb.teil = 0; gnb.ziel = px - 4; }
 function nbHaus() { return mnb.haeuser[mnb.haeuser.length - 1]; }
 function nbNeueLast() { const h = nbHaus(); gnb.last = nbTeil(gnb.teil, h.farbe); mnb.sc.add(gnb.last); gnb.th = (Math.random() - .5) * .3; gnb.om = 0; $('mhint').textContent = `${NB_TEILE[gnb.teil].n} aufs Haus ${gnb.haus + 1}`; }
-function hudNeubau() { $('mthrows').textContent = `${'❤️'.repeat(3 - gnb.fehler)}${'🖤'.repeat(gnb.fehler)} · 🏠 ${gnb.haus}`; $('mscore').textContent = `${gnb.pts} P`; }
+const NB_ZIEL = 10;
+function hudNeubau() { $('mthrows').textContent = `${'❤️'.repeat(3 - gnb.fehler)}${'🖤'.repeat(gnb.fehler)} · 🏠 ${gnb.haus}/${NB_ZIEL}`; $('mscore').textContent = `${gnb.pts} P`; }
 function nbAblassen() {
   if (mode !== 'mini' || mini.id !== 'neubau' || gnb.phase !== 'spiel' || gnb.fall || !gnb.last) return; initAudio();
-  const L = 3.2, lx = gnb.x + Math.sin(gnb.th) * L; gnb.fall = {m: gnb.last, x: lx, y: gnb.last.position.y, v: 0}; gnb.last = null; (sfx('kran', .5), tone)(300, .15, 'sine', 200, .04);
+  const L = 3.2, lx = gnb.x + Math.sin(gnb.th) * L; gnb.fall = {m: gnb.last, x: lx, y: gnb.last.position.y, v: 0, r: gnb.last.rotation.z}; gnb.last = null; (sfx('kran', .5), tone)(300, .15, 'sine', 200, .04);
 }
 function nbLandung(f) {
-  const h = nbHaus(), d = f.x - h.topX, grenze = NB_W * .45;
-  if (Math.abs(d) > grenze) { // fällt runter
-    f.kipp = Math.sign(d) || 1; gnb.fehler++; pop(pick(['Heilandsack, danebe!', 'Kruzifix, des isch nix!', 'Obacht! Do fliegt’s!'])); (sfx('stein', 1, .7), tone)(130, .5, 'sawtooth', 70, .08); hudNeubau();
+  const h = nbHaus(), d = f.x - h.topX, grenze = NB_W * .45, schief = Math.abs(f.r || 0) > .32;
+  if (Math.abs(d) > grenze || schief) { // fällt runter
+    f.kipp = Math.sign(schief ? -f.r : d) || 1; gnb.fehler++; pop(schief ? pick(['Z’ schief! Des rutscht ab.', 'Schief wie dr Turm vo Pisa!', 'Handy grad halta, du Schmalzkopf!']) : pick(['Heilandsack, danebe!', 'Kruzifix, des isch nix!', 'Obacht! Do fliegt’s!'])); (sfx('stein', 1, .7), tone)(130, .5, 'sawtooth', 70, .08); hudNeubau();
     if (gnb.fehler >= 3) { gnb.phase = 'ende'; gnb.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend auf dr Baustell!'); } else setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 900);
     return; }
-  let x = f.x; const gut = 1 - Math.abs(d) / grenze; let pl = 10 + Math.round(gut * 20);
-  if (Math.abs(d) < .1) { x = h.topX; pl += 15; gnb.perfekt++; pop(pick(['Perfekt! Wie mit dr Wasserwaag!', 'Saubr gsetzt!', 'Haargenau!']) + ` +${pl}`); (sfx('stein'), tone)(980, .12, 'triangle', 1320, .06); }
+  let x = f.x; const gut = (1 - Math.abs(d) / grenze) * (1 - Math.abs(f.r || 0) / .32 * .6); let pl = 10 + Math.round(gut * 20);
+  if (Math.abs(d) < .1 && Math.abs(f.r || 0) < .08) { x = h.topX; pl += 15; gnb.perfekt++; pop(pick(['Perfekt! Wie mit dr Wasserwaag!', 'Saubr gsetzt!', 'Haargenau!']) + ` +${pl}`); (sfx('stein'), tone)(980, .12, 'triangle', 1320, .06); }
   else { pop(`+${pl}`); (sfx('stein'), tone)(520, .1, 'square', 380, .05); }
-  gnb.pts += pl; f.m.position.set(x, h.top + f.m.userData.h / 2, 0); h.teile.push(f.m); h.top += f.m.userData.h; h.topX = x; f.fertig = true; gnb.teil++;
-  if (gnb.teil >= NB_TEILE.length) { gnb.haus++; gnb.pts += 50; pop(`Haus ${gnb.haus} steht! Richtfest! +50`); (sfx('jubel', .6), tone)(784, .3, 'triangle', 1046, .06); gnb.wind = Math.min(2.2, gnb.haus * .22); nbNeuesHaus(); }
+  gnb.pts += pl; f.m.position.set(x, h.top + f.m.userData.h / 2, 0); f.m.rotation.z = 0; h.teile.push(f.m); h.top += f.m.userData.h; h.topX = x; f.fertig = true; gnb.teil++;
+  if (gnb.teil >= NB_TEILE.length) { gnb.haus++; gnb.pts += 50; pop(`Haus ${gnb.haus} steht! Richtfest! +50`); (sfx('jubel', .6), tone)(784, .3, 'triangle', 1046, .06); gnb.wind = Math.min(2.6, gnb.haus * .26); if (gnb.haus >= NB_ZIEL) { gnb.phase = 'ende'; gnb.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(`Alle ${NB_ZIEL} Häuser stehen! D’Straß isch voll. Richtfest!`); hudNeubau(); return; } nbNeuesHaus(); }
   hudNeubau(); setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 500);
 }
 function updNeubau(dt) {
@@ -7434,19 +7503,23 @@ function updNeubau(dt) {
   if (p === 'count') { gnb.t += dt; const n = 3 - Math.floor(gnb.t); if (n !== gnb.lastN) { gnb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Kran frei!'); tone(1320, .25, 'square', null, .06); gnb.phase = 'spiel'; } } }
   else if (p === 'ende') { gnb.ende += dt; if (gnb.ende > 2.4) { doneNeubau(); return; } }
   // Laufkatze fährt zum Ziel (Tastatur oder Finger), die Last pendelt nach
-  if (nbIn.l) gnb.ziel -= dt * 4; if (nbIn.r) gnb.ziel += dt * 4; gnb.ziel = Math.max(px - 6, Math.min(px + 6, gnb.ziel));
+  if (nbIn.l) gnb.ziel -= dt * 4; if (nbIn.r) gnb.ziel += dt * 4;
+  let roll = 0; if (tiltLive() && p !== 'ende') { gnb._sT = performance.now(); if (!gnb.ori0) gnb.ori0 = {b: ori.b, g: ori.g}; const dg = ori.g - gnb.ori0.g, tot = 2;
+    const st = Math.sign(dg) * Math.min(1, Math.max(0, Math.abs(dg) - tot) / 22) ** 1.3; gnb.ziel += st * dt * 5.5; roll = -Math.max(-.6, Math.min(.6, dg * Math.PI / 180 * .9)); }
+  gnb.roll += (roll - gnb.roll) * Math.min(1, dt * 8);
+  if (gnb.last && p === 'spiel') { const t = Math.abs(gnb.th * .3 + gnb.roll) > .25 ? '⚠️ Schief! Handy grad halta' : `${NB_TEILE[gnb.teil].n} aufs Haus ${gnb.haus + 1}`; if ($('mhint').textContent !== t) $('mhint').textContent = t; } gnb.ziel = Math.max(px - 6, Math.min(px + 6, gnb.ziel));
   const alt = gnb.v; gnb.v += Math.max(-9 * dt, Math.min(9 * dt, (gnb.ziel - gnb.x) * 3 - gnb.v * 2.2)); gnb.v = Math.max(-5, Math.min(5, gnb.v)); gnb.x += gnb.v * dt; const a = (gnb.v - alt) / Math.max(dt, .001);
   const L = 3.2, wind = gnb.wind * (Math.sin(T * .7) + Math.sin(T * 1.9) * .5);
   gnb.om += (-9.8 / L * Math.sin(gnb.th) - a / L * Math.cos(gnb.th) + wind / L * .6) * dt; gnb.om *= Math.pow(.6, dt); gnb.th += gnb.om * dt; gnb.th = Math.max(-1.1, Math.min(1.1, gnb.th));
   const hx = gnb.x + Math.sin(gnb.th) * L, hy = 11.6 - Math.cos(gnb.th) * L;
   b.katze.position.set(gnb.x, 11.6, 0); b.seil.position.set((gnb.x + hx) / 2, (11.6 + hy) / 2, 0); b.seil.scale.y = L; b.seil.rotation.z = gnb.th; b.haken.position.set(hx, hy - .1, 0);
   b.kran.position.x = px;
-  if (gnb.last) { const ly = hy - .35 - gnb.last.userData.h / 2; gnb.last.position.set(hx, ly, 0); gnb.last.rotation.z = gnb.th * .3;
-    b.gurte.forEach((g, i) => { g.visible = true; const sx = hx + (i ? .9 : -.9), oy = ly + gnb.last.userData.h / 2; g.position.set((hx + sx) / 2, (hy - .2 + oy) / 2, 0); const dl = Math.hypot(sx - hx, hy - .2 - oy); g.scale.y = dl; g.rotation.z = Math.atan2(sx - hx, hy - .2 - oy) * -1; }); }
+  if (gnb.last) { const ly = hy - .35 - gnb.last.userData.h / 2; gnb.last.position.set(hx, ly, 0); gnb.last.rotation.z = gnb.th * .3 + gnb.roll;
+    const rz = gnb.last.rotation.z, hh = gnb.last.userData.h / 2; b.gurte.forEach((g, i) => { g.visible = true; const ox = i ? .9 : -.9, sx = hx + ox * Math.cos(rz) - hh * Math.sin(rz), oy = ly + ox * Math.sin(rz) + hh * Math.cos(rz); g.position.set((hx + sx) / 2, (hy - .2 + oy) / 2, 0); const dl = Math.hypot(sx - hx, hy - .2 - oy); g.scale.y = dl; g.rotation.z = Math.atan2(sx - hx, hy - .2 - oy) * -1; }); }
   else b.gurte.forEach(g => g.visible = false);
   // fallendes Teil
   const f = gnb.fall; if (f) { if (f.kipp) { f.v += 9.8 * dt; f.m.position.y -= f.v * dt; f.m.position.x += f.kipp * dt * 2; f.m.rotation.z -= f.kipp * dt * 2.5; if (f.m.position.y < -3) { b.sc.remove(f.m); gnb.fall = null; } }
-    else { f.v += 9.8 * dt; f.y -= f.v * dt; const h = nbHaus(), ziel = h.top + f.m.userData.h / 2; f.m.position.set(f.x, Math.max(ziel, f.y), 0); f.m.rotation.z *= .9;
+    else { f.v += 9.8 * dt; f.y -= f.v * dt; const h = nbHaus(), ziel = h.top + f.m.userData.h / 2; f.m.position.set(f.x, Math.max(ziel, f.y), 0);
       if (f.y <= ziel) { nbLandung(f); if (!f.kipp) gnb.fall = null; } } }
   // Kamera folgt dem Haus
   gnb.camX += (px - gnb.camX) * Math.min(1, dt * 1.5);
@@ -7456,10 +7529,10 @@ function updNeubau(dt) {
 }
 const nbIn = {l: 0, r: 0, id: null, x0: 0, z0: 0};
 function doneNeubau() {
-  gnb.phase = 'done'; const s = gnb.pts, stars = gnb.haus >= 8 ? 3 : gnb.haus >= 4 ? 2 : 1;
-  miniEnde({key: 'hossingen-neubau', s, a: `${gnb.haus} Häuser, ${gnb.perfekt}× perfekt`, stars, icon: '🏗️', again: startNeubau, titel: 'Die besten Kranführer auf diesem Handy',
+  gnb.phase = 'done'; const s = gnb.pts, stars = gnb.haus >= NB_ZIEL ? 3 : gnb.haus >= 5 ? 2 : 1;
+  miniEnde({key: 'hossingen-neubau', s, a: `${gnb.haus} Häuser, ${gnb.perfekt}× perfekt`, stars, icon: '🏗️', again: () => { askTilt(); startNeubau(); }, titel: 'Die besten Kranführer auf diesem Handy',
     h2: stars === 3 ? 'A ganze neue Straß!' : stars === 2 ? 'Do wohnt scho jemand' : 'Des Neubaugebiet isch no arg leer',
-    text: `${gnb.haus} Häuser stehen, ${gnb.perfekt}× perfekt gesetzt.<br>Dr Polier: „${stars === 3 ? 'Du kriegsch dr Kranschein auf Lebenszeit!' : stars === 2 ? 'Net schlecht, aber dr Wind isch koi Ausred.' : 'Nomol, und sanfter fahra, du Schmalzkopf!'}“`});
+    text: `${gnb.haus} Häuser stehen, ${gnb.perfekt}× perfekt gesetzt.<br>Dr Polier von Graf Hoch- und Tiefbau: „${stars === 3 ? 'Du kriegsch dr Kranschein auf Lebenszeit!' : stars === 2 ? 'Net schlecht, aber dr Wind isch koi Ausred.' : 'Nomol, und sanfter fahra, du Schmalzkopf!'}“`});
 }
 addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'neubau' || e.target.closest('button')) return; initAudio(); nbIn.id = e.pointerId; nbIn.x0 = e.clientX; nbIn.z0 = gnb.ziel; });
 addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'neubau' || nbIn.id !== e.pointerId) return; gnb.ziel = nbIn.z0 + (e.clientX - nbIn.x0) / innerWidth * 12; });
