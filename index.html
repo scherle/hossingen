@@ -876,6 +876,36 @@ function tone(f, d = .12, type = 'square', f2 = null, vol = .08) {
   } catch (e) {}
 }
 function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); setupAudio(); } catch (e) {} }
+/* ---------- Geräusche: echte Soundeffekte (KI-erzeugt, bild/sfx) und Hintergrund-Atmosphäre je Spiel ---------- */
+const SFXB = {}, SFXL = {}, SFXT = {};
+function sfxLade(n) { if (!ac || SFXB[n] || SFXL[n]) return; SFXL[n] = fetch('bild/sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { SFXB[n] = buf; }).catch(() => { SFXL[n] = null; }); }
+function sfx(n, vol = .7, rate = 1) {
+  if (!ac || !soundOn) return; const b = SFXB[n]; if (!b) { sfxLade(n); return; }
+  const t = ac.currentTime; if (SFXT[n] && t - SFXT[n] < .09) return; SFXT[n] = t;
+  try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = vol; s.connect(g).connect(out()); s.start(); } catch (e) {}
+}
+const ATMO = {'7m': 'fest', krone: 'wirtshaus', rat: 'stube', ski: 'winter', burtel: 'wald', schuh: 'stube', feuer: 'feuer', reiter: 'wiese', stock: 'wald', weckle: 'stube', kegeln: 'fest', maibaum: 'fest', grombira: 'wiese',
+  schmuggler: 'nacht', fass: 'fest', most: 'wiese', grenz: 'wiese', schanze: 'winter', tauchen: 'wasser', brunnen: 'wiese', museum: 'stube', raubritter: 'wald', kirche: 'wiese', lamm: 'wirtshaus', kelten: 'hoehle', drachen: 'winter',
+  goela: 'baustelle', bagger: 'baustelle', kutsche: 'wald', hammel: 'fest', sack: 'fest', maikaefer: 'wiese', gaertnerei: 'wiese', kisten: 'fest', hockete: 'fest', bauernhof: 'stall', neubau: 'baustelle', laterne: 'nacht',
+  voelkerball: 'halle', pommes: 'fest', party: 'nacht', feuerwehr: 'feuer', schaefer: 'wiese', holz: 'wald', schlitten: 'winter', hexe: 'hoehle', loben: 'winter', maus: 'stube'};
+const SFX_SPIEL = {'7m': 'pfiff aufprall ball_tor ball_pfosten', grenz: 'autsch platsch huepf', krone: 'klirren trinken', maus: 'klick quieken lachen', rat: 'hammer', ski: 'ski crash_schnee', schanze: 'ski fluegel crash_schnee',
+  burtel: 'schwert autsch', schuh: 'hammer', feuer: 'axt spalten stock', stock: 'stock autsch', reiter: 'pferd wiehern klick', weckle: 'teig klick', hammel: 'maeh klirren', brunnen: 'pumpe', maibaum: 'seil spalten',
+  kegeln: 'rollen kegel', sack: 'huepf autsch', kutsche: 'kutsche autsch wiehern', drachen: 'fluegel kirchenglocke', fass: 'fass autsch', grombira: 'klick erde', maikaefer: 'erde summen autsch', tauchen: 'autsch blubbern gold platsch',
+  schmuggler: 'huepf autsch klick', most: 'klick quetschen platsch', museum: 'klick', raubritter: 'stein gold', kirche: 'erde ziegel hammer stein seil kirchenglocke', lamm: 'giessen blubbern', kelten: 'gold giessen kichern',
+  goela: 'platsch giessen', bagger: 'bagger', gaertnerei: 'pumpe klick spruehen zauber', kisten: 'kiste', hockete: 'klick klirren', bauernhof: 'muh erde melken ball_pfosten', neubau: 'kran stein', laterne: 'zauber fluegel',
+  voelkerball: 'kissen aufprall pfiff', pommes: 'frittieren gold', party: 'kissen pfiff lachen klopfen', feuerwehr: 'glocke spritzen', schaefer: 'maeh bellen', holz: 'axt spalten', schlitten: 'schlitten fluegel crash_schnee klick',
+  hexe: 'zauber kichern', loben: 'klirren klopfen'};
+let atmoN = null, atmoS = null, atmoG = null, atmoSpiel = '';
+function atmoTick() {
+  if (!ac) return;
+  const id = mini.on && (mode === 'mini' || mode === 'minidone') ? mini.id : '';
+  if (id !== atmoSpiel) { atmoSpiel = id; if (id) ['jubel', 'aww', 'klirren'].concat((SFX_SPIEL[id] || '').split(' ')).forEach(n => n && sfxLade(n)); }
+  const want = id && soundOn && ATMO[id] ? 'amb_' + ATMO[id] : null;
+  if (want !== atmoN) { if (atmoS) { const s = atmoS, g = atmoG, t = ac.currentTime; try { g.gain.setTargetAtTime(0, t, .25); s.stop(t + 1.2); } catch (e) {} } atmoS = atmoG = null; atmoN = want; }
+  if (!want || atmoS) return; const b = SFXB[want]; if (!b) { sfxLade(want); return; }
+  try { const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + 1.5); s.connect(g).connect(out()); s.start(); atmoS = s; atmoG = g; } catch (e) {}
+}
+
 /* ---------- Musik & Klang ---------- */
 let master = null, musicG = null, hallG = null, waterG = null, rainG = null, noiseBuf = null, musicT = 0, beat = 0, soundOn = true;
 try { soundOn = localStorage.getItem('hossingen-sound') !== '0'; } catch (e) {}
@@ -1684,7 +1714,7 @@ if (prStufe) prSetzen(prStufe);
 
 let last = performance.now(), menuT = 0;
 function loop(now) {
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop); atmoTick();
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } kulisseCheck(); feinschliff(mini.sc); detailTick(mini.sc, dt); tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
   if (!$('tiltm').hidden) $('tiltm').hidden = true;
@@ -2031,7 +2061,7 @@ function next7m() {
   pop(g7.n === 0 ? 'Erst amol Harz an d’Händ, damit’s so richtig bebbt!' : pick(['Harz druff!', 'No a bissle Harz …', 'Bebbt scho!', 'Des klebt wie Sau!']), 'rede:Marcilus'); $('mhint').textContent = 'Harz an d’Händ, des klebt …';
   b.kw.position.set(0, 0, .55); b.kw.rotation.z = 0; b.back.position.z = -1; b.aim.visible = false;
   b.han.armR.rotation.x = 0; b.han.armR.rotation.z = 0;
-  setTimeout(() => { if (g7.phase !== 'wait') return; tone(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160); }, 1450); // Pfiff erst nach dem Harz
+  setTimeout(() => { if (g7.phase !== 'wait') return; (sfx('pfiff'), tone)(2900, .12, 'sine', 3000, .05); setTimeout(() => tone(2900, .3, 'sine', 3050, .05), 160); }, 1450); // Pfiff erst nach dem Harz
 }
 const _ray = new THREE.Raycaster(), _nd = new THREE.Vector2(), _hv = new THREE.Vector3();
 function aimAt(cx, cy) {
@@ -2048,17 +2078,17 @@ function throw7m(T, speed) {
   const K = KEEPERS[keeper]; g7.react = .24 - .01 * i + K.react; g7.vk = 3.4 + .15 * i + K.vk;
   if (Math.random() < .12 + .02 * i + K.guess) { g7.kG = new THREE.Vector2(pick([-1.2, 1.2]), pick([.45, 1.5])); g7.kStart = 0; }
   else { g7.kG = new THREE.Vector2(Math.max(-1.55, Math.min(1.55, T.x + gauss() * (.45 - .02 * i + K.err))), Math.max(.3, Math.min(2.05, T.y + gauss() * (.36 - .015 * i + K.err)))); g7.kStart = g7.react; }
-  tone(200, .08, 'triangle', 120, .08);
+  (sfx('aufprall', .5), tone)(200, .08, 'triangle', 120, .08);
 }
 function end7m(kind, msg) {
   const b = m7; g7.phase = 'after'; g7.t = 0; g7.out = kind;
   if (kind === 'goal') {
     const winkel = Math.abs(g7.hit.x) > 1.1 && (g7.hit.y > 1.55 || g7.hit.y < .42), p = winkel ? 2 : 1;
     g7.goals++; g7.pts += p; g7.res.push(winkel ? 'w' : 'g');
-    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : [`Do war sogar dr ${KEEPERS[keeper].n} z’langsam!`])) + fanSay(FANGOAL)); tone(180, .25, 'triangle', 90, .1);
+    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : [`Do war sogar dr ${KEEPERS[keeper].n} z’langsam!`])) + fanSay(FANGOAL)); (sfx('ball_tor'), sfx('jubel', .6), tone)(180, .25, 'triangle', 90, .1);
     [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .14, 'triangle'), 120 + j * 90));
   } else {
-    g7.res.push('x'); pop(msg); tone(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
+    g7.res.push('x'); pop(msg); (sfx(kind === 'post' ? 'ball_pfosten' : 'aww', .7), tone)(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
   }
   g7.n++; hud7m();
 }
@@ -2098,7 +2128,7 @@ function upd7m(dt) {
     if (z0 > .55 && p.z <= .55) { // am Torwart vorbei?
       const ex = p.x, ey = p.y, corner = Math.abs(ex) > 1.15 && (ey > 1.6 || ey < .35), K = KEEPERS[keeper], R = (corner ? .22 : .36) + (Math.abs(ex) > 1 ? K.side : 0) + (ey < .7 ? K.low : 0) + (ey > 1.6 ? K.top : 0);
       if (Math.hypot(ex - H.x, ey - H.y) < R || (Math.abs(ex - kw.position.x) < .28 && ey < 1.75 && ey > .1 && kw.rotation.z === 0)) {
-        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 13 ? pick(['Des war a Lupfer, koi Wurf!', 'Z’lahm, Marcilus! Fester wischa!']) : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); tone(110, .12, 'square', 60, .1); return;
+        g7.v.set(Math.sign(ex - H.x || 1) * rr(1, 3), rr(2, 4), rr(4, 7)); p.z = .6; end7m('save', g7.speed < 13 ? pick(['Des war a Lupfer, koi Wurf!', 'Z’lahm, Marcilus! Fester wischa!']) : pick(SAVE7.concat(keeper === 'junior' ? ['Fuaß glupft! Typisch Junior!', 'Dr Fuaßlupfer hält!', 'Mit em Fuaß bis ins Eck!', 'Do lupft er bloß sei Fuaß!'] : ['Mit dr Bratza am Boda!', 'Heiko dr Bodaschlupfer hält!', 'Gschwind wie dr Blitz!', 'Zack, Bratza drauf!'])) + fanSay(FANSAVE)); (sfx('aufprall'), tone)(110, .12, 'square', 60, .1); return;
       }
     }
     if (z0 > 0 && p.z <= 0) {
@@ -2303,8 +2333,8 @@ function hudGrenz() {
   $('mscore').textContent = gg.dig > 0 ? '👀 Er schaufelt!' : gg.sec !== 'lauf' ? 'Im Takt!' : `${Math.round(gg.hv * 3.6)} km/h`;
 }
 function slipGrenz() {
-  gg.wob = 0; tone(160, .25, 'sawtooth', 70, .08);
-  if (gg.sec === 'steg') { gg.splash = 2.2; tone(300, .4, 'sine', 80, .1); pop('Platsch! Nass bis auf d’Haut!'); }
+  gg.wob = 0; (sfx('autsch', .6), tone)(160, .25, 'sawtooth', 70, .08);
+  if (gg.sec === 'steg') { gg.splash = 2.2; (sfx('platsch'), tone)(300, .4, 'sine', 80, .1); pop('Platsch! Nass bis auf d’Haut!'); }
   else { gg.slip = .7; gg.s = Math.min(LAD_B - .1, gg.s + 2.2); pop(pick(['Abgrutscht!', 'Obacht, Sprosse verpasst!', 'Hoppla, d’Leiter nauf statt nab!'])); }
 }
 function catchGrenz() {
@@ -2315,7 +2345,7 @@ function catchGrenz() {
 function stepGrenz(side) {
   if (mode !== 'mini' || mini.id !== 'grenz') return; initAudio();
   if (gg.phase !== 'run' || gg.splash > 0 || gg.slip > 0) return;
-  if (side === 'J') { if (gg.sec === 'lauf' && gg.jy <= 0 && gg.duck <= 0) { gg.jv = 5.4; tone(440, .1, 'triangle', 700, .06); } return; }
+  if (side === 'J') { if (gg.sec === 'lauf' && gg.jy <= 0 && gg.duck <= 0) { gg.jv = 5.4; (sfx('huepf', .6), tone)(440, .1, 'triangle', 700, .06); } return; }
   if (side === 'D') { if (gg.sec === 'lauf' && gg.jy <= 0) { gg.duck = .7; tone(300, .1, 'triangle', 180, .06); } return; }
   // Lauf-Knopf im Takt tippen
   const ph = ((gg.t - gg.beat0) % BEAT + BEAT) % BEAT, off = Math.min(ph, BEAT - ph), k = Math.round((gg.t - gg.beat0) / BEAT);
@@ -2353,7 +2383,7 @@ function updGrenz(dt) {
     for (const o of b.obs) if (!o.done && gg.s < o.s + .3 && gg.s > o.s - 2) {
       o.done = true;
       const ok = o.k === 'D' ? gg.duck > 0 && gg.jy < .3 : gg.jy > .4;
-      if (!ok) { gg.hv *= .25; gg.stumbles++; tone(120, .2, 'sawtooth', 70, .08); pop(OBST[o.type].fail); }
+      if (!ok) { gg.hv *= .25; gg.stumbles++; (sfx('autsch', .6), tone)(120, .2, 'sawtooth', 70, .08); pop(OBST[o.type].fail); }
     }
     // Hannes: rennt von Lautlingen rauf und bleibt zum Schaufeln stehen
     if (gg.empty > 0) { gg.empty -= dt; gg.ov = 0; }
@@ -2540,7 +2570,7 @@ function nextKrone() {
   const g = mk.mine; g.position.set(.12, 1.06, -.45); g.rotation.set(0, 0, 0); g.userData.liq.visible = true; g.userData.liq.scale.y = 1;
   mk.og.forEach(o => { o.position.y = 1.06; o.rotation.set(0, 0, 0); o.userData.liq.visible = true; });
   for (const d of mk.drops) d.m.visible = false;
-  hudKrone(); pop(`Runde ${r + 1} gegen ${gk.oppName}. Der Wirt schenkt ei …`); tone(520, .1, 'triangle', 700, .06);
+  hudKrone(); pop(`Runde ${r + 1} gegen ${gk.oppName}. Der Wirt schenkt ei …`); (sfx('klirren', .6), tone)(520, .1, 'triangle', 700, .06);
   $('mhint').textContent = 'Erst bei „Hau weg des Glump!“ drücken'; $('mhint').hidden = false; $('kbtn').hidden = false;
 }
 function endRoundKrone(ok, msg) {
@@ -2551,7 +2581,7 @@ function tapKrone() {
   if (mode !== 'mini' || mini.id !== 'krone') return; initAudio();
   if (gk.phase === 'wait') {
     const c = gk.calls[gk.callI - 1];
-    if (c && !c.fake) { gk.phase = 'steady'; gk.t = 0; $('kbtn').hidden = true; gk.ori0 = tiltLive() ? {...ori} : null; $('mhint').textContent = gk.ori0 ? 'Handy langsam zu dir kippen' : 'Finger drauf, langsam hochziehen'; pop(pick(['Erster!', 'Gschwind wie dr Blitz!', 'Du bisch dra!'])); tone(880, .1, 'triangle'); }
+    if (c && !c.fake) { gk.phase = 'steady'; gk.t = 0; $('kbtn').hidden = true; gk.ori0 = tiltLive() ? {...ori} : null; $('mhint').textContent = gk.ori0 ? 'Handy langsam zu dir kippen' : 'Finger drauf, langsam hochziehen'; pop(pick(['Erster!', 'Gschwind wie dr Blitz!', 'Du bisch dra!'])); (sfx('trinken'), tone)(880, .1, 'triangle'); }
     else endRoundKrone(false, c ? `Zu früh! Der Wirt hat „${c.txt}“ gesagt, ned „Hau weg des Glump!“.\n${gk.oppName} trinkt.` : `Zu früh! Der Wirt hat no gar nix gsagt.\n${gk.oppName} trinkt.`);
   }
 }
@@ -2713,7 +2743,7 @@ function updMaus(dt) {
     b.maus.visible = false; if (obj) { obj.visible = k > .08 && k < .92; obj.position.copy(p); obj.rotation.y = Math.atan2(_mB.x - _mA.x, .3); }
     // die Hand greift mit
     const arm = p.x > 0 ? H.armL : H.armR; arm.rotation.x = -1.1 - Math.sin(k * Math.PI) * .5; arm.rotation.z = (p.x > 0 ? -1 : 1) * .5 * Math.sin(k * Math.PI);
-    if (gm.t >= gm.dur + .08) { gm.mi++; gm.t = 0; tone(200 + Math.random() * 80, .04, 'triangle', null, .03);
+    if (gm.t >= gm.dur + .08) { gm.mi++; gm.t = 0; (sfx('klick', .5), tone)(200 + Math.random() * 80, .04, 'triangle', null, .03);
       if (gm.mi >= gm.moves.length) { gm.phase = 'pick'; gm.t = 0; showPickMaus(); } }
   } else if (gm.phase === 'reveal') {
     spotWorld(gm.at, _mA); b.maus.visible = true; b.maus.position.copy(_mA).add(_hv.set(0, Math.min(.35, gm.t * 1.2), .3)); b.maus.rotation.y = Math.sin(gm.t * 10) * .5;
@@ -2730,8 +2760,8 @@ function pickMaus(id) {
   if (gm.phase !== 'pick') return; initAudio(); $('mpick').hidden = true;
   const ok = id === gm.at; gm.res.push(ok); if (ok) gm.pts++; gm.phase = 'reveal'; gm.t = 0; hudMaus();
   const where = MSPOTS.find(s => s.id === gm.at).t;
-  if (ok) { pop(pick(['Gfunda! Do hockt se.', 'Richtig! Hugo isch baff.', 'Hosch guat aufpasst!'])); [1046, 1318, 1568].forEach((f, j) => setTimeout(() => tone(f, .08, 'sine'), j * 70)); }
-  else { pop(`Noi! D’Maus war ${where === 'Hut' ? 'unterm Hut' : where.startsWith('Arm') ? 'unterm ' + where : 'in der ' + where}.\nHugo lacht sich schepp.`); tone(160, .25, 'sawtooth', 90, .07); }
+  if (ok) { pop(pick(['Gfunda! Do hockt se.', 'Richtig! Hugo isch baff.', 'Hosch guat aufpasst!'])); (sfx('quieken'), [1046, 1318, 1568]).forEach((f, j) => setTimeout(() => tone(f, .08, 'sine'), j * 70)); }
+  else { pop(`Noi! D’Maus war ${where === 'Hut' ? 'unterm Hut' : where.startsWith('Arm') ? 'unterm ' + where : 'in der ' + where}.\nHugo lacht sich schepp.`); (sfx('lachen', .6), tone)(160, .25, 'sawtooth', 90, .07); }
 }
 function doneMaus() {
   mode = 'minidone'; gm.phase = 'done'; $('mhud').hidden = $('mpick').hidden = true;
@@ -2862,7 +2892,7 @@ function updRat(dt) {
     const hy = g.position.y + 1.95; s.tag.position.set(g.position.x, hy, s.z);
     if (s.bub) { const k = s.st === 'ruf' ? Math.min(1, s.t / s.lim) : 0; s.bub.position.set(s.sx * .55, hy + .5, s.z); s.bub.material.opacity = .95; const sc = 1 + (s.st === 'ruf' ? k * .25 + Math.sin(s.t * 18) * .03 : 0); s.bub.scale.y = .5 * sc; s.bub.scale.x = .5 * sc * s.bub.material.map.image.width / s.bub.material.map.image.height; }
     if (gr.phase === 'talk' && s.st !== 'sit' && s.t > s.lim) {
-      if (s.st === 'ruf') { gr.unruh++; gr.shake = .5; pop(`Tumult! ${s.name} hot ausgredet.`); tone(110, .3, 'sawtooth', 70, .08); }
+      if (s.st === 'ruf') { gr.unruh++; gr.shake = .5; pop(`Tumult! ${s.name} hot ausgredet.`); (sfx('aww', .6), tone)(110, .3, 'sawtooth', 70, .08); }
       s.st = 'sit'; s.t = 0; s.bub = ratDrop(s.bub); hudRat();
       if (gr.unruh >= RAT_MAX_UNRUH) { doneRat(false); return; }
     }
@@ -2893,8 +2923,8 @@ function tapRat(cx, cy) {
       const x = (_rv.x + 1) / 2 * innerWidth, y = (1 - _rv.y) / 2 * innerHeight, d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = s; } } }
   if (!best || bd > Math.max(70, innerWidth * .16)) return;
   const s = best;
-  if (s.st === 'ja') { gr.unruh++; gr.shake = .4; pop(`${s.name} war doch für di!`); tone(200, .2, 'square', 120, .06); }
-  else { const p = 10 + Math.round(Math.max(0, 1 - s.t / s.lim) * 15); gr.pts += p; gr.stopped++; pop(`Ruhe, ${s.name}! +${p}`); tone(90, .08, 'square', 60, .12); setTimeout(() => tone(90, .08, 'square', 60, .1), 90); }
+  if (s.st === 'ja') { gr.unruh++; gr.shake = .4; pop(`${s.name} war doch für di!`); (sfx('aww', .5), tone)(200, .2, 'square', 120, .06); }
+  else { const p = 10 + Math.round(Math.max(0, 1 - s.t / s.lim) * 15); gr.pts += p; gr.stopped++; pop(`Ruhe, ${s.name}! +${p}`); (sfx('hammer'), tone)(90, .08, 'square', 60, .12); setTimeout(() => tone(90, .08, 'square', 60, .1), 90); }
   s.st = 'sit'; s.t = 0; s.bub = ratDrop(s.bub); hudRat();
   if (gr.unruh >= RAT_MAX_UNRUH) doneRat(false);
 }
@@ -3020,9 +3050,9 @@ function updSki(dt) {
     // Tore
     const g = b.gates[gs.gi];
     if (g && gs.z < g.z) { gs.gi++;
-      if (Math.abs(gs.x - g.x) < 1.5) { tone(880, .06, 'triangle', 1100, .04); } else { gs.miss++; gs.pen += 3; pop('Tor verpasst! +3 s'); tone(160, .2, 'sawtooth', 100, .06); } hudSki(); }
+      if (Math.abs(gs.x - g.x) < 1.5) { (sfx('ski', .6), tone)(880, .06, 'triangle', 1100, .04); } else { gs.miss++; gs.pen += 3; pop('Tor verpasst! +3 s'); tone(160, .2, 'sawtooth', 100, .06); } hudSki(); }
     // Tannen
-    if (gs.crash <= 0) for (const t of b.trees) { const dx = t.position.x - gs.x, dz = t.position.z - gs.z; if (Math.abs(dz) < .7 && Math.abs(dx) < .75 * t.scale.x) { gs.crash = 1.2; gs.v = 2; gs.vx = -Math.sign(dx) * 4; pop(pick(['Bam! In d’Tann!', 'Autsch, Tannazapfa!', 'Hanoi, d’Tann!'])); tone(90, .3, 'sawtooth', 50, .1); break; } }
+    if (gs.crash <= 0) for (const t of b.trees) { const dx = t.position.x - gs.x, dz = t.position.z - gs.z; if (Math.abs(dz) < .7 && Math.abs(dx) < .75 * t.scale.x) { gs.crash = 1.2; gs.v = 2; gs.vx = -Math.sign(dx) * 4; pop(pick(['Bam! In d’Tann!', 'Autsch, Tannazapfa!', 'Hanoi, d’Tann!'])); (sfx('crash_schnee'), tone)(90, .3, 'sawtooth', 50, .1); break; } }
     if (gs.z < b.zz - 1) { gs.phase = 'ziel'; gs.t = 0; doneSki(); }
     me.g.rotation.z = -gs.vx * .04; me.g.rotation.y = -gs.vx * .06; me.g.rotation.x = gs.crash > 0 ? Math.sin(gs.t * 20) * .3 : -.2 - f * .15;
     me.legL.rotation.x = me.legR.rotation.x = .3; me.armL.rotation.x = me.armR.rotation.x = .5 + Math.sin(gs.t * 3) * .1;
@@ -3102,10 +3132,10 @@ function nextSchanze() {
 function hudSchanze() { $('mthrows').textContent = `Sprung ${Math.min(gj.n + 1, SCH_JUMPS)}/${SCH_JUMPS}`; $('mscore').textContent = `${gj.sum.toFixed(1)} m`; }
 function tapSchanze() {
   if (mode !== 'mini' || mini.id !== 'schanze') return; initAudio();
-  if (gj.phase === 'ready') { gj.phase = 'anlauf'; gj.t = 0; tone(440, .1, 'triangle'); $('abtn').textContent = 'Hopp!'; $('mhint').textContent = 'Bei der Kante „Hopp!“ tippen'; return; }
+  if (gj.phase === 'ready') { gj.phase = 'anlauf'; gj.t = 0; (sfx('ski'), tone)(440, .1, 'triangle'); $('abtn').textContent = 'Hopp!'; $('mhint').textContent = 'Bei der Kante „Hopp!“ tippen'; return; }
   if (gj.phase === 'anlauf') { const d = gj.z - SCH_EDGE; // >0 vor der Kante
     if (d > 3.5) { pop('Z’ früh!'); gj.q = .3; } else { gj.q = Math.max(.25, 1 - Math.abs(d) / 3.5); pop(gj.q > .85 ? 'Perfekter Absprung!' : gj.q > .6 ? 'Guter Absprung' : 'Bissle z’ spät'); }
-    gj.phase = 'flug'; gj.t = 0; gj.vy = 1.2 + gj.q * 2.4; gj.vz = -gj.vz0 * (.6 + gj.q * .15); tone(660, .15, 'triangle', 990, .06); $('abtn').textContent = 'Telemark halten!'; $('mhint').textContent = 'Gerade halten: kippen oder Finger. Kurz vor der Landung Telemark drücken und halten!'; return; }
+    gj.phase = 'flug'; gj.t = 0; gj.vy = 1.2 + gj.q * 2.4; gj.vz = -gj.vz0 * (.6 + gj.q * .15); (sfx('fluegel', .5), tone)(660, .15, 'triangle', 990, .06); $('abtn').textContent = 'Telemark halten!'; $('mhint').textContent = 'Gerade halten: kippen oder Finger. Kurz vor der Landung Telemark drücken und halten!'; return; }
   if (gj.phase === 'flug') tone(880, .06, 'triangle');
 }
 function updSchanze(dt) {
@@ -3154,8 +3184,8 @@ function landSchanze() {
 function schWertung(gehalten) {
   gj.offen = false; const m = gj.m; gj.sturz = gj.tele !== 'ok' || gj.wackel || !gehalten; $('abtn').hidden = true;
   const w = +(gj.sturz ? m * .8 : m + 3).toFixed(1); gj.sum += w; gj.res.push(w); hudSchanze();
-  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! Koin Telemark ghalta. Zählt ${w} m`); tone(110, .35, 'sawtooth', 60, .1); }
-  else { pop(`${m.toFixed(1)} m mit Telemark! +3`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); }
+  if (gj.sturz) { pop(`${m.toFixed(1)} m, aber gstürzt! Koin Telemark ghalta. Zählt ${w} m`); (sfx('crash_schnee'), tone)(110, .35, 'sawtooth', 60, .1); }
+  else { pop(`${m.toFixed(1)} m mit Telemark! +3`); (sfx('jubel', .7), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); }
 }
 function doneSchanze() {
   mode = 'minidone'; gj.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = true;
@@ -3266,9 +3296,9 @@ function actBurtel(a) {
   if (gb.swing > 0) return; gb.swing = .3;
   if (gb.st === 'offen') { // Kopf ab!
     gb.phase = 'flieg'; gb.t = 0; const p = 40 + Math.round(gb.st_t < .25 ? 30 : 15); gb.pts += p; pop(`Zack! Dr Kopf isch ab! +${p}`);
-    tone(90, .1, 'square', 60, .12); setTimeout(() => tone(1200, .2, 'triangle', 600, .06), 80);
+    (sfx('schwert'), tone)(90, .1, 'square', 60, .12); setTimeout(() => tone(1200, .2, 'triangle', 600, .06), 80);
     gb.hx = 0; gb.hz = -1.2; gb.hy = 2.4; gb.hvy = 4; gb.hvz = -5; gb.hvx = (Math.random() - .5) * 2; hudBurtel(); $('mpick').hidden = true;
-  } else { gb.blocks++; pop(pick(['Klong! Pariert.', 'Z’ früh, er hot’s gseha!', 'Klirr! Ned so hudla!'])); tone(1500, .08, 'square', 900, .05); if (gb.st === 'idle') gb.wait = Math.min(gb.wait, .25); }
+  } else { gb.blocks++; pop(pick(['Klong! Pariert.', 'Z’ früh, er hot’s gseha!', 'Klirr! Ned so hudla!'])); (sfx('schwert', .5), tone)(1500, .08, 'square', 900, .05); if (gb.st === 'idle') gb.wait = Math.min(gb.wait, .25); }
 }
 const _bv3 = new THREE.Vector3();
 function updBurtel(dt) {
@@ -3288,7 +3318,7 @@ function updBurtel(dt) {
     if (gb.st === 'idle') { b.armR.rotation.x += (.3 - b.armR.rotation.x) * Math.min(1, dt * 6); if (gb.st_t > gb.wait) { gb.st = 'hebt'; gb.st_t = 0; tone(200, tel, 'sawtooth', 320, .03); } }
     else if (gb.st === 'hebt') { b.armR.rotation.x = .3 + 2.5 * Math.min(1, gb.st_t / tel); if (gb.st_t > tel) { gb.st = 'hau'; gb.st_t = 0; } }
     else if (gb.st === 'hau') { b.armR.rotation.x = 2.8 - 2.6 * Math.min(1, gb.st_t / .14);
-      if (gb.st_t > .14) { if (gb.duck <= 0) { gb.hearts--; pop(pick(['Autsch! Erwischt.', 'Des hot weh do!', 'Bam, aufs Hirn!'])); tone(80, .3, 'sawtooth', 50, .1); hudBurtel(); if (gb.hearts <= 0) { doneBurtel(); return; } }
+      if (gb.st_t > .14) { if (gb.duck <= 0) { gb.hearts--; pop(pick(['Autsch! Erwischt.', 'Des hot weh do!', 'Bam, aufs Hirn!'])); (sfx('autsch'), tone)(80, .3, 'sawtooth', 50, .1); hudBurtel(); if (gb.hearts <= 0) { doneBurtel(); return; } }
         else tone(600, .05, 'triangle'); gb.st = 'offen'; gb.st_t = 0; b.eyes.forEach(e => e.material.color.set(0x4aff6a)); } }
     else if (gb.st === 'offen') { b.armR.rotation.x = .2; if (gb.st_t > Math.max(.45, .75 - gb.round * .1)) { gb.st = 'idle'; gb.st_t = 0; gb.wait = .5 + Math.random() * .9; b.eyes.forEach(e => e.material.color.set(0xff4a1a)); } }
   } else if (gb.phase === 'flieg') { // Kopf fliegt, landet, Jagd beginnt
@@ -3396,11 +3426,11 @@ function tapSchuh() {
   gh.ham = .18; const off = schuPhase() * gh.beat, H = SCHU_HOLES[gh.h];
   if (gh.phase === 'swing') {
     const dx = Math.abs(gh.cx - H[0]), tol = Math.max(.17, .28 - gh.i * .02);
-    if (dx < tol) { gh.phase = 'drive'; gh.sub = 1; gh.nailY = .4; const p = Math.round(20 * (1 - dx / tol)) + 5; gh.pts += p; pop(`Sitzt! +${p}`); tone(1100, .06, 'square', 800, .06); gh.nextAt = Math.round((gh.t - gh.b0) / gh.beat) + 1; }
+    if (dx < tol) { gh.phase = 'drive'; gh.sub = 1; gh.nailY = .4; const p = Math.round(20 * (1 - dx / tol)) + 5; gh.pts += p; pop(`Sitzt! +${p}`); (sfx('hammer'), tone)(1100, .06, 'square', 800, .06); gh.nextAt = Math.round((gh.t - gh.b0) / gh.beat) + 1; }
     else schuLost('Danebe! Dr Nagel fliegt weg.');
   } else {
     const n = Math.round((gh.t - gh.b0) / gh.beat);
-    if (Math.abs(off) < Math.max(.14, .22 - gh.i * .015) && n >= gh.nextAt) { gh.sub++; gh.nextAt = n + 1; gh.nailY = .4 - (gh.sub - 1) * .2; gh.pts += 10; tone(900, .07, 'square', 600, .08);
+    if (Math.abs(off) < Math.max(.14, .22 - gh.i * .015) && n >= gh.nextAt) { gh.sub++; gh.nextAt = n + 1; gh.nailY = .4 - (gh.sub - 1) * .2; gh.pts += 10; (sfx('hammer'), tone)(900, .07, 'square', 600, .08);
       if (gh.sub >= 2) { mh.holes[gh.h].nail.visible = true; mh.holes[gh.h].nail.position.y = -.12; gh.ok[gh.h] = true; gh.pts += 15; const zb = Math.round(Math.max(0, SCHU_ZEIT(gh.i) - (gh.t - gh.nt)) * 20); gh.pts += zb; gh.zeitP += zb; pop(pick(['Drin!', 'Sauber neigschlaga!', 'Bombafescht!']) + (zb ? ` +${zb} Zeitbonus` : '')); schuWeiter(); } }
     else { gh.nextAt = n + 1; pop('Aus em Takt! Dr Nagel sitzt no, nomol im Takt.'); tone(300, .08, 'triangle', 200, .05); } // getroffener Nagel bleibt drin
   }
@@ -3530,11 +3560,11 @@ function tapFeuer() {
   if (mode !== 'mini' || mini.id !== 'feuer') return; initAudio();
   if (gf.phase === 'fell') {
     if (gf.fall > 0) return; const x = (gf.t - gf.b0) / gf.beat, off = (x - Math.round(x)) * gf.beat; gf.swing = .25;
-    if (Math.abs(off) < .13 && Math.round(x) !== gf.lastK) { gf.lastK = Math.round(x); gf.hieb++; const p = Math.round(20 * (1 - Math.abs(off) / .13)); gf.chopPts += p; tone(220, .08, 'square', 140, .1); pop(`Tschack! +${p}`);
-      if (gf.hieb >= FE_HIEB) { gf.fall = .01; pop('Baum fällt!'); tone(90, .6, 'sawtooth', 50, .07); } }
+    if (Math.abs(off) < .13 && Math.round(x) !== gf.lastK) { gf.lastK = Math.round(x); gf.hieb++; const p = Math.round(20 * (1 - Math.abs(off) / .13)); gf.chopPts += p; (sfx('axt'), tone)(220, .08, 'square', 140, .1); pop(`Tschack! +${p}`);
+      if (gf.hieb >= FE_HIEB) { gf.fall = .01; pop('Baum fällt!'); (sfx('spalten'), tone)(90, .6, 'sawtooth', 50, .07); } }
     else { gf.miss++; pop(pick(['Danebe!', 'Aus em Takt!', 'Hoppla, d’Axt!'])); tone(140, .12, 'triangle', 100, .05); }
     hudFeuer();
-  } else if (gf.phase === 'feuer') { gf.taps++; gf.fire = Math.min(1.4 * gf.logs / FE_LOGS + .1, gf.fire + .045 * (gf.logs / FE_LOGS + .3)); tone(160 + Math.random() * 80, .05, 'sawtooth', 90, .03); }
+  } else if (gf.phase === 'feuer') { gf.taps++; gf.fire = Math.min(1.4 * gf.logs / FE_LOGS + .1, gf.fire + .045 * (gf.logs / FE_LOGS + .3)); (sfx('stock', .5), tone)(160 + Math.random() * 80, .05, 'sawtooth', 90, .03); }
 }
 function updFeuer(dt) {
   const b = mf, cam = b.cam, h = b.han; gf.t += dt;
@@ -3569,7 +3599,7 @@ function updFeuer(dt) {
     b.flames.forEach((f, i) => { f.visible = F > .02; const s = .3 + F * (1 + Math.sin(gf.t * (9 + i) + i) * .25); f.scale.set(s * 1.5, s * 3.4, s * 1.5); f.position.y = .4 + s * 2.6; });
     for (const sp of b.sparks) { sp.t += dt * (1 + F); if (sp.t > 2.5) { sp.t = 0; sp.x = (Math.random() - .5) * .8; sp.z = (Math.random() - .5) * .8; } sp.m.visible = F > .25; sp.m.position.set(sp.x * 2 + Math.sin(sp.t * 3 + sp.x * 9) * .5, 2 + sp.t * (3 + F * 5), sp.z * 2); }
     b.geister.forEach((g, i) => { g.visible = F > .8; const a = gf.t * (.8 + i * .07) + i * Math.PI / 3, r = 3.2 + Math.sin(gf.t + i) * .6; g.position.set(Math.cos(a) * r, 4 + F * 4 + Math.sin(gf.t * 2 + i) * .8, Math.sin(a) * r); g.rotation.y = -a; });
-    if (F > .8 && !gf.geist) { gf.geist = 1; pop('D’Feuergeister send wach!'); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .2, 'sine'), j * 120)); }
+    if (F > .8 && !gf.geist) { gf.geist = 1; pop('D’Feuergeister send wach!'); (sfx('jubel', .7), [523, 659, 784, 1046]).forEach((f, j) => setTimeout(() => tone(f, .2, 'sine'), j * 120)); }
     b.fans.forEach((f, i) => { f.g.position.y = F > .8 ? Math.abs(Math.sin(gf.t * 7 + i)) * .3 : 0; f.armR.rotation.x = F > .5 ? 2.8 : 0; });
     cam.position.set(0, 4.5 + gf.peak * 3, -FE_WEG + 13 + gf.peak * 3); cam.lookAt(0, 2.5 + gf.peak * 2.6, -FE_WEG);
     if (gf.phase === 'feuer' && Math.floor(gf.t * 5) !== gf.ht) { gf.ht = Math.floor(gf.t * 5); hudFeuer(); }
@@ -3668,7 +3698,7 @@ function updStock(dt) {
     k.warn.visible = k.st === 'hol'; k.stars.visible = k.st === 'stun'; if (k.st === 'stun') k.stars.rotation.y += dt * 6;
     if (k.st === 'geh') { k.r -= dt * (2.4 + gk2.welle * .4); k.armR.rotation.x = .3; if (k.r <= 1.9) { k.r = 1.9; k.st = 'hol'; k.t = 0; tone(300, .1, 'square', 420, .04); } }
     else if (k.st === 'hol') { k.armR.rotation.x = .3 + 2.4 * Math.min(1, k.t / k.tel); k.warn.material.opacity = .4 + Math.sin(k.t * 20) * .4;
-      if (k.t > k.tel) { gk2.hearts--; gk2.face = k.a; gk2.hitT = .5; pop(pick(['Bam! Auf d’Schulter!', 'Autsch, der Knotastecka!', 'Des gibt a Beule!'])); tone(90, .3, 'sawtooth', 55, .1); hudStock(); k.st = 'zurueck'; k.t = 0; if (gk2.hearts <= 0) { doneStock(); return; } } }
+      if (k.t > k.tel) { gk2.hearts--; gk2.face = k.a; gk2.hitT = .5; pop(pick(['Bam! Auf d’Schulter!', 'Autsch, der Knotastecka!', 'Des gibt a Beule!'])); (sfx('autsch'), tone)(90, .3, 'sawtooth', 55, .1); hudStock(); k.st = 'zurueck'; k.t = 0; if (gk2.hearts <= 0) { doneStock(); return; } } }
     else if (k.st === 'zurueck') { k.armR.rotation.x = .3; k.r += dt * 3; if (k.r > 3.6) { k.st = 'geh'; k.t = 0; } }
     else if (k.st === 'stun') { k.armR.rotation.x = -.4; k.g.rotation.z = Math.sin(k.t * 8) * .12; if (k.t > Math.max(1.1, 1.8 - gk2.welle * .25)) { k.g.rotation.z = 0; k.st = 'hol'; k.t = 0; k.tel *= .8; } }
     else if (k.st === 'weg') { k.r += dt * 9; k.g.rotation.x = -Math.min(1.5, k.t * 4); k.g.position.y = Math.max(0, Math.sin(k.t * 3) * 1.2); if (k.t > .9) { k.st = 'off'; k.g.visible = false; k.g.rotation.x = 0; } }
@@ -3699,14 +3729,14 @@ function stockSwipe(x0, y0, x1, y1) {
   for (const k of mk2.pool) { if (k.st !== 'hol' && !(k.st === 'geh' && k.r < 3)) continue; const [kx, ky] = stockScreen(k, 1); let d = Math.abs(Math.atan2(ky - hy, kx - hx) - a); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }
   if (!best) { pop('Ins Leere gwischt!'); tone(400, .05, 'triangle', 300, .03); return; }
   gk2.face = best.a; gk2.blockT = .3;
-  if (best.st === 'hol') { best.st = 'stun'; best.t = 0; gk2.pts += 5; pop('Klack! Geblockt.'); tone(700, .05, 'square', 500, .08); setTimeout(() => tone(500, .05, 'square', 400, .05), 50); }
+  if (best.st === 'hol') { best.st = 'stun'; best.t = 0; gk2.pts += 5; pop('Klack! Geblockt.'); (sfx('stock'), tone)(700, .05, 'square', 500, .08); setTimeout(() => tone(500, .05, 'square', 400, .05), 50); }
   else pop('Z’ früh, der holt no gar ned aus!');
 }
 function stockTap(x, y) {
   let best = null, bd = Math.max(80, innerWidth * .18);
   for (const k of mk2.pool) { if (k.st === 'off' || k.st === 'weg') continue; const [kx, ky] = stockScreen(k, 1); const d = Math.hypot(kx - x, ky - y); if (d < bd) { bd = d; best = k; } }
   if (!best) return; gk2.face = best.a; gk2.swing = .32;
-  if (best.st === 'stun') { best.st = 'weg'; best.t = 0; gk2.down++; const p = 20 + gk2.welle * 5; gk2.pts += p; pop(`Zack, umghaua! +${p}`); tone(120, .12, 'square', 70, .12); hudStock(); }
+  if (best.st === 'stun') { best.st = 'weg'; best.t = 0; gk2.down++; const p = 20 + gk2.welle * 5; gk2.pts += p; pop(`Zack, umghaua! +${p}`); (sfx('autsch', .7), tone)(120, .12, 'square', 70, .12); hudStock(); }
   else if (best.st === 'hol') { pop('Erst blocka, dann haua!'); tone(200, .08, 'triangle', 150, .04); }
   else pop('Der weicht aus!');
 }
@@ -3782,21 +3812,21 @@ function startReiter() {
   abtnHandler = tapReiter; const k = $('abtn'); k.hidden = false; k.textContent = 'Hopp!'; hudReiter();
 }
 function hudReiter() { $('mthrows').textContent = `🌼 ${gre.n} Blumen`; $('mscore').textContent = `${Math.max(0, Math.round(-gre.z / RE_LEN * 100))} %`; }
-function tapReiter() { if (mode !== 'mini' || mini.id !== 'reiter' || gre.phase !== 'ritt' || gre.jump > 0) return; initAudio(); gre.jump = .75; tone(500, .12, 'triangle', 800, .05); }
+function tapReiter() { if (mode !== 'mini' || mini.id !== 'reiter' || gre.phase !== 'ritt' || gre.jump > 0) return; initAudio(); gre.jump = .75; (sfx('pferd', .6), tone)(500, .12, 'triangle', 800, .05); }
 function bouquetAdd(col) { const b = mesh(new THREE.SphereGeometry(.07, 6, 4), M(col), false); const i = mre.bouquet.children.length; b.position.set(Math.cos(i * 2.4) * .08 * Math.sqrt(i), -.1 + Math.min(.3, i * .01), Math.sin(i * 2.4) * .08 * Math.sqrt(i)); mre.bouquet.add(b); }
 function updReiter(dt) {
   const b = mre, cam = b.cam, P = b.pf; gre.t += dt;
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 68 : 55; cam.updateProjectionMatrix();
-  if (gre.phase === 'count') { if (gre.t > 1.2) { gre.phase = 'ritt'; gre.t = 0; pop('Hü!'); tone(660, .15, 'triangle'); } }
+  if (gre.phase === 'count') { if (gre.t > 1.2) { gre.phase = 'ritt'; gre.t = 0; pop('Hü!'); (sfx('wiehern'), tone)(660, .15, 'triangle'); } }
   else if (gre.phase === 'ritt') {
     const [s] = skiSteer(gre); gre.buck = Math.max(0, gre.buck - dt);
     gre.v += ((gre.buck > 0 ? 0 : 11) - gre.v) * Math.min(1, dt * 2); gre.vx += (s * 8 - gre.vx) * Math.min(1, dt * 4); gre.x = Math.max(-8.5, Math.min(8.5, gre.x + gre.vx * dt)); gre.z -= gre.v * dt;
     if (gre.jump > 0) { gre.jump -= dt; gre.jy = Math.sin((1 - Math.max(0, gre.jump) / .75) * Math.PI) * 1.6; } else gre.jy = 0;
-    for (const f of b.flowers) if (f.visible && Math.abs(f.position.z - gre.z) < .9 && Math.abs(f.position.x - gre.x) < 1 && gre.jy < .6) { f.visible = false; gre.n++; bouquetAdd(f.children[1].material.color.getHex()); tone(1200 + Math.random() * 400, .05, 'sine', null, .04); hudReiter(); }
+    for (const f of b.flowers) if (f.visible && Math.abs(f.position.z - gre.z) < .9 && Math.abs(f.position.x - gre.x) < 1 && gre.jy < .6) { f.visible = false; gre.n++; bouquetAdd(f.children[1].material.color.getHex()); (sfx('klick', .4), tone)(1200 + Math.random() * 400, .05, 'sine', null, .04); hudReiter(); }
     for (const fe of b.fences) { if (fe.done) continue; if (gre.z < fe.position.z + 1.2 && gre.z > fe.position.z - .5) { fe.done = true;
       if (gre.jy > .5) { pop(pick(['Drüber!', 'Schöner Sprung!', 'Hui!'])); tone(880, .1, 'triangle'); }
       else { gre.buck = 1.2; gre.z = fe.position.z + 1.6; gre.v = 0; gre.fails++; const lost = Math.min(gre.n, 3); gre.n -= lost; for (let i = 0; i < lost; i++) b.bouquet.remove(b.bouquet.children[b.bouquet.children.length - 1]);
-        pop(`Dr Schimmel bockt! ${lost ? lost + ' Blumen weg.' : ''}`); tone(180, .3, 'sawtooth', 120, .07); fe.done = false; gre.jump = 0; hudReiter(); } } }
+        pop(`Dr Schimmel bockt! ${lost ? lost + ' Blumen weg.' : ''}`); (sfx('wiehern', .8, .9), tone)(180, .3, 'sawtooth', 120, .07); fe.done = false; gre.jump = 0; hudReiter(); } } }
     if (Math.floor(gre.t * 4) !== gre.ht) { gre.ht = Math.floor(gre.t * 4); hudReiter(); }
     if (gre.z < b.fz + 8) { gre.phase = 'ankunft'; gre.t = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(gre.n >= 40 ? 'Des Mädle strahlt!' : gre.n >= 20 ? 'Des Mädle lächelt.' : 'Des Mädle guckt streng.'); }
   } else if (gre.phase === 'ankunft') { gre.v *= Math.pow(.2, dt); gre.z -= gre.v * dt; gre.x += (.4 - gre.x) * dt * 2;
@@ -3901,7 +3931,7 @@ function weckForm(w, r) {
 const WE_ROLL = 6, WE_PLATZ = i => [-.75 + (i % 4) * .5, 1.25, -.5 - Math.floor(i / 4) * .42]; // beim Rollen hinten auf dem Tisch
 function rollStroke(dir) {
   if (mode !== 'mini' || mini.id !== 'weckle' || gwe.phase !== 'roll' || dir === gwe.dir) return; gwe.dir = dir; gwe.strokes++; gwe.spin = (gwe.spin || 0) + dir * 2.4;
-  tone(300 + gwe.strokes * 40, .04, 'triangle', null, .04);
+  (sfx('teig', .3), tone)(300 + gwe.strokes * 40, .04, 'triangle', null, .04);
   if (gwe.strokes >= WE_ROLL) { const p = Math.max(5, Math.round(25 - gwe.rt * 3)); gwe.pts += p; pop(gwe.rt < 2.2 ? `Spitz wie a Nadel! +${p}` : `Spitzweckle! +${p}`);
     const w = mwe.weck[gwe.ri]; weckForm(w, 1); w.g.rotation.set(0, 0, 0); w.g.position.set(...WE_PLATZ(gwe.ri)); gwe.ri++; gwe.strokes = 0; gwe.rt = 0; gwe.dir = 0; gwe.spin = 0; hudWeckle();
     if (gwe.ri >= WE_N) { gwe.phase = 'zumofa'; gwe.t = 0; pop('Ab in dr Ofa!'); } }
@@ -3909,7 +3939,7 @@ function rollStroke(dir) {
 function hudWeckle() { $('mthrows').textContent = gwe.phase === 'knet' ? `Kneten ${Math.round(Math.min(1, gwe.knet / 40) * 100)} %` : gwe.phase === 'stech' ? `Weckle ${gwe.cut}/${WE_N}` : gwe.phase === 'roll' ? `Rolla ${gwe.ri}/${WE_N}` : `Aus em Ofa ${gwe.out}/${WE_N}`; $('mscore').textContent = `${gwe.pts} P`; }
 function knetWeckle(k) {
   if (mode !== 'mini' || mini.id !== 'weckle' || gwe.phase !== 'knet') return; initAudio();
-  if (k !== gwe.last) { gwe.knet++; gwe.last = k; gwe.squish = .15; tone(140 + gwe.knet * 3, .04, 'triangle', null, .04); } else { gwe.knet = Math.max(0, gwe.knet - .5); }
+  if (k !== gwe.last) { gwe.knet++; gwe.last = k; gwe.squish = .15; (sfx('teig', .6), tone)(140 + gwe.knet * 3, .04, 'triangle', null, .04); } else { gwe.knet = Math.max(0, gwe.knet - .5); }
   hudWeckle(); if (gwe.knet >= 40) { gwe.pts += Math.max(10, Math.round(80 - gwe.t * 6)); stechStart(); }
 }
 function stechStart() {
@@ -3919,7 +3949,7 @@ function stechStart() {
 function tapWeckle() {
   if (mode !== 'mini' || mini.id !== 'weckle') return; initAudio();
   if (gwe.phase === 'stech') { const d = gwe.len - .7, a = Math.abs(d); gwe.sizes.push(d); const p = Math.max(0, Math.round(25 * (1 - a / .35))); gwe.pts += p;
-    pop(a < .06 ? `Exakt! +${p}` : d > 0 ? `Z’ groß! +${p}` : `Z’ klei! +${p}`); tone(a < .06 ? 1100 : 600, .06, 'square', null, .05);
+    pop(a < .06 ? `Exakt! +${p}` : d > 0 ? `Z’ groß! +${p}` : `Z’ klei! +${p}`); (sfx('klick'), tone)(a < .06 ? 1100 : 600, .06, 'square', null, .05);
     const w = mwe.weck[gwe.cut]; w.g.visible = true; w.g.scale.setScalar(Math.max(.5, Math.min(1.5, 1 + d * 1.2))); w.g.position.set(-.75 + (gwe.cut % 4) * .5, 1.25, .5 + Math.floor(gwe.cut / 4) * .45);
     gwe.cut++; gwe.len = 0; gwe.speed = .9 + gwe.cut * .14; hudWeckle();
     if (gwe.cut >= WE_N) { gwe.phase = 'roll'; gwe.t = 0; gwe.ri = 0; gwe.strokes = 0; gwe.rt = 0; gwe.dir = 0; mwe.strang.visible = mwe.mark.visible = mwe.messer.visible = false; $('abtn').hidden = true; abtnHandler = null;
@@ -3951,7 +3981,7 @@ const _wWeiss = new THREE.Color(0xffffff), _wc = new THREE.Color(), _w0 = new TH
 function weckFarbe(t) { return t < 1 ? _wc.copy(_w0).lerp(_w1, t) : _wc.copy(_w1).lerp(_w2, Math.min(1, (t - 1) / .45)); }
 function weckRaus(i) {
   const k = gwe.bake[i]; if (k.out) return; k.out = true; gwe.out++; const d = Math.abs(k.t - 1), p = k.t > 1.4 ? 0 : Math.max(0, Math.round(30 * (1 - d / .4)));
-  gwe.pts += p; pop(k.t > 1.4 ? 'Verbrennt! Schwarz wie dr Kaffee.' : d < .08 ? `Goldbraun! +${p}` : k.t < 1 ? `Bissle bleich. +${p}` : `Arg dunkel. +${p}`); tone(k.t > 1.4 ? 120 : 900, .08, k.t > 1.4 ? 'sawtooth' : 'triangle', null, .05);
+  gwe.pts += p; pop(k.t > 1.4 ? 'Verbrennt! Schwarz wie dr Kaffee.' : d < .08 ? `Goldbraun! +${p}` : k.t < 1 ? `Bissle bleich. +${p}` : `Arg dunkel. +${p}`); (sfx('klick', .6), tone)(k.t > 1.4 ? 120 : 900, .08, k.t > 1.4 ? 'sawtooth' : 'triangle', null, .05);
   const w = mwe.weck[i]; w.g.position.set(-.75 + (i % 4) * .5, 1.25, .5 + Math.floor(i / 4) * .45); gwe.res = (gwe.res || []).concat(k.t); hudWeckle();
   if (gwe.out >= WE_N) { gwe.phase = 'ende'; gwe.t = 0; $('mhint').hidden = true; }
 }
@@ -4116,9 +4146,9 @@ function hammelReiss() {
   const L = mha.lauf; gha.phase = 'fall'; gha.t = 0; gha.inp = 0; $('mpick').querySelectorAll('button').forEach(b => b.classList.remove('on'));
   let hb = 0, wb = 0; L.forEach((l, i) => { if (haDist(l.a, HA_BRETT) < haDist(L[hb].a, HA_BRETT)) hb = i; if (haDist(l.a, -HA_BRETT) < haDist(L[wb].a, -HA_BRETT)) wb = i; });
   const d = haDist(L[0].a, HA_BRETT); let p, txt;
-  if (hb === 0) { p = 100; txt = 'Dr Hammel isch dei! 🐑 +100'; tone(660, .15, 'square', 990, .06); }
-  else if (wb === 0) { p = 60; txt = `Gegenüber! A Flasche Wein 🍷 +60\n${L[hb].name} kriegt dr Hammel.`; tone(520, .15, 'triangle', 780, .06); }
-  else { p = Math.max(0, Math.round(35 * (1 - d / 1.6))); txt = `${L[hb].name} kriegt dr Hammel.\n${L[wb].name} dr Wein. Du: +${p}`; tone(180, .2, 'sawtooth', 120, .05); }
+  if (hb === 0) { p = 100; txt = 'Dr Hammel isch dei! 🐑 +100'; (sfx('maeh'), tone)(660, .15, 'square', 990, .06); }
+  else if (wb === 0) { p = 60; txt = `Gegenüber! A Flasche Wein 🍷 +60\n${L[hb].name} kriegt dr Hammel.`; (sfx('klirren'), tone)(520, .15, 'triangle', 780, .06); }
+  else { p = Math.max(0, Math.round(35 * (1 - d / 1.6))); txt = `${L[hb].name} kriegt dr Hammel.\n${L[wb].name} dr Wein. Du: +${p}`; (sfx('maeh', .6, .8), tone)(180, .2, 'sawtooth', 120, .05); }
   gha.pts += p; gha.res.push(p); pop(txt); hudHammel();
 }
 function doneHammel() {
@@ -4518,6 +4548,7 @@ function showBestenliste(sel = 'gesamt') {
   s.onchange = () => laden(s.value); laden(sel);
 }
 function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
+  sfx(stars >= 2 ? 'jubel' : stars ? 'klirren' : 'aww', .75);
   document.body.classList.remove('abtnL');
   mode = 'minidone'; $('mhud').hidden = $('mhint').hidden = $('abtn').hidden = $('mpick').hidden = true; abtnHandler = null;
   let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
@@ -4601,7 +4632,7 @@ function brunnenKunde() {
   hudBrunnen(); pop(`${gbr.name}: „Mei ${g.t}, bitte!“`);
 }
 function hudBrunnen() { $('mthrows').textContent = `${Math.min(gbr.n + 1, BR_N)}/${BR_N} · ${gbr.g ? gbr.g.t : ''}`; $('mscore').textContent = `${gbr.pts} P`; }
-function pumpBrunnen() { if (mode !== 'mini' || mini.id !== 'brunnen' || gbr.phase !== 'pump') return; initAudio(); if (gbr.t0 == null) gbr.t0 = gbr.t; gbr.flow += .09 + Math.random() * .04; gbr.schub = .25; tone(180 + Math.random() * 40, .06, 'triangle', 120, .04); }
+function pumpBrunnen() { if (mode !== 'mini' || mini.id !== 'brunnen' || gbr.phase !== 'pump') return; initAudio(); if (gbr.t0 == null) gbr.t0 = gbr.t; gbr.flow += .09 + Math.random() * .04; gbr.schub = .25; (sfx('pumpe', .6), tone)(180 + Math.random() * 40, .06, 'triangle', 120, .04); }
 function gnuaBrunnen() {
   if (mode !== 'mini' || mini.id !== 'brunnen' || gbr.phase !== 'pump') return; initAudio();
   gbr.tg = gbr.t0 != null ? gbr.t - gbr.t0 : 99; gbr.phase = 'nach'; gbr.t = 0;
@@ -4688,9 +4719,9 @@ function tapMaibaum() {
   if (mode !== 'mini' || mini.id !== 'maibaum' || gmb.phase !== 'zieh') return; initAudio();
   const x = (gmb.t - gmb.b0) / gmb.beat, n = Math.round(x), off = Math.abs(x - n) * gmb.beat;
   if (n <= gmb.last) { pop('Net hudla! Oimol pro Takt.'); return; } gmb.last = n;
-  if (off < .33) { const q = 1 - off / .33; gmb.ang += .11 + q * .05; gmb.pts += Math.round(5 + q * 10); gmb.gut++; gmb.push = .3; tone(220 + q * 220, .1, 'square', 160, .06); if (q > .7) pop(pick(['Hau ruck!', 'Und hopp!', 'Nomol!'])); }
+  if (off < .33) { const q = 1 - off / .33; gmb.ang += .11 + q * .05; gmb.pts += Math.round(5 + q * 10); gmb.gut++; gmb.push = .3; (sfx('seil', .7), tone)(220 + q * 220, .1, 'square', 160, .06); if (q > .7) pop(pick(['Hau ruck!', 'Und hopp!', 'Nomol!'])); }
   else { gmb.ang = Math.max(.12, gmb.ang - .015); gmb.fehl++; tone(120, .15, 'sawtooth', 90, .05); pop('Aus em Takt! Er rutscht.'); }
-  if (gmb.ang >= Math.PI / 2 - .01) { gmb.ang = Math.PI / 2; gmb.phase = 'steht'; gmb.t2 = 0; const bonus = Math.max(0, Math.round(150 - gmb.t * 3)); gmb.pts += 100 + bonus; pop(`Dr Maibaum steht! +${100 + bonus}`); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .2, 'triangle'), j * 130)); $('abtn').hidden = true; }
+  if (gmb.ang >= Math.PI / 2 - .01) { gmb.ang = Math.PI / 2; gmb.phase = 'steht'; gmb.t2 = 0; const bonus = Math.max(0, Math.round(150 - gmb.t * 3)); gmb.pts += 100 + bonus; pop(`Dr Maibaum steht! +${100 + bonus}`); (sfx('jubel'), [523, 659, 784, 1046]).forEach((f, j) => setTimeout(() => tone(f, .2, 'triangle'), j * 130)); $('abtn').hidden = true; }
   hudMaibaum();
 }
 function updMaibaum(dt) {
@@ -4705,7 +4736,7 @@ function updMaibaum(dt) {
     const [s] = skiSteer(gmb);
     gmb.vl += (gmb.wind * .55 - gmb.lean * 1.1 - s * 2.6) * dt; gmb.vl *= Math.pow(.3, dt); gmb.lean += gmb.vl * dt;
     if (Math.abs(gmb.lean) > .5 && gmb.leben > 1) { gmb.leben--; gmb.lean = Math.sign(gmb.lean) * .22; gmb.vl = 0; gmb.windZiel = 0; pop(gmb.leben === 2 ? 'Uff, grad no ghalta! Noch 2 Wackler.' : 'Obacht! Noch oi Wackler!'); tone(140, .3, 'sawtooth', 90, .07); hudMaibaum(); }
-    if (Math.abs(gmb.lean) > .5) { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = Math.sign(gmb.lean); pop('Ooh! Er fällt!'); tone(90, .6, 'sawtooth', 50, .1); $('abtn').hidden = true; }
+    if (Math.abs(gmb.lean) > .5) { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = Math.sign(gmb.lean); pop('Ooh! Er fällt!'); (sfx('spalten'), sfx('aww', .6), tone)(90, .6, 'sawtooth', 50, .1); $('abtn').hidden = true; }
     if (gmb.t > 90 && gmb.phase === 'zieh') { gmb.phase = 'fall'; gmb.fall = 0; gmb.fdir = 1; pop('Dene Buaba goht d’Kraft aus!'); }
     // Takt-Ring und Tick
     const x = (gmb.t - gmb.b0) / gmb.beat, fr = x - Math.floor(x); b.ring.visible = x > -.5; b.ring.scale.setScalar(.35 + (1 - fr) * 1.5); b.ring.material.opacity = .35 + fr * .6;
@@ -4805,7 +4836,7 @@ function wurfKegeln(x0, y0, x1, y1, ms) {
   if (gke.phase !== 'ziel') return; const dy = y0 - y1, dx = x1 - x0; if (dy < 40) { if (dy > 5) pop('Fester wischa!'); return; }
   const v = Math.min(1, Math.hypot(dx, dy) / Math.max(60, ms) / 2.2), sp = 4.5 + v * 5, a = Math.atan2(dx, dy);
   gke.bx = Math.max(-.5, Math.min(.5, (x0 / innerWidth - .5) * 1.2)); gke.vz = -sp * Math.cos(a); gke.vx = sp * Math.sin(a) * .35;
-  gke.phase = 'roll'; gke.t = 0; mke.pfeil.visible = false; $('mhint').textContent = 'Rollt …'; tone(90, .5, 'triangle', 70, .05);
+  gke.phase = 'roll'; gke.t = 0; mke.pfeil.visible = false; $('mhint').textContent = 'Rollt …'; (sfx('rollen'), tone)(90, .5, 'triangle', 70, .05);
 }
 function updKegeln(dt) {
   const b = mke, cam = b.cam; gke.t += dt;
@@ -4815,9 +4846,9 @@ function updKegeln(dt) {
     const N = 4, h = dt / N;
     for (let s = 0; s < N; s++) {
       if (gke.phase === 'roll') { gke.bx += gke.vx * h; gke.bz += gke.vz * h; gke.vz *= Math.pow(.97, h);
-        if (!gke.rinne && Math.abs(gke.bx) > KE_W / 2 - .02) { gke.rinne = true; gke.vx = 0; gke.bx = Math.sign(gke.bx) * (KE_W / 2 + .1); pop('In d’Rinne! Pudel!'); tone(140, .3, 'sawtooth', 90, .04); }
+        if (!gke.rinne && Math.abs(gke.bx) > KE_W / 2 - .02) { gke.rinne = true; gke.vx = 0; gke.bx = Math.sign(gke.bx) * (KE_W / 2 + .1); pop('In d’Rinne! Pudel!'); (sfx('aww', .5), tone)(140, .3, 'sawtooth', 90, .04); }
         if (!gke.rinne) for (const k of b.kegel) { const dx = k.x - gke.bx, dz = k.z - gke.bz, d = Math.hypot(dx, dz); if (d < KE_RB + KE_RP && d > 0) { const nx = dx / d, nz = dz / d, vn = gke.vx * nx + gke.vz * nz;
-          if (vn > 0) { k.vx += nx * vn * 1.15; k.vz += nz * vn * 1.15; gke.vx -= nx * vn * .3; gke.vz -= nz * vn * .3; tone(500 + Math.random() * 300, .05, 'square', 300, .05); } } }
+          if (vn > 0) { k.vx += nx * vn * 1.15; k.vz += nz * vn * 1.15; gke.vx -= nx * vn * .3; gke.vz -= nz * vn * .3; (sfx('kegel', .8), tone)(500 + Math.random() * 300, .05, 'square', 300, .05); } } }
         if (gke.bz < KE_PZ - 1.1) { gke.phase = 'aus'; gke.t = 0; } }
       for (const k of b.kegel) { if (!k.vx && !k.vz) continue; k.x += k.vx * h; k.z += k.vz * h; const f = Math.pow(k.down ? .08 : .3, h); k.vx *= f; k.vz *= f;
         if (Math.hypot(k.vx, k.vz) > .6 && !k.down) { k.down = true; k.fdir = Math.atan2(k.vx, k.vz); }
@@ -4894,9 +4925,9 @@ function hudSack() { const l = msa.laeufer[0]; $('mthrows').textContent = `${Mat
 function sackHopp(l, perfekt) { l.combo = perfekt ? Math.min(5, l.combo + 1) : 0; l.vy = 3.6; l.vz = 2.6 + l.combo * .45; }
 function tapSack() {
   if (mode !== 'mini' || mini.id !== 'sack' || gsa.phase !== 'lauf') return; initAudio(); const l = msa.laeufer[0]; if (l.done || l.fall > 0) return;
-  if (l.y <= .001) { const perf = (l.landT || 0) < .14; sackHopp(l, perf); if (perf && l.combo > 1) { gsa.perf++; tone(500 + l.combo * 90, .06, 'triangle', null, .05); } else tone(300, .05, 'triangle', null, .04); }
+  if (l.y <= .001) { const perf = (l.landT || 0) < .14; sackHopp(l, perf); if (perf && l.combo > 1) { gsa.perf++; (sfx('huepf'), tone)(500 + l.combo * 90, .06, 'triangle', null, .05); } else tone(300, .05, 'triangle', null, .04); }
   else if (l.y < .12 && l.vy < 0) { l.buf = true; } // kurz vor dem Landen: zählt als perfekt
-  else { l.fall = 1.1; l.combo = 0; gsa.falls++; pop(pick(['Hingflogga!', 'Auf d’Nas!', 'Z’früh! Do liegt er.'])); tone(110, .3, 'sawtooth', 70, .07); }
+  else { l.fall = 1.1; l.combo = 0; gsa.falls++; pop(pick(['Hingflogga!', 'Auf d’Nas!', 'Z’früh! Do liegt er.'])); (sfx('autsch'), tone)(110, .3, 'sawtooth', 70, .07); }
 }
 function updSack(dt) {
   const b = msa, cam = b.cam, me = b.laeufer[0];
@@ -4988,13 +5019,13 @@ function updKutsche(dt) {
     gku.zeit += dt; const [s] = skiSteer(gku), brems = $('abtn').classList.contains('on'), cx = kuX(gku.z), off = gku.x - cx;
     if (gku.crash > 0) { gku.crash -= dt; gku.v = 0; if (gku.crash <= 0) { gku.kipp = 0; gku.x = cx; pop('Weiter geht’s!'); } }
     else {
-      gku.v += (brems ? -7 : 2.2) * dt; const ab = Math.abs(off) > 2.3; if (ab) { gku.v = Math.min(gku.v, 4.5); if (!gku.abW) { gku.abW = 1; gku.ab++; pop(pick(['Holla! Des isch a Acker!', 'Uff d’Stroß, Marcilus!', 'Mei Hut!'])); tone(160, .15, 'sawtooth', 120, .04); } } else gku.abW = 0;
+      gku.v += (brems ? -7 : 2.2) * dt; const ab = Math.abs(off) > 2.3; if (ab) { gku.v = Math.min(gku.v, 4.5); if (!gku.abW) { gku.abW = 1; gku.ab++; pop(pick(['Holla! Des isch a Acker!', 'Uff d’Stroß, Marcilus!', 'Mei Hut!'])); (sfx('kutsche', .6), tone)(160, .15, 'sawtooth', 120, .04); } } else gku.abW = 0;
       gku.v = Math.max(0, Math.min(15, gku.v));
       gku.x += s * 5.5 * dt * (.4 + gku.v / 15); gku.z -= gku.v * dt;
       const lat = gku.v * gku.v * kuK(gku.z) * .25; gku.kipp += (Math.max(0, lat - 1) * 1.8 - (lat < 1 ? .8 : 0)) * dt; gku.kipp = Math.max(0, gku.kipp);
       if (gku.kipp > .25 && !gku.warn) { gku.warn = 1; pop('Brems! Sie hebt ab!'); tone(400, .2, 'square', 300, .05); } if (gku.kipp < .1) gku.warn = 0;
-      if (gku.kipp > 1) { gku.crash = 2.2; gku.kippN++; gku.zeit += 4; pop('Umgekippt! +4 s'); tone(90, .5, 'sawtooth', 50, .1); }
-      if (gku.z < -KU_LEN) { gku.phase = 'ziel'; gku.t = 0; $('abtn').hidden = true; pop('Am Schlössle!'); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .18, 'triangle'), j * 120)); }
+      if (gku.kipp > 1) { gku.crash = 2.2; gku.kippN++; gku.zeit += 4; pop('Umgekippt! +4 s'); (sfx('autsch'), tone)(90, .5, 'sawtooth', 50, .1); }
+      if (gku.z < -KU_LEN) { gku.phase = 'ziel'; gku.t = 0; $('abtn').hidden = true; pop('Am Schlössle!'); (sfx('wiehern'), [523, 659, 784]).forEach((f, j) => setTimeout(() => tone(f, .18, 'triangle'), j * 120)); }
     }
     $('mhint').textContent = gku.kipp > .25 ? '🛑 Bremsen, sie kippt!' : Math.abs(off) > 1.6 ? (off > 0 ? '⬅ Zurück auf d’Stroß' : 'Zurück auf d’Stroß ➡') : 'Lenken: kippen oder Finger ziehen';
   } else if (gku.phase === 'ziel') { gku.v *= Math.pow(.15, dt); gku.z -= gku.v * dt; if (gku.t > 2.5) doneKutsche(); }
@@ -5124,19 +5155,19 @@ function drLeut(l, z) { if (l.blase) { l.p.g.remove(l.blase); l.blase = null; } 
 function hudDrachen() { $('mthrows').textContent = `${'❤'.repeat(gdr.herz)}${'♡'.repeat(3 - gdr.herz)} · ${Math.max(0, Math.ceil(DR_TIME - gdr.t))} s`; $('mscore').textContent = `${gdr.pts} P`; }
 function plumpsDrachen() {
   if (mode !== 'mini' || mini.id !== 'drachen' || gdr.phase !== 'flug' || gdr.cool > 0) return; initAudio();
-  const o = mdr.bomben.find(x => !x.on); if (!o) return; o.on = true; o.m.visible = true; o.m.position.set(gdr.x, DR_H - .6, gdr.z + .6); o.vx = gdr.vx * .5; o.vy = 0; gdr.cool = .35; tone(260, .12, 'triangle', 130, .05);
+  const o = mdr.bomben.find(x => !x.on); if (!o) return; o.on = true; o.m.visible = true; o.m.position.set(gdr.x, DR_H - .6, gdr.z + .6); o.vx = gdr.vx * .5; o.vy = 0; gdr.cool = .35; (sfx('fluegel', .4), tone)(260, .12, 'triangle', 130, .05);
 }
 function updDrachen(dt) {
   const b = mdr, cam = b.cam; gdr.t += dt;
   cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 66 : 54; cam.updateProjectionMatrix();
-  if (gdr.phase === 'start') { if (gdr.t > 2.6) { gdr.phase = 'flug'; gdr.t = 0; pop('Auf nach Laufen!'); tone(300, .4, 'sawtooth', 600, .06); } }
+  if (gdr.phase === 'start') { if (gdr.t > 2.6) { gdr.phase = 'flug'; gdr.t = 0; pop('Auf nach Laufen!'); (sfx('fluegel'), tone)(300, .4, 'sawtooth', 600, .06); } }
   else if (gdr.phase === 'flug') {
     const [s] = skiSteer(gdr); gdr.vx += (s * 9 - gdr.vx) * Math.min(1, dt * 3); gdr.x = Math.max(-9, Math.min(9, gdr.x + gdr.vx * dt)); gdr.z -= DR_V * dt; gdr.cool -= dt; gdr.hitT = Math.max(0, gdr.hitT - dt);
     if (gdr.t > DR_TIME) { drHeim(b); pop('Zrück zum Gräbelesberg!'); }
     // umsetzen, was hinter dem Drachen liegt
     b.haeuser.forEach(h => { if (h.position.z > gdr.z + 12) h.position.z -= 120; });
     b.tuerme.forEach(t => { if (t.position.z > gdr.z + 12) drTurm(t, t.position.z - 135);
-      if (gdr.hitT <= 0 && Math.abs(t.position.z - gdr.z) < 1.2 && Math.abs(t.position.x - gdr.x) < 1.6) { gdr.herz--; gdr.hitT = 1.2; gdr.combo = 0; pop('Bong! Dr Kirchturm!'); tone(200, .5, 'sine', 180, .1); setTimeout(() => tone(150, .6, 'sine', null, .08), 200); hudDrachen(); if (gdr.herz <= 0) { drHeim(b); pop('Aua! Ab hoim zum Gräbelesberg …'); } } });
+      if (gdr.hitT <= 0 && Math.abs(t.position.z - gdr.z) < 1.2 && Math.abs(t.position.x - gdr.x) < 1.6) { gdr.herz--; gdr.hitT = 1.2; gdr.combo = 0; pop('Bong! Dr Kirchturm!'); (sfx('kirchenglocke'), tone)(200, .5, 'sine', 180, .1); setTimeout(() => tone(150, .6, 'sine', null, .08), 200); hudDrachen(); if (gdr.herz <= 0) { drHeim(b); pop('Aua! Ab hoim zum Gräbelesberg …'); } } });
     b.leute.forEach(l => { if (l.p.g.position.z > gdr.z + 12) drLeut(l, l.p.g.position.z - 112); });
   } else if (gdr.phase === 'ende') { gdr.t2 += dt; if (gdr.t2 > DR_HEIM + 1.4) { doneDrachen(); return; } }
   // Laufener laufen herum, Getroffene rennen weg
@@ -5248,7 +5279,7 @@ function hudFass() { $('mthrows').textContent = `${Math.max(0, Math.round(FA_LEN
 function tapFass() {
   if (mode !== 'mini' || mini.id !== 'fass' || gfa.phase !== 'lauf') return; initAudio(); const me = mfa.roller[0]; if (me.done) return;
   const dt = gfa.t - gfa.lastPush; gfa.lastPush = gfa.t; const q = Math.min(1, Math.max(.25, dt / .38)); // zu schnell geschubst bringt wenig
-  gfa.v = Math.min(9.5, gfa.v + 1.15 * q); me.push = .22; tone(180 + q * 120, .05, 'triangle', null, .04);
+  gfa.v = Math.min(9.5, gfa.v + 1.15 * q); me.push = .22; (sfx('fass', .4), tone)(180 + q * 120, .05, 'triangle', null, .04);
 }
 function updFass(dt) {
   const b = mfa, cam = b.cam, me = b.roller[0];
@@ -5267,12 +5298,12 @@ function updFass(dt) {
     // Zusammenstöße
     if (gfa.bump <= 0) {
       for (const h of b.hind) { const hx = h.art === 2 ? h.x + Math.sin(gfa.t * 1.6 + h.ph) * .7 : h.x; if (Math.abs(-h.z - me.z) < .7 && Math.abs(hx - me.x) < (h.art === 1 ? 1.05 : .8)) {
-        gfa.v *= .15; gfa.bump = .8; gfa.crash++; pop(h.art === 0 ? 'Mitten in dr Mischt!' : h.art === 1 ? 'Rumms, s’Bänkle!' : 'Gaggagaa! A Henn!'); tone(120, .2, 'sawtooth', 70, .07); break; } }
+        gfa.v *= .15; gfa.bump = .8; gfa.crash++; pop(h.art === 0 ? 'Mitten in dr Mischt!' : h.art === 1 ? 'Rumms, s’Bänkle!' : 'Gaggagaa! A Henn!'); (sfx('autsch'), tone)(120, .2, 'sawtooth', 70, .07); break; } }
       for (const r of b.roller.slice(1)) if (Math.abs(r.z - me.z) < 1 && Math.abs(r.x - me.x) < 1.05) { gfa.v *= .4; r.bump = .6; gfa.bump = .6; gfa.x += Math.sign(me.x - r.x || 1) * .3; pop(`Du rumpelsch in ${r.name}!`); tone(150, .15, 'square', 90, .06); break; }
     }
     // Ziel
     b.roller.forEach((r, i) => { if (!r.done && r.z >= FA_LEN) { r.done = true; gfa.ziel.push(i); r.rank = gfa.ziel.length;
-      if (i === 0) { gfa.zeit = gfa.t; pop(r.rank === 1 ? 'Erschter am Adler! 🍺' : `${r.rank}. Platz`); gfa.phase = 'aus'; gfa.t2 = 0; $('abtn').hidden = true; [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); } } });
+      if (i === 0) { gfa.zeit = gfa.t; pop(r.rank === 1 ? 'Erschter am Adler! 🍺' : `${r.rank}. Platz`); gfa.phase = 'aus'; gfa.t2 = 0; $('abtn').hidden = true; (sfx('jubel', .6), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); } } });
     if (gfa.phase === 'aus') { gfa.t2 += dt; if (gfa.t2 > 2.4) { doneFass(); return; } }
     else if (gfa.t > 75) { gfa.zeit = 75; me.rank = 3; gfa.phase = 'aus'; gfa.t2 = 0; pop('Z’lang! D’Wirtschaft macht zu.'); $('abtn').hidden = true; }
   }
@@ -5348,10 +5379,10 @@ function tapGrombira(x, y) {
   let best = null, bd = Math.max(55, innerWidth * .12);
   for (const s of mgr.stauden) { if (s.kaput || s.st === 'leer') continue; _sp.set(s.x, .9, s.z).project(mgr.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = s; } }
   if (!best) return; ggr.ham = .3; ggr.hamX = best.x; ggr.hamZ = best.z;
-  if (best.kaefer.visible) { best.kaefer.visible = false; best.kT = 0; ggr.kaefer++; ggr.pts += 15; pop(pick(['Käfer weg! +15', 'Schnipp! +15', 'Hau ab, du Mistviech! +15'])); tone(900, .06, 'triangle', 1200, .05); }
-  else if (best.st === 'reif') { const n = 3 + Math.floor(Math.random() * 2); best.st = 'leer'; best.t = 0; ggr.knollen += n; const p = n * 10; ggr.pts += p; pop(`${n} Grombira! +${p}`); tone(520, .08, 'triangle', 780, .06);
+  if (best.kaefer.visible) { best.kaefer.visible = false; best.kT = 0; ggr.kaefer++; ggr.pts += 15; pop(pick(['Käfer weg! +15', 'Schnipp! +15', 'Hau ab, du Mistviech! +15'])); (sfx('klick'), tone)(900, .06, 'triangle', 1200, .05); }
+  else if (best.st === 'reif') { const n = 3 + Math.floor(Math.random() * 2); best.st = 'leer'; best.t = 0; ggr.knollen += n; const p = n * 10; ggr.pts += p; pop(`${n} Grombira! +${p}`); (sfx('erde'), tone)(520, .08, 'triangle', 780, .06);
     best.knollen.forEach((k, i) => { if (i >= n) return; k.on = true; k.m.visible = true; k.m.position.set(best.x + (Math.random() - .5) * .3, .6, best.z); const dx = mgr.korb.position.x - best.x, dz = mgr.korb.position.z - best.z, T = .9; k.v.set(dx / T, 5, dz / T); k.T = 0; }); }
-  else { ggr.falsch++; ggr.pts = Math.max(0, ggr.pts - 5); best.blaetter.scale.setScalar(.8); pop(pick(['Die send no grea! −5', 'Z’früh! −5', 'Lass die no wachsa! −5'])); tone(160, .12, 'sawtooth', 110, .05); }
+  else { ggr.falsch++; ggr.pts = Math.max(0, ggr.pts - 5); best.blaetter.scale.setScalar(.8); pop(pick(['Die send no grea! −5', 'Z’früh! −5', 'Lass die no wachsa! −5'])); (sfx('erde', .5), tone)(160, .12, 'sawtooth', 110, .05); }
   hudGrombira();
 }
 function updGrombira(dt) {
@@ -5445,7 +5476,7 @@ function startMaikaefer() {
 function hudMaikaefer() { $('mthrows').textContent = `🪲 ${gmk.n} · ${'❤️'.repeat(gmk.herz)}${'🤍'.repeat(3 - gmk.herz)}`; $('mscore').textContent = gmk.phase === 'count' ? '…' : `${Math.max(0, Math.ceil(MK_ZEIT - gmk.t))} s`; }
 function shakeMaikaefer() {
   if (mode !== 'mini' || mini.id !== 'maikaefer' || gmk.phase !== 'run' || gmk.cool > 0) return; initAudio();
-  gmk.cool = .45; gmk.shake = .4; tone(110, .15, 'sawtooth', 70, .04);
+  gmk.cool = .45; gmk.shake = .4; (sfx('erde', .6), tone)(110, .15, 'sawtooth', 70, .04);
   const n = 1 + Math.floor(Math.random() * (gmk.t > 20 ? 3 : 2.3));
   for (let i = 0; i < n; i++) { const r = Math.random(), art = r < .68 ? 'kaefer' : r < .84 ? 'blatt' : 'wespe'; const f = mmk.fall.find(o => !o.on && o.art === art); if (!f) continue;
     f.on = true; f.m.visible = true; f.t = 0; f.m.position.set((Math.random() - .5) * 5.4, 3.8 + Math.random() * 1.2, -3 + (Math.random() - .5) * .6);
@@ -5469,8 +5500,8 @@ function updMaikaefer(dt) {
       const fl = Math.sin(f.t * 50) * .6; f.m.userData['fl-1'].rotation.y = fl; f.m.userData.fl1.rotation.y = -fl; f.m.rotation.x = Math.sin(f.t * 3) * .4; }
     p.addScaledVector(f.v, dt); p.z += (kz - p.z) * Math.min(1, dt * 1.5);
     if (gmk.phase === 'run' && p.y < ky + .25 && p.y > ky - .15 && Math.abs(p.x - kx) < .6) { f.on = false; f.m.visible = false;
-      if (f.art === 'kaefer') { gmk.n++; b.inh.scale.y = Math.min(8, .01 + gmk.n * .3); pop(pick(['Gfanga!', 'Brummt scho!', 'No oiner!', 'Maikäfer flieg … in Karton!'])); tone(700 + gmk.n * 8, .07, 'triangle', 900, .05); }
-      else if (f.art === 'wespe') { gmk.herz--; pop(pick(['Autsch! A Wespe!', 'Au! Die hot gstocha!', 'Hosch die Wespe net gseha?'])); tone(140, .25, 'sawtooth', 90, .06); b.han.g.position.y = .2; }
+      if (f.art === 'kaefer') { gmk.n++; b.inh.scale.y = Math.min(8, .01 + gmk.n * .3); pop(pick(['Gfanga!', 'Brummt scho!', 'No oiner!', 'Maikäfer flieg … in Karton!'])); (sfx('summen', .5), tone)(700 + gmk.n * 8, .07, 'triangle', 900, .05); }
+      else if (f.art === 'wespe') { gmk.herz--; pop(pick(['Autsch! A Wespe!', 'Au! Die hot gstocha!', 'Hosch die Wespe net gseha?'])); (sfx('autsch', .6), tone)(140, .25, 'sawtooth', 90, .06); b.han.g.position.y = .2; }
       hudMaikaefer(); continue; }
     if (p.y < .05 || p.y > 9 || Math.abs(p.x) > 9) { if (f.art === 'kaefer' && p.y > 9) gmk.weg++; f.on = false; f.m.visible = false; }
   }
@@ -5553,12 +5584,12 @@ function updTauchen(dt) {
     for (const o of b.hind) { if (o.hit) continue; const p = o.g.position; let tr = false;
       if (o.art === 1) tr = Math.abs(o.z - gta.z) < .5 && Math.abs(p.y - gta.y) < .45 && Math.abs(p.x - gta.x) < 2.1;
       else tr = Math.abs(o.z - gta.z) < (o.art === 2 ? 1 : .8) && Math.abs(p.x - gta.x) < (o.art === 0 ? .9 : .65) && Math.abs(p.y - gta.y) < (o.art === 0 ? 1 : .45);
-      if (tr && gta.bump <= 0) { o.hit = true; gta.bump = .8; gta.luft -= 15; gta.treffer++; tone(110, .25, 'sawtooth', 70, .07);
+      if (tr && gta.bump <= 0) { o.hit = true; gta.bump = .8; gta.luft -= 15; gta.treffer++; (sfx('autsch', .6), tone)(110, .25, 'sawtooth', 70, .07);
         pop(o.art === 0 ? pick(['Bonk! Dr Stoi!', 'Au, mei Grind!']) : o.art === 1 ? pick(['Hängt am Ascht fescht!', 'Blöder Ascht!']) : pick(['A Hecht! Der hot zuabissa!', 'Hau ab, du Hecht!'])); } }
-    for (const o of b.blasen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .75) { o.on = false; o.g.visible = false; gta.luft = Math.min(100, gta.luft + 32); gta.pts += 5; pop('Luft! 🫧'); tone(880, .1, 'sine', 1320, .05); }
-    for (const o of b.muenzen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .7) { o.on = false; o.m.visible = false; gta.coins++; gta.pts += 20; pop(pick(['A alter Kreuzer! +20', 'A Gulda! +20', 'Glänzt! +20'])); tone(1200, .08, 'triangle', 1600, .05); }
+    for (const o of b.blasen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .75) { o.on = false; o.g.visible = false; gta.luft = Math.min(100, gta.luft + 32); gta.pts += 5; pop('Luft! 🫧'); (sfx('blubbern', .6), tone)(880, .1, 'sine', 1320, .05); }
+    for (const o of b.muenzen) if (o.on && Math.abs(o.z - gta.z) < .7 && Math.hypot(o.x - gta.x, o.y - gta.y) < .7) { o.on = false; o.m.visible = false; gta.coins++; gta.pts += 20; pop(pick(['A alter Kreuzer! +20', 'A Gulda! +20', 'Glänzt! +20'])); (sfx('gold', .6), tone)(1200, .08, 'triangle', 1600, .05); }
     if (gta.z >= TA_LEN - 1.2) { gta.ziel = true; const bon = 100 + Math.round(gta.luft); gta.pts += bon; gta.phase = 'ende'; gta.ende = 0; pop(`D’Schatzkischt! +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
-    else if (gta.luft <= 0) { gta.luft = 0; gta.phase = 'ende'; gta.ende = 0; pop('Koi Luft meh! Auftaucha!'); tone(300, .4, 'sine', 600, .06); }
+    else if (gta.luft <= 0) { gta.luft = 0; gta.phase = 'ende'; gta.ende = 0; pop('Koi Luft meh! Auftaucha!'); (sfx('platsch'), tone)(300, .4, 'sine', 600, .06); }
   }
   else if (gta.phase === 'ende') { gta.ende += dt; if (!gta.ziel) gta.y = Math.min(3.4, gta.y + dt * 1.5); if (gta.ende > 2.2) { doneTauchen(); return; } }
   // bewegte Sachen
@@ -5638,7 +5669,7 @@ function hudSchmuggler() { const d = Math.max(0, gsm.sz - gsm.z); $('mthrows').t
 function moveSchmuggler(dir) {
   if (mode !== 'mini' || mini.id !== 'schmuggler' || gsm.phase !== 'lauf') return; initAudio();
   if (dir === 'l' || dir === 'r') { const n = Math.max(-1, Math.min(1, gsm.lane + (dir === 'l' ? -1 : 1))); if (n !== gsm.lane) { gsm.lane = n; tone(500, .04, 'triangle', null, .03); } }
-  else if (dir === 'u' && gsm.jump <= 0 && gsm.duck <= 0) { gsm.jump = .62; tone(420, .1, 'triangle', 700, .04); }
+  else if (dir === 'u' && gsm.jump <= 0 && gsm.duck <= 0) { gsm.jump = .62; (sfx('huepf', .5), tone)(420, .1, 'triangle', 700, .04); }
   else if (dir === 'd' && gsm.jump <= 0) { gsm.duck = .7; tone(300, .08, 'triangle', 200, .04); }
 }
 function smSpawn(b) {
@@ -5660,12 +5691,12 @@ function updSchmuggler(dt) {
     const jy = gsm.jump > 0 ? Math.sin(gsm.jump / .62 * Math.PI) * 1.05 : 0;
     for (const h of b.hind) { if (!h.on) continue; if (h.z < gsm.z - 4) { h.on = false; h.g.visible = false; continue; }
       if (!h.hit && Math.abs(h.z - gsm.z) < .45 && h.lane === gsm.lane) { const ok = h.art === 0 ? jy > .35 : h.art === 2 ? false : gsm.duck > 0;
-        if (!ok) { h.hit = true; gsm.stol = .9; gsm.rumms++; tone(110, .2, 'sawtooth', 70, .07);
+        if (!ok) { h.hit = true; gsm.stol = .9; gsm.rumms++; (sfx('autsch'), tone)(110, .2, 'sawtooth', 70, .07);
           pop(h.art === 0 ? pick(['Über d’Wurzel gstolpert!', 'Hopp hätt’sch macha müssa!']) : h.art === 1 ? pick(['Bonk! Dr Ascht!', 'Kopf eiziaga!']) : h.art === 2 ? pick(['Rumms, a Felsbrocka!', 'Do hot dr Stoi gwonna!']) : pick(['Iiih, a Fledermaus!', 'Dui hot mi gstreift!'])); } } }
-    for (const w of b.ware) if (w.on) { if (w.z < gsm.z - 3) { w.on = false; w.m.visible = false; } else if (Math.abs(w.z - gsm.z) < .6 && w.lane === gsm.lane && jy < .5) { w.on = false; w.m.visible = false; gsm.ware++; gsm.pts += 15; pop(pick(['A Tabakpäckle! +15', 'Beweisstück! +15'])); tone(900, .08, 'triangle', 1200, .05); } }
+    for (const w of b.ware) if (w.on) { if (w.z < gsm.z - 3) { w.on = false; w.m.visible = false; } else if (Math.abs(w.z - gsm.z) < .6 && w.lane === gsm.lane && jy < .5) { w.on = false; w.m.visible = false; gsm.ware++; gsm.pts += 15; pop(pick(['A Tabakpäckle! +15', 'Beweisstück! +15'])); (sfx('klick'), tone)(900, .08, 'triangle', 1200, .05); } }
     const d = gsm.sz - gsm.z; if (Math.floor(gsm.t * 4) !== gsm.ht) { gsm.ht = Math.floor(gsm.t * 4); hudSchmuggler(); }
-    if (d < 1.4) { gsm.gefangen = true; gsm.phase = 'ende'; gsm.ende = 0; const bon = 150 + Math.round((SM_ZEIT - gsm.t) * 4); gsm.pts += bon; pop(`Gschnappt! +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
-    else if (d > 30) { gsm.phase = 'ende'; gsm.ende = 0; pop('Weg isch’r, im Muisloch verschwunda!'); tone(200, .4, 'triangle', 120, .06); }
+    if (d < 1.4) { gsm.gefangen = true; gsm.phase = 'ende'; gsm.ende = 0; const bon = 150 + Math.round((SM_ZEIT - gsm.t) * 4); gsm.pts += bon; pop(`Gschnappt! +${bon}`); (sfx('jubel', .6), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
+    else if (d > 30) { gsm.phase = 'ende'; gsm.ende = 0; pop('Weg isch’r, im Muisloch verschwunda!'); (sfx('aww', .5), tone)(200, .4, 'triangle', 120, .06); }
     else if (gsm.t > SM_ZEIT) { gsm.phase = 'ende'; gsm.ende = 0; pop('Dr Schmuggler isch über alle Berg!'); }
   }
   else if (gsm.phase === 'ende') { gsm.ende += dt; gsm.v *= Math.pow(.2, dt); gsm.z += gsm.v * dt; if (!gsm.gefangen) gsm.sz += 8 * dt; if (gsm.ende > 2.2) { doneSchmuggler(); return; } }
@@ -5783,7 +5814,7 @@ function tapMost(x, y) {
   let best = null, bd = Math.max(50, innerWidth * .1);
   for (const t of mmo.trauben) { if (!t.on || t.weg) continue; _sp.copy(t.g.position).project(mmo.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = t; } }
   if (!best) return; best.weg = true; best.vy = 3.5; best.vx = 0; best.vz = 1.5;
-  if (best.faul) { gmo.faulRaus++; gmo.pts += 10; pop(pick(['Faul, weg damit! +10', 'Pfui, en Eimer! +10', 'Des isch Essig! +10'])); tone(800, .06, 'triangle', 1000, .05); }
+  if (best.faul) { gmo.faulRaus++; gmo.pts += 10; pop(pick(['Faul, weg damit! +10', 'Pfui, en Eimer! +10', 'Des isch Essig! +10'])); (sfx('klick'), tone)(800, .06, 'triangle', 1000, .05); }
   else { gmo.falsch++; gmo.pts = Math.max(0, gmo.pts - 5); pop(pick(['Halt, die war guat! −5', 'Schad um die schöne Träuble! −5'])); tone(160, .12, 'sawtooth', 110, .05); }
   hudMost();
 }
@@ -5800,12 +5831,12 @@ function updMost(dt) {
     if (Math.floor(gmo.t * 4) !== gmo.ht) { gmo.ht = Math.floor(gmo.t * 4); hudMost(); } }
   else if (gmo.phase === 'ende1') { gmo.ende += dt; if (gmo.ende > 2) { gmo.phase = 'press'; gmo.t = 0; gmo.max = gmo.gut * .45 * (1 - Math.min(.6, gmo.faulRein * .06)); b.maische.scale.y = Math.min(.95, .2 + gmo.gut * .04); b.maische.position.y = .5 + b.maische.scale.y / 2;
       b.brett.position.y = .5 + b.maische.scale.y + .05; moBar(true); $('mhint').hidden = false; $('mhint').textContent = 'Finger im Kreis um d’Kelter drehen oder „Dreh!“ tippen';
-      abtnHandler = () => { if (gmo.phase === 'press') { drehMost(.075); gmo.rotZ += 1.1; tone(240, .04, 'triangle', null, .03); } }; const k = $('abtn'); k.hidden = false; k.textContent = '🔄 Dreh!'; pop('Kurbla!'); hudMost(); } }
+      abtnHandler = () => { if (gmo.phase === 'press') { drehMost(.075); gmo.rotZ += 1.1; (sfx('quetschen', .5), tone)(240, .04, 'triangle', null, .03); } }; const k = $('abtn'); k.hidden = false; k.textContent = '🔄 Dreh!'; pop('Kurbla!'); hudMost(); } }
   else if (gmo.phase === 'press') { gmo.t += dt;
     gmo.druck = Math.max(0, gmo.druck - dt * (.14 + gmo.druck * .18));
     const d = gmo.druck, rest = Math.max(0, gmo.max - gmo.liter); let flow = d < .45 ? d / .45 * .35 : d < .75 ? 1 : d < .9 ? .7 : .4;
     flow *= Math.min(1, rest / Math.max(.5, gmo.max * .25)) * Math.max(1.2, gmo.max / 10) * dt; gmo.liter += flow;
-    if (d > .97 && gmo.kracht <= 0) { gmo.kracht = 1.4; const v = Math.min(gmo.liter * .25, 1.5) + .5; gmo.verlust += v; gmo.max = Math.max(gmo.liter, gmo.max - v); gmo.druck = .3; pop(pick(['Krach! Dr Korb! Most am Boda!', 'Z’fescht! Jetzt lauft’s danaba!'])); tone(120, .3, 'sawtooth', 60, .08); b.lache.visible = true; b.lache.scale.setScalar(Math.min(2, b.lache.scale.x + .5)); }
+    if (d > .97 && gmo.kracht <= 0) { gmo.kracht = 1.4; const v = Math.min(gmo.liter * .25, 1.5) + .5; gmo.verlust += v; gmo.max = Math.max(gmo.liter, gmo.max - v); gmo.druck = .3; pop(pick(['Krach! Dr Korb! Most am Boda!', 'Z’fescht! Jetzt lauft’s danaba!'])); (sfx('platsch', .6), tone)(120, .3, 'sawtooth', 60, .08); b.lache.visible = true; b.lache.scale.setScalar(Math.min(2, b.lache.scale.x + .5)); }
     gmo.kracht = Math.max(0, gmo.kracht - dt);
     gmo.pts = Math.round(gmo.faulRaus * 10 - gmo.falsch * 5 + gmo.liter * 12); if (gmo.pts < 0) gmo.pts = 0;
     b.strahl.visible = flow > .001 && gmo.kracht <= .8; b.most.scale.y = Math.max(.001, Math.min(.48, gmo.liter / Math.max(8, gmo.max) * .48)); b.most.position.y = b.most.scale.y / 2;
@@ -5906,16 +5937,16 @@ function muDown(x, y) {
   if (mode !== 'mini' || mini.id !== 'museum' || gmu.phase !== 'auf') return; initAudio();
   let best = null, bd = Math.max(48, innerWidth * .09);
   for (const s of mmu.stuecke) { if (s.done) continue; _sp.set(s.g.position.x, s.g.position.y + .2, s.g.position.z).project(mmu.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = s; } }
-  if (best) { gmu.drag = best; best.back = 0; best.g.rotation.z = 0; pop(best.name); tone(600, .04, 'triangle', null, .03); }
+  if (best) { gmu.drag = best; best.back = 0; best.g.rotation.z = 0; pop(best.name); (sfx('klick', .5), tone)(600, .04, 'triangle', null, .03); }
 }
 function muMove(x, y) { if (!gmu.drag) return; const p = muPunkt(x, y); gmu.drag.g.position.set(p.x, p.y - .2, .3); }
 function muUp() {
   const s = gmu.drag; if (!s) return; gmu.drag = null; const p = s.g.position;
   const nah = mmu.plaetze.map(q => ({q, d: Math.hypot(q.x - p.x, q.y - p.y)})).sort((a, b) => a.d - b.d)[0];
   if (nah && nah.d < .55) {
-    if (nah.q === s.ziel) { s.done = true; s.g.position.set(s.ziel.x, s.ziel.y, 0); s.geist.visible = false; gmu.fertig++; gmu.pts += 30; pop(pick(['Passt! +30', 'Genau do na! +30', 'Sauber! +30'])); tone(880, .08, 'triangle', 1320, .05);
+    if (nah.q === s.ziel) { s.done = true; s.g.position.set(s.ziel.x, s.ziel.y, 0); s.geist.visible = false; gmu.fertig++; gmu.pts += 30; pop(pick(['Passt! +30', 'Genau do na! +30', 'Sauber! +30'])); (sfx('klick'), tone)(880, .08, 'triangle', 1320, .05);
       if (gmu.fertig === MU_ARTEN.length) { const bon = Math.max(0, Math.round((MU_ZEIT - gmu.t) * 4)); gmu.pts += bon; gmu.phase = 'ende'; gmu.ende = 0; pop(`Alles aufgräumt! Zeitbonus +${bon}`); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } }
-    else { gmu.falsch++; gmu.pts = Math.max(0, gmu.pts - 10); s.back = 1; pop(pick(['Des ghört do net na! −10', 'Falscher Platz, du Grasdaggl! −10', 'Do schtoht doch was anders! −10'])); tone(160, .15, 'sawtooth', 110, .05); }
+    else { gmu.falsch++; gmu.pts = Math.max(0, gmu.pts - 10); s.back = 1; pop(pick(['Des ghört do net na! −10', 'Falscher Platz, du Grasdaggl! −10', 'Do schtoht doch was anders! −10'])); (sfx('aww', .4), tone)(160, .15, 'sawtooth', 110, .05); }
   } else s.back = 1;
   hudMuseum();
 }
@@ -6000,7 +6031,7 @@ function rrWurf(cx, cy) {
   if (mode !== 'mini' || mini.id !== 'raubritter' || grr.phase !== 'lauf' || grr.cool > 0) return; initAudio();
   const c = mrr.cam, v = new THREE.Vector3((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(c).sub(c.position).normalize(); if (v.y >= -.01) return;
   const t = -c.position.y / v.y, p = c.position.clone().addScaledVector(v, t); p.x = Math.max(-7, Math.min(7, p.x));
-  grr.wurf = {x0: grr.x + .3, z0: -grr.z, x1: p.x, z1: p.z, t: 0}; grr.cool = 1; grr.wuerfe++; mrr.stein.visible = true; mrr.ring.visible = true; mrr.ring.position.set(p.x, .03, p.z); tone(500, .08, 'triangle', 300, .04);
+  grr.wurf = {x0: grr.x + .3, z0: -grr.z, x1: p.x, z1: p.z, t: 0}; grr.cool = 1; grr.wuerfe++; mrr.stein.visible = true; mrr.ring.visible = true; mrr.ring.position.set(p.x, .03, p.z); (sfx('stein'), tone)(500, .08, 'triangle', 300, .04);
 }
 function updRaubritter(dt) {
   const b = mrr, cam = b.cam, port = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = port ? 66 : 52; cam.updateProjectionMatrix();
@@ -6023,10 +6054,10 @@ function updRaubritter(dt) {
       const px = grr.x - r.x, pz = -grr.z - r.z, pd = Math.hypot(px, pz); let rel = Math.atan2(-px, -pz) - r.ang; while (rel > Math.PI) rel -= Math.PI * 2; while (rel < -Math.PI) rel += Math.PI * 2;
       const drin = pd < RR_SICHT && Math.abs(rel) < RR_WINKEL && grr.back <= 0; r.verd = drin ? r.verd + dt * (geht ? 2.4 : 1) : Math.max(0, r.verd - dt * .8);
       r.frage.visible = r.verd > .05 && r.verd < 1; r.ruf.visible = false;
-      if (r.verd >= 1) { r.verd = 0; r.ruf.visible = true; setTimeout(() => { r.ruf.visible = false; }, 900); grr.gulden--; grr.back = .9; tone(160, .3, 'sawtooth', 100, .08);
+      if (r.verd >= 1) { r.verd = 0; r.ruf.visible = true; setTimeout(() => { r.ruf.visible = false; }, 900); grr.gulden--; grr.back = .9; (sfx('gold', .6), tone)(160, .3, 'sawtooth', 100, .08);
         pop(grr.gulden > 0 ? pick(['Halt! Zoll zahla!', 'Erwischt, du Lompaseckel! Oin Gulda!', 'Do goht koiner ohne Zoll durch!']) : 'Dr letschte Gulda isch weg!'); hudRaubritter();
         if (grr.gulden <= 0) { grr.phase = 'ende'; grr.ende = 0; $('abtn').hidden = true; } } }
-    if (grr.z >= RR_LEN - .1 && grr.phase === 'lauf') { grr.sieg = true; grr.phase = 'ende'; grr.ende = 0; $('abtn').hidden = true; pop('Durch! Ohne Zoll!'); [784, 988, 1318].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
+    if (grr.z >= RR_LEN - .1 && grr.phase === 'lauf') { grr.sieg = true; grr.phase = 'ende'; grr.ende = 0; $('abtn').hidden = true; pop('Durch! Ohne Zoll!'); (sfx('jubel', .6), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); }
   }
   else if (grr.phase === 'ende') { grr.ende += dt; if (grr.sieg) grr.z += dt * 2; if (grr.ende > 2.2) { doneRaubritter(); return; } }
   // Figuren und Kegel
@@ -6153,7 +6184,7 @@ function hudKirche() {
 function kiBuschTap(x, y) {
   let best = null, bd = Math.max(46, innerWidth * .1); const v = new THREE.Vector3();
   for (const o of mki.busch) { if (o.hp <= 0) continue; o.g.getWorldPosition(v); v.y += .45; v.project(mki.cam); const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = o; } }
-  if (!best) return; best.hp--; gki.ziel = best; gki.schwung = .25; tone(900 + Math.random() * 300, .04, 'sawtooth', 500, .03);
+  if (!best) return; best.hp--; gki.ziel = best; gki.schwung = .25; (sfx('erde', .6), tone)(900 + Math.random() * 300, .04, 'sawtooth', 500, .03);
   for (let i = 0, n = 0; i < mki.blaetter.length && n < 5; i++) { const bl = mki.blaetter[i]; if (bl.m.visible) continue; n++; bl.m.visible = true; bl.m.position.copy(best.g.position).setY(.6); bl.v.set((Math.random() - .5) * 3, 2 + Math.random() * 2, (Math.random() - .5) * 2); }
   if (best.hp <= 0) { gki.weg++; gki.pts += 8; gki.unkP += 8; pop(best.weed ? pick(['Weg mit dem Glump!', 'Raus!', 'Des Kraut isch weg.']) : pick(['Ratsch!', 'Busch weg!', 'Zack!'])); hudKirche();
     if (gki.weg >= mki.busch.length) { const bon = Math.round((KI_UNK - gki.t) * 3); gki.pts += bon; gki.unkP += bon; pop(`Garten frei! Zeitbonus +${bon}`); kiBalkenStart(); } }
@@ -6163,17 +6194,17 @@ function kiZiegelTap(x, y) {
   if (mode !== 'mini' || mini.id !== 'kirche' || gki.phase !== 'dach') return; initAudio();
   let best = null, bd = Math.max(34, innerWidth * .07); const v = new THREE.Vector3();
   for (const z of mki.ziegel) { if (!z.gruen) continue; z.m.getWorldPosition(v); v.project(mki.cam); const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = z; } }
-  if (!best) return; best.gruen = false; best.mat.color.set(0xd4583a); best.t = .3; gki.neu++; gki.pts += 10; gki.dachP += 10; tone(700 + Math.random() * 200, .05, 'triangle', null, .04); hudKirche();
+  if (!best) return; best.gruen = false; best.mat.color.set(0xd4583a); best.t = .3; gki.neu++; gki.pts += 10; gki.dachP += 10; (sfx('ziegel'), tone)(700 + Math.random() * 200, .05, 'triangle', null, .04); hudKirche();
 }
 function tapKirche() {
   if (mode !== 'mini' || mini.id !== 'kirche') return; initAudio();
   if (gki.phase === 'balken' && gki.bkWarte <= 0) { const zx = KI_BALKEN[gki.gesetzt], d = Math.abs(gki.bkx - zx); gki.versuche++; gki.bkWarte = .6;
     if (d < .45) { const bk = mki.balken[gki.gesetzt]; bk.visible = true; bk.position.set(gki.bkx, 0, -.95); bk.userData.x = gki.bkx; const pp = Math.max(10, Math.round(30 - d * 45)); gki.pts += pp; gki.balkenP += pp; gki.gesetzt++;
-      pop(d < .12 ? `Sitzt bombafescht! +${pp}` : d < .28 ? `Hebt. +${pp}` : `Bissle schepps, hebt aber. +${pp}`); tone(330 + (3 - d * 4) * 80, .12, 'square', 220, .06); hudKirche(); }
-    else { pop('Danaba! Dr Balka isch umgfalla.'); tone(120, .25, 'sawtooth', 80, .06); }
+      pop(d < .12 ? `Sitzt bombafescht! +${pp}` : d < .28 ? `Hebt. +${pp}` : `Bissle schepps, hebt aber. +${pp}`); (sfx('hammer'), tone)(330 + (3 - d * 4) * 80, .12, 'square', 220, .06); hudKirche(); }
+    else { pop('Danaba! Dr Balka isch umgfalla.'); (sfx('stein'), tone)(120, .25, 'sawtooth', 80, .06); }
     if (gki.gesetzt >= KI_BALKEN.length || gki.versuche >= 7) { if (gki.gesetzt >= KI_BALKEN.length) pop('S’Dach isch gsichert!'); gki.phase = 'balken2'; gki.t = 0; $('abtn').hidden = true; } }
   else if (gki.phase === 'haus' && !gki.faellt) { gki.faellt = true; gki.fy = 6.2; gki.fv = 0; tone(300, .06, 'triangle', 200, .04); }
-  else if (gki.phase === 'glocke1') { gki.h = Math.min(1, gki.h + .075); gki.zieh = .2; tone(200 + gki.h * 200, .05, 'triangle', null, .04); }
+  else if (gki.phase === 'glocke1') { gki.h = Math.min(1, gki.h + .075); gki.zieh = .2; (sfx('seil', .6), tone)(200 + gki.h * 200, .05, 'triangle', null, .04); }
   else if (gki.phase === 'glocke2') { const aussen = Math.abs(gki.ga) > gki.amp * .7 && gki.amp > .05 || gki.amp < .05;
     if (aussen) { gki.amp = Math.min(1.3, gki.amp + .16); gki.gv += Math.sign(gki.ga || 1) * -.2; pop(pick(['Und hopp!', 'Schwung!', 'Nomol!'])); tone(260, .06, 'triangle', null, .04); }
     else { gki.amp = Math.max(0, gki.amp - .06); pop('Z’früh, wart bis se außa isch!'); tone(140, .1, 'sawtooth', 100, .04); } }
@@ -6216,7 +6247,7 @@ function updKirche(dt) {
         if (w <= .15) { pop('Danebe! Die Mauer isch kaputt.'); tone(110, .3, 'sawtooth', 70, .08); b.block.visible = false; gki.phase = 'haus2'; gki.t = 0; }
         else { const lg = b.lagen[gki.lage]; lg.visible = true; lg.scale.x = w; lg.position.set((l + r) / 2, y0 + .25, -1.45); gki.brei.push({x: (l + r) / 2, w});
           const q = w / gki.bw, pp = Math.round(10 + q * 20); gki.pts += pp; gki.hausP += pp; if (w < gki.bw - .02) { b.fall.visible = true; b.fall.scale.x = gki.bw - w; b.fall.position.set(gki.bx > unten.x ? r + (gki.bw - w) / 2 : l - (gki.bw - w) / 2, y0 + .25, -1.45); gki.fallV = 0; }
-          pop(q > .95 ? `Genau! +${pp}` : q > .7 ? `Passt. +${pp}` : `Arg schepps. +${pp}`); tone(400 + q * 300, .1, 'square', 200, .05);
+          pop(q > .95 ? `Genau! +${pp}` : q > .7 ? `Passt. +${pp}` : `Arg schepps. +${pp}`); (sfx('stein'), tone)(400 + q * 300, .1, 'square', 200, .05);
           gki.bw = w; gki.lage++; hudKirche(); if (gki.lage >= KI_LAGEN) { b.block.visible = false; gki.pts += 30; gki.hausP += 30; pop('S’Haus steht wieder! +30'); gki.phase = 'haus2'; gki.t = 0; } } } }
     b.hseil.visible = !gki.faellt && b.block.visible; if (b.hseil.visible) { const top = 7.4, bot = b.block.position.y + .25; b.hseil.scale.y = top - bot; b.hseil.position.set(gki.bx, (top + bot) / 2, -1.45); } }
   else if (p === 'haus2') { gki.t += dt; b.hseil.visible = false; if (gki.t > 1.8) kiGlockeStart(); }
@@ -6225,7 +6256,7 @@ function updKirche(dt) {
     if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
   else if (p === 'glocke2') { gki.t += dt; gki.amp = Math.max(0, gki.amp - dt * .05); gki.ga = gki.amp * Math.sin(gki.t * 2.6);
     const side = gki.amp > .8 ? Math.sign(Math.sin(gki.t * 2.6)) * (Math.abs(Math.sin(gki.t * 2.6)) > .97 ? 1 : 0) : 0;
-    if (side && side !== gki.lastSide) { gki.lastSide = side; gki.bims++; gki.pts += 25; gki.glockeP += 25; pop(gki.bims % 2 ? 'BIM!' : 'BAM!'); tone(gki.bims % 2 ? 392 : 330, 1.2, 'sine', null, .12); setTimeout(() => tone(gki.bims % 2 ? 784 : 660, .9, 'sine', null, .05), 30); }
+    if (side && side !== gki.lastSide) { gki.lastSide = side; gki.bims++; gki.pts += 25; gki.glockeP += 25; pop(gki.bims % 2 ? 'BIM!' : 'BAM!'); (sfx('kirchenglocke', .9, gki.bims % 2 ? .85 : 1), tone)(gki.bims % 2 ? 392 : 330, 1.2, 'sine', null, .12); setTimeout(() => tone(gki.bims % 2 ? 784 : 660, .9, 'sine', null, .05), 30); }
     if (gki.bims >= 6) { const bon = Math.max(0, Math.round((KI_GLOCKE - gki.t) * 3)); gki.pts += bon; gki.glockeP += bon; pop(`Ganz Hossinga hört’s! +${bon}`); kiGlockeEnde(); }
     else if (gki.t > KI_GLOCKE) kiGlockeEnde(); if (Math.floor(gki.t * 4) !== gki.ht) { gki.ht = Math.floor(gki.t * 4); hudKirche(); } }
   else if (p === 'ende') { gki.ende += dt; gki.ga = gki.amp * Math.sin(gki.t * 2.6); gki.t += dt; gki.amp *= Math.pow(.6, dt); if (gki.ende > 2.4) { doneKirche(); return; } }
@@ -6345,7 +6376,7 @@ function laLos() { // Flasche fertig: Bewertung nach Füllhöhe
   else if (Math.abs(f - .9) < .06) { pp = 40; t = pick(['Grad recht! +40', 'Wie vom Braumeister! +40']); gla.gut++; }
   else if (Math.abs(f - .9) < .15) { pp = 20; t = f < .9 ? 'A bissle wenig. +20' : 'A bissle viel. +20'; }
   else if (f > .05) { pp = 5; t = 'Des isch jo a Pfützle! +5'; } else return;
-  gla.pts += pp; gla.n++; pop(t); tone(pp >= 40 ? 880 : pp ? 600 : 180, .1, pp ? 'triangle' : 'sawtooth', null, .05);
+  gla.pts += pp; gla.n++; pop(t); (sfx('giessen'), tone)(pp >= 40 ? 880 : pp ? 600 : 180, .1, pp ? 'triangle' : 'sawtooth', null, .05);
   if (pp) { const v = mla.voll[Math.min(11, gla.n - 1)]; if (v) v.visible = true; }
   gla.wech = .7; gla.fill = 0; gla.ueber = 0; hudLamm();
 }
@@ -6358,7 +6389,7 @@ function updLamm(dt) {
   if (p === 'count') { gla.t += dt; const n = 3 - Math.floor(gla.t); if (n !== gla.lastN) { gla.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Maischa!'); tone(1320, .25, 'square', null, .06); gla.phase = 'maisch'; gla.t = 0; } } }
   else if (p === 'maisch') { gla.t += dt;
     gla.heat += ((halt ? 1 : 0) - gla.heat) * Math.min(1, dt * 1.6); gla.temp += (gla.heat * 9 - (gla.temp - 15) * .045) * dt; gla.temp = Math.max(15, Math.min(98, gla.temp));
-    const r = Math.min(2, Math.floor(gla.t / LA_RZEIT)); if (r !== gla.rast) { gla.rast = r; pop(`${LA_RAST[r].n}: ${LA_RAST[r].t} °C!`); tone(990, .15, 'triangle'); }
+    const r = Math.min(2, Math.floor(gla.t / LA_RZEIT)); if (r !== gla.rast) { gla.rast = r; pop(`${LA_RAST[r].n}: ${LA_RAST[r].t} °C!`); (sfx('blubbern', .6), tone)(990, .15, 'triangle'); }
     const z = LA_RAST[r].t, d = gla.temp - z, drin = Math.abs(d) < 3;
     if (drin) { gla.inZone += dt; gla.mP += dt * 10; } gla.pts = Math.round(gla.mP);
     gla.warn -= dt; if (!drin && gla.warn <= 0 && gla.t % LA_RZEIT > 2.5) { gla.warn = 2.2; pop(d > 0 ? pick(['Z’hoiß! Loslassa!', 'Des kocht jo glei!']) : pick(['Z’kalt! Schüra!', 'Do muass mehr Feuer na!'])); }
@@ -6478,10 +6509,10 @@ function updKelten(dt) {
     for (const q of b.pfeiler) { const dx = gke2.x - q.x, dz = gke2.z - q.z, d = Math.hypot(dx, dz); if (d < 1) { gke2.x = q.x + dx / d * 1; gke2.z = q.z + dz / d * 1; } }
     if (Math.abs(gke2.z + 10.2) < .9 && Math.abs(gke2.x) < 1.6) gke2.z = gke2.z < -10.2 ? -11.2 : -9.3; // Liege
     // Sammeln
-    for (const m of b.muenzen) if (!m.weg && Math.hypot(m.x - gke2.x, m.z - gke2.z) < .8) { m.weg = true; m.m.visible = false; gke2.gold++; tone(1320, .08, 'triangle', 1760, .05); pop(`🪙 ${gke2.gold}`); hudKelten(); }
-    for (const o of b.oel) if (!o.weg && Math.hypot(o.x - gke2.x, o.z - gke2.z) < .8) { o.weg = true; o.g.visible = false; gke2.oel = Math.min(1, gke2.oel + .45); tone(500, .1, 'triangle', 700, .05); pop('Ölkrügle! Mehr Licht'); }
+    for (const m of b.muenzen) if (!m.weg && Math.hypot(m.x - gke2.x, m.z - gke2.z) < .8) { m.weg = true; m.m.visible = false; gke2.gold++; (sfx('gold'), tone)(1320, .08, 'triangle', 1760, .05); pop(`🪙 ${gke2.gold}`); hudKelten(); }
+    for (const o of b.oel) if (!o.weg && Math.hypot(o.x - gke2.x, o.z - gke2.z) < .8) { o.weg = true; o.g.visible = false; gke2.oel = Math.min(1, gke2.oel + .45); (sfx('giessen', .5), tone)(500, .1, 'triangle', 700, .05); pop('Ölkrügle! Mehr Licht'); }
     if (!gke2.schatz && Math.hypot(gke2.x, gke2.z + 8.6) < 1.1) { gke2.schatz = true; b.kg.visible = false; b.kl.intensity = .15; pop('Dr Goldkessel vom Keltenfürst! +100'); [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .15, 'triangle'), j * 90)); hudKelten(); }
-    if ((gke2.gold > 0 || gke2.schatz) && gke2.z > 9.6 && Math.abs(gke2.x) < 2) { gke2.raus = true; gke2.phase = 'ende'; gke2.ende = 0; pop('Draußa! Mit em Gold!'); tone(1046, .3, 'triangle'); }
+    if ((gke2.gold > 0 || gke2.schatz) && gke2.z > 9.6 && Math.abs(gke2.x) < 2) { gke2.raus = true; gke2.phase = 'ende'; gke2.ende = 0; pop('Draußa! Mit em Gold!'); (sfx('jubel', .6), tone)(1046, .3, 'triangle'); }
     // Öl
     if (halt) { gke2.oel = Math.max(0, gke2.oel - dt * .17); if (gke2.oel <= 0) pop('S’Öl isch leer!'); }
     // Geister
@@ -6492,9 +6523,9 @@ function updKelten(dt) {
       const sl = Math.hypot(sx, sz); if (sl > .05) { g.x += sx / sl * sp * dt; g.z += sz / sl * sp * dt; g.g.rotation.y = Math.atan2(sx, sz); }
       g.x = Math.max(-7.4, Math.min(7.4, g.x)); g.z = Math.max(-11.4, Math.min(8.6, g.z));
       if (d < .85 && gke2.inv <= 0 && g.flieh <= 0) { const v = Math.min(gke2.gold, 2); gke2.gold -= v; gke2.erwischt++; gke2.inv = 1.8; gke2.z = Math.min(10, gke2.z + 1.5); g.x = g.hx; g.z = g.hz; g.flieh = 2;
-        pop(v ? `Huuuh! ${v} Münza weg!` : 'Huuuh! Dr Geischt lacht di aus!'); tone(150, .5, 'sine', 90, .08); hudKelten(); }
+        pop(v ? `Huuuh! ${v} Münza weg!` : 'Huuuh! Dr Geischt lacht di aus!'); (sfx('kichern', .7, .8), tone)(150, .5, 'sine', 90, .08); hudKelten(); }
       g.g.position.set(g.x, 1.1 + Math.sin(T * 2.4 + g.ph) * .18, g.z); g.mat.opacity = g.flieh > 0 ? .35 : .75; }
-    if (gke2.t >= KE_ZEIT) { gke2.phase = 'ende'; gke2.ende = 0; pop('Z’spät! D’Laterne isch aus.'); tone(110, .6, 'sine', 70, .08); }
+    if (gke2.t >= KE_ZEIT) { gke2.phase = 'ende'; gke2.ende = 0; pop('Z’spät! D’Laterne isch aus.'); (sfx('aww', .5), tone)(110, .6, 'sine', 70, .08); }
     if (Math.floor(gke2.t * 4) !== gke2.ht) { gke2.ht = Math.floor(gke2.t * 4); hudKelten(); }
     const bar = hBar('kebar', 'Öl in dr Laterne'); bar.querySelector('div').style.background = `linear-gradient(90deg,#e0a020 0 ${gke2.oel * 100}%,#3a3a3a ${gke2.oel * 100}%)`; bar.querySelector('i').style.left = gke2.oel * 100 + '%'; }
   else if (p === 'ende') { gke2.ende += dt; hBarAus(); $('abtn').hidden = true; $('mhint').hidden = true; if (gke2.ende > 2) { doneKelten(); return; } }
@@ -6593,9 +6624,9 @@ function hudGoela() {
 }
 function goTap(a) {
   if (mode !== 'mini' || mini.id !== 'goela' || ggo.phase !== 'faerb' || ggo.dip > 0) return; initAudio();
-  if (a === 'dip') { if (!(ggo.mix[0] + ggo.mix[1] + ggo.mix[2])) { pop('Erscht Farb nei!'); return; } ggo.dip = 2.2; ggo.bew = false; tone(300, .12, 'triangle', 200, .04); return; }
+  if (a === 'dip') { if (!(ggo.mix[0] + ggo.mix[1] + ggo.mix[2])) { pop('Erscht Farb nei!'); return; } ggo.dip = 2.2; ggo.bew = false; (sfx('platsch', .6), tone)(300, .12, 'triangle', 200, .04); return; }
   const i = +a; if (ggo.mix[0] + ggo.mix[1] + ggo.mix[2] >= 6) { pop('Dr Bottich isch voll!'); return; }
-  ggo.mix[i]++; ggo.kelle = {i, t: 0}; mgo.kinh.material.color.set([0xd8261c, 0xf4cc10, 0x2a5ab0][i]); tone([520, 660, 440][i], .07, 'triangle', null, .04); hudGoela();
+  ggo.mix[i]++; ggo.kelle = {i, t: 0}; mgo.kinh.material.color.set([0xd8261c, 0xf4cc10, 0x2a5ab0][i]); (sfx('giessen', .5), tone)([520, 660, 440][i], .07, 'triangle', null, .04); hudGoela();
 }
 function goBewerte() {
   const d = goAbst(ggo.mix, ggo.auftrag.r); let pp, t;
@@ -6754,9 +6785,9 @@ function updBagger(dt) {
     if (gbg.kipp > 0) gbg.kipp -= dt; else gbg.a += (halt ? 1.3 : -1.1) * dt; gbg.a = Math.max(0, Math.min(amax, gbg.a));
     if (amH && gbg.a > .9 && gbg.fill < 1) { gbg.fill = Math.min(1, gbg.fill + dt * 1.4); if (Math.floor(gbg.fill * 10) !== Math.floor((gbg.fill - dt * 1.4) * 10)) hudBagger(); if (Math.random() < dt * 8) tone(90 + Math.random() * 40, .05, 'sawtooth', null, .02); if (gbg.fill >= 1 && !gbg.vollPop) { gbg.vollPop = true; pop('Voll! Hoch damit!'); } }
     if (amL && gbg.a >= .44 && gbg.fill > .1 && gbg.kipp <= 0) { const pp = Math.round(gbg.fill * 30); gbg.pts += pp; gbg.last += gbg.fill; gbg.schaufeln++; gbg.kipp = .7; bgKruemel(bgSchaufelPos(), 8);
-      pop(gbg.fill > .9 ? `Rumms! +${pp}` : `A halbe Schaufel. +${pp}`); tone(140, .25, 'sawtooth', 80, .06); gbg.fill = 0; gbg.vollPop = false;
+      pop(gbg.fill > .9 ? `Rumms! +${pp}` : `A halbe Schaufel. +${pp}`); (sfx('bagger'), tone)(140, .25, 'sawtooth', 80, .06); gbg.fill = 0; gbg.vollPop = false;
       if (gbg.last >= BG_VOLL) { gbg.lkwN++; gbg.pts += 50; gbg.fahrt = 3; pop('Dr Laster isch voll! +50'); [523, 659, 784].forEach((f, j) => setTimeout(() => tone(f, .12, 'triangle'), j * 100)); } hudBagger(); }
-    else if (!amL && !amH && gbg.a > .85 && gbg.fill > .1) { gbg.versch++; gbg.pts = Math.max(0, gbg.pts - 5); bgKruemel(bgSchaufelPos(), 8); gbg.fill = 0; gbg.vollPop = false; pop(pick(['Danebe! Verschüttet −5', 'Des ghört auf da Laster, du Grasdaggl! −5'])); tone(160, .15, 'sawtooth', 110, .05); hudBagger(); }
+    else if (!amL && !amH && gbg.a > .85 && gbg.fill > .1) { gbg.versch++; gbg.pts = Math.max(0, gbg.pts - 5); bgKruemel(bgSchaufelPos(), 8); gbg.fill = 0; gbg.vollPop = false; pop(pick(['Danebe! Verschüttet −5', 'Des ghört auf da Laster, du Grasdaggl! −5'])); (sfx('aww', .4), tone)(160, .15, 'sawtooth', 110, .05); hudBagger(); }
     if (gbg.t >= BG_ZEIT) { gbg.phase = 'ende'; gbg.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend beim Graf!'); }
     if (Math.floor(gbg.t * 4) !== gbg.ht) { gbg.ht = Math.floor(gbg.t * 4); hudBagger(); } }
   else if (p === 'ende') { gbg.ende += dt; gbg.a = Math.max(0, gbg.a - dt); if (gbg.ende > 2) { doneBagger(); return; } }
@@ -6861,16 +6892,16 @@ function startGaertnerei() {
   const k = $('abtn'); k.hidden = false; k.textContent = '🚰 Fülla'; abtnHandler = gaFuellen; hudGaertnerei();
 }
 function hudGaertnerei() { $('mthrows').textContent = `🪣 ${gga.kanne}/${GA_KANNE} · ${Math.max(0, Math.ceil(GA_ZEIT - (gga.phase === 'spiel' ? gga.t : 0)))} s`; $('mscore').textContent = `${Math.round(gga.pts)} P`; }
-function gaFuellen() { if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel' || gga.fuell > 0 || gga.kanne >= GA_KANNE) return; initAudio(); gga.fuell = 1; gga.giess = null; tone(300, .8, 'sine', 500, .03); }
+function gaFuellen() { if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel' || gga.fuell > 0 || gga.kanne >= GA_KANNE) return; initAudio(); gga.fuell = 1; gga.giess = null; (sfx('pumpe', .6), tone)(300, .8, 'sine', 500, .03); }
 function gaTap(x, y) {
   if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel') return; initAudio();
   const v = new THREE.Vector3(), scr = o => { o.getWorldPosition(v); v.project(mga.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
-  for (const s of mga.schnecken) { if (!s.on) continue; const [sx, sy] = scr(s.g); if (Math.hypot(sx - x, sy - y) < Math.max(40, innerWidth * .08)) { s.on = false; s.g.visible = false; gga.schneck++; gga.pts += 10; pop(pick(['Weg mit dr Schneck! +10', 'Schneck verjagt! +10'])); tone(900, .06, 'triangle', 1200, .04); hudGaertnerei(); return; } }
+  for (const s of mga.schnecken) { if (!s.on) continue; const [sx, sy] = scr(s.g); if (Math.hypot(sx - x, sy - y) < Math.max(40, innerWidth * .08)) { s.on = false; s.g.visible = false; gga.schneck++; gga.pts += 10; pop(pick(['Weg mit dr Schneck! +10', 'Schneck verjagt! +10'])); (sfx('klick', .5), tone)(900, .06, 'triangle', 1200, .04); hudGaertnerei(); return; } }
   let best = null, bd = Math.max(60, innerWidth * .13);
   for (const p of mga.pflanzen) { const [px, py] = scr(p.kraut); const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = p; } }
   if (!best) return; if (best.tot) { pop('Die isch hee.'); return; }
   if (gga.fuell > 0) return; if (gga.kanne <= 0) { pop('D’Kanne isch leer! Fülla!'); tone(160, .1, 'sawtooth', null, .04); return; }
-  gga.kanne--; best.w += .4; gga.giess = {p: best, t: .55}; tone(500, .25, 'sine', 300, .03);
+  gga.kanne--; best.w += .4; gga.giess = {p: best, t: .55}; (sfx('spruehen', .8), tone)(500, .25, 'sine', 300, .03);
   if (best.w > 1.25) { best.nass = 1.5; gga.ersoff++; gga.pts = Math.max(0, gga.pts - 15); best.w = 1.1; pop(pick(['Z’viel! Die ersäuft jo! −15', 'Des isch koi Pflanz, des isch a Weiher! −15'])); }
   hudGaertnerei();
 }
@@ -6880,7 +6911,7 @@ function updGaertnerei(dt) {
   if (p === 'count') { gga.t += dt; const n = 3 - Math.floor(gga.t); if (n !== gga.lastN) { gga.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Gieß!'); tone(1320, .25, 'square', null, .06); gga.phase = 'spiel'; gga.t = 0; } } }
   else if (p === 'spiel') { gga.t += dt;
     for (const pf of b.pflanzen) { if (pf.tot) continue; pf.w -= pf.rate * (1 + gga.t / GA_ZEIT * .6) * dt; pf.nass = Math.max(0, pf.nass - dt);
-      const gut = pf.w >= .35 && pf.w <= 1.05; if (gut) { gga.pts += dt * 1.2; pf.bluehT += dt; if (pf.bluehT > 10 && !pf.bluete.visible) { pf.bluete.visible = true; gga.blueten++; gga.pts += 20; pop('Sie blüht! +20'); tone(1046, .15, 'triangle'); } }
+      const gut = pf.w >= .35 && pf.w <= 1.05; if (gut) { gga.pts += dt * 1.2; pf.bluehT += dt; if (pf.bluehT > 10 && !pf.bluete.visible) { pf.bluete.visible = true; gga.blueten++; gga.pts += 20; pop('Sie blüht! +20'); (sfx('zauber', .5), tone)(1046, .15, 'triangle'); } }
       if (pf.w <= 0) { pf.tot = true; pf.w = 0; gga.tot++; pf.bluete.visible = false; pf.stM.color.set(0x7a5a2a); pf.blM.color.set(0x8a6a3a); pop('Vertrocknet! Schad.'); tone(120, .4, 'sawtooth', 80, .06); } }
     // Schnecken
     gga.nextS -= dt; if (gga.nextS <= 0) { gga.nextS = 4.5 + Math.random() * 3 - gga.t / GA_ZEIT * 2; const s = b.schnecken.find(s => !s.on), ziele = b.pflanzen.filter(q => !q.tot);
@@ -6984,8 +7015,8 @@ function kkTap() {
   if (mode !== 'mini' || mini.id !== 'kisten' || gkk.phase !== 'spiel' || gkk.steig > 0) return; initAudio();
   const ks = mkk.kisten, unten = ks[ks.length - 1]; let x = unten.x + kkHaltX(), dx = x - unten.x;
   if (Math.abs(dx) < .07) { x = unten.x; gkk.combo++; gkk.perfekt++; gkk.pts += 10 + 5 * gkk.combo; gkk.jubel = 1;
-    pop(gkk.combo > 2 ? `Perfekt! ${gkk.combo}× hintereinander +${10 + 5 * gkk.combo}` : pick(['Perfekt! Wie aus oim Guss!', 'Genau drauf! Saubr!', 'Perfekt!'])); tone(880 + gkk.combo * 60, .12, 'triangle', 1320, .06); }
-  else { gkk.combo = 0; gkk.pts += 10; tone(300, .1, 'square', 220, .05); if (Math.abs(dx) > KK_W * .3) pop(pick(['Hui, des wackelt!', 'Obacht, Arthur!', 'Des isch knapp!'])); }
+    pop(gkk.combo > 2 ? `Perfekt! ${gkk.combo}× hintereinander +${10 + 5 * gkk.combo}` : pick(['Perfekt! Wie aus oim Guss!', 'Genau drauf! Saubr!', 'Perfekt!'])); (sfx('kiste'), tone)(880 + gkk.combo * 60, .12, 'triangle', 1320, .06); }
+  else { gkk.combo = 0; gkk.pts += 10; (sfx('kiste', .7), tone)(300, .1, 'square', 220, .05); if (Math.abs(dx) > KK_W * .3) pop(pick(['Hui, des wackelt!', 'Obacht, Arthur!', 'Des isch knapp!'])); }
   kkNeu(x); kkHalt(); gkk.steig = .45;
   // Hält der Turm? Schwerpunkt von allem darüber (Arthur zählt wie anderthalb Kisten) muss auf der Kiste darunter liegen
   let summe = x * 1.5, gew = 1.5;
@@ -6995,7 +7026,7 @@ function kkTap() {
 function kkKipp(ab, r) {
   gkk.hoehe = mkk.kisten.length - 2; gkk.phase = 'kipp'; gkk.ende = 0; gkk.kipp = {ab, r}; $('mhint').hidden = true;
   mkk.kisten.forEach((k, i) => { if (i >= ab) { k.v.set(r * (1 + (i - ab) * .35 + Math.random() * .5), 1 + Math.random() * 1.5, (Math.random() - .5) * 2); k.w.set((Math.random() - .5) * 3, (Math.random() - .5) * 3, -r * (2 + Math.random() * 3)); } });
-  pop(pick(['Heilandsack! Dr Turm kippt!', 'Kruzifix! Hebed mi!', 'Herrgottsack, jetzt goht’s abwärts!'])); tone(180, .6, 'sawtooth', 60, .08);
+  pop(pick(['Heilandsack! Dr Turm kippt!', 'Kruzifix! Hebed mi!', 'Herrgottsack, jetzt goht’s abwärts!'])); (sfx('kiste', 1, .7), sfx('aww', .6), tone)(180, .6, 'sawtooth', 60, .08);
 }
 function updKisten(dt) {
   const b = mkk, cam = b.cam, T = performance.now() / 1000, ks = b.kisten, n = ks.length, p = gkk.phase, top = ks[n - 1];
@@ -7127,10 +7158,10 @@ function hoNeu() {
 function hoTap(a) {
   if (mode !== 'mini' || mini.id !== 'hockete' || gho.phase !== 'spiel' || !gho.best) return; initAudio();
   if (a === 'leer') { gho.tab = []; hoTablett(); tone(260, .06, 'square', null, .04); return; }
-  if (a !== 'bring') { if (gho.tab.length >= 6) { pop('Mehr passt net aufs Tablett!'); return; } gho.tab.push(+a); hoTablett(); tone(500 + gho.tab.length * 60, .05, 'triangle', null, .05); return; }
+  if (a !== 'bring') { if (gho.tab.length >= 6) { pop('Mehr passt net aufs Tablett!'); return; } gho.tab.push(+a); hoTablett(); (sfx('klick', .5), tone)(500 + gho.tab.length * 60, .05, 'triangle', null, .05); return; }
   const soll = gho.best.liste.join(), ist = [...gho.tab].sort().join(), g = mho.gaeste[gho.best.k], rest = Math.max(0, gho.best.geduld - gho.best.t);
   if (soll === ist) { const pl = gho.best.liste.length * 10 + Math.round(rest * 4); gho.pts += pl; gho.ok++; if (gho.best.t < gho.best.zeig + 2) gho.perfekt++;
-    pop(`${g.name}: „${pick(['Merci, du bisch a Schatz!', 'Genau so, saubr!', 'Des goht ja zack zack!', 'Do kommt Freid auf!'])}“ +${pl}`); g.glas.visible = true; tone(880, .1, 'triangle', 1320, .06); }
+    pop(`${g.name}: „${pick(['Merci, du bisch a Schatz!', 'Genau so, saubr!', 'Des goht ja zack zack!', 'Do kommt Freid auf!'])}“ +${pl}`); g.glas.visible = true; (sfx('klirren'), tone)(880, .1, 'triangle', 1320, .06); }
   else hoFehler(`${g.name}: „${pick(['Des han i net bstellt, du Schmalzkopf!', 'Heilandsack, des isch jo falsch!', 'Ja was bringsch denn du do?'])}“`);
   hoWeiter();
 }
@@ -7140,7 +7171,7 @@ function hoWeiter() { gho.n++; mho.gaeste.forEach(g => g.mark.visible = false); 
 function updHockete(dt) {
   const b = mho, cam = b.cam, T = performance.now() / 1000, p = gho.phase; cam.aspect = camera.aspect; cam.fov = camera.aspect < .85 ? 62 : 46; cam.updateProjectionMatrix();
   const tf = Math.tan(cam.fov * Math.PI / 360) * cam.aspect; const hoch = camera.aspect < .85, ab = hoch ? Math.max(7, 3.4 / tf) : Math.max(9.5, 3.6 / tf); const cx = hoch ? -.4 : .3; cam.position.set(cx, 2.2 + ab * .28, ab); cam.lookAt(cx, hoch ? 1.1 : .3, -.6);
-  if (p === 'count') { gho.t += dt; const n = 3 - Math.floor(gho.t); if (n !== gho.lastN) { gho.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('D’Hockete goht los!'); tone(1320, .25, 'square', null, .06); gho.phase = 'spiel'; gho.pause = .6; } } }
+  if (p === 'count') { gho.t += dt; const n = 3 - Math.floor(gho.t); if (n !== gho.lastN) { gho.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('D’Hockete goht los!'); (sfx('klirren'), tone)(1320, .25, 'square', null, .06); gho.phase = 'spiel'; gho.pause = .6; } } }
   else if (p === 'spiel') {
     if (gho.pause > 0) { gho.pause -= dt; if (gho.pause <= 0) { hoBox().hidden = true; hoNeu(); } }
     else if (gho.best) { const o = gho.best; o.t += dt; const box = hoBox(), sp = box.querySelector('span'), bar = box.querySelector('s');
@@ -7248,24 +7279,24 @@ function bhNeueKuh() {
   for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 128, 14 + Math.random() * 22, 10 + Math.random() * 16, Math.random() * 3, 0, 7); x.fill(); } k.fell.map.needsUpdate = true;
   const b = bhBox(); b.hidden = false; b.className = 'futter'; b.innerHTML = `<i>Kuh ${gbh.name}</i><div class="hbar"><u style="left:${gbh.zone[0] * 100}%;width:${(gbh.zone[1] - gbh.zone[0]) * 100}%"></u><s></s></div>`;
   $('mhint').textContent = `${gbh.name} hot Hunger: Heu bis ins Grüne`; bhKnoepfe(['heu', '🌾 Heu'], ['melk', '🥛 Melka!']);
-  pop(`${gbh.name}: „Muuuh!“`); tone(140, .5, 'sawtooth', 110, .05);
+  pop(`${gbh.name}: „Muuuh!“`); (sfx('muh'), tone)(140, .5, 'sawtooth', 110, .05);
 }
 function bhTap(a) {
   if (mode !== 'mini' || mini.id !== 'bauernhof' || gbh.phase !== 'spiel' || gbh.rein > 0) return; initAudio();
   if (gbh.schritt === 'futter') {
-    if (a === 'heu') { gbh.hunger += .1 + Math.random() * .04; const f = mbh.heuFl.find(h => !h.m.visible); if (f) { f.m.visible = true; f.t = 0; } tone(380, .05, 'triangle', 300, .04);
+    if (a === 'heu') { gbh.hunger += .1 + Math.random() * .04; const f = mbh.heuFl.find(h => !h.m.visible); if (f) { f.m.visible = true; f.t = 0; } (sfx('erde', .4), tone)(380, .05, 'triangle', 300, .04);
       if (gbh.hunger > 1) { pop(`${gbh.name}: „Muuh … Bauchweh!“ Z’viel Heu!`); bhFehler(); } return; }
     if (a === 'melk') { const [lo, hi] = gbh.zone; if (gbh.hunger < lo) { pop('Die hot no Hunger! Mehr Heu!'); tone(200, .12, 'square', null, .04); return; }
       const gut = 1 - Math.abs(gbh.hunger - (lo + hi) / 2) / ((hi - lo) / 2), pl = 10 + Math.round(gut * 15); gbh.pts += pl; pop(`Satt! +${pl}`); hudHof(); bhMelken(); } return; }
   if (gbh.schritt === 'melk' && (a === 'L' || a === 'R')) {
     const t = gbh.tz, nb = gbh.takt.find(b => !b.done && Math.abs(t - b.t) < gbh.iv / 2);
     if (nb && Math.abs(t - nb.t) <= gbh.win && nb.s === a) { nb.done = true; gbh.combo++; gbh.liter += .25; gbh.pts += 5 + Math.min(10, gbh.combo); gbh.unruh = Math.max(0, gbh.unruh - .4); gbh.strahl = .18;
-      const n = gbh.takt.filter(b => b.done && !b.miss).length; mbh.milch.visible = true; mbh.milch.position.y = .02 + .33 * Math.min(1, n / gbh.brauch); tone(a === 'L' ? 620 : 740, .06, 'sine', 520, .05);
-      if (n >= gbh.brauch) { gbh.voll++; gbh.pts += 40; pop(`Eimer voll! Merci, ${gbh.name}! +40`); tone(1046, .2, 'triangle', 1320, .06); gbh.kuh++; hudHof(); bhWeiter(); return; } }
+      const n = gbh.takt.filter(b => b.done && !b.miss).length; mbh.milch.visible = true; mbh.milch.position.y = .02 + .33 * Math.min(1, n / gbh.brauch); (sfx('melken', .7), tone)(a === 'L' ? 620 : 740, .06, 'sine', 520, .05);
+      if (n >= gbh.brauch) { gbh.voll++; gbh.pts += 40; pop(`Eimer voll! Merci, ${gbh.name}! +40`); (sfx('muh', .6, 1.1), tone)(1046, .2, 'triangle', 1320, .06); gbh.kuh++; hudHof(); bhWeiter(); return; } }
     else { if (nb) { nb.done = true; nb.miss = true; } bhUnruh(nb && nb.s !== a ? 'Falsche Hand!' : 'Aus em Takt!'); }
     hudHof(); }
 }
-function bhUnruh(t) { gbh.combo = 0; gbh.unruh++; tone(170, .1, 'square', null, .05); pop(t); if (gbh.unruh >= 3) { gbh.tritt = 1; pop(`${gbh.name} tritt dr Eimer um! Heilandsack!`); tone(90, .5, 'sawtooth', 60, .08); gbh.kuh++; bhFehler(); } }
+function bhUnruh(t) { gbh.combo = 0; gbh.unruh++; tone(170, .1, 'square', null, .05); pop(t); if (gbh.unruh >= 3) { gbh.tritt = 1; pop(`${gbh.name} tritt dr Eimer um! Heilandsack!`); (sfx('ball_pfosten', .6), sfx('muh', .8, .9), tone)(90, .5, 'sawtooth', 60, .08); gbh.kuh++; bhFehler(); } }
 function bhMelken() {
   gbh.schritt = 'melk'; gbh.tz = 0; gbh.takt = []; for (let i = 0; i < 400; i++) gbh.takt.push({t: 1.4 + i * gbh.iv, s: i % 2 ? 'R' : 'L'});
   const b = bhBox(); b.className = 'melk'; b.innerHTML = `<i>Kuh ${gbh.name}</i><div class="takt"><span class="l">Links</span><div class="ring"><em></em></div><span class="r">Rechts</span></div>`;
@@ -7376,19 +7407,19 @@ function nbNeueLast() { const h = nbHaus(); gnb.last = nbTeil(gnb.teil, h.farbe)
 function hudNeubau() { $('mthrows').textContent = `${'❤️'.repeat(3 - gnb.fehler)}${'🖤'.repeat(gnb.fehler)} · 🏠 ${gnb.haus}`; $('mscore').textContent = `${gnb.pts} P`; }
 function nbAblassen() {
   if (mode !== 'mini' || mini.id !== 'neubau' || gnb.phase !== 'spiel' || gnb.fall || !gnb.last) return; initAudio();
-  const L = 3.2, lx = gnb.x + Math.sin(gnb.th) * L; gnb.fall = {m: gnb.last, x: lx, y: gnb.last.position.y, v: 0}; gnb.last = null; tone(300, .15, 'sine', 200, .04);
+  const L = 3.2, lx = gnb.x + Math.sin(gnb.th) * L; gnb.fall = {m: gnb.last, x: lx, y: gnb.last.position.y, v: 0}; gnb.last = null; (sfx('kran', .5), tone)(300, .15, 'sine', 200, .04);
 }
 function nbLandung(f) {
   const h = nbHaus(), d = f.x - h.topX, grenze = NB_W * .45;
   if (Math.abs(d) > grenze) { // fällt runter
-    f.kipp = Math.sign(d) || 1; gnb.fehler++; pop(pick(['Heilandsack, danebe!', 'Kruzifix, des isch nix!', 'Obacht! Do fliegt’s!'])); tone(130, .5, 'sawtooth', 70, .08); hudNeubau();
+    f.kipp = Math.sign(d) || 1; gnb.fehler++; pop(pick(['Heilandsack, danebe!', 'Kruzifix, des isch nix!', 'Obacht! Do fliegt’s!'])); (sfx('stein', 1, .7), tone)(130, .5, 'sawtooth', 70, .08); hudNeubau();
     if (gnb.fehler >= 3) { gnb.phase = 'ende'; gnb.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop('Feierabend auf dr Baustell!'); } else setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 900);
     return; }
   let x = f.x; const gut = 1 - Math.abs(d) / grenze; let pl = 10 + Math.round(gut * 20);
-  if (Math.abs(d) < .1) { x = h.topX; pl += 15; gnb.perfekt++; pop(pick(['Perfekt! Wie mit dr Wasserwaag!', 'Saubr gsetzt!', 'Haargenau!']) + ` +${pl}`); tone(980, .12, 'triangle', 1320, .06); }
-  else { pop(`+${pl}`); tone(520, .1, 'square', 380, .05); }
+  if (Math.abs(d) < .1) { x = h.topX; pl += 15; gnb.perfekt++; pop(pick(['Perfekt! Wie mit dr Wasserwaag!', 'Saubr gsetzt!', 'Haargenau!']) + ` +${pl}`); (sfx('stein'), tone)(980, .12, 'triangle', 1320, .06); }
+  else { pop(`+${pl}`); (sfx('stein'), tone)(520, .1, 'square', 380, .05); }
   gnb.pts += pl; f.m.position.set(x, h.top + f.m.userData.h / 2, 0); h.teile.push(f.m); h.top += f.m.userData.h; h.topX = x; f.fertig = true; gnb.teil++;
-  if (gnb.teil >= NB_TEILE.length) { gnb.haus++; gnb.pts += 50; pop(`Haus ${gnb.haus} steht! Richtfest! +50`); tone(784, .3, 'triangle', 1046, .06); gnb.wind = Math.min(2.2, gnb.haus * .22); nbNeuesHaus(); }
+  if (gnb.teil >= NB_TEILE.length) { gnb.haus++; gnb.pts += 50; pop(`Haus ${gnb.haus} steht! Richtfest! +50`); (sfx('jubel', .6), tone)(784, .3, 'triangle', 1046, .06); gnb.wind = Math.min(2.2, gnb.haus * .22); nbNeuesHaus(); }
   hudNeubau(); setTimeout(() => { if (gnb.phase === 'spiel') nbNeueLast(); }, 500);
 }
 function updNeubau(dt) {
@@ -7500,7 +7531,7 @@ function ltTap(i) {
   if (mode !== 'mini' || mini.id !== 'laterne' || glt.phase !== 'spiel') return; initAudio();
   const k = mlt.kinder[i]; if (!k || i >= glt.anzahl) return;
   if (k.zust === 'flacker') { k.zust = 'an'; k.t = 0; k.schutz = .6; glt.gerettet++; glt.pts += 15; pop('Grad no gschützt! +15'); tone(880, .08, 'triangle', 990, .05); }
-  else if (k.zust === 'aus') { const pl = 10 + Math.max(0, Math.round((glt.ausZeit - k.t) * 6)); k.zust = 'an'; k.t = 0; glt.angez++; glt.pts += pl; pop(`Brennt wieder! +${pl}`); tone(660, .1, 'sine', 1100, .05); }
+  else if (k.zust === 'aus') { const pl = 10 + Math.max(0, Math.round((glt.ausZeit - k.t) * 6)); k.zust = 'an'; k.t = 0; glt.angez++; glt.pts += pl; pop(`Brennt wieder! +${pl}`); (sfx('zauber', .4), tone)(660, .1, 'sine', 1100, .05); }
   else return; hudLaterne();
 }
 function ltAus(k) { k.zust = 'aus'; k.t = 0; tone(220, .25, 'sine', 120, .04); if (Math.random() < .5) pop(pick(['„Mei Laterne isch aus!“', '„Hilfe, ’s isch dunkel!“', '„Wäh, aus!“'])); }
@@ -7514,13 +7545,13 @@ function updLaterne(dt) {
     if (glt.anzahl < 6 && glt.zeit > glt.anzahl * 16 - 32) { const k = b.kinder[glt.anzahl]; k.zust = 'an'; k.t = 0; k.p.g.visible = true; k.p.g.position.x = ltKindX(glt.anzahl) - 6; glt.anzahl++; pop('A neis Kind lauft mit!'); }
     glt.flackT = .8 + glt.zeit * .25 / 60; glt.ausZeit = Math.max(2, 4 - glt.zeit / 50); const warnZeit = Math.max(.75, 1.5 - glt.zeit / 120);
     // Windböe: mehrere Laternen auf einmal
-    glt.boeT -= dt; if (glt.boeT <= 0) { glt.boeT = Math.max(4, 10 - glt.zeit / 20) + Math.random() * 4; glt.boe = 1.2; pop('Windstoß!'); tone(120, .6, 'sawtooth', 300, .02);
+    glt.boeT -= dt; if (glt.boeT <= 0) { glt.boeT = Math.max(4, 10 - glt.zeit / 20) + Math.random() * 4; glt.boe = 1.2; pop('Windstoß!'); (sfx('fluegel', .5, .7), tone)(120, .6, 'sawtooth', 300, .02);
       const n = Math.min(glt.anzahl, 1 + Math.floor(glt.zeit / 40) + (Math.random() < .5 ? 1 : 0)); const frei = b.kinder.slice(0, glt.anzahl).filter(k => k.zust === 'an'); for (let j = 0; j < n && frei.length; j++) { const k = frei.splice(Math.floor(Math.random() * frei.length), 1)[0]; k.zust = 'flacker'; k.t = 0; } }
     b.kinder.slice(0, glt.anzahl).forEach(k => {
       k.t += dt; if (k.schutz > 0) k.schutz -= dt;
       if (k.zust === 'an' && !(k.schutz > 0) && Math.random() < dt * glt.flackT / glt.anzahl * .9) { k.zust = 'flacker'; k.t = 0; }
       else if (k.zust === 'flacker' && k.t > warnZeit) ltAus(k);
-      else if (k.zust === 'aus' && k.t > glt.ausZeit) { k.zust = 'an'; k.t = 0; k.heul = 2.2; glt.fehler++; pop(pick(['„Bäääh!“ Des Kind heult.', '„Uaaah, i will hoim!“', 'Jetzt heult’s. Heilandsack!'])); tone(330, .7, 'sawtooth', 200, .05); hudLaterne();
+      else if (k.zust === 'aus' && k.t > glt.ausZeit) { k.zust = 'an'; k.t = 0; k.heul = 2.2; glt.fehler++; pop(pick(['„Bäääh!“ Des Kind heult.', '„Uaaah, i will hoim!“', 'Jetzt heult’s. Heilandsack!'])); (sfx('aww', .5), tone)(330, .7, 'sawtooth', 200, .05); hudLaterne();
         if (glt.fehler >= 3) { glt.phase = 'ende'; glt.ende = 0; $('mhint').hidden = true; pop('Dr Umzug isch aus, alle hoim!'); } }
     });
     glt.pts += 0; if (Math.floor(glt.x) !== glt.lastM) { glt.lastM = Math.floor(glt.x); if (glt.lastM % 10 === 0) glt.pts += 2; hudLaterne(); }
@@ -7622,7 +7653,7 @@ function vbGegnerWurf() {
 }
 function vbWurf() {
   if (mode !== 'mini' || mini.id !== 'voelkerball' || gvb.phase !== 'spiel' || gvb.schritt !== 'zielen') return; initAudio();
-  Object.assign(gvb, {schritt: 'meinFlug', st: 0, wx: mvb.visier.position.x}); $('abtn').hidden = true; tone(240, .1, 'triangle', 140, .08); gvb.wuerfe++;
+  Object.assign(gvb, {schritt: 'meinFlug', st: 0, wx: mvb.visier.position.x}); $('abtn').hidden = true; (sfx('kissen', .6), tone)(240, .1, 'triangle', 140, .08); gvb.wuerfe++;
 }
 function vbSpur(d) { if (mode !== 'mini' || mini.id !== 'voelkerball' || gvb.phase !== 'spiel') return; initAudio(); const n = Math.max(0, Math.min(2, gvb.spur + d)); if (n !== gvb.spur) { gvb.spur = n; tone(500, .04, 'sine', 600, .03); } }
 function updVoelker(dt) {
@@ -7643,10 +7674,10 @@ function updVoelker(dt) {
   if (p === 'spiel' || p === 'ende') {
     gvb.st += dt; const s = gvb.schritt, ball = b.ball;
     if (s === 'ausholen') { const w = gvb.werfer.p; w.armR.rotation.x = Math.PI * .9 * Math.min(1, gvb.st / gvb.aus); ball.position.set(gvb.werfer.x + .35, 2.1, w.g.position.z);
-      if (gvb.st >= gvb.aus) { gvb.schritt = 'flug'; gvb.st = 0; gvb.von = ball.position.clone(); tone(180, .12, 'triangle', 100, .08); } }
+      if (gvb.st >= gvb.aus) { gvb.schritt = 'flug'; gvb.st = 0; gvb.von = ball.position.clone(); (sfx('kissen', .5), tone)(180, .12, 'triangle', 100, .08); } }
     else if (s === 'flug') { const t = Math.min(1, gvb.st / gvb.flug), ax = VB_SPUR[gvb.zielSpur]; b.ziel.visible = true; b.ziel.position.set(ax, .03, VB_ZS); b.ziel.scale.setScalar(1 + Math.sin(T * 14) * .08);
       ball.position.set(gvb.von.x + (ax - gvb.von.x) * t, 2.1 + (1.1 - 2.1) * t + Math.sin(t * Math.PI) * 1.2, gvb.von.z + (VB_ZS - gvb.von.z) * t); ball.rotation.x += dt * 12;
-      if (t >= 1) { if (Math.abs(gvb.px - ax) < .8) { gvb.fehler++; pop(pick(['Abgworfa! Heilandsack!', 'Au! Mitten druff!', 'Kruzifix, troffa!'])); tone(120, .5, 'sawtooth', 70, .08); b.mar.g.rotation.z = .3; setTimeout(() => { if (mvb) mvb.mar.g.rotation.z = 0; }, 400); }
+      if (t >= 1) { if (Math.abs(gvb.px - ax) < .8) { gvb.fehler++; pop(pick(['Abgworfa! Heilandsack!', 'Au! Mitten druff!', 'Kruzifix, troffa!'])); (sfx('aufprall'), tone)(120, .5, 'sawtooth', 70, .08); b.mar.g.rotation.z = .3; setTimeout(() => { if (mvb) mvb.mar.g.rotation.z = 0; }, 400); }
         else { gvb.ausgew++; gvb.pts += 10; pop(pick(['Ausgwicha! +10', 'Vorbei! +10', 'Nix gsi! +10'])); tone(880, .08, 'triangle', 1100, .05); }
         hudVoelker(); gvb.schritt = 'roll'; gvb.st = 0; gvb.rollVon = ball.position.clone();
         if (gvb.fehler >= 3) { gvb.phase = 'ende'; gvb.ende = 0; gvb.schritt = null; $('mhint').hidden = true; $('abtn').hidden = true; pop('Abpfiff! Lautlingen gwinnt.'); } } }
@@ -7658,10 +7689,10 @@ function updVoelker(dt) {
       b.visier.visible = true; b.visier.position.set(gvb.vx, 0, VB_ZG - .4); }
     else if (s === 'meinFlug') { const t = Math.min(1, gvb.st / .5); ball.position.set(gvb.px + .4 + (gvb.wx - gvb.px - .4) * t, 1.3 + Math.sin(t * Math.PI) * .9, VB_ZS - .3 + (VB_ZG - .4 - VB_ZS + .3) * t); b.mar.armR.rotation.x = Math.PI * .85 * (1 - t);
       if (t >= 1) { const g = b.gegner.filter(g => !g.aus).sort((a, c) => Math.abs(a.x - gvb.wx) - Math.abs(c.x - gvb.wx))[0];
-        if (g && Math.abs(g.x - gvb.wx) < .5) { g.aus = true; gvb.treffer++; gvb.pts += 25; pop(pick(['Troffa! Der isch drauß! +25', 'Bumm! Raus mit dem Lautlinger! +25', 'Volltreffer! +25'])); tone(660, .15, 'square', 990, .06); }
+        if (g && Math.abs(g.x - gvb.wx) < .5) { g.aus = true; gvb.treffer++; gvb.pts += 25; pop(pick(['Troffa! Der isch drauß! +25', 'Bumm! Raus mit dem Lautlinger! +25', 'Volltreffer! +25'])); (sfx('aufprall'), sfx('jubel', .4), tone)(660, .15, 'square', 990, .06); }
         else { pop(pick(['Danebe!', 'Der hot sich duckt!', 'Knapp vorbei!'])); tone(200, .15, 'square', null, .04); }
         hudVoelker(); const drin = b.gegner.filter(g => !g.aus).length;
-        if (!drin) { gvb.runde++; gvb.pts += 100; pop(`Alle Lautlinger drauß! Runde ${gvb.runde} gwonna! +100`); tone(784, .4, 'triangle', 1046, .07); gvb.schritt = 'pause'; gvb.st = 0; }
+        if (!drin) { gvb.runde++; gvb.pts += 100; pop(`Alle Lautlinger drauß! Runde ${gvb.runde} gwonna! +100`); (sfx('pfiff'), sfx('jubel', .6), tone)(784, .4, 'triangle', 1046, .07); gvb.schritt = 'pause'; gvb.st = 0; }
         else { gvb.schritt = 'roll2'; gvb.st = 0; } } }
     else if (s === 'roll2') { if (gvb.st > .5) vbGegnerWurf(); }
     else if (s === 'pause') { if (gvb.st > 2) { vbRunde(); hudVoelker(); vbGegnerWurf(); } }
@@ -7756,7 +7787,7 @@ function pfPanel() { const b = bhBox(); if (gpf.phase === 'done') return;
   b.innerHTML = `<i>Theke: ${gpf.theke ? '🍟'.repeat(Math.min(6, gpf.theke)) : 'leer'}${gpf.zugabe > 0 ? ' · 🎸 Zugabe!' : ''}</i><div class="kunden">${gpf.schlange.map(k => `<div><span>${k.name}</span><em>${'🍟'.repeat(k.will - k.hat)}</em><b><u style="width:${Math.max(0, k.ged / k.max * 100)}%"></u></b></div>`).join('') || '<div class="leer">Grad koi Kundschaft</div>'}</div>`; }
 function pfTap(i) {
   if (mode !== 'mini' || mini.id !== 'pommes' || gpf.phase !== 'spiel') return; initAudio(); const k = gpf.korb[i], g = pfGar();
-  $('mhint').hidden = true; if (k.z === 'leer') { k.z = 'drin'; k.t = 0; mpf.koerbe[i].fries.visible = true; tone(300, .25, 'sawtooth', 600, .03); return; }
+  $('mhint').hidden = true; if (k.z === 'leer') { k.z = 'drin'; k.t = 0; mpf.koerbe[i].fries.visible = true; (sfx('frittieren'), tone)(300, .25, 'sawtooth', 600, .03); return; }
   if (k.z === 'drin') { k.z = 'leer';
     if (k.t < g.g0) { gpf.pts = Math.max(0, gpf.pts - 5); pop(pick(['Labberig! Die send no roh.', 'Z’früh! Des isch Pampe.'])); tone(200, .15, 'square', null, .04); }
     else if (k.t <= g.g1) { const gut = 1 - Math.abs(k.t - (g.g0 + g.g1) / 2) / ((g.g1 - g.g0) / 2); gpf.theke++; gpf.pts += 10 + Math.round(gut * 10); pop(gut > .6 ? 'Goldgelb! Perfekt!' : 'Schee knusprig!'); tone(880, .1, 'triangle', 1180, .05); }
@@ -7764,7 +7795,7 @@ function pfTap(i) {
     mpf.koerbe[i].fries.visible = false; pfServier(); hudPommes(); pfPanel(); }
 }
 function pfServier() { while (gpf.theke > 0 && gpf.schlange.length) { const k = gpf.schlange[0]; k.hat++; gpf.theke--; gpf.verkauft++;
-  if (k.hat >= k.will) { gpf.schlange.shift(); const pl = 15 * k.will + Math.round(k.ged / k.max * 15); gpf.pts += pl; gpf.gaeste++; pop(`${k.name}: „${pick(['Merci!', 'Lecker!', 'Do hosch a Trinkgeld!', 'Grad recht!'])}“ +${pl}`); tone(1046, .1, 'triangle', 1320, .05); } } }
+  if (k.hat >= k.will) { gpf.schlange.shift(); const pl = 15 * k.will + Math.round(k.ged / k.max * 15); gpf.pts += pl; gpf.gaeste++; pop(`${k.name}: „${pick(['Merci!', 'Lecker!', 'Do hosch a Trinkgeld!', 'Grad recht!'])}“ +${pl}`); (sfx('gold', .5), tone)(1046, .1, 'triangle', 1320, .05); } } }
 function pfFehler(t) { gpf.fehler++; pop(t); tone(120, .5, 'sawtooth', 70, .08); hudPommes(); if (gpf.fehler >= 3) { gpf.phase = 'ende'; gpf.ende = 0; $('mpick').hidden = true; $('mhint').hidden = true; pop('D’Bude isch zu!'); } }
 function updPommes(dt) {
   const b = mpf, cam = b.cam, T = performance.now() / 1000, p = gpf.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 64 : 50; cam.updateProjectionMatrix();
@@ -7889,8 +7920,8 @@ function upSplat(v) { let s = $('upsplat'); if (!s) { s = document.createElement
 function upFehler(t) { gup.fehler++; if (t) pop(t); tone(130, .5, 'sawtooth', 70, .08); hudParty(); if (gup.fehler >= 3) { gup.phase = 'ende'; gup.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; pop(gup.teil === 1 ? 'Dr Betreuer pfeift: Nachtruhe!' : 'Alle schlafet. Nachtruhe!'); } }
 function upTap(i) {
   if (mode !== 'mini' || mini.id !== 'party' || gup.phase !== 'spiel' || gup.teil !== 1) return; initAudio(); const k = mup.kinder[i]; if (!k || !k.art || k.h < .5) return;
-  mup.wurf.visible = true; gup.wurfVon = mup.cam.position.clone().add(new THREE.Vector3(0, -.8, -1)); gup.wurfZu = new THREE.Vector3(k.x, 1.2, k.z); gup.wurfT = 0; tone(260, .08, 'triangle', 160, .06);
-  if (k.art === 'betreuer') { k.art = null; k.ziel = 0; upFehler('Des war dr Betreuer! Der pfeift jetzt.'); tone(2900, .3, 'sine', 3050, .05); return; }
+  mup.wurf.visible = true; gup.wurfVon = mup.cam.position.clone().add(new THREE.Vector3(0, -.8, -1)); gup.wurfZu = new THREE.Vector3(k.x, 1.2, k.z); gup.wurfT = 0; (sfx('kissen'), tone)(260, .08, 'triangle', 160, .06);
+  if (k.art === 'betreuer') { k.art = null; k.ziel = 0; upFehler('Des war dr Betreuer! Der pfeift jetzt.'); (sfx('pfiff'), tone)(2900, .3, 'sine', 3050, .05); return; }
   const pl = k.art === 'holt' ? 20 : 10; gup.pts += pl; gup.treffer++; pop(k.art === 'holt' ? `Grad no erwischt! +${pl}` : pick([`Bätsch! +${pl}`, `Troffa! +${pl}`, `Volltreffer! +${pl}`])); k.art = null; k.ziel = 0; k.kissen.visible = false;
   mup.federn.slice(0, 10).forEach(f => { if (f.t > 0) return; f.t = 1; f.m.visible = true; f.m.position.set(k.x, 1.3, k.z); f.v.set((Math.random() - .5) * 2, 1 + Math.random() * 1.5, (Math.random() - .5) * 2); }); hudParty();
 }
@@ -7908,7 +7939,7 @@ function upBuh() {
   tone(160, .35, 'sawtooth', 90, .1);
   if (g.schritt !== 'dunkel') { if (g.schritt === 'erschreckt' || g.schritt === 'nix') return; pop(pick(['Z’früh! „Pfff, des war jo gar net gruselig.“', 'Z’früh! D’Kerz brennt no!', 'Z’früh! Alle lachet.'])); g.schritt = 'nix'; g.t = 0; upFehler2(); return; }
   const rt = g.t, gut = Math.max(0, 1 - rt / g.fenster), wie = Math.max(2, Math.round(2 + gut * 4)), pl = 20 + Math.round(gut * 30);
-  gup.pts += pl; gup.erschreckt += wie; gup.geschichten++; g.schritt = 'erschreckt'; g.t = 0; g.wie = wie; pop(`${wie} Kinder kreischet! „Aaaah!“ +${pl}`); tone(900, .3, 'square', 1400, .06); hudParty();
+  gup.pts += pl; gup.erschreckt += wie; gup.geschichten++; g.schritt = 'erschreckt'; g.t = 0; g.wie = wie; pop(`${wie} Kinder kreischet! „Aaaah!“ +${pl}`); (sfx('lachen', .7), tone)(900, .3, 'square', 1400, .06); hudParty();
 }
 function upFehler2() { gup.geschichten++; upFehler(gup.fehler >= 2 ? 'Des war nix.' : ''); }
 function updParty(dt) {
@@ -7921,7 +7952,7 @@ function updParty(dt) {
       gup.neuT -= dt; if (gup.neuT <= 0) { gup.neuT = .95 - dr * .45 + Math.random() * .4; const frei = b.kinder.filter(k => !k.art && k.h < .05);
         if (frei.length) { const k = pick(frei), r = Math.random(); k.art = r < .14 ? 'betreuer' : r < .14 + .25 + dr * .2 ? 'holt' : 'kind'; k.ziel = 1; k.t = 0; k.halt = (k.art === 'holt' ? 1.25 - dr * .4 : 1.6 - dr * .5); } }
       b.kinder.forEach(k => { if (!k.art) return; if (k.h > .9) k.t += dt;
-        if (k.t > k.halt) { if (k.art === 'holt') { gup.splat = 1.2; upFehler(pick(['Patsch! Kissen ins Gsicht!', 'Bätsch! Du bisch troffa!', 'Au! Direkt auf d’Nas!'])); tone(220, .2, 'triangle', 120, .08); } k.art = null; k.ziel = 0; } });
+        if (k.t > k.halt) { if (k.art === 'holt') { gup.splat = 1.2; upFehler(pick(['Patsch! Kissen ins Gsicht!', 'Bätsch! Du bisch troffa!', 'Au! Direkt auf d’Nas!'])); (sfx('kissen'), tone)(220, .2, 'triangle', 120, .08); } k.art = null; k.ziel = 0; } });
       if (Math.ceil(gup.dauer - gup.zeit) !== gup.lastS) { gup.lastS = Math.ceil(gup.dauer - gup.zeit); hudParty(); }
       if (gup.zeit >= gup.dauer && gup.phase === 'spiel') upTeil2(); }
     b.kinder.forEach(k => { k.h += (k.ziel - k.h) * Math.min(1, dt * 10); const bet = k.art === 'betreuer';
@@ -7946,7 +7977,7 @@ function updParty(dt) {
       else if (g.schritt === 'warten') { // Kerze flackert, manchmal fast aus (Täuschung)
         const fake = g.plan.some(t0 => g.t >= t0 && g.t < t0 + .35); if (fake && !g.fakeTon) tone(90, .2, 'sine', 70, .03); g.fakeTon = fake;
         licht = fake ? .08 : .75 + Math.sin(T * 23) * .15 + Math.sin(T * 7) * .1;
-        if (g.t >= g.outAt) { g.schritt = 'dunkel'; g.t = 0; tone(60, .5, 'sine', 40, .05); } }
+        if (g.t >= g.outAt) { g.schritt = 'dunkel'; g.t = 0; (sfx('klopfen', .6), tone)(60, .5, 'sine', 40, .05); } }
       else if (g.schritt === 'dunkel') { licht = 0; if (g.t > g.fenster) { g.schritt = 'nix'; g.t = 0; pop(pick(['Z’spät! „Gähn … i schlaf scho.“', 'Z’spät! Die send scho eignickt.', 'Z’spät! „Und jetzt?“'])); upFehler2(); } }
       else if (g.schritt === 'erschreckt' || g.schritt === 'nix') { licht = g.schritt === 'erschreckt' ? 1.3 : 1; if (g.t > 2) { if (gup.phase === 'spiel') upNeueGeschichte(); } } }
     b.flamme.visible = licht > .02; b.flamme.scale.setScalar(.6 + licht * .5); b.kLicht.intensity = 1.6 * licht; b.tLicht.intensity = gup.g && gup.g.schritt === 'dunkel' ? 0 : 1.4;
@@ -8424,7 +8455,7 @@ function hudFeuerwehr() { $('mthrows').textContent = `${'❤️'.repeat(3 - gfw.
 function updFeuerwehr(dt) {
   const b = mfw, cam = b.cam, T = performance.now() / 1000, p = gfw.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 78 : 56; cam.updateProjectionMatrix();
   if (hoch) { cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 1.6, -5); } else { cam.position.set(0, 5.2, 9.8); cam.lookAt(0, 3.4, -6); }
-  if (p === 'count') { gfw.t += dt; const n = 3 - Math.floor(gfw.t); if (n !== gfw.lastN) { gfw.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Alarm! Wasser marsch!'); tone(1320, .25, 'square', null, .06); gfw.phase = 'spiel'; } } }
+  if (p === 'count') { gfw.t += dt; const n = 3 - Math.floor(gfw.t); if (n !== gfw.lastN) { gfw.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Alarm! Wasser marsch!'); (sfx('glocke'), tone)(1320, .25, 'square', null, .06); gfw.phase = 'spiel'; } } }
   else if (p === 'ende') { gfw.ende += dt; if (gfw.ende > 2.4) { doneFeuerwehr(); return; } }
   // Zielen: Tastatur oder Finger
   if (fwIn.l) gfw.ziel -= dt * 70; if (fwIn.r) gfw.ziel += dt * 70; gfw.ziel = Math.max(-58, Math.min(58, gfw.ziel)); gfw.aim += (gfw.ziel - gfw.aim) * Math.min(1, dt * 9);
@@ -8434,8 +8465,8 @@ function updFeuerwehr(dt) {
     b.haeuser.forEach(h => { if (h.schwarz > 0) { h.schwarz -= dt; if (h.schwarz <= 0) { h.wandM.color.setHex(h.wf); h.dachM.color.setHex(h.df); } return; } if (!h.an) return;
       const troffa = spritzt && Math.abs(gfw.aim - h.a) < 9;
       h.f += troffa ? -dt * (.55 - dr * .15) : dt * (.07 + dr * .09);
-      if (h.f <= 0) { h.an = false; h.f = 0; gfw.geloescht++; const pl = 20 + Math.round((1 - (h.maxF || 0)) * 20); gfw.pts += pl; pop(`Gelöscht! +${pl}`); tone(1046, .12, 'triangle', 1320, .05); h.maxF = 0; hudFeuerwehr(); }
-      else { h.maxF = Math.max(h.maxF || 0, h.f); if (h.f >= 1) { h.an = false; h.f = 0; h.maxF = 0; h.schwarz = 6; h.wandM.color.setHex(0x2a2420); h.dachM.color.setHex(0x1a1410); gfw.fehler++; hudFeuerwehr(); pop(pick(['Abbrennt! Kruzifix!', 'Des Haus isch hee!', 'Zu spät, alles schwarz!'])); tone(100, .6, 'sawtooth', 60, .08);
+      if (h.f <= 0) { h.an = false; h.f = 0; gfw.geloescht++; const pl = 20 + Math.round((1 - (h.maxF || 0)) * 20); gfw.pts += pl; pop(`Gelöscht! +${pl}`); (sfx('spritzen', .6), tone)(1046, .12, 'triangle', 1320, .05); h.maxF = 0; hudFeuerwehr(); }
+      else { h.maxF = Math.max(h.maxF || 0, h.f); if (h.f >= 1) { h.an = false; h.f = 0; h.maxF = 0; h.schwarz = 6; h.wandM.color.setHex(0x2a2420); h.dachM.color.setHex(0x1a1410); gfw.fehler++; hudFeuerwehr(); pop(pick(['Abbrennt! Kruzifix!', 'Des Haus isch hee!', 'Zu spät, alles schwarz!'])); (sfx('aww', .5), tone)(100, .6, 'sawtooth', 60, .08);
         if (gfw.fehler >= 3) { gfw.phase = 'ende'; gfw.ende = 0; $('mhint').hidden = true; pop('Die Feuerwehr gibt auf!'); } } } });
     if (Math.floor(gfw.zeit) !== gfw.lastS) { gfw.lastS = Math.floor(gfw.zeit); gfw.pts += 1; hudFeuerwehr(); } }
   // Flammen, Rauch, Glut
@@ -8528,11 +8559,11 @@ function sfRunde() { const n = Math.min(14, 4 + gsf.runde * 2); gsf.n = n; gsf.u
   msf.schafe.forEach((s, i) => { s.g.visible = i < n; if (i >= n) return; const o = {s, x: (Math.random() - .5) * 8, z: 1 + Math.random() * 6, vx: 0, vz: 0, drin: false, weg: false, wt: Math.random() * 3}; s.g.position.set(o.x, 0, o.z); s.g.rotation.set(0, 0, 0); gsf.schafe.push(o); });
   gsf.hx = gsf.zx = 0; gsf.hz = gsf.zz = SF_D - 1.5; }
 function hudSchaefer() { const drin = gsf.schafe ? gsf.schafe.filter(o => o.drin).length : 0; $('mthrows').textContent = `${'❤️'.repeat(3 - gsf.fehler)}${'🖤'.repeat(gsf.fehler)} · 🐑 ${drin}/${gsf.n} · ⏱️ ${Math.max(0, Math.ceil(gsf.uhr))}`; $('mscore').textContent = `${gsf.pts} P`; }
-function sfVerloren(o, t) { o.weg = true; gsf.fehler++; pop(t); tone(150, .4, 'sawtooth', 90, .06); hudSchaefer(); if (gsf.fehler >= 3) { gsf.phase = 'ende'; gsf.ende = 0; $('mhint').hidden = true; pop('Dr Schäfer schickt di hoim!'); } }
+function sfVerloren(o, t) { o.weg = true; gsf.fehler++; pop(t); (sfx('maeh', .6, .8), tone)(150, .4, 'sawtooth', 90, .06); hudSchaefer(); if (gsf.fehler >= 3) { gsf.phase = 'ende'; gsf.ende = 0; $('mhint').hidden = true; pop('Dr Schäfer schickt di hoim!'); } }
 function updSchaefer(dt) {
   const b = msf, cam = b.cam, T = performance.now() / 1000, p = gsf.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 60 : 50; cam.updateProjectionMatrix();
   if (hoch) { cam.position.set(0, 24, 13); cam.lookAt(0, 0, -.6); } else { cam.position.set(0, 17, 14); cam.lookAt(0, 0, -1.2); }
-  if (p === 'count') { gsf.t += dt; const n = 3 - Math.floor(gsf.t); if (n !== gsf.lastN) { gsf.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Hopp, Hund, hopp!'); tone(1320, .25, 'square', null, .06); gsf.phase = 'spiel'; } } }
+  if (p === 'count') { gsf.t += dt; const n = 3 - Math.floor(gsf.t); if (n !== gsf.lastN) { gsf.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Hopp, Hund, hopp!'); (sfx('bellen'), tone)(1320, .25, 'square', null, .06); gsf.phase = 'spiel'; } } }
   else if (p === 'ende') { gsf.ende += dt; if (gsf.ende > 2.4) { doneSchaefer(); return; } }
   // Hund: läuft zum Ziel
   if (sfIn.l) gsf.zx -= dt * 7; if (sfIn.r) gsf.zx += dt * 7; if (sfIn.u) gsf.zz -= dt * 7; if (sfIn.d) gsf.zz += dt * 7;
@@ -8558,12 +8589,12 @@ function updSchaefer(dt) {
         if (o.z < SF_PZ + .5 && Math.abs(o.x) < SF_PX + .5 && Math.abs(o.x) > 1.1) { az += 6; } }
       o.vx += (ax - o.vx * 1.6) * dt * 2.2; o.vz += (az - o.vz * 1.6) * dt * 2.2; const v = Math.hypot(o.vx, o.vz), vm = o.drin ? 1.2 : tempo; if (v > vm) { o.vx *= vm / v; o.vz *= vm / v; }
       o.x += o.vx * dt; o.z += o.vz * dt;
-      if (!o.drin && o.z < SF_PZ - .4 && Math.abs(o.x) < SF_PX - .3) { o.drin = true; o.wt = 0; gsf.pts += 15; gsf.gesamt++; pop(pick(['Mäh! Drin! +15', 'Oins mehr im Pferch! +15', 'Brav, Schäfle! +15'])); tone(880, .1, 'triangle', 1180, .05); hudSchaefer(); }
+      if (!o.drin && o.z < SF_PZ - .4 && Math.abs(o.x) < SF_PX - .3) { o.drin = true; o.wt = 0; gsf.pts += 15; gsf.gesamt++; pop(pick(['Mäh! Drin! +15', 'Oins mehr im Pferch! +15', 'Brav, Schäfle! +15'])); (sfx('maeh', .6), tone)(880, .1, 'triangle', 1180, .05); hudSchaefer(); }
       if (!o.drin && (Math.abs(o.x) > SF_W + .6 || o.z > SF_D + .6 || o.z < -SF_D - .6)) { o.s.g.visible = false; sfVerloren(o, pick(['Des Schaf isch im Wald verschwunda!', 'Heilandsack, oins isch abghaua!', 'Weg isch’s, ins Gebüsch!'])); }
       if (o.drin) { o.x = Math.max(-SF_PX + .4, Math.min(SF_PX - .4, o.x)); o.z = Math.max(-SF_D + .4, Math.min(SF_PZ - .4, o.z)); }
       o.s.g.position.set(o.x, 0, o.z); if (v > .2) o.s.g.rotation.y = Math.atan2(-o.vx, -o.vz); o.s.beine.forEach((l, i) => l.rotation.x = v > .6 ? Math.sin(T * 14 + i * 1.6) * .5 : 0); });
     if (gsf.phase === 'spiel') { const rest = gsf.schafe.filter(o => !o.weg && !o.drin);
-      if (!rest.length) { gsf.runde++; const bonus = 30 + Math.max(0, Math.round(gsf.uhr)) * 2; gsf.pts += bonus; pop(`Alle drin! Runde ${gsf.runde} gschafft! +${bonus}`); tone(784, .4, 'triangle', 1046, .07); gsf.phase = 'pause'; gsf.pt = 0; }
+      if (!rest.length) { gsf.runde++; const bonus = 30 + Math.max(0, Math.round(gsf.uhr)) * 2; gsf.pts += bonus; pop(`Alle drin! Runde ${gsf.runde} gschafft! +${bonus}`); (sfx('jubel', .6), tone)(784, .4, 'triangle', 1046, .07); gsf.phase = 'pause'; gsf.pt = 0; }
       else if (gsf.uhr <= 0) { rest.forEach(o => { o.s.g.visible = false; }); const n = rest.length; rest.forEach(o => o.weg = true); gsf.fehler = Math.min(3, gsf.fehler + 1); pop(`Zeit um! ${n} Schaf${n > 1 ? 'e' : ''} no draußa.`); tone(150, .4, 'sawtooth', 90, .06); hudSchaefer();
         if (gsf.fehler >= 3) { gsf.phase = 'ende'; gsf.ende = 0; $('mhint').hidden = true; } else { gsf.runde++; gsf.phase = 'pause'; gsf.pt = 0; } } } }
   else if (p === 'pause') { gsf.pt += dt; if (gsf.pt > 2) { sfRunde(); gsf.phase = 'spiel'; hudSchaefer(); } }
@@ -8637,19 +8668,19 @@ function hzNeu() { const n = ghz.n, b = Math.max(.07, .17 - n * .005); ghz.riss 
   mhz.log.visible = true; mhz.log.position.y = 2.6; mhz.haelften.forEach(h => h.visible = false); if (ghz.phase === 'spiel') $('abtn').hidden = false; }
 function hzSchlag() {
   if (mode !== 'mini' || mini.id !== 'holz' || ghz.phase !== 'spiel' || ghz.schlag > 0 || ghz.stuck > 0 || ghz.flieg > 0) return; initAudio(); ghz.schlag = .28; const x = ghz.x;
-  if (ghz.aeste.some(([a, c]) => x >= a && x <= c)) { ghz.stuck = 1.2; ghz.combo = 0; tone(90, .3, 'square', 60, .08); hzFehler(pick(['Kruzifix, a Ast! D’Axt steckt!', 'Heilandsack, ins Astloch!', 'Do bleibt d’Axt hänga!'])); return; }
+  if (ghz.aeste.some(([a, c]) => x >= a && x <= c)) { ghz.stuck = 1.2; ghz.combo = 0; (sfx('axt'), tone)(90, .3, 'square', 60, .08); hzFehler(pick(['Kruzifix, a Ast! D’Axt steckt!', 'Heilandsack, ins Astloch!', 'Do bleibt d’Axt hänga!'])); return; }
   if (x >= ghz.riss[0] && x <= ghz.riss[1]) { const m = (ghz.riss[0] + ghz.riss[1]) / 2, gut = 1 - Math.abs(x - m) / ((ghz.riss[1] - ghz.riss[0]) / 2); ghz.combo++; const pl = 10 + Math.round(gut * 10) + Math.min(10, ghz.combo * 2);
-    if (gut > .6) ghz.perfekt++; ghz.pts += pl; ghz.n++; pop(gut > .6 ? `Zack! Sauber gspalta! +${pl}` : `Gspalta! +${pl}`); tone(240, .08, 'square', 120, .09); setTimeout(() => tone(520, .1, 'triangle', 700, .05), 90);
+    if (gut > .6) ghz.perfekt++; ghz.pts += pl; ghz.n++; pop(gut > .6 ? `Zack! Sauber gspalta! +${pl}` : `Gspalta! +${pl}`); (sfx('spalten'), tone)(240, .08, 'square', 120, .09); setTimeout(() => tone(520, .1, 'triangle', 700, .05), 90);
     ghz.flieg = .7; mhz.log.visible = false; mhz.haelften.forEach((h, i) => { h.visible = true; h.position.set(0, 1.15, 0); h.rotation.set(0, 0, 0); });
     mhz.spaene.forEach(s => { s.t = 1; s.m.visible = true; s.m.position.set(0, 1.5, 0); s.v.set((Math.random() - .5) * 4, 2 + Math.random() * 2, (Math.random() - .5) * 3); });
     for (let i = 0; i < 2; i++) { const s = mhz.stuecke.find(q => !q.visible); if (s) s.visible = true; } hudHolz(); return; }
-  ghz.combo = 0; tone(300, .06, 'square', 420, .05); pop(pick(['Bong! Abprallt.', 'Daneba!', 'Des war nix.'])); ghz.uhr -= .4;
+  ghz.combo = 0; (sfx('axt', .5), tone)(300, .06, 'square', 420, .05); pop(pick(['Bong! Abprallt.', 'Daneba!', 'Des war nix.'])); ghz.uhr -= .4;
 }
 function hzFehler(t) { ghz.fehler++; pop(t); hudHolz(); if (ghz.fehler >= 3) { ghz.phase = 'ende'; ghz.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; setTimeout(() => pop('Feierabend im Wald!'), 900); } }
 function updHolz(dt) {
   const b = mhz, cam = b.cam, T = performance.now() / 1000, p = ghz.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 48; cam.updateProjectionMatrix();
   if (hoch) { cam.position.set(.4, 3.4, 6.4); cam.lookAt(.3, 1.1, -.4); } else { cam.position.set(.3, 3, 6); cam.lookAt(0, 1.2, -.6); }
-  if (p === 'count') { ghz.t += dt; const n = 3 - Math.floor(ghz.t); if (n !== ghz.lastN) { ghz.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Holz, Holz, Holz!'); tone(1320, .25, 'square', null, .06); ghz.phase = 'spiel'; $('abtn').hidden = false; } } }
+  if (p === 'count') { ghz.t += dt; const n = 3 - Math.floor(ghz.t); if (n !== ghz.lastN) { ghz.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Holz, Holz, Holz!'); (sfx('axt'), tone)(1320, .25, 'square', null, .06); ghz.phase = 'spiel'; $('abtn').hidden = false; } } }
   else if (p === 'ende') { ghz.ende += dt; if (ghz.ende > 2.6) { doneHolz(); return; } }
   const box = bhBox();
   if (p === 'spiel') {
@@ -8727,22 +8758,22 @@ function updSchlitten(dt) {
   const b = msl, cam = b.cam, T = performance.now() / 1000, p = gsl.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 72 : 58; cam.updateProjectionMatrix();
   const gx = gsl.x * (hoch ? .55 : .35);
   if (hoch) { cam.position.set(gx, 4.6, 6.4); cam.lookAt(gx, 1.3, -8); } else { cam.position.set(gx, 3.8, 6); cam.lookAt(gx, 1.6, -9); }
-  if (p === 'count') { gsl.t += dt; const n = 3 - Math.floor(gsl.t); if (n !== gsl.lastN) { gsl.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Bahn frei, Kartoffelbrei!'); tone(1320, .25, 'square', null, .06); gsl.phase = 'spiel'; } } }
+  if (p === 'count') { gsl.t += dt; const n = 3 - Math.floor(gsl.t); if (n !== gsl.lastN) { gsl.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Bahn frei, Kartoffelbrei!'); (sfx('schlitten'), tone)(1320, .25, 'square', null, .06); gsl.phase = 'spiel'; } } }
   else if (p === 'ende') { gsl.ende += dt; gsl.v = Math.max(0, gsl.v - dt * 10); if (gsl.ende > 2.4) { doneSchlitten(); return; } }
   const lauf = p === 'spiel' || p === 'ende'; const ds = lauf ? gsl.v * dt : 0;
   if (p === 'spiel') { gsl.v = Math.min(22, 9 + gsl.weg / 60); gsl.weg += ds; if (Math.floor(gsl.weg / 10) !== gsl.lastM) { gsl.lastM = Math.floor(gsl.weg / 10); gsl.pts += 1; hudSchlitten(); }
     const lenk = (slIn.l || slIn.pl ? -1 : 0) + (slIn.r || slIn.pr ? 1 : 0); gsl.vx += (lenk * 9 - gsl.vx) * Math.min(1, dt * 5); gsl.x = Math.max(-SL_B, Math.min(SL_B, gsl.x + gsl.vx * dt)); if (Math.abs(gsl.x) >= SL_B) gsl.vx = 0;
     gsl.schutz = Math.max(0, gsl.schutz - dt); }
   // Sprung
-  if (gsl.y > 0 || gsl.vy > 0) { gsl.vy -= dt * 22; gsl.y += gsl.vy * dt; gsl.sprung += dt; if (gsl.y <= 0) { gsl.y = 0; gsl.vy = 0; const pl = 15 + Math.round(gsl.sprung * 20); gsl.pts += pl; pop(pick([`Glandet! +${pl}`, `Was für en Satz! +${pl}`, `Flug, Flug! +${pl}`])); tone(330, .15, 'triangle', 220, .06); hudSchlitten();
+  if (gsl.y > 0 || gsl.vy > 0) { gsl.vy -= dt * 22; gsl.y += gsl.vy * dt; gsl.sprung += dt; if (gsl.y <= 0) { gsl.y = 0; gsl.vy = 0; const pl = 15 + Math.round(gsl.sprung * 20); gsl.pts += pl; pop(pick([`Glandet! +${pl}`, `Was für en Satz! +${pl}`, `Flug, Flug! +${pl}`])); (sfx('fluegel', .4), tone)(330, .15, 'triangle', 220, .06); hudSchlitten();
       b.staub.forEach(s => { s.t = 1; s.m.visible = true; s.m.position.set(gsl.x + (Math.random() - .5), .1, (Math.random() - .5)); s.vx = (Math.random() - .5) * 3; s.vy = 1 + Math.random() * 2; }); } }
   // Hindernisse bewegen
   b.obj.forEach(o => { if (!o.aktiv) return; o.z += ds; o.g.position.z = o.z; if (o.art === 'brezel') o.brezel.rotation.y += dt * 3;
     if (o.z > 6) { o.aktiv = false; o.g.visible = false; return; }
     if (p !== 'spiel' || o.treff || Math.abs(o.z) > .7) return; const dx = Math.abs(o.x - gsl.x);
-    if (o.art === 'schanze' && dx < 1 && gsl.y <= 0) { o.treff = true; gsl.vy = 7 + gsl.v * .18; gsl.y = .01; gsl.sprung = 0; tone(520, .2, 'triangle', 880, .06); }
-    else if (o.art === 'brezel' && dx < .8 && gsl.y < 1.4) { o.treff = true; o.g.visible = false; gsl.brez++; gsl.pts += 10; pop(pick(['A Brezel! +10', 'Mmh, Brezel! +10'])); tone(1180, .1, 'triangle', 1480, .05); hudSchlitten(); }
-    else if ((o.art === 'baum' && dx < .8 || o.art === 'stein' && dx < .75) && gsl.y < (o.art === 'baum' ? 2.6 : .7) && gsl.schutz <= 0) { o.treff = true; gsl.fehler++; gsl.schutz = 1.2; gsl.v *= .5; tone(110, .4, 'square', 60, .09); hudSchlitten();
+    if (o.art === 'schanze' && dx < 1 && gsl.y <= 0) { o.treff = true; gsl.vy = 7 + gsl.v * .18; gsl.y = .01; gsl.sprung = 0; (sfx('crash_schnee', .5), tone)(520, .2, 'triangle', 880, .06); }
+    else if (o.art === 'brezel' && dx < .8 && gsl.y < 1.4) { o.treff = true; o.g.visible = false; gsl.brez++; gsl.pts += 10; pop(pick(['A Brezel! +10', 'Mmh, Brezel! +10'])); (sfx('klick', .5), tone)(1180, .1, 'triangle', 1480, .05); hudSchlitten(); }
+    else if ((o.art === 'baum' && dx < .8 || o.art === 'stein' && dx < .75) && gsl.y < (o.art === 'baum' ? 2.6 : .7) && gsl.schutz <= 0) { o.treff = true; gsl.fehler++; gsl.schutz = 1.2; gsl.v *= .5; (sfx('crash_schnee'), tone)(110, .4, 'square', 60, .09); hudSchlitten();
       pop(o.art === 'baum' ? pick(['Bumm! In da Baum!', 'Kruzifix, a Tanne!', 'Heilandsack, der Baum stand scho do!']) : pick(['Aua, a Stoi!', 'Krach! Dr Stoi war härter.']));
       if (gsl.fehler >= 3) { gsl.phase = 'ende'; gsl.ende = 0; $('mhint').hidden = true; setTimeout(() => pop('Dr Schlitta isch hee!'), 900); } } });
   if (p === 'spiel') { gsl.naechst -= ds; if (gsl.naechst <= 0) { const dichte = Math.max(2.6, 6.5 - gsl.weg / 200); gsl.naechst = dichte * (.6 + Math.random() * .8); slSpawn(-48); if (gsl.weg > 300 && Math.random() < .3) slSpawn(-48 - 1.5); } }
@@ -8826,7 +8857,7 @@ function hxKugel() { let k = $('hxkugel'); if (!k) { k = document.createElement(
     const c = k.querySelector('canvas'); const wisch = e => { if (mode !== 'mini' || mini.id !== 'hexe' || ghx.phase !== 'frage') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 200;
       const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out'; const gr = g.createRadialGradient(x, y, 0, x, y, 24); gr.addColorStop(0, '#000f'); gr.addColorStop(1, '#0000'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 24, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
       if (!ghx.gewischt) { ghx.gewischt = 1; $('mhint').hidden = true; } };
-    c.addEventListener('pointerdown', e => { initAudio(); c.setPointerCapture(e.pointerId); ghx.wischt = true; wisch(e); tone(1600, .3, 'sine', 900, .015); });
+    c.addEventListener('pointerdown', e => { initAudio(); c.setPointerCapture(e.pointerId); ghx.wischt = true; wisch(e); (sfx('zauber'), tone)(1600, .3, 'sine', 900, .015); });
     c.addEventListener('pointermove', e => { if (ghx.wischt) wisch(e); }); c.addEventListener('pointerup', () => ghx.wischt = false); c.addEventListener('pointercancel', () => ghx.wischt = false); }
   return k; }
 function hxNebel(alpha) { const c = hxKugel().querySelector('canvas'), g = c.getContext('2d'); g.globalAlpha = alpha;
@@ -8852,7 +8883,7 @@ function hxAntwort(id, bt) {
   mp.querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.id === ghx.id) b.classList.add('ok'); });
   const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200);
   if (id === ghx.id) { const pl = 20 + Math.round((1 - Math.min(1, frei)) * 80) + Math.round(ghx.uhr / ghx.uhrMax * 20); ghx.pts += pl; ghx.richtig++; ghx.wenig += frei < .3 ? 1 : 0;
-    pop(pick([`„Richtig, mei Kind!“ +${pl}`, `„Du hosch’s Zweite Gsicht!“ +${pl}`, `„Hihihi, stimmt!“ +${pl}`])); tone(880, .15, 'triangle', 1320, .06); }
+    pop(pick([`„Richtig, mei Kind!“ +${pl}`, `„Du hosch’s Zweite Gsicht!“ +${pl}`, `„Hihihi, stimmt!“ +${pl}`])); (sfx('kichern', .7), tone)(880, .15, 'triangle', 1320, .06); }
   else { if (bt) bt.classList.add('falsch'); hxFehler(pick(['„Falsch, du Schmalzkopf!“', '„Heilandsack, des isch’s net!“', '„Do muss i di glatt verhexa!“'])); }
   hudHexe();
 }
@@ -8870,7 +8901,7 @@ function updHexe(dt) {
   const b = mhx, cam = b.cam, T = performance.now() / 1000, p = ghx.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 46; cam.updateProjectionMatrix();
   if (hoch) { cam.position.set(0, 2.4, 5.6); cam.lookAt(0, 1.6, -.2); } else { cam.position.set(1.4, 2.3, 5); cam.lookAt(-.3, 2.2, 0); }
   const k = $('hxkugel'); if (k) { k.classList.toggle('hoch', hoch); const pp = k.querySelector('p'); if (p === 'frage' || p === 'zeig') { const n = Math.max(0, Math.ceil(ghx.uhr)); if (pp.dataset.v !== `${ghx.n}-${n}`) { pp.dataset.v = `${ghx.n}-${n}`; pp.innerHTML = `Kugel ${ghx.n} · 🕯️ ${n} s<i style="width:${Math.max(0, ghx.uhr / ghx.uhrMax * 100)}%"></i>`; } } else pp.textContent = ''; }
-  if (p === 'count') { ghx.t += dt; const n = 3 - Math.floor(ghx.t); if (n !== ghx.lastN) { ghx.lastN = n; if (n > 0) { pop(String(n)); tone(520, .2, 'sine', 780, .05); } else { pop('„Hihihi! Was siehsch du?“'); tone(1040, .4, 'sine', 520, .05); hxFrage(); } } }
+  if (p === 'count') { ghx.t += dt; const n = 3 - Math.floor(ghx.t); if (n !== ghx.lastN) { ghx.lastN = n; if (n > 0) { pop(String(n)); tone(520, .2, 'sine', 780, .05); } else { pop('„Hihihi! Was siehsch du?“'); (sfx('kichern'), tone)(1040, .4, 'sine', 520, .05); hxFrage(); } } }
   else if (p === 'frage') { ghx.uhr -= dt; hxNebel(dt * .05);
     if (ghx.uhr <= 0) { ghx.phase = 'zeig'; ghx.zt = 0; const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200); $('mpick').querySelectorAll('button').forEach(bt => { bt.disabled = true; if (bt.dataset.id === ghx.id) bt.classList.add('ok'); }); hxFehler('„Kerze aus! Zu langsam!“'); hudHexe(); } }
   else if (p === 'zeig') { ghx.zt += dt; if (ghx.zt > 1.8) { if (ghx.endeNach) { ghx.phase = 'ende'; ghx.ende = 0; $('mpick').hidden = true; pop('„Naus mit dir!“'); } else { $('mpick').hidden = true; hxFrage(); } } }
@@ -8989,7 +9020,7 @@ function cbLob(k, bt) {
 }
 function cbAngebot() { if (gcb.phase !== 'stube') return; gcb.phase = 'schnaps'; const mp = $('mpick');
   mp.innerHTML = `<button data-a="ja">🥃 Prost, gern!</button><button data-a="nein">Noi, danke</button>`; mp.hidden = false; pop(`„${pick(['A Schnäpsle druf?', 'Jetzt trinket mr oin!', 'Selbstbrennt, probier!'])}“`);
-  mp.querySelector('[data-a=ja]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.schnaps++; gcb.pts += 15; gcb.pegel += 16 + Math.random() * 6; mcb.glas.visible = true; tone(330, .2, 'triangle', 220, .05); pop(pick(['„Prost!“ +15', '„Zum Wohl!“ +15', '„Hui, der brennt!“ +15'])); hudLoben(); cbPanel();
+  mp.querySelector('[data-a=ja]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.schnaps++; gcb.pts += 15; gcb.pegel += 16 + Math.random() * 6; mcb.glas.visible = true; (sfx('klirren'), tone)(330, .2, 'triangle', 220, .05); pop(pick(['„Prost!“ +15', '„Zum Wohl!“ +15', '„Hui, der brennt!“ +15'])); hudLoben(); cbPanel();
     if (gcb.pegel >= 100) { gcb.phase = 'ende'; gcb.ende = 0; mp.hidden = true; setTimeout(() => pop('Hicks! Jetzt isch gnug, ab hoim!'), 900); } else { gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1300); } };
   mp.querySelector('[data-a=nein]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.pegel = Math.max(0, gcb.pegel - 12); pop(pick(['„Noi? Na halt net.“', '„Isch au recht.“', '„Schad, der wär guat gwä.“'])); tone(440, .12, 'triangle', null, .04); cbPanel(); gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1000); }; }
 function cbFehler(t) { gcb.fehler++; pop(t); tone(140, .5, 'sawtooth', 70, .07); hudLoben(); if (gcb.fehler >= 3) { gcb.phase = 'ende'; gcb.ende = 0; setTimeout(() => { $('mpick').hidden = true; pop('Koiner macht dir mehr uf!'); }, 1200); } }
@@ -9000,7 +9031,7 @@ function updLoben(dt) {
   if (innen) { gcb.wasInnen = true; if (hoch) { cam.position.set(-100.2, 2.4, 4.4); cam.lookAt(-100.1, 1.7, -1); } else { cam.position.set(-99.6, 2.6, 5.6); cam.lookAt(-100.1, 1.7, -1); } }
   else { gcb.wasInnen = false; const cx = gcb.x + (hoch ? 0 : 1.5); cam.position.set(cx, hoch ? 3.6 : 3, hoch ? 12.5 : 9); cam.lookAt(cx, hoch ? 3.4 : 2.6, -1); }
   cam.position.x += Math.sin(T * 1.3) * wob * .5; cam.position.y += Math.sin(T * 2.1) * wob * .25; cam.rotateZ(Math.sin(T * 1.7) * wob * .12);
-  if (p === 'count') { gcb.t += dt; const n = 3 - Math.floor(gcb.t); if (n !== gcb.lastN) { gcb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Auf zum erschta Haus!'); tone(1320, .25, 'square', null, .06); cbLaufen(); } } }
+  if (p === 'count') { gcb.t += dt; const n = 3 - Math.floor(gcb.t); if (n !== gcb.lastN) { gcb.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Auf zum erschta Haus!'); (sfx('klopfen'), tone)(1320, .25, 'square', null, .06); cbLaufen(); } } }
   else if (p === 'laufen') { b.glas.visible = false; const dx = gcb.ziel - gcb.x; gcb.x += Math.min(dx, dt * 4.2); b.mar.g.position.set(gcb.x, 0, 1 + Math.sin(T * 3) * wob * .4); b.mar.g.rotation.z = Math.sin(T * 3) * wob * .25;
     b.mar.legL.rotation.x = Math.sin(T * 9) * .6; b.mar.legR.rotation.x = -Math.sin(T * 9) * .6; b.mar.armL.rotation.x = -Math.sin(T * 9) * .4; b.mar.armR.rotation.x = Math.sin(T * 9) * .4;
     if (dx < .05) { tone(980, .08, 'triangle', 1180, .04); setTimeout(() => tone(780, .1, 'triangle', null, .04), 120); cbStube(); } }
