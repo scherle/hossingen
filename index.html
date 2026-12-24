@@ -8718,10 +8718,10 @@ function updSchaefer(dt) {
   else if (p === 'ende') { gsf.ende += dt; if (gsf.ende > 2.4) { doneSchaefer(); return; } }
   // Hund: läuft zum Ziel
   if (sfIn.l) gsf.zx -= dt * 7; if (sfIn.r) gsf.zx += dt * 7; if (sfIn.u) gsf.zz -= dt * 7; if (sfIn.d) gsf.zz += dt * 7;
-  gsf.zx = Math.max(-SF_W + .4, Math.min(SF_W - .4, gsf.zx)); gsf.zz = Math.max(SF_PZ + .5, Math.min(SF_D - .4, gsf.zz));
+  gsf.zx = Math.max(-SF_W + .4, Math.min(SF_W - .4, gsf.zx)); gsf.zz = Math.max(-SF_D + .4, Math.min(SF_D - .4, gsf.zz)); sfAussen(gsf, 'zx', 'zz'); // auch neben und hinter den Pferch
   const dx = gsf.zx - gsf.hx, dz = gsf.zz - gsf.hz, dd = Math.hypot(dx, dz), hv = Math.min(dd * 4, 7.5);
   if (dd > .05 && p !== 'count') { gsf.hx += dx / dd * hv * dt; gsf.hz += dz / dd * hv * dt; b.hund.rotation.y = Math.atan2(-dx, -dz); }
-  b.hund.position.set(gsf.hx, 0, gsf.hz); b.hbeine.forEach((l, i) => l.rotation.x = hv > .5 ? Math.sin(T * 18 + i * 1.6) * .7 : 0); b.schw.rotation.y = Math.sin(T * 12) * .5;
+  sfAussen(gsf, 'hx', 'hz'); b.hund.position.set(gsf.hx, 0, gsf.hz); b.hbeine.forEach((l, i) => l.rotation.x = hv > .5 ? Math.sin(T * 18 + i * 1.6) * .7 : 0); b.schw.rotation.y = Math.sin(T * 12) * .5;
   b.zielring.position.set(gsf.zx, .04, gsf.zz); b.zielring.visible = dd > .6; b.pfeil.position.y = .2 + Math.abs(Math.sin(T * 4)) * .4;
   // Schafe: fliehen vor dem Hund, halten etwas zusammen, grasen
   if (p === 'spiel') {
@@ -8737,7 +8737,8 @@ function updSchaefer(dt) {
         gsf.schafe.forEach(q => { if (q === o || q.weg) return; const qx = o.x - q.x, qz = o.z - q.z, qd = Math.hypot(qx, qz); if (qd < .9 && qd > .01) { ax += qx / qd * 3; az += qz / qd * 3; } });
         o.wt -= dt; if (o.wt <= 0) { o.wt = 1 + Math.random() * 3; o.gx = (Math.random() - .5) * 2; o.gz = (Math.random() - .5) * 2; } ax += o.gx || 0; az += o.gz || 0;
         // Zaun des Pferchs: nur durch die Öffnung
-        if (o.z < SF_PZ + .5 && Math.abs(o.x) < SF_PX + .5 && Math.abs(o.x) > 1.1) { az += 6; } }
+        if (o.z < SF_PZ + .5 && o.z > SF_PZ - .2 && Math.abs(o.x) < SF_PX + .5 && Math.abs(o.x) > 1.1) { az += 6; }
+        if (o.z < SF_PZ - .2 && Math.abs(o.x) < SF_PX + .5 && Math.abs(o.x) > SF_PX - .5) { ax += Math.sign(o.x) * 6; o.x = Math.sign(o.x) * Math.max(Math.abs(o.x), SF_PX + .3); } } // Seitenzaun
       o.vx += (ax - o.vx * 1.6) * dt * 2.2; o.vz += (az - o.vz * 1.6) * dt * 2.2; const v = Math.hypot(o.vx, o.vz), vm = o.drin ? 1.2 : tempo; if (v > vm) { o.vx *= vm / v; o.vz *= vm / v; }
       o.x += o.vx * dt; o.z += o.vz * dt;
       if (!o.drin && o.z < SF_PZ - .4 && Math.abs(o.x) < SF_PX - .3) { o.drin = true; o.wt = 0; gsf.pts += 15; gsf.gesamt++; pop(pick(['Mäh! Drin! +15', 'Oins mehr im Pferch! +15', 'Brav, Schäfle! +15'])); (sfx('maeh', .6), tone)(880, .1, 'triangle', 1180, .05); hudSchaefer(); }
@@ -8752,6 +8753,9 @@ function updSchaefer(dt) {
   b.mar.armR.rotation.x = -.4 + Math.sin(T * 2) * .2;
 }
 const sfIn = {l: 0, r: 0, u: 0, d: 0, id: null};
+function sfAussen(o, kx, kz) { // Hund bleibt außerhalb des Pferchs: zur nächsten Seite hinausschieben
+  const x = o[kx], z = o[kz], R = SF_PX + .45; if (Math.abs(x) >= R || z >= SF_PZ + .45) return;
+  if (R - Math.abs(x) < SF_PZ + .45 - z) o[kx] = Math.sign(x || 1) * R; else o[kz] = SF_PZ + .45; }
 function sfZiel(e) { const r = renderer.domElement.getBoundingClientRect(); _nd.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); _ray.setFromCamera(_nd, msf.cam);
   const o = _ray.ray.origin, d = _ray.ray.direction; if (d.y >= -.01) return; const t = -o.y / d.y; gsf.zx = o.x + d.x * t; gsf.zz = o.z + d.z * t; }
 function doneSchaefer() {
