@@ -3,9 +3,14 @@
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
+// GET  /api/push/key                öffentlicher VAPID-Schlüssel
+// POST /api/push/abo                {geraet, pid, sub}   Push-Abo speichern (sub: PushSubscription als JSON)
+// POST /api/push/weg                {endpoint}
+// POST /api/push/duell              {pid, name, titel, punkte, ziel}   Herausforderer benachrichtigen: im Duell geschlagen
 
 import {mailSenden} from './mail.js';
 import {zaehler} from './zaehler.js';
+import {pushSenden} from './push.js';
 const SPIELE_FB = ['allgemein'];
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
@@ -26,6 +31,8 @@ async function tabellen(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS anfragen_wer ON anfragen (wer, zeit)'),
     db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, spiel TEXT NOT NULL, art TEXT NOT NULL, text TEXT, name TEXT, geraet TEXT, punkte INTEGER, zeit INTEGER NOT NULL, gemailt INTEGER NOT NULL DEFAULT 0, bild TEXT, erledigt INTEGER NOT NULL DEFAULT 0)'),
   ]);
+  await db.prepare('CREATE TABLE IF NOT EXISTS push_abo (endpoint TEXT PRIMARY KEY, geraet TEXT, pid TEXT, p256dh TEXT NOT NULL, auth TEXT NOT NULL, zeit INTEGER NOT NULL)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS push_geraet ON push_abo (geraet)').run(); await db.prepare('CREATE INDEX IF NOT EXISTS push_pid ON push_abo (pid)').run();
   await db.prepare('ALTER TABLE feedback ADD COLUMN bild TEXT').run().catch(() => {}); // ältere Datenbank: Spalte für Screenshots nachrüsten
   await db.prepare('ALTER TABLE feedback ADD COLUMN erledigt INTEGER NOT NULL DEFAULT 0').run().catch(() => {}); // abgehakt, wenn das Feedback bearbeitet ist
   bereit = true;
@@ -40,6 +47,17 @@ function nameSauber(n) {
 }
 async function hash(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
 
+const textSauber = (t, n) => typeof t === 'string' ? t.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n) : '';
+async function erster(db, spiel) { // wer führt? (Gerät + Name)
+  if (spiel === 'gesamt') return db.prepare(`WITH s AS (SELECT geraet, spiel, MAX(sterne) AS st FROM punkte GROUP BY geraet, spiel), g AS (SELECT geraet, SUM(st) AS sterne, COUNT(*) AS spiele FROM s GROUP BY geraet),
+    n AS (SELECT geraet, name, MAX(zeit) AS z FROM punkte GROUP BY geraet) SELECT g.geraet, n.name FROM g JOIN n ON n.geraet = g.geraet ORDER BY g.sterne DESC, g.spiele DESC, n.z ASC LIMIT 1`).first();
+  const wenig = WENIGER.includes(spiel);
+  return db.prepare(`SELECT geraet, name FROM (SELECT geraet, name, ${wenig ? 'MIN' : 'MAX'}(punkte) AS p, MIN(zeit) AS z FROM punkte WHERE spiel = ? GROUP BY geraet) ORDER BY p ${wenig ? 'ASC' : 'DESC'}, z ASC LIMIT 1`).bind(spiel).first();
+}
+async function pushAn(db, env, spalte, wert, nachricht) { // an alle Abos eines Geräts bzw. einer Push-ID
+  const {results} = await db.prepare(`SELECT endpoint, p256dh, auth FROM push_abo WHERE ${spalte === 'pid' ? 'pid' : 'geraet'} = ?`).bind(wert).all();
+  for (const a of results) { const st = await pushSenden(a, nachricht, env); if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); }
+}
 export async function bestenliste(request, env, ctx) {
   if (!env.DB) return antwort({fehler: 'Keine Datenbank verbunden (Bindung DB fehlt).'}, 503);
   const db = env.DB, url = new URL(request.url), weg = url.pathname.replace(/\/+$/, '');
@@ -71,6 +89,31 @@ export async function bestenliste(request, env, ctx) {
         SELECT platz, name, sterne, spiele, geraet = ?1 AS ich FROM r WHERE platz <= 20 OR geraet = ?1 ORDER BY platz`).bind(ich).all();
       return antwort({maxSterne: SPIELE.length * 3, liste: results.map(x => ({...x, ich: !!x.ich}))});
     }
+    if (weg === '/api/push/key') return antwort({key: env.VAPID_PUBLIC || null});
+    if (request.method === 'POST' && weg === '/api/push/abo') {
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      const sub = d.sub || {}, ep = sub.endpoint, k = sub.keys || {};
+      if (!geraetOk(d.geraet) || !geraetOk(d.pid) || typeof ep !== 'string' || !/^https:\/\//.test(ep) || ep.length > 800 || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 120 || k.auth.length > 40) return antwort({fehler: 'Ungültig'}, 400);
+      await db.prepare('INSERT INTO push_abo (endpoint, geraet, pid, p256dh, auth, zeit) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET geraet = excluded.geraet, pid = excluded.pid, p256dh = excluded.p256dh, auth = excluded.auth, zeit = excluded.zeit')
+        .bind(ep, d.geraet, d.pid, k.p256dh, k.auth, Date.now()).run();
+      return antwort({ok: true});
+    }
+    if (request.method === 'POST' && weg === '/api/push/weg') {
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      if (typeof d.endpoint === 'string') await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(d.endpoint).run();
+      return antwort({ok: true});
+    }
+    if (request.method === 'POST' && weg === '/api/push/duell') {
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      if (!geraetOk(d.pid)) return antwort({fehler: 'Ungültig'}, 400);
+      const jetzt = Date.now(), wer = 'duell:' + d.pid, n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 3600000).first('n');
+      if (n >= 5) return antwort({ok: true}); // höchstens 5 Duell-Nachrichten je Stunde an denselben Spieler
+      await db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt).run();
+      const name = nameSauber(d.name) || 'Jemand', titel = textSauber(d.titel, 60), p = textSauber(String(d.punkte ?? ''), 30), z = textSauber(String(d.ziel ?? ''), 30);
+      const job = pushAn(db, env, 'pid', d.pid, {titel: '⚔️ Im Duell geschlagen!', text: `${name} hat dich bei „${titel}“ geschlagen: ${p} gegen deine ${z}. Revanche?`, url: '/', tag: 'duell'});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+      return antwort({ok: true});
+    }
     if (request.method === 'POST' && weg === '/api/score') {
       let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
       const name = nameSauber(d.name), punkte = Math.round(+d.punkte), sterne = Math.round(+d.sterne);
@@ -82,12 +125,19 @@ export async function bestenliste(request, env, ctx) {
       const n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 600000).first('n');
       if (n >= 30) return antwort({fehler: 'Zu viele Einträge, bitte später'}, 429);
       const info = typeof d.info === 'string' ? d.info.slice(0, 60) : '';
+      const vorher = await Promise.all([erster(db, d.spiel), erster(db, 'gesamt')]).catch(() => [null, null]);
       await db.batch([
         db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
         db.prepare('DELETE FROM anfragen WHERE zeit < ?').bind(jetzt - 86400000),
         db.prepare('INSERT INTO punkte (spiel, geraet, name, punkte, sterne, info, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.geraet, name, punkte, sterne, info, jetzt),
         db.prepare('UPDATE punkte SET name = ? WHERE geraet = ?').bind(name, d.geraet), // Namensänderung gilt für alle eigenen Einträge
       ]);
+      // Vom 1. Platz verdrängt? Dann bekommt der bisherige Erste eine Push-Nachricht (Spiel und Gesamtwertung)
+      const job = (async () => { const nachher = await Promise.all([erster(db, d.spiel), erster(db, 'gesamt')]); const titel = textSauber(d.titel, 60) || d.spiel;
+        for (let i = 0; i < 2; i++) { const a = vorher[i], b = nachher[i]; if (!a || !b || a.geraet === b.geraet || b.geraet !== d.geraet) continue;
+          await pushAn(db, env, 'geraet', a.geraet, i === 0 ? {titel: '🏆 Platz 1 ist weg!', text: `${name} hat dich bei „${titel}“ vom 1. Platz verdrängt. Holst du ihn dir zurück?`, url: '/', tag: 'platz-' + d.spiel}
+            : {titel: '🏆 Nicht mehr Bester Hossinger!', text: `${name} hat dich in der Gesamtwertung vom 1. Platz verdrängt.`, url: '/', tag: 'platz-gesamt'}); } })().catch(() => {});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
       return antwort({ok: true});
     }
     if (request.method === 'POST' && weg === '/api/feedback') {

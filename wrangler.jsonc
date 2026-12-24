@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-01",
   "assets": {"directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/intro.mp4"]},
   "d1_databases": [{"binding": "DB", "database_name": "hossingen"}],
+  // Push: VAPID_PUBLIC hier, der private Schlüssel VAPID_PRIVATE liegt nur als Secret bei Cloudflare.
   // Feedback-Mails über Strato; das Passwort SMTP_PASS liegt nur als Secret bei Cloudflare
-  "vars": {"SMTP_USER": "feedback@hossingen.com"}
+  "vars": {"SMTP_USER": "feedback@hossingen.com", "VAPID_PUBLIC": "BFIkk1dp785KVl-iE4EN4e2wHbpJK-5jJJ6fQDbbMXt3A4EGZy4Fkl4SEyOEi7blJVheHJ_2fSKykuNvv_Oncio"}
 }

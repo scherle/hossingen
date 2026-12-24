@@ -1,5 +1,5 @@
 // Offline-Speicher: Die Seite lädt alle Dateien aus offline.json in den Cache "hossingen", dieser Service Worker liefert sie von dort aus.
-const V = '1de6150805'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
+const V = 'b5452ce870'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
 const C = 'hossingen';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -13,4 +13,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.open(C).then(c => c.match(pfad).then(a => a || fetch(r).then(n => { if (n.ok && n.status === 200) c.put(pfad, n.clone()); return n; }))));
+});
+// Push-Nachrichten (im Duell geschlagen, vom 1. Platz verdrängt)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {text: e.data && e.data.text()}; }
+  e.waitUntil(self.registration.showNotification(d.titel || 'Es war einmal in Hossingen', {body: d.text || '', icon: '/icon-192.png', badge: '/favicon-32.png', tag: d.tag, renotify: !!d.tag, data: {url: d.url || '/'}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const url = new URL((e.notification.data && e.notification.data.url) || '/', location.origin).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => { const w = l.find(c => c.url.startsWith(location.origin)); return w ? w.focus() : self.clients.openWindow(url); }));
 });

@@ -133,6 +133,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .blnav button:active{background:#f3e3b8}
 #offl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:rgba(20,45,30,.88);color:#fff;font:700 12px Nunito,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .ladebalken{height:8px;border-radius:9px;background:#e8dcc0;overflow:hidden}.ladebalken b{display:block;height:100%;width:40%;background:#1f4a32;border-radius:9px;animation:lb 1s ease-in-out infinite alternate}@keyframes lb{from{margin-left:0}to{margin-left:60%}}
+.pushbox{margin:8px 0}.pushbox .btn{width:100%}
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
 #mpick button:last-child:nth-child(odd){grid-column:span 2}
@@ -4302,9 +4303,31 @@ async function ping(gespielt) {
 }
 setTimeout(ping, 1500); setInterval(() => { if (Date.now() - pingUhr > 55000) ping(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pingUhr > 30000) ping(); });
+/* ---------- Push-Nachrichten: im Duell geschlagen oder vom 1. Platz verdrängt ---------- */
+function pushId() { let p = ''; try { p = localStorage.getItem('hossingen-pid') || ''; } catch (e) {} if (!/^[a-z0-9]{12,40}$/.test(p)) { p = [...crypto.getRandomValues(new Uint8Array(16))].map(x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); try { localStorage.setItem('hossingen-pid', p); } catch (e) {} } return p; }
+const pushGeht = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushAktiv = () => pushGeht() && Notification.permission === 'granted' && (() => { try { return localStorage.getItem('hossingen-push') === '1'; } catch (e) { return false; } })();
+const iosOhneApp = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+function pushKnopf() { return `<div class="pushbox">${pushAktiv() ? '<p class="small">🔔 Push-Nachrichten sind an: Du erfährst, wenn dich jemand im Duell schlägt oder vom 1. Platz verdrängt.</p>'
+  : '<button class="btn alt pushan" type="button">🔔 Sag mir Bescheid, wenn mich jemand schlägt</button><p class="small pushinfo" hidden></p>'}</div>`; }
+function pushKnopfAn(wo) { const b = wo.querySelector('.pushan'); if (!b) return; b.onclick = async () => { const info = b.parentNode.querySelector('.pushinfo'), sag = t => { info.hidden = false; info.innerHTML = t; };
+  if (!pushGeht()) return sag(iosOhneApp() ? 'Auf dem iPhone geht das nur als App: Unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach Hossingen vom Home-Bildschirm öffnen und hier nochmal tippen.' : 'Dieser Browser kann leider keine Push-Nachrichten.');
+  b.disabled = true; const ok = await pushEinschalten(); b.disabled = false;
+  if (ok === true) { b.parentNode.innerHTML = '<p class="small">🔔 Erledigt! Du erfährst jetzt, wenn dich jemand im Duell schlägt oder vom 1. Platz verdrängt.</p>'; tone(880, .1, 'triangle', 1320, .05); }
+  else sag(ok === 'nein' ? 'Benachrichtigungen sind blockiert. Erlauben kannst du sie in den Einstellungen deines Browsers.' : 'Hat grad net klappt. Probier’s später nochmal.'); }; }
+async function pushEinschalten() {
+  try { const erl = await Notification.requestPermission(); if (erl !== 'granted') return 'nein';
+    const reg = await navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready), k = await api('push/key'); if (!k || !k.key) return false;
+    const key = Uint8Array.from(atob(k.key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - k.key.length % 4) % 4)), c => c.charCodeAt(0));
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    const r = await api('push/abo', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId(), pid: pushId(), sub: sub.toJSON()})});
+    if (!r || !r.ok) return false; try { localStorage.setItem('hossingen-push', '1'); } catch (e) {} return true;
+  } catch (e) { console.warn('push', e); return false; } }
+// Abo bei jedem Start auffrischen (Endpunkt kann sich ändern)
+setTimeout(() => { if (pushAktiv() && apiOk()) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(sub => sub && api('push/abo', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId(), pid: pushId(), sub: sub.toJSON()})})).catch(() => {}); }, 4000);
 function onlineSenden(spiel, punkte, sterne, info) {
   if (!apiOk() || !playerName) return null;
-  return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || '')})});
+  return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || ''), titel: spiel === 'main' ? 'Hauptspiel' : spielName(spiel)})});
 }
 function onlineListe(liste, sternWertung, spiel) {
   return '<ol class="board">' + liste.map(x => `<li class="${x.ich ? 'me' : ''}"><span>${x.platz}.</span><b>${esc(x.name)}</b><em>${esc(sternWertung ? x.spiele + (x.spiele === 1 ? ' Spiel' : ' Spiele') : x.info || '')}</em><strong>${sternWertung ? esc(x.sterne) + ' ★' : esc(onlineWert(spiel, x.punkte))}</strong></li>`).join('') + '</ol>';
@@ -4491,8 +4514,8 @@ const spielName = id => id === 'main' ? 'Hauptspiel: Lautlingen → Adler' : LIS
 const spielIcon = id => id === 'main' ? '🏃' : GAMES.find(g => g.id === id)?.icon || '🎲';
 // Duell-Link: Spiel, Wert und Name stecken im Link, kein Server nötig
 let duell = null;
-try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16)}; history.replaceState(null, '', location.pathname); } } catch (e) {}
-function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand'}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
+try { const q = new URLSearchParams(location.search).get('d'); if (q) { const d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); if (d && (d.g === 'main' || LISTE[d.g]) && Number.isFinite(+d.p)) duell = {g: d.g, p: +d.p, n: String(d.n || 'Jemand').slice(0, 16), h: /^[a-z0-9]{12,40}$/.test(d.h || '') ? d.h : null}; history.replaceState(null, '', location.pathname); } } catch (e) {}
+function duellLink(id, s) { const j = JSON.stringify({g: id, p: s, n: playerName || 'Jemand', h: pushId()}); return `https://hossingen.com/?d=${btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; }
 /* ---------- Vorspann beim Start: gemalte Bilder mit Erzähler-Zeilen, antippen überspringt ---------- */
 // Vorspann als Video (Hochkant, Text und Musik im Video). Ohne Tippen nur stumm erlaubt, daher Knopf für den Ton.
 function vorspannVideo(nochmal) {
@@ -4569,14 +4592,15 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   ping(id); hstatsPlus(x => { x.spiele[id] = (x.spiele[id] || 0) + 1; const h = new Date().getHours(); if (h >= 23 || h < 5) x.nacht++; });
   const box = document.createElement('div'); box.className = 'nach'; let html = '';
   if (duell && duell.g === id && e) { const gew = WENIGER_BESSER.includes(id) ? e.s < duell.p : e.s > duell.p, gleich = e.s === duell.p;
-    if (gew) hstatsPlus(x => { x.siege++; });
+    if (gew) { hstatsPlus(x => { x.siege++; }); if (duell.h && duell.h !== pushId() && apiOk()) api('push/duell', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({pid: duell.h, name: playerName, titel: spielName(id), punkte: wertTxt(id, e.s), ziel: wertTxt(id, duell.p)})}); }
     html += `<div class="duellerg ${gew ? 'gut' : 'schlecht'}">${gleich ? `🤝 Gleichstand mit ${esc(duell.n)}!` : gew ? `🏆 Du hast <b>${esc(duell.n)}</b> geschlagen!` : `😬 <b>${esc(duell.n)}</b> bleibt vorn.`}<br><small>Du: ${esc(wertTxt(id, e.s))} · ${esc(duell.n)}: ${esc(wertTxt(id, duell.p))}</small></div>`; }
   if (neueSeite === id && CHRONIK[id]) html += `<div class="chronik neu"><h3>📜 Neue Chronik-Seite: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p><p class="small">${seiten()} von ${ORDER.length} Seiten gefunden${seiten() === ORDER.length ? '. Die Chronik ist komplett! Schau in die Chronik.' : '.'}</p></div>`;
   neueSeite = null;
   const neu = abzNeu(); if (neu.length) html += `<div class="abzneu">${neu.map(a => `<span>${a[1]}</span> Neues Abzeichen: <b>${esc(a[2])}</b>`).join('<br>')}</div>`;
   if (e) html += `<button class="btn teilen">${duell && duell.g === id ? '⚔️ Revanche schicken' : '📣 Teilen & Freunde herausfordern'}</button>`;
+  if (e && apiOk() && !pushAktiv()) html += pushKnopf();
   box.innerHTML = html; const ref = card.querySelector('.fb') || [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box);
-  box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
+  pushKnopfAn(box); box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
   if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
   onlineGezeigt = null;
@@ -4646,10 +4670,10 @@ function showBestenliste(sel = 'gesamt') {
   const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hauptspiel: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
     <div class="blnav"><button type="button" id="blprev" aria-label="Vorheriges Spiel">‹</button><select id="blsel" style="flex:1;min-width:0;width:100%;font:700 16px Nunito,sans-serif;color:#221a12;-webkit-text-fill-color:#221a12;padding:10px 36px 10px 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1f4a32 50%),linear-gradient(135deg,#1f4a32 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;border-radius:12px;border:2px solid #c9b48a;background-color:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select><button type="button" id="blnext" aria-label="Nächstes Spiel">›</button></div>
-    <div id="blbox"><p class="small">Lädt …</p></div><!--btns-->
+    <div id="blbox"><p class="small">Lädt …</p></div>${apiOk() ? pushKnopf() : ''}<!--btns-->
     <p class="small" style="opacity:.75">Gespeichert werden nur dein Spitzname, deine Punkte und eine zufällige Geräte-Nummer, damit deine Einträge zusammengehören. Keine E-Mail, kein Standort. Mehr unter „Impressum &amp; Datenschutz“.</p>`,
     [{t: 'Zur Landkarte', f: showMap}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  const s = $('blsel'), box = $('blbox'); s.value = sel;
+  const s = $('blsel'), box = $('blbox'); s.value = sel; pushKnopfAn($('card'));
   const laden = async v => { box.innerHTML = '<p class="small">Lädt …</p>';
     if (!apiOk()) { box.innerHTML = '<p class="small">Die gemeinsame Bestenliste gibt es nur, wenn das Spiel online bei Cloudflare läuft.</p>'; return; }
     const d = await api(v === 'gesamt' ? `gesamt?geraet=${geraetId()}` : `top?spiel=${v}&geraet=${geraetId()}`); if (s.value !== v) return;

@@ -1,7 +1,7 @@
 # Erzeugt offline.json (alle Dateien mit Prüfsumme) und setzt die Version in sw.js. Vor jedem Deploy laufen lassen.
 import hashlib, json, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-AUS = {'offline.json', 'sw.js', 'worker.js', 'api.js', 'mail.js', 'zaehler.js', 'wrangler.jsonc', 'README.md', 'admin.html', 'intro.mp4', '.nojekyll', '.assetsignore'}
+AUS = {'offline.json', 'sw.js', 'push.js', 'worker.js', 'api.js', 'mail.js', 'zaehler.js', 'wrangler.jsonc', 'README.md', 'admin.html', 'intro.mp4', '.nojekyll', '.assetsignore'}
 liste = {}
 for wurzel, ordner, dateien in os.walk('.'):
     ordner[:] = [o for o in ordner if not o.startswith('.') and o not in ('functions', 'node_modules')]
