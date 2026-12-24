@@ -133,6 +133,8 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 .blnav button:active{background:#f3e3b8}
 #offl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:rgba(20,45,30,.88);color:#fff;font:700 12px Nunito,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .ladebalken{height:8px;border-radius:9px;background:#e8dcc0;overflow:hidden}.ladebalken b{display:block;height:100%;width:40%;background:#1f4a32;border-radius:9px;animation:lb 1s ease-in-out infinite alternate}@keyframes lb{from{margin-left:0}to{margin-left:60%}}
+.card .duellerg .wazurueck{display:flex;align-items:center;justify-content:center;margin-top:10px;background:#25d366!important;color:#fff;text-decoration:none;min-height:46px;border-radius:12px;box-shadow:0 3px 0 #128c4a!important;font-weight:800}
+.appein{background:#fff8e6;border:2px solid #e8c766;border-radius:14px;padding:10px 12px;margin:8px 0}.appein h3{margin:0 0 4px}.appein ol{margin:4px 0 6px 18px;padding:0}.appein .zeile{display:flex;gap:8px}.appein .zeile .btn{flex:1;min-height:44px}
 .pushbox{margin:8px 0}.pushbox .btn{width:100%}
 #mpick{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:6}
 #mpick button{height:58px;border-radius:16px;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 19px Nunito,sans-serif;box-shadow:0 4px 0 #a57a12}
@@ -4308,6 +4310,18 @@ function pushId() { let p = ''; try { p = localStorage.getItem('hossingen-pid') 
 const pushGeht = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushAktiv = () => pushGeht() && Notification.permission === 'granted' && (() => { try { return localStorage.getItem('hossingen-push') === '1'; } catch (e) { return false; } })();
 const iosOhneApp = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+// Nach dem 3. (und nochmal nach dem 12.) gespielten Spiel einladen, Hossingen als App zu installieren: nur so kommen auf dem iPhone Push-Nachrichten an
+function appEinladung() {
+  if (istApp() || (!iosOhneApp() && !appEvt)) return '';
+  const n = Object.values(hstats().spiele).reduce((a, b) => a + b, 0); let gez = 0; try { gez = +(localStorage.getItem('hossingen-appein') || 0); } catch (e) {}
+  if (!((n >= 3 && gez < 1) || (n >= 12 && gez < 2))) return ''; try { localStorage.setItem('hossingen-appein', String(gez + 1)); } catch (e) {}
+  return `<div class="appein"><h3>📲 Hossingen als App</h3><p class="small">Dann startet das Spiel vom Home-Bildschirm, läuft auch offline, und du erfährst per Nachricht, wenn dich jemand im Duell schlägt oder vom 1. Platz verdrängt.</p>
+    ${iosOhneApp() ? '<ol class="small"><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil, evtl. erst auf <b>…</b>)</li><li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Hossingen vom Home-Bildschirm öffnen und dort die 🔔 einschalten</li></ol><div class="zeile"><button class="btn alt spaeter" type="button">Später</button></div>'
+      : '<div class="zeile"><button class="btn installieren" type="button">📲 Installieren</button><button class="btn alt spaeter" type="button">Später</button></div>'}</div>`;
+}
+function appEinladungAn(wo) { const b = wo.querySelector('.appein'); if (!b) return;
+  b.querySelector('.spaeter').onclick = () => b.remove();
+  const i = b.querySelector('.installieren'); if (i) i.onclick = async () => { if (!appEvt) return b.remove(); appEvt.prompt(); const r = await appEvt.userChoice.catch(() => null); appEvt = null; b.innerHTML = r && r.outcome === 'accepted' ? '<p class="small">📲 Installiert! Öffne Hossingen jetzt vom Home-Bildschirm.</p>' : ''; if (!b.innerHTML) b.remove(); }; }
 function pushKnopf() { return `<div class="pushbox">${pushAktiv() ? '<p class="small">🔔 Push-Nachrichten sind an: Du erfährst, wenn dich jemand im Duell schlägt oder vom 1. Platz verdrängt.</p>'
   : '<button class="btn alt pushan" type="button">🔔 Sag mir Bescheid, wenn mich jemand schlägt</button><p class="small pushinfo" hidden></p>'}</div>`; }
 function pushKnopfAn(wo) { const b = wo.querySelector('.pushan'); if (!b) return; b.onclick = async () => { const info = b.parentNode.querySelector('.pushinfo'), sag = t => { info.hidden = false; info.innerHTML = t; };
@@ -4593,14 +4607,16 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   const box = document.createElement('div'); box.className = 'nach'; let html = '';
   if (duell && duell.g === id && e) { const gew = WENIGER_BESSER.includes(id) ? e.s < duell.p : e.s > duell.p, gleich = e.s === duell.p;
     if (gew) { hstatsPlus(x => { x.siege++; }); if (duell.h && duell.h !== pushId() && apiOk()) api('push/duell', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({pid: duell.h, name: playerName, titel: spielName(id), punkte: wertTxt(id, e.s), ziel: wertTxt(id, duell.p)})}); }
-    html += `<div class="duellerg ${gew ? 'gut' : 'schlecht'}">${gleich ? `🤝 Gleichstand mit ${esc(duell.n)}!` : gew ? `🏆 Du hast <b>${esc(duell.n)}</b> geschlagen!` : `😬 <b>${esc(duell.n)}</b> bleibt vorn.`}<br><small>Du: ${esc(wertTxt(id, e.s))} · ${esc(duell.n)}: ${esc(wertTxt(id, duell.p))}</small></div>`; }
+    html += `<div class="duellerg ${gew ? 'gut' : 'schlecht'}">${gleich ? `🤝 Gleichstand mit ${esc(duell.n)}!` : gew ? `🏆 Du hast <b>${esc(duell.n)}</b> geschlagen!` : `😬 <b>${esc(duell.n)}</b> bleibt vorn.`}<br><small>Du: ${esc(wertTxt(id, e.s))} · ${esc(duell.n)}: ${esc(wertTxt(id, duell.p))}</small>${(() => { const t = gew ? `🏆 ${duell.n}, ich hab dich bei „${spielName(id)}“ in Hossingen geschlagen: ${wertTxt(id, e.s)} gegen deine ${wertTxt(id, duell.p)}. Jetzt bisch du wieder dra!` : `⚔️ ${duell.n}, bei „${spielName(id)}“ hab ich ${wertTxt(id, e.s)} geholt. Des hol i mir no! Jetzt du nochmal:`;
+      return `<a class="btn wazurueck" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t + '\n' + duellLink(id, e.s))}">📲 Per WhatsApp an ${esc(duell.n)} zurückschicken</a>`; })()}</div>`; }
   if (neueSeite === id && CHRONIK[id]) html += `<div class="chronik neu"><h3>📜 Neue Chronik-Seite: ${esc(CHRONIK[id][0])}</h3><p>${CHRONIK[id][1]}</p><p class="small">${seiten()} von ${ORDER.length} Seiten gefunden${seiten() === ORDER.length ? '. Die Chronik ist komplett! Schau in die Chronik.' : '.'}</p></div>`;
   neueSeite = null;
   const neu = abzNeu(); if (neu.length) html += `<div class="abzneu">${neu.map(a => `<span>${a[1]}</span> Neues Abzeichen: <b>${esc(a[2])}</b>`).join('<br>')}</div>`;
   if (e) html += `<button class="btn teilen">${duell && duell.g === id ? '⚔️ Revanche schicken' : '📣 Teilen & Freunde herausfordern'}</button>`;
-  if (e && apiOk() && !pushAktiv()) html += pushKnopf();
+  if (e) { const ein = appEinladung(); if (ein) html += ein; else if (apiOk() && !pushAktiv()) html += pushKnopf(); }
   box.innerHTML = html; const ref = card.querySelector('.fb') || [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box);
-  pushKnopfAn(box); box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
+  box.querySelector('.wazurueck')?.addEventListener('click', () => { hstatsPlus(x => { x.duelle++; x.geteilt++; }); nachAbz(); tone(880, .08, 'triangle'); });
+  appEinladungAn(box); pushKnopfAn(box); box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
   if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
   onlineGezeigt = null;
