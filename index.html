@@ -56,6 +56,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn.alt{background:var(--green);box-shadow:0 5px 0 var(--deep)}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8b1b18}
+.endbild{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:6px 0 2px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .stars{font-size:40px;text-align:center;color:var(--gold);text-shadow:0 2px 0 #a57a12;letter-spacing:6px;margin:4px 0 10px}
 .small{font-size:15px;opacity:.85}
 .wb{margin:0 0 8px;font-size:16px}.wb dt{font-weight:800;color:var(--green);margin-top:8px}.wb dd{margin:0}
@@ -1082,7 +1083,7 @@ const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`)
 const HOWTO = `<ul>
   <li><b>Laufen:</b> rechter Daumen: Finger rechts auf den Bildschirm legen und ziehen. Am Computer: Pfeiltasten oder WASD.</li>
   <li><b>Hopp!</b> (linker Daumen, unten links) springt (Leertaste). <b>Von oben aufs Fass</b> springen befreit einen Schmalzkopf und gibt einen Punkt.</li>
-  <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
+  <li><b>Feuer</b> wirft einen Feuerball (Taste F). Nur Feuer besiegt den <b>Burtales-Bua</b>. Auch Fässer kannst du wegschießen, wenn’s eng wird. Der Schmalzkopf darin ist dann aber nicht gerettet. Schwarze Kämpfer schaffst du auch mit einem Sprung auf den Kopf.</li>
   <li><b>Hossinger Leiter:</b> unten links vom Wasserfall davorstellen und nach oben ziehen. Vorsicht, die Fässer fliegen über die Kante.</li>
   <li><b>Schuhmacher</b> (auf dem Schuhmacherfelsen, links): Er wirft dir Stiefel runter, mit denen du höher springst. Pass auf die Nägel auf, die ihm herunterfallen. <b>Träublesmost</b> (am Muisloch, links): ein Herz extra.</li>
   <li><b>Landkarte:</b> Der Adler ist der Eingang zum Dorf. Über die Landkarte kommst du zu den Spielen im Dorf, zum Beispiel zum 7m-Schießen auf dem Greut.</li>
@@ -1222,6 +1223,10 @@ function rescue(b) {
   const bb = bubble(hossName() + ': ' + pick(['Dankschee, Marcilus!', 'Dankschee, Marcilus!', 'Vergelt’s Gott, Marcilus!', 'Sodele, frei!', 'Hanoi, des war knapp!', 'Merci, Marcilus!', 'Jetzt a Träublesmost!']), {bg: '#fff8d6'}); scene.add(bb);
   saved.push({p, b: bb, tx, tz, vy: 6, y: by0, t: 0, phase: Math.random() * 6});
   if (saved.length > 40) { const s = saved.shift(); scene.remove(s.p.g, s.b); }
+}
+function fassWeg(b) { // Fass weggeschossen: kein Unfall, aber der Schmalzkopf drin ist nicht gerettet
+  burst(b.x, b.g.position.y, b.z); burst(b.x, b.g.position.y + .3, b.z); scene.remove(b.g); sfx('spalten', .8); tone(140, .12, 'square', 70, .07);
+  pop(pick(['Bumm! Fass futsch. Der Schmalzkopf haut ab, ohne Dankschee.', 'Zack, weggschossa! Gerettet isch aber koiner.', 'Hanoi, mei Fass! Der Schmalzkopf rennt davo.', 'Kruzifix, des Fass isch hee! Retta hätt’sch’n solla.'])); popT = 1.6;
 }
 function hit(b) {
   P.climb = false; P.lives--; P.inv = 1.6; P.knock = .35; P.vz = 10; P.vy = 5; P.ground = false; updHud();
@@ -1406,6 +1411,7 @@ function updateFoes(dt) {
     const b = balls[i]; b.t -= dt; b.m.position.addScaledVector(b.v, dt); b.m.position.y = groundY(b.m.position.z) + b.h; b.o.scale.setScalar(1.5 + Math.random() * .5);
     let gone = b.t <= 0;
     for (const e of foes) { if (!e.alive || gone) continue; const ey = e.g.position.y, h = e.k === 'b' ? 2.6 : 1.8; if (Math.abs(b.m.position.x - e.x) < .9 && Math.abs(b.m.position.z - e.z) < .9 && b.m.position.y > ey - .2 && b.m.position.y < ey + h) { damage(e); gone = true; } }
+    for (let j = barrels.length - 1; j >= 0 && !gone; j--) { const r = barrels[j], ry = r.g.position.y; if (Math.abs(b.m.position.x - r.x) < BH + .35 && Math.abs(b.m.position.z - r.z) < BR + .45 && b.m.position.y < ry + BR + 1) { fassWeg(r); barrels.splice(j, 1); gone = true; } }
     if (gone) { scene.remove(b.m); balls.splice(i, 1); }
   }
   for (const d of decor) {
@@ -4554,7 +4560,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
   let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
   const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
-  overlay(`<h2>${h2}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+  overlay(`<h2>${h2}</h2>${mini.id ? `<img class="endbild" alt="" src="bild/ende/${mini.id}-${stars ? 's' : 'n'}.jpg" onerror="this.remove()">` : ''}<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
     <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -8345,14 +8351,43 @@ function feinschliff(sc) {
   }
 }
 // Gemalter Himmel und Fernsicht als Hintergrund der Szene (bild/kulisse/<id>.jpg), zugeschnitten wie object-fit: cover
-const KULISSEN = new Set(['7m', 'burtel', 'schuh', 'feuer', 'reiter', 'stock', 'kegeln', 'maibaum', 'grombira', 'schmuggler', 'fass', 'most', 'grenz', 'schanze', 'brunnen', 'raubritter', 'kirche', 'drachen', 'bagger', 'kutsche', 'hammel', 'sack', 'maikaefer', 'kisten', 'hockete', 'neubau', 'laterne', 'pommes', 'schaefer', 'holz', 'schlitten', 'loben', 'ski']);
+const KULISSEN = new Set(['tauchen', 'maus', 'gaertnerei', '7m', 'burtel', 'schuh', 'feuer', 'reiter', 'stock', 'kegeln', 'maibaum', 'grombira', 'schmuggler', 'fass', 'most', 'grenz', 'schanze', 'brunnen', 'raubritter', 'kirche', 'drachen', 'bagger', 'kutsche', 'hammel', 'sack', 'maikaefer', 'kisten', 'hockete', 'neubau', 'laterne', 'pommes', 'schaefer', 'holz', 'schlitten', 'loben', 'ski']);
+let endVor = ''; // Spielende-Bilder (Sieg/Niederlage) schon während des Spiels vorladen
 function kulisseCheck() {
+  if (mini.id && endVor !== mini.id) { endVor = mini.id; ['s', 'n'].forEach(x => { new Image().src = `bild/ende/${mini.id}-${x}.jpg`; }); }
   const sc = mini.sc; if (!sc) return;
+  if (RUECKWAND.has(mini.id) && mini.cam && !sc.userData.rw && (sc.userData.rwN = (sc.userData.rwN || 0) + 1) > 3) { sc.userData.rw = 1; try { rueckwand(sc, mini.cam, mini.id); } catch (e) { console.warn('rueckwand', e); } }
   if (KULISSEN.has(mini.id) && !sc.userData.kul) { sc.userData.kul = 1; new THREE.TextureLoader().load(`bild/kulisse/${mini.id}.jpg`, t => { t.encoding = THREE.sRGBEncoding; t.kulBild = 1; sc.background = t;
     try { const c = document.createElement('canvas'); c.width = 32; c.height = 18; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 32, 18); const d = g.getImageData(0, 11, 32, 3).data; let r = 0, gr = 0, b = 0;
       for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; if (sc.fog) sc.fog.color.lerp(new THREE.Color(r / n / 255, gr / n / 255, b / n / 255), .6); } catch (e) {} }); }
   const bg = sc.background; if (bg && bg.kulBild && bg.image) { const ca = renderer.domElement.width / renderer.domElement.height, ia = bg.image.width / bg.image.height;
     if (ca < ia) { bg.repeat.set(ca / ia, 1); bg.offset.set((1 - ca / ia) / 2, 0); } else { bg.repeat.set(1, ia / ca); bg.offset.set(0, (1 - ia / ca) * .4); } }
+}
+// Innenräume: die Rückwand, auf die die Kamera schaut, bekommt ein gemaltes Bild (bild/kulisse/<id>.jpg), passend zugeschnitten
+const RUECKWAND = new Set(['krone', 'rat', 'weckle', 'museum', 'lamm', 'kelten', 'goela', 'bauernhof', 'voelkerball', 'party', 'hexe']);
+function rueckwand(sc, cam, id) {
+  sc.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(); let best = null;
+  const gross = o => { const z = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return {z, a: Math.max(z.x, z.z) * z.y}; };
+  for (const [x, y] of [[0, .6], [-.35, .55], [.35, .55], [0, .4], [0, .8], [0, .95], [-.5, .9], [.5, .9]]) {
+    rc.setFromCamera({x, y}, cam);
+    for (const h of rc.intersectObjects(sc.children, true)) {
+      if (!h.face || !h.object.isMesh || !h.object.visible || (h.object.material && h.object.material.transparent)) continue;
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (Math.abs(n.y) > .3) continue;
+      const g = gross(h.object); if (g.z.y < 2 || Math.max(g.z.x, g.z.z) < 4) continue;
+      if (!best || g.a > best.a) best = {h, n, a: g.a}; break;
+    }
+  }
+  if (!best) return; const {h, n} = best; n.y = 0; n.normalize();
+  const bb = new THREE.Box3().setFromObject(h.object), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const rgt = new THREE.Vector3(0, 1, 0).cross(n).normalize(); const w = Math.min(60, Math.abs(rgt.x) * size.x + Math.abs(rgt.z) * size.z), hh = Math.min(30, size.y);
+  if (w < 2 || hh < 1.5) return;
+  c.addScaledVector(n, h.point.clone().sub(c).dot(n) + .02);
+  const mat = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0}); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), mat);
+  m.position.copy(c); m.lookAt(c.clone().add(n)); sc.add(m);
+  new THREE.TextureLoader().load(`bild/kulisse/${id}.jpg`, t => { t.encoding = THREE.sRGBEncoding; const ia = t.image.width / t.image.height, wa = w / hh;
+    if (wa > ia) { t.repeat.set(1, ia / wa); t.offset.set(0, (1 - ia / wa) / 2); } else { t.repeat.set(wa / ia, 1); t.offset.set((1 - wa / ia) / 2, 0); }
+    mat.map = t; mat.opacity = 1; mat.transparent = false; mat.needsUpdate = true; });
 }
 // Gemalte Kulisse hinter einer 3D-Szene: ein großes Bild aus bild/kulisse/, ohne Nebel und Licht
 function kulisse(sc, name, {x = 0, y = 0, z = -30, w = 64, h = 36, ry = 0} = {}) {
