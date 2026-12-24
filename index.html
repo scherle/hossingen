@@ -1131,7 +1131,7 @@ function menu() {
     ${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p>' : ''}
     ${onlineChip()}${dorfFrei() ? '' : `<p class="lockinfo">🔒 Auf der Landkarte warten ${ORDER.length} Dorfspiele. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
-    <details open><summary>🏆 ${apiOk() ? 'Top 5 aller Hossinger' : 'Bestenliste auf diesem Handy'}</summary>${apiOk() ? '<div id="menuboard"><p class="small">Lädt …</p></div>' : boardHtml()}</details>
+    <details open><summary>🏆 ${apiOk() ? 'Top 5: Bester Hossinger (alle Spiele)' : 'Bestenliste auf diesem Handy'}</summary>${apiOk() ? '<div id="menuboard"><p class="small">Lädt …</p></div>' : boardHtml()}</details>
     <details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
@@ -1140,8 +1140,8 @@ function menu() {
      {t: '🗺 Landkarte: Spiele im Dorf', alt: 1, f: () => takeName() && showMap()}]
       .concat(cont ? [{t: '↺ Neues Spiel von vorn', alt: 1, cls: 'nav', f: () => { if (takeName()) { newGame(); startLevel(); } }}] : [], [EMPF_KNOPF(menu)], KACHELN(menu)));
   const inp = $('pname'); inp.value = playerName; $('card').querySelector('.introlink').onclick = () => vorspann(true); const al = $('card').querySelector('.applink'); if (al) al.onclick = () => showApp(menu);
-  if (apiOk()) api(`top?spiel=main&geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
-    box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5)) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
+  if (apiOk()) api(`gesamt?geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
+    box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5), true) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); }); // offline: Liste vom Handy
   $('card').addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
   $('card').querySelector('.snd.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); }; $('card').querySelector('.implink').onclick = () => showImpressum(menu);
