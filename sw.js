@@ -7,7 +7,8 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.endsWith('.mp4') || u.pathname === '/offline.json') return;
   const pfad = u.pathname === '/' ? '/index.html' : u.pathname;
-  if (r.mode === 'navigate' || pfad === '/index.html') { // Seite selbst: erst Netz (neue Version), sonst gespeicherte
+  if (r.mode === 'navigate' && pfad !== '/index.html') return; // andere Seiten (z. B. /admin) nie als Spielseite speichern
+  if (pfad === '/index.html') { // Seite selbst: erst Netz (neue Version), sonst gespeicherte
     e.respondWith(Promise.race([fetch(r).then(a => { if (a.ok) { const k = a.clone(); caches.open(C).then(c => c.put('/index.html', k)); } return a; }), new Promise((_, nein) => setTimeout(nein, 4000))])
       .catch(() => caches.match('/index.html').then(a => a || fetch(r))));
     return;
