@@ -34,7 +34,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <h2>Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
   <h2>Spieler</h2><div class="card"><div class="filter" id="fSp"><button data-s="zuletzt" aria-pressed="true">Zuletzt gespielt</button><button data-s="runden" aria-pressed="false">Meiste Runden</button><button data-s="sterne" aria-pressed="false">Meiste Sterne</button><button data-s="erst" aria-pressed="false">Neueste Spieler</button></div><div id="tbSpieler" style="overflow-x:auto"></div></div>
   <h2>Neue Spieler pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chNeu"></div></div>
-  <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
+  <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="fertig" aria-pressed="false">Abgeschlossen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
   <p><button class="alt" id="btnLogout">Abmelden</button></p>
 </section>
 </main><div class="tip" id="tip"></div>
@@ -116,10 +116,10 @@ function zeigSpieler() {
 $('fSp').onclick = e => { const b = e.target.closest('button'); if (!b) return; spSort = b.dataset.s; $('fSp').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpieler(); };
 function zeigSpiele() { balken($('chSpiele'), (spZeit === '7' ? stat.spiele7 : stat.spiele).slice().sort((a, b) => b.n - a.n)); }
 function zeigFb() {
-  const l = fbAlle.filter(f => fbFilter === 'alle' || !f.erledigt);
+  const l = fbAlle.filter(f => fbFilter === 'alle' || (fbFilter === 'fertig' ? f.erledigt : !f.erledigt));
   $('fbListe').innerHTML = l.length ? l.map(f => `<div class="card fb ${f.erledigt ? 'done' : ''}"><input type="checkbox" data-id="${f.id}" ${f.erledigt ? 'checked' : ''} aria-label="erledigt" style="width:22px;height:22px">
     <div><b>${esc(nm(f.spiel))}</b> <span class="chip">${esc(f.art)}</span><span class="mut">${new Date(f.zeit).toLocaleString('de-DE')}${f.name ? ' · ' + esc(f.name) : ''}${f.punkte != null ? ' · ' + f.punkte + ' Punkte' : ''}</span>
-    ${f.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(f.text)}</p>` : ''}${f.hatbild ? `<a href="/api/admin/bild?id=${f.id}" target="_blank"><img loading="lazy" src="/api/admin/bild?id=${f.id}" alt="Screenshot"></a>` : ''}</div></div>`).join('') : '<p class="mut">Nichts offen. 👍</p>';
+    ${f.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(f.text)}</p>` : ''}${f.hatbild ? `<a href="/api/admin/bild?id=${f.id}" target="_blank"><img loading="lazy" src="/api/admin/bild?id=${f.id}" alt="Screenshot"></a>` : ''}</div></div>`).join('') : `<p class="mut">${fbFilter === 'fertig' ? 'Noch nichts abgeschlossen.' : 'Nichts offen. 👍'}</p>`;
   $('fbListe').querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = async () => { await post('erledigt', {id: +c.dataset.id, erledigt: c.checked}); const f = fbAlle.find(x => x.id === +c.dataset.id); f.erledigt = c.checked ? 1 : 0; setTimeout(zeigFb, 250); });
 }
 $('fFb').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbFilter = b.dataset.f; $('fFb').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigFb(); };

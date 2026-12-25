@@ -903,7 +903,7 @@ const ATMO = {'7m': 'fest', krone: 'wirtshaus', rat: 'stube', ski: 'winter', bur
   voelkerball: 'halle', pommes: 'fest', party: 'nacht', feuerwehr: 'feuer', schaefer: 'wiese', holz: 'wald', schlitten: 'winter', hexe: 'hoehle', loben: 'winter', maus: 'stube'};
 const SFX_SPIEL = {'7m': 'pfiff aufprall ball_tor ball_pfosten', grenz: 'autsch platsch huepf', krone: 'klirren trinken', maus: 'klick quieken lachen', rat: 'hammer', ski: 'ski crash_schnee', schanze: 'ski fluegel crash_schnee',
   burtel: 'schwert autsch', schuh: 'hammer', feuer: 'axt spalten stock', stock: 'stock autsch', reiter: 'pferd wiehern klick', weckle: 'teig klick', hammel: 'maeh klirren', brunnen: 'pumpe', maibaum: 'seil spalten',
-  kegeln: 'rollen kegel', sack: 'huepf autsch', kutsche: 'kutsche autsch wiehern', drachen: 'fluegel kirchenglocke', fass: 'fass autsch', grombira: 'klick erde', maikaefer: 'erde summen autsch', tauchen: 'autsch blubbern gold platsch',
+  kegeln: 'rollen kegel', sack: 'huepf autsch', kutsche: 'kutsche autsch wiehern', drachen: 'fluegel kirchenglocke platsch', fass: 'fass autsch', grombira: 'klick erde', maikaefer: 'erde summen autsch', tauchen: 'autsch blubbern gold platsch',
   schmuggler: 'huepf autsch klick', most: 'klick quetschen platsch', museum: 'klick', raubritter: 'stein gold', kirche: 'erde ziegel hammer stein seil kirchenglocke', lamm: 'giessen blubbern', kelten: 'gold giessen kichern',
   goela: 'platsch giessen', bagger: 'bagger', gaertnerei: 'pumpe klick spruehen zauber', kisten: 'kiste', hockete: 'klick klirren', bauernhof: 'muh erde melken ball_pfosten', neubau: 'kran stein', laterne: 'zauber fluegel',
   voelkerball: 'kissen aufprall pfiff', pommes: 'frittieren gold', party: 'kissen pfiff lachen klopfen', feuerwehr: 'glocke spritzen', schaefer: 'maeh bellen', holz: 'axt spalten', schlitten: 'schlitten fluegel crash_schnee klick',
@@ -1852,7 +1852,7 @@ async function offlineLaden() {
   try {
     if (!('serviceWorker' in navigator) || !window.caches || location.protocol !== 'https:') return;
     await navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.().catch(() => {});
-    const r = await fetch('offline.json', {cache: 'no-store'}); if (!r.ok) return; const {dateien} = await r.json();
+    const r = await fetch('offline.json', {cache: 'no-store'}); if (!r.ok) return; const {dateien} = await r.json(); if (!offline.seite) offline.seite = dateien['index.html'];
     const c = await caches.open('hossingen'), meta = await c.match('/__offline-meta').then(a => a ? a.json() : {}).catch(() => ({}));
     const offen = Object.keys(dateien).filter(p => meta[p] !== dateien[p]);
     for (const p of Object.keys(meta)) if (!dateien[p]) { c.delete('/' + p); delete meta[p]; }
@@ -1868,7 +1868,18 @@ async function offlineLaden() {
 function offlineAnzeige() { const el = $('offl'); if (!el) return; const zeig = offline.an || offline.ok;
   el.textContent = offline.an ? `⬇️ Lädt fürs Offline-Spielen: ${Math.round(offline.fertig / Math.max(1, offline.gesamt) * 100)} %` : '✓ Offline spielbar';
   el.hidden = !zeig || !(mode === 'menu' || mode === 'map'); }
-setTimeout(offlineLaden, 1500); setInterval(offlineAnzeige, 1000); // gemaltes Bild auf der Startkarte jedes Dorfspiels
+setTimeout(offlineLaden, 1500); setInterval(offlineAnzeige, 1000);
+// Neue Version: alle 2 Minuten (und beim Zurückkehren in die App) nachschauen. Gibt es eine, wird sie geladen und die Seite neu gestartet, sobald gerade kein Spiel läuft.
+let neuBereit = false;
+async function versionPruefen() {
+  if (neuBereit || !offline.seite || !navigator.onLine) return;
+  try { const r = await fetch('offline.json', {cache: 'no-store'}); if (!r.ok) return; const {dateien} = await r.json();
+    if (dateien['index.html'] === offline.seite) return; navigator.serviceWorker?.getRegistration().then(g => g && g.update()).catch(() => {});
+    await offlineLaden(); neuBereit = true; neuStarten(); } catch (e) {}
+}
+function neuStarten() { if (neuBereit && (mode === 'menu' || mode === 'map') && !document.querySelector('input:focus, textarea:focus')) location.reload(); }
+setInterval(versionPruefen, 120000); setInterval(neuStarten, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') versionPruefen(); }); // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
 const MAPW = 669, MAPH = 678, MAPV = {x: 95, y: 135, w: 421, h: 550};
 const MAPBG = `<defs><clipPath id="mclip"><rect x="2" y="2" width="665" height="674" rx="14"/></clipPath></defs>
@@ -2581,10 +2592,10 @@ function askTilt() {
 }
 // Kommen keine Neigungsdaten an, fragt jeder Tipp in einem Neigungsspiel die Erlaubnis noch mal an (iOS braucht dafür einen Tipp)
 let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
-const TILT_IDS = ['neubau', 'bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
+const TILT_IDS = ['schlitten', 'neubau', 'bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
-  const st = {neubau: typeof gnb !== 'undefined' ? gnb : null, ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
+  const st = {schlitten: typeof gsl !== 'undefined' ? gsl : null, neubau: typeof gnb !== 'undefined' ? gnb : null, ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
   const an = mode === 'mini' && st && performance.now() - (st._sT || -1e9) < 400; if (el.hidden !== !an) el.hidden = !an; if (!an) return;
   const live = !!(st.ori0 && tiltLive()), sp = el.querySelector('span'), txt = live ? 'Mitte = Start' : 'Neigung aus: antippen';
   if (sp.textContent !== txt) sp.textContent = txt; el.style.opacity = live ? 1 : .6; if (!live) { el.querySelector('b').style.transform = ''; return; }
@@ -3734,13 +3745,14 @@ function updFeuer(dt) {
         hudFeuer(); } }
     cam.position.set(-1.6, 2.3, 5.6); cam.lookAt(-.3, 1.6, 0);
   } else if (gf.phase === 'trag') {
-    const [s0] = skiSteer(gf), s = skiIn.x === null && tiltLive() ? Math.max(-1, Math.min(1, s0 * 1.5)) : s0, k = .9 + gf.logs * .12;
-    gf.va += (Math.sin(gf.a) * k * 2.2 + Math.sin(gf.t * 2.3) * .5 + Math.sin(gf.t * 5.1) * .35 - s * 4.4) * dt; gf.va *= Math.pow(.5, dt); gf.a += gf.va * dt;
-    if (Math.abs(gf.a) > .75 && gf.logs > 0) { gf.logs--; b.logs[gf.logs].visible = false; gf.a *= .3; gf.va *= -.3; pop(pick(['Plumps! A Scheit weg.', 'Hanoi, des Holz!', 'Obacht, dr Stapel!'])); tone(130, .15, 'square', 80, .06); hudFeuer();
+    const [s0] = skiSteer(gf), s = skiIn.x === null && tiltLive() ? Math.max(-1, Math.min(1, s0 * 1.8)) : s0, k = .6 + gf.logs * .07;
+    gf.ruhe = Math.max(0, (gf.ruhe || 0) - dt);
+    gf.va += (Math.sin(gf.a) * k * 1.5 + (Math.sin(gf.t * 1.9) * .3 + Math.sin(gf.t * 4.3) * .18) * (gf.ruhe > 0 ? .3 : 1) - s * 5.2 - gf.a * .6) * dt; gf.va *= Math.pow(.25, dt); gf.a += gf.va * dt;
+    if (Math.abs(gf.a) > .95 && gf.logs > 0) { gf.ruhe = 1.5; gf.logs--; b.logs[gf.logs].visible = false; gf.a *= .3; gf.va *= -.3; pop(pick(['Plumps! A Scheit weg.', 'Hanoi, des Holz!', 'Obacht, dr Stapel!'])); tone(130, .15, 'square', 80, .06); hudFeuer();
       if (!gf.logs) { feuerNeu(); return; } }
     // Waage: Balken zeigt, wohin der Stapel kippt; 👆 zeigt, wohin Finger oder Handy gerade drücken
     const fb = $('fbal'); fb.hidden = false; const wbr = fb.clientWidth / 2 - 6;
-    fb.querySelector('i').style.transform = `translateX(${Math.max(-1, Math.min(1, -gf.a / .75)) * wbr}px)`;
+    fb.querySelector('i').style.transform = `translateX(${Math.max(-1, Math.min(1, -gf.a / .95)) * wbr}px)`;
     fb.querySelector('b').style.transform = `translateX(calc(-50% + ${s * wbr}px))`; fb.querySelector('b').style.opacity = Math.abs(s) > .02 ? 1 : .55;
     gf.z -= 2.6 * dt; h.g.position.set(0, 0, gf.z); h.g.rotation.set(0, 0, 0); b.stack.rotation.z = gf.a; h.armL.rotation.x = h.armR.rotation.x = 2.9; const r = Math.sin(gf.t * 8) * .5; h.legL.rotation.x = r; h.legR.rotation.x = -r;
     cam.position.set(1.5, 4.4, gf.z + 7); cam.lookAt(0, 2.6, gf.z - 2);
@@ -3805,22 +3817,24 @@ function buildStock() {
   const han = makeHannes(); sc.add(han.g);
   const st = mesh(new THREE.CylinderGeometry(.045, .05, 2.4, 6), M(0x8a6a44)); st.position.set(0, -.5, -.2); st.rotation.x = -.2; han.armR.add(st);
   const pool = []; for (let i = 0; i < 8; i++) { const k = kaempferle(); k.g.visible = false; sc.add(k.g); pool.push(k); }
-  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 200), han, pool};
+  const kegel = new THREE.Group(); const kf = new THREE.Mesh(new THREE.RingGeometry(.6, 2.7, 24, 1, -.75, 1.5), new THREE.MeshBasicMaterial({color: 0xfff2a0, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false})); kf.rotation.x = -Math.PI / 2; kf.position.y = .04; kegel.add(kf); sc.add(kegel);
+  return {sc, cam: new THREE.PerspectiveCamera(55, 1, .1, 200), han, pool, kegel};
 }
 function introStock() {
   overlay(`<h2>Stockkampf am Heimberg</h2>
     <p>Die schwarzen Kämpferle kommen aus dem Wald, mit Kapuzen und Knotenstöcken. Marcilus steht mitten auf der Wiese, mit seinem langen Stock.</p>
-    <ul><li>Holt einer aus, leuchtet ein <b style="color:#c0392b">roter Ring</b> um ihn. <b>Wisch mit dem Finger in seine Richtung</b>, dann blockt Marcilus.</li>
-    <li>Nach dem Block sieht er Sterne. <b>Tipp ihn an</b>, dann haut ihn Marcilus um.</li>
+    <ul><li><b>Drehen:</b> Finger auf die Wiese legen und ziehen. Marcilus schaut immer dorthin, wo dein Finger ist. Der helle Fächer am Boden zeigt seine Blickrichtung.</li>
+    <li><b>Ausweichen gibt’s nicht, blocken schon:</b> Holt einer aus, leuchtet ein <b style="color:#c0392b">roter Ring</b> um ihn. Dann <b>🛡️ Blocka</b> drücken.</li>
+    <li>Nach dem Block sieht er <b>Sterne</b>. Jetzt <b>🪵 Haua</b>, dann liegt er im Gras.</li>
     <li>Kein Block, und es kostet ein Herz. ${ST_WELLEN} Wellen, 5 Herzen.</li></ul><!--btns-->`,
     [{t: '⚔️ Auf die Wiese', f: startStock}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startStock() {
   if (!mk2) mk2 = buildStock();
-  Object.assign(gk2, {welle: 0, hearts: 5, pts: 0, down: 0, t: 0, phase: 'pause', spawnT: 0, left: 0, face: 0, swing: 0, blockT: 0});
+  Object.assign(gk2, {welle: 0, hearts: 5, pts: 0, down: 0, t: 0, phase: 'pause', spawnT: 0, left: 0, face: 0, swing: 0, blockT: 0, drehL: 0, drehR: 0});
   mk2.pool.forEach(k => { k.g.visible = false; k.st = 'off'; });
   mini.on = true; mini.id = 'stock'; mini.sc = mk2.sc; mini.cam = mk2.cam; mini.upd = updStock; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Wischen zum Blocken, tippen zum Hauen';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger ziehen: drehen · 🛡️ wenn er ausholt · 🪵 wenn er Sterne sieht'; stockKnoepfe(); gk2.face = -Math.PI / 2;
   welleStock();
 }
 function hudStock() { $('mthrows').textContent = `Welle ${Math.min(gk2.welle + 1, ST_WELLEN)}/${ST_WELLEN} · ${'♥'.repeat(gk2.hearts)}${'♡'.repeat(5 - gk2.hearts)}`; $('mscore').textContent = `${gk2.pts} P`; }
@@ -3830,7 +3844,7 @@ function welleStock() {
 }
 function spawnStock() {
   const k = mk2.pool.find(x => x.st === 'off'); if (!k) return;
-  const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5; // vorne und seitlich, nicht hinter der Kamera
+  const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7; // rundherum, nur nicht direkt vor der Kamera
   Object.assign(k, {st: 'geh', a, r: 11, t: 0, tel: Math.max(.6, 1.1 - gk2.welle * .18) * (.85 + Math.random() * .3)}); k.g.visible = true; k.g.scale.setScalar(1); k.g.rotation.set(0, 0, 0); gk2.left--;
 }
 const _sp = new THREE.Vector3();
@@ -3856,7 +3870,8 @@ function updStock(dt) {
     else if (k.st === 'stun') { k.armR.rotation.x = -.4; k.g.rotation.z = Math.sin(k.t * 8) * .12; if (k.t > Math.max(1.1, 1.8 - gk2.welle * .25)) { k.g.rotation.z = 0; k.st = 'hol'; k.t = 0; k.tel *= .8; } }
     else if (k.st === 'weg') { k.r += dt * 9; k.g.rotation.x = -Math.min(1.5, k.t * 4); k.g.position.y = Math.max(0, Math.sin(k.t * 3) * 1.2); if (k.t > .9) { k.st = 'off'; k.g.visible = false; k.g.rotation.x = 0; } }
   }
-  // Hannes dreht sich zum letzten Gegner und schwingt den Stock
+  // Hannes dreht sich dorthin, wo der Finger ist (oder ← →), und schwingt den Stock
+  if (gk2.drehL) gk2.face -= dt * 3.2; if (gk2.drehR) gk2.face += dt * 3.2; b.kegel.rotation.y = -gk2.face; b.kegel.visible = gk2.phase === 'kampf';
   let dr = (-gk2.face - Math.PI / 2) - h.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const turn = dr * Math.min(1, dt * 12); h.g.rotation.y += turn;
   gk2.swing = Math.max(0, gk2.swing - dt); gk2.blockT = Math.max(0, gk2.blockT - dt); gk2.hitT = Math.max(0, (gk2.hitT || 0) - dt);
   gk2.stepPh = (gk2.stepPh || 0) + Math.abs(turn) * 9 + dt * 1.5;
@@ -3877,24 +3892,26 @@ function updStock(dt) {
     h.legL.rotation.x = .3 + st * .35; h.legR.rotation.x = -.3 - st * .35; h.g.position.set(0, Math.abs(bob) * .05 - .04, 0);
   }
 }
-function stockSwipe(x0, y0, x1, y1) {
-  const dx = x1 - x0, dy = y1 - y0, a = Math.atan2(dy, dx), [hx, hy] = stockScreen({x: 0, z: 0}, 1); let best = null, bd = .9;
-  for (const k of mk2.pool) { if (k.st !== 'hol' && !(k.st === 'geh' && k.r < 3)) continue; const [kx, ky] = stockScreen(k, 1); let d = Math.abs(Math.atan2(ky - hy, kx - hx) - a); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }
-  if (!best) { pop('Ins Leere gwischt!'); tone(400, .05, 'triangle', 300, .03); return; }
-  gk2.face = best.a; gk2.blockT = .3;
-  if (best.st === 'hol') { best.st = 'stun'; best.t = 0; gk2.pts += 5; pop('Klack! Geblockt.'); (sfx('stock'), tone)(700, .05, 'square', 500, .08); setTimeout(() => tone(500, .05, 'square', 400, .05), 50); }
-  else pop('Z’ früh, der holt no gar ned aus!');
+const ST_KEGEL = .75; // so weit links und rechts von der Blickrichtung erwischt Marcilus einen
+const stWinkel = k => { let d = k.a - gk2.face; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+function stockBlock() {
+  if (mode !== 'mini' || mini.id !== 'stock' || gk2.phase !== 'kampf') return; gk2.blockT = .3;
+  // wer gerade ausholt: erst im Blickfeld, sonst hilft Marcilus nach, wenn einer nicht zu weit hinten steht
+  let best = null; for (const k of mk2.pool) if (k.st === 'hol' && stWinkel(k) < ST_KEGEL * 1.6 && (!best || stWinkel(k) < stWinkel(best))) best = k;
+  if (!best) { const fr = mk2.pool.find(k => k.st === 'geh' && k.r < 3.2 && stWinkel(k) < ST_KEGEL); pop(fr ? 'Z’ früh, der holt no gar ned aus!' : 'Do isch koiner!'); tone(400, .05, 'triangle', 300, .03); return; }
+  gk2.face = best.a; best.st = 'stun'; best.t = 0; gk2.pts += 5; pop('Klack! Geblockt. Jetzt haua!'); (sfx('stock'), tone)(700, .05, 'square', 500, .08); setTimeout(() => tone(500, .05, 'square', 400, .05), 50);
 }
-function stockTap(x, y) {
-  let best = null, bd = Math.max(80, innerWidth * .18);
-  for (const k of mk2.pool) { if (k.st === 'off' || k.st === 'weg') continue; const [kx, ky] = stockScreen(k, 1); const d = Math.hypot(kx - x, ky - y); if (d < bd) { bd = d; best = k; } }
-  if (!best) return; gk2.face = best.a; gk2.swing = .32;
-  if (best.st === 'stun') { best.st = 'weg'; best.t = 0; gk2.down++; const p = 20 + gk2.welle * 5; gk2.pts += p; pop(`Zack, umghaua! +${p}`); (sfx('autsch', .7), tone)(120, .12, 'square', 70, .12); hudStock(); }
-  else if (best.st === 'hol') { pop('Erst blocka, dann haua!'); tone(200, .08, 'triangle', 150, .04); }
-  else pop('Der weicht aus!');
+function stockHau() {
+  if (mode !== 'mini' || mini.id !== 'stock' || gk2.phase !== 'kampf') return; gk2.swing = .32;
+  let best = null; for (const k of mk2.pool) if (k.st === 'stun' && stWinkel(k) < ST_KEGEL * 1.6 && (!best || stWinkel(k) < stWinkel(best))) best = k;
+  if (best) { gk2.face = best.a; best.st = 'weg'; best.t = 0; gk2.down++; const p = 20 + gk2.welle * 5; gk2.pts += p; pop(`Zack, umghaua! +${p}`); (sfx('autsch', .7), tone)(120, .12, 'square', 70, .12); hudStock(); return; }
+  const h = mk2.pool.find(k => k.st === 'hol' && stWinkel(k) < ST_KEGEL); if (h) { pop('Erst blocka, dann haua!'); tone(200, .08, 'triangle', 150, .04); return; }
+  tone(300, .05, 'triangle', 200, .03);
 }
+function stockKnoepfe() { const box = $('mpick'); box.hidden = false; box.innerHTML = '<button data-a="b">🛡️ Blocka</button><button data-a="h">🪵 Haua</button>';
+  box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); initAudio(); bt.classList.add('on'); setTimeout(() => bt.classList.remove('on'), 120); bt.dataset.a === 'b' ? stockBlock() : stockHau(); }); }
 function doneStock() {
-  mode = 'minidone'; gk2.phase = 'done'; $('mhud').hidden = $('mhint').hidden = true;
+  mode = 'minidone'; gk2.phase = 'done'; $('mpick').hidden = true; $('mhud').hidden = $('mhint').hidden = true;
   const s = gk2.pts, key = 'hossingen-stock'; let board = []; try { board = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
   const e = {n: playerName || 'Unbekannt', s, d: Date.now(), a: `${gk2.down} umghaua`}; board.push(e); ergebnis(e); board.sort((x, y) => y.s - x.s || x.d - y.d);
   const top = board.slice(0, 10), rank = top.indexOf(e); try { localStorage.setItem(key, JSON.stringify(top)); } catch (err) {}
@@ -3906,9 +3923,12 @@ function doneStock() {
     [{t: '⚔️ Nochmal', f: startStock}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 const stockP = {};
-addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'stock' || e.target.closest('button')) return; initAudio(); Object.assign(stockP, {id: e.pointerId, x: e.clientX, y: e.clientY}); });
-addEventListener('pointerup', e => { if (mode !== 'mini' || mini.id !== 'stock' || stockP.id !== e.pointerId) return; stockP.id = null;
-  const d = Math.hypot(e.clientX - stockP.x, e.clientY - stockP.y); if (d > 30) stockSwipe(stockP.x, stockP.y, e.clientX, e.clientY); else stockTap(e.clientX, e.clientY); });
+// Finger auf die Wiese legen und ziehen: Marcilus dreht sich dorthin, frei im Kreis
+const _sRay = new THREE.Raycaster(), _sPl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _sHit = new THREE.Vector3(), _sV2 = new THREE.Vector2();
+function stockDreh(x, y) { _sV2.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); _sRay.setFromCamera(_sV2, mk2.cam); if (!_sRay.ray.intersectPlane(_sPl, _sHit)) return; if (Math.hypot(_sHit.x, _sHit.z) < .25) return; gk2.face = Math.atan2(_sHit.z, _sHit.x); }
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'stock' || e.target.closest('button')) return; initAudio(); stockP.id = e.pointerId; stockDreh(e.clientX, e.clientY); });
+addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'stock' || stockP.id !== e.pointerId) return; stockDreh(e.clientX, e.clientY); });
+addEventListener('pointerup', e => { if (stockP.id === e.pointerId) stockP.id = null; });
 
 
 /* ---------- Minispiel: Mit dem Schimmelreiter reiten ---------- */
@@ -5260,14 +5280,14 @@ function buildDrachen() {
   const gr = mesh(new THREE.PlaneGeometry(60, 400), M(0x86a85a), false); gr.rotation.x = -Math.PI / 2; sc.add(gr);
   const str = mesh(new THREE.PlaneGeometry(5, 400), M(0xcdbf9e), false); str.rotation.x = -Math.PI / 2; str.position.y = .02; sc.add(str);
   // Häuser, Türme, Laufener werden beim Fliegen nach vorn umgesetzt
-  const haeuser = []; for (let i = 0; i < 24; i++) { const g = new THREE.Group(); const w = 2.4 + Math.random() * 1.5; const h = mesh(new THREE.BoxGeometry(w, 2.4, 2.6), M([0xeae0c8, 0xf2ead6, 0xe6d6b8, 0xdcc8a8][i % 4])); h.position.y = 1.2; g.add(h);
+  const haeuser = []; for (let i = 0; i < 24; i++) { const g = new THREE.Group(); const w = 2.4 + Math.random() * 1.5; const h = mesh(new THREE.BoxGeometry(w, 2.4, 2.6), M([0xeae0c8, 0xf2ead6, 0xe6d6b8, 0xdcc8a8][i % 4])); h.position.y = 1.2; g.add(h); g.userData.hw = w / 2 + .35; g.userData.hd = 1.65;
     const d = mesh(new THREE.ConeGeometry(w * .8, 1.6, 4), M(0xa8452e)); d.position.y = 3.2; d.rotation.y = Math.PI / 4; d.scale.z = .8; g.add(d); sc.add(g); haeuser.push(g); }
   const tuerme = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); const t = mesh(new THREE.BoxGeometry(1.4, 10, 1.4), M(0xe8e0cc)); t.position.y = 5; g.add(t); const sp = mesh(new THREE.ConeGeometry(1.1, 3.5, 4), M(0x3a5a3a)); sp.position.y = 11.7; sp.rotation.y = Math.PI / 4; g.add(sp);
     const kr = mesh(new THREE.BoxGeometry(.08, .8, .08), M(0xd4a838)); kr.position.y = 13.8; g.add(kr); sc.add(g); tuerme.push(g); }
   // Blaue Laufener (treffen!), dazwischen rote Lautlinger und gelbe Hossinger (nicht treffen, sonst Strafpunkte)
   const leute = []; for (let i = 0; i < 16; i++) { const art = [0, 0, 1, 0, 0, 2, 0, 1][i % 8], A = DR_ART[art];
     const p = person({body: A.body[i % A.body.length], legs: 0x3b3b44, hat: i % 3 ? null : A.hut}); sc.add(p.g);
-    const fleck = mesh(new THREE.SphereGeometry(.22, 6, 5), M(0x6a4a2a)); fleck.position.y = 1.85; fleck.scale.y = .5; fleck.visible = false; p.g.add(fleck);
+    const fleck = mesh(new THREE.SphereGeometry(.34, 12, 8), M(0x6a4a2a, {roughness: .25})); fleck.position.y = 1.9; fleck.scale.set(1.1, .55, 1.1); fleck.visible = false; p.g.add(fleck);
     const T = DR_TAGS[art], tag = new THREE.Sprite(new THREE.SpriteMaterial({map: T.tx, transparent: true, depthTest: false})); tag.scale.set(.75 * T.w, .75, 1); tag.position.y = 2.5; tag.userData.noClamp = 1; tag.renderOrder = 5; p.g.add(tag);
     leute.push({p, fleck, tag, art}); }
   // Drache
@@ -5289,7 +5309,12 @@ function buildDrachen() {
     const kralle = mesh(new THREE.ConeGeometry(.05, .22, 5), M(0xf2e8c8)); kralle.position.set(1.2, .05, -.9); kralle.rotation.x = -Math.PI / 2; f.add(kralle);
     dr.add(f); fl.push({f, s}); }
   const ziel = mesh(new THREE.RingGeometry(.7, .9, 24), new THREE.MeshBasicMaterial({color: 0xd2332f, transparent: true, opacity: .6, side: THREE.DoubleSide})); ziel.rotation.x = -Math.PI / 2; ziel.position.y = .05; sc.add(ziel);
-  const bomben = []; for (let i = 0; i < 8; i++) { const m = mesh(new THREE.SphereGeometry(.25, 7, 6), M(0x6a4a2a)); m.visible = false; sc.add(m); bomben.push({m, on: false}); }
+  const kackM = new THREE.MeshStandardMaterial({color: 0x6a4626, roughness: .2, metalness: .05});
+  const bomben = []; for (let i = 0; i < 8; i++) { const m = new THREE.Group(); // dicker, glänzender Klecks mit Spitze
+    const k1 = mesh(new THREE.SphereGeometry(.42, 16, 12), kackM); k1.scale.y = .8; m.add(k1); const k2 = mesh(new THREE.SphereGeometry(.3, 14, 10), kackM); k2.position.y = .3; m.add(k2); const k3 = mesh(new THREE.ConeGeometry(.16, .3, 12), kackM); k3.position.y = .58; m.add(k3);
+    m.visible = false; sc.add(m); bomben.push({m, on: false}); }
+  const tropfen = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), kackM); m.visible = false; sc.add(m); tropfen.push({m, t: 0, vx: 0, vy: 0, vz: 0}); }
+  const platsch = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 18), new THREE.MeshBasicMaterial({color: 0x5a3a1e, transparent: true, opacity: .85, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.visible = false; sc.add(m); platsch.push({m, t: 0}); }
   // Gräbelesberg: bewaldeter Buckel hinter dem Start, oben die Drachenhöhle
   const berg = new THREE.Group(); berg.position.set(0, 0, 16); sc.add(berg);
   // Gräbelesberg wie in echt: steiler, bewaldeter Bergstock mit flacher Kuppe und hellem Kalkfelsband oben an der Stirnseite
@@ -5313,13 +5338,13 @@ function buildDrachen() {
   const wald = new THREE.Group(); wald.visible = false; sc.add(wald);
   for (let i = 0; i < 70; i++) { const x = (Math.random() - .5) * 34, z = -Math.random() * 52; tanneGruen(wald, x, z, 1 + Math.random() * .6); }
   const wboden = mesh(new THREE.PlaneGeometry(40, 56), M(0x5f8a45), false); wboden.rotation.x = -Math.PI / 2; wboden.position.set(0, .03, -26); wald.add(wboden);
-  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, gr, str, berg, wald};
+  return {sc, cam: new THREE.PerspectiveCamera(60, 1, .1, 150), haeuser, tuerme, leute, dr, fl, ziel, bomben, tropfen, platsch, gr, str, berg, wald};
 }
 function introDrachen() {
   overlay(`<h2>Flugdrachen vom Gräbelesberg</h2>
     <p>Auf dem Gräbelesberg wohnt ein Drache, und der kann die Laufener nicht leiden. Heute fliegt er drüber und lässt was fallen.</p>
     <ul><li><b>Lenken:</b> Handy kippen oder Finger links und rechts ziehen.</li>
-    <li>Tipp auf <b>💩 Plumps!</b>. Der rote Ring zeigt, wo es landet. Jeder getroffene <b style="color:#2e4a8a">blaue Laufener</b> gibt Punkte, mehrere hintereinander geben mehr.</li>
+    <li>Tipp auf <b>💩 Plumps!</b>. Der rote Ring zeigt, wo es landet. Trifft der Klecks in den Ring, erwischt er jeden in der Nähe. Jeder getroffene <b style="color:#2e4a8a">blaue Laufener</b> gibt Punkte, mehrere hintereinander geben mehr.</li>
     <li>Obacht: Dazwischen laufen <b style="color:#c0392b">rote Lautlinger</b> und <b style="color:#b8860b">gelbe Hossinger</b>. Wer die trifft, kriegt 30 Strafpunkte.</li>
     <li>Flieg um die Kirchtürme herum. ${DR_TIME} Sekunden, drei Herzen.</li></ul><!--btns-->`,
     [{t: '🐉 Abflug', f: () => { askTilt(); startDrachen(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -5328,7 +5353,7 @@ function startDrachen() {
   if (!mdr) mdr = buildDrachen();
   Object.assign(gdr, {heim: null, phase: 'start', t: 0, x: 0, z: 0, vx: 0, pts: 0, hits: 0, falsch: 0, combo: 0, herz: 3, cool: 0, hitT: 0, ori0: null});
   const b = mdr; b.berg.position.z = 16; b.berg.rotation.y = 0; b.wald.visible = false; b.haeuser.forEach((h, i) => { h.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 6), 0, -8 - i * 5); h.rotation.y = Math.random() * .3; });
-  b.tuerme.forEach((t, i) => drTurm(t, -40 - i * 45)); b.leute.forEach((l, i) => drLeut(l, -10 - i * 7)); b.bomben.forEach(o => { o.on = false; o.m.visible = false; });
+  b.tuerme.forEach((t, i) => drTurm(t, -40 - i * 45)); b.leute.forEach((l, i) => drLeut(l, -10 - i * 7)); b.bomben.forEach(o => { o.on = false; o.m.visible = false; }); b.tropfen.forEach(d => { d.t = 0; d.m.visible = false; }); b.platsch.forEach(q => { q.t = 0; q.m.visible = false; });
   skiIn.x = null; mini.on = true; mini.id = 'drachen'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updDrachen; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Lenken: kippen oder Finger ziehen';
   abtnHandler = plumpsDrachen; const k = $('abtn'); k.hidden = false; k.textContent = '💩 Plumps!'; hudDrachen(); pop('Dr Drach hockt auf’m Gräbelesberg …');
@@ -5353,7 +5378,8 @@ const DR_FLUCH = ['Heilandsack!', 'Kruzifix nomol!', 'Du Sauhond, elendiger!', '
 function drFluch(l) { if (l.blase) { l.p.g.remove(l.blase); l.blase.material.map.dispose(); l.blase.material.dispose(); }
   const txt = pick(l.art ? DR_FLUCH_FALSCH[l.art - 1] : DR_FLUCH), c = textCanvas([txt], {bg: '#fff', fg: '#8b1b18', size: 34, pad: 12, radius: 14}), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthTest: false})); sp.scale.set(1.1 * c.width / c.height, 1.1, 1); sp.position.y = 3.4; sp.renderOrder = 6; sp.userData.noClamp = 1; l.p.g.add(sp); l.blase = sp; l.blaseT = 2.2; return txt; }
-function drLeut(l, z) { if (l.blase) { l.p.g.remove(l.blase); l.blase = null; } l.p.g.position.set((Math.random() - .5) * 14, 0, z); l.dir = Math.random() * Math.PI * 2; l.v = .6 + Math.random() * .8; l.hit = false; l.fleck.visible = false; l.p.g.rotation.x = 0; }
+function drImHaus(x, z) { for (const h of mdr.haeuser) if (Math.abs(x - h.position.x) < h.userData.hw && Math.abs(z - h.position.z) < h.userData.hd) return true; for (const t of mdr.tuerme) if (Math.abs(x - t.position.x) < 1.1 && Math.abs(z - t.position.z) < 1.1) return true; return false; }
+function drLeut(l, z) { if (l.blase) { l.p.g.remove(l.blase); l.blase = null; } let x = (Math.random() - .5) * 14; for (let i = 0; i < 12 && drImHaus(x, z); i++) x = (Math.random() - .5) * 14; l.p.g.position.set(x, 0, z); l.dir = Math.random() * Math.PI * 2; l.v = .6 + Math.random() * .8; l.hit = false; l.fleck.visible = false; l.p.g.rotation.x = 0; }
 function hudDrachen() { $('mthrows').textContent = `${'❤'.repeat(gdr.herz)}${'♡'.repeat(3 - gdr.herz)} · ${Math.max(0, Math.ceil(DR_TIME - gdr.t))} s`; $('mscore').textContent = `${gdr.pts} P`; }
 function plumpsDrachen() {
   if (mode !== 'mini' || mini.id !== 'drachen' || gdr.phase !== 'flug' || gdr.cool > 0) return; initAudio();
@@ -5375,17 +5401,25 @@ function updDrachen(dt) {
   // Laufener laufen herum, Getroffene rennen weg
   b.leute.forEach((l, i) => { const g = l.p.g; if (l.hit) { l.v = 3.5; } else if (Math.random() < dt * .4) l.dir += (Math.random() - .5) * 2;
     if (l.blase && (l.blaseT -= dt) <= 0) { g.remove(l.blase); l.blase.material.map.dispose(); l.blase.material.dispose(); l.blase = null; }
-    g.position.x += Math.sin(l.dir) * l.v * dt; g.position.z += Math.cos(l.dir) * l.v * dt; if (Math.abs(g.position.x) > 9) l.dir = -l.dir; g.rotation.y = l.dir + Math.PI;
+    const nx = g.position.x + Math.sin(l.dir) * l.v * dt, nz = g.position.z + Math.cos(l.dir) * l.v * dt; if (drImHaus(nx, nz) && !drImHaus(g.position.x, g.position.z)) l.dir += Math.PI * (.75 + Math.random() * .5); else { g.position.x = nx; g.position.z = nz; } if (Math.abs(g.position.x) > 9) { l.dir = -l.dir; g.position.x = Math.sign(g.position.x) * 9; } g.rotation.y = l.dir + Math.PI;
     const sw = Math.sin(gdr.t * 8 * l.v + i) * .5; l.p.legL.rotation.x = sw; l.p.legR.rotation.x = -sw; l.p.armL.rotation.x = l.p.armR.rotation.x = l.hit ? 2.8 : -sw * .5; });
   // Fallendes
   b.bomben.forEach(o => { if (!o.on) return; o.vy -= DR_G * dt; o.m.position.x += o.vx * dt; o.m.position.y += o.vy * dt; o.m.position.z -= DR_V * dt;
-    if (o.m.position.y <= .2) { o.on = false; o.m.visible = false; let tr = null; for (const l of b.leute) { if (l.hit) continue; const d = Math.hypot(l.p.g.position.x - o.m.position.x, l.p.g.position.z - o.m.position.z); if (d < 1.2 && (!tr || d < tr.d)) { tr = l; tr.d = d; } }
+    o.wt = (o.wt || 0) + dt; const wb = 1 + Math.sin(o.wt * 22) * .12; o.m.scale.set(wb, 1 / wb + Math.min(.4, -o.vy * .025), wb); // schwabbelt und zieht sich im Fall in die Länge
+    if (Math.random() < dt * 30) { const d = b.tropfen.find(q => q.t <= 0); if (d) { d.t = .5; d.m.visible = true; d.m.position.copy(o.m.position); d.vx = (Math.random() - .5); d.vy = o.vy * .6; d.vz = -DR_V; d.m.scale.setScalar(.6 + Math.random() * .6); } }
+    if (o.m.position.y <= .2) { o.on = false; o.m.visible = false; const px = o.m.position.x, pz = o.m.position.z;
+      const pl = b.platsch.find(q => q.t <= 0) || b.platsch[0]; pl.t = 2.5; pl.m.visible = true; pl.m.position.set(px, .06, pz); pl.m.scale.setScalar(.2);
+      for (let i = 0; i < 9; i++) { const d = b.tropfen.find(q => q.t <= 0); if (!d) break; const a = Math.random() * 7; d.t = .6; d.m.visible = true; d.m.position.set(px, .2, pz); d.vx = Math.cos(a) * (2 + Math.random() * 2); d.vz = Math.sin(a) * (2 + Math.random() * 2); d.vy = 3 + Math.random() * 3; d.m.scale.setScalar(.8 + Math.random() * .8); }
+      (sfx('platsch', .5), tone)(90, .15, 'sine', 50, .07);
+      let tr = null; for (const l of b.leute) { if (l.hit) continue; const d = Math.hypot(l.p.g.position.x - px, l.p.g.position.z - pz); if (d < 1.9 && (!tr || d < tr.d)) { tr = l; tr.d = d; } }
       if (tr && tr.art) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo = 0; gdr.falsch = (gdr.falsch || 0) + 1; gdr.pts = Math.max(0, gdr.pts - 30);
         const fl = drFluch(tr); pop(`${DR_ART[tr.art].name}: „${fl}“ −30 Strafpunkte!`, 'schlecht'); tone(150, .35, 'sawtooth', 80, .08); hudDrachen(); }
       else if (tr) { tr.hit = true; tr.fleck.visible = true; tr.dir = Math.random() < .5 ? Math.PI / 2 : -Math.PI / 2; gdr.combo++; gdr.hits++; const p = 10 * Math.min(4, gdr.combo); gdr.pts += p; const fl = drFluch(tr); pop(`Laufener: „${fl}“ +${p}`, 'gut'); tone(700 + gdr.combo * 100, .1, 'square', 400, .06); hudDrachen(); }
       else { gdr.combo = 0; tone(120, .08, 'triangle', null, .03); } } });
+  b.tropfen.forEach(d => { if (d.t <= 0) return; d.t -= dt; d.vy -= 18 * dt; d.m.position.x += d.vx * dt; d.m.position.y = Math.max(.05, d.m.position.y + d.vy * dt); d.m.position.z += d.vz * dt; if (d.t <= 0) d.m.visible = false; });
+  b.platsch.forEach(q => { if (q.t <= 0) return; q.t -= dt; q.m.scale.setScalar(Math.min(1.5, q.m.scale.x + dt * 12)); q.m.material.opacity = .85 * Math.min(1, q.t); if (q.t <= 0) q.m.visible = false; });
   // Zielring: wo es landen würde
-  const tf = Math.sqrt(2 * (DR_H - .8) / DR_G); b.ziel.position.set(gdr.x + gdr.vx * .5 * tf, .05, gdr.z - DR_V * tf); b.ziel.visible = gdr.phase === 'flug';
+  const tf = Math.sqrt(2 * (DR_H - .8) / DR_G); b.ziel.scale.setScalar(1.6); b.ziel.position.set(gdr.x + gdr.vx * .5 * tf, .05, gdr.z - DR_V * tf); b.ziel.visible = gdr.phase === 'flug';
   // Drache
   if (gdr.phase === 'start') { const k = Math.max(0, (gdr.t - 1.1) / 1.5), e = k * k * (3 - 2 * k); b.dr.position.set(0, 7.9 + (DR_H - 7.9) * e + Math.sin(k * Math.PI) * 1.6, 16.4 - 16.4 * e); b.dr.rotation.set(-.35 * Math.sin(k * Math.PI), 0, 0); }
   else if (gdr.phase === 'ende' || gdr.phase === 'done') { const H = gdr.heim, k = Math.min(1, gdr.t2 / DR_HEIM), e = 1 - (1 - k) ** 2.2, u = 1 - e;
@@ -7406,17 +7440,26 @@ function bhKuh() {
   x.fillStyle = '#f4f0e6'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#2a2420';
   for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 128, 14 + Math.random() * 22, 10 + Math.random() * 16, Math.random() * 3, 0, 7); x.fill(); }
   const fell = new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(c), roughness: .9}); fell.map.encoding = THREE.sRGBEncoding;
-  const leib = mesh(new THREE.BoxGeometry(2.1, 1, 1), fell); leib.position.y = 1.35; g.add(leib);
-  const kopf = new THREE.Group(); kopf.position.set(-1.25, 1.75, 0); g.add(kopf);
-  const k = mesh(new THREE.BoxGeometry(.55, .55, .5), fell); kopf.add(k); const maul = mesh(new THREE.BoxGeometry(.3, .32, .44), M(0xe8a0a0)); maul.position.set(-.35, -.12, 0); kopf.add(maul);
-  for (const z of [-.22, .22]) { const h = mesh(new THREE.ConeGeometry(.05, .3, 6), M(0xf0e6c8)); h.position.set(.05, .36, z); h.rotation.x = z > 0 ? -.5 : .5; kopf.add(h); const o = mesh(new THREE.BoxGeometry(.12, .08, .22), fell); o.position.set(.08, .18, z * 1.6); kopf.add(o);
-    const au = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), new THREE.MeshBasicMaterial({color: 0x111111})); au.position.set(-.2, .1, z * .9); kopf.add(au); }
-  const glocke = mesh(new THREE.CylinderGeometry(.06, .1, .16, 8), M(0xd4a838)); glocke.position.set(.05, -.42, 0); kopf.add(glocke);
-  const beine = []; for (const [bx, bz] of [[-.8, -.35], [-.8, .35], [.8, -.35], [.8, .35]]) { const b = mesh(new THREE.BoxGeometry(.2, .9, .2), fell); b.position.set(bx, .45, bz); g.add(b); beine.push(b); }
-  const euter = mesh(new THREE.SphereGeometry(.28, 10, 8), M(0xf0b0b0)); euter.scale.set(1, .7, 1); euter.position.set(.45, .82, 0); g.add(euter);
-  const zitzen = []; for (const [zx, zz] of [[.35, -.1], [.35, .1], [.55, -.1], [.55, .1]]) { const z = mesh(new THREE.CylinderGeometry(.035, .03, .16, 6), M(0xe89a9a)); z.position.set(zx, .66, zz); g.add(z); zitzen.push(z); }
-  const schwanz = new THREE.Group(); schwanz.position.set(1.05, 1.7, 0); g.add(schwanz); const sw = mesh(new THREE.CylinderGeometry(.03, .03, .9, 5), fell); sw.position.y = -.45; schwanz.add(sw);
-  const quast = mesh(new THREE.SphereGeometry(.08, 6, 5), M(0x2a2420)); quast.position.y = -.92; schwanz.add(quast);
+  const leib = mesh(new THREE.SphereGeometry(.5, 28, 18), fell); leib.scale.set(2.25, 1.05, 1.05); leib.position.y = 1.35; g.add(leib);
+  const brust = mesh(new THREE.SphereGeometry(.45, 20, 14), fell); brust.position.set(-.75, 1.42, 0); g.add(brust);
+  const hals = mesh(new THREE.CylinderGeometry(.24, .34, .6, 16), fell); hals.position.set(-1.05, 1.6, 0); hals.rotation.z = -1; g.add(hals);
+  const kopf = new THREE.Group(); kopf.position.set(-1.3, 1.78, 0); g.add(kopf);
+  const k = mesh(new THREE.SphereGeometry(.3, 20, 14), fell); k.scale.set(1.15, 1, .85); kopf.add(k);
+  const maul = mesh(new THREE.SphereGeometry(.2, 18, 12), M(0xf0b0aa)); maul.scale.set(1, .85, 1.1); maul.position.set(-.3, -.14, 0); kopf.add(maul);
+  for (const z of [-.08, .08]) { const n = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: 0x5a2a2a})); n.position.set(-.48, -.12, z); kopf.add(n); }
+  for (const z of [-.2, .2]) { const h = mesh(new THREE.ConeGeometry(.045, .26, 10), M(0xf0e6c8)); h.position.set(.08, .3, z); h.rotation.x = z > 0 ? -.6 : .6; kopf.add(h);
+    const o = mesh(new THREE.SphereGeometry(.11, 12, 8), fell); o.scale.set(.6, .35, 1.3); o.position.set(.1, .14, z * 1.75); o.rotation.x = z > 0 ? .3 : -.3; kopf.add(o);
+    const auW = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshBasicMaterial({color: 0xffffff})); auW.position.set(-.16, .08, z * .95); kopf.add(auW);
+    const au = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), new THREE.MeshBasicMaterial({color: 0x111111})); au.position.set(-.2, .08, z * 1.02); kopf.add(au); }
+  const glocke = mesh(new THREE.CylinderGeometry(.06, .11, .17, 14), new THREE.MeshStandardMaterial({color: 0xd4a838, metalness: .6, roughness: .35})); glocke.position.set(.05, -.42, 0); kopf.add(glocke);
+  const riemen = mesh(new THREE.TorusGeometry(.24, .025, 6, 20), M(0x6a3a1a)); riemen.position.set(.08, -.15, 0); riemen.rotation.y = Math.PI / 2; kopf.add(riemen);
+  const beine = []; for (const [bx, bz] of [[-.8, -.32], [-.8, .32], [.8, -.32], [.8, .32]]) { const b = new THREE.Group(); b.position.set(bx, .95, bz); g.add(b);
+    const o = mesh(new THREE.CylinderGeometry(.13, .1, .55, 12), fell); o.position.y = -.25; b.add(o); const u = mesh(new THREE.CylinderGeometry(.09, .085, .4, 12), fell); u.position.y = -.68; b.add(u);
+    const huf = mesh(new THREE.CylinderGeometry(.095, .11, .1, 12), M(0x2a2018)); huf.position.y = -.9; b.add(huf); beine.push(b); }
+  const euter = mesh(new THREE.SphereGeometry(.28, 20, 14), M(0xf2b4b0)); euter.scale.set(1, .7, 1); euter.position.set(.45, .84, 0); g.add(euter);
+  const zitzen = []; for (const [zx, zz] of [[.35, -.1], [.35, .1], [.55, -.1], [.55, .1]]) { const z = mesh(new THREE.CylinderGeometry(.035, .028, .16, 10), M(0xe89a9a)); z.position.set(zx, .67, zz); g.add(z); zitzen.push(z); }
+  const schwanz = new THREE.Group(); schwanz.position.set(1.1, 1.7, 0); g.add(schwanz); const sw = mesh(new THREE.CylinderGeometry(.03, .022, .9, 8), fell); sw.position.y = -.45; schwanz.add(sw);
+  const quast = mesh(new THREE.SphereGeometry(.09, 10, 8), M(0x2a2420)); quast.scale.y = 1.5; quast.position.y = -.95; schwanz.add(quast);
   return {g, kopf, schwanz, beine, euter, zitzen, fell};
 }
 function buildHof() {
@@ -7456,8 +7499,8 @@ function introHof() {
   overlay(`<h2>Kühe füttern und melken auf dem Bauernhof</h2>
     <p>Dr Bauer braucht Hilfe im Stall. Eine Kuh nach der anderen: erst füttern, dann melken.</p>
     <ul><li><b>🌾 Heu</b> tippen, bis der Balken im <b>grünen Feld</b> steht, dann <b>🥛 Melka!</b>. Zu viel Heu gibt Bauchweh.</li>
-    <li>Beim Melken zieht sich der Kreis zusammen. Wenn er den Ring trifft, die angezeigte Seite tippen: <b>Links</b>, <b>Rechts</b>, immer abwechselnd.</li>
-    <li>Daneben oder falsche Hand macht die Kuh unruhig. Zu unruhig, und sie <b>tritt den Eimer um</b>.</li>
+    <li>Beim Melken zieht sich der Kreis zusammen. Wenn er <b>grün</b> wird, tippen. Am besten abwechselnd <b>Links</b> und <b>Rechts</b>, das gibt mehr Punkte.</li>
+    <li>Zu früh, zu spät oder gar nicht tippen macht die Kuh unruhig. Nach 4 Mal <b>tritt sie den Eimer um</b>.</li>
     <li>Jede Kuh will es etwas schneller. Nach <b>3 Fehlern</b> isch Feierabend.</li></ul><!--btns-->`,
     [{t: '🐄 Ab in dr Stall', f: startHof}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
@@ -7474,7 +7517,7 @@ function bhKnoepfe(a, b) { const box = $('mpick'); box.hidden = false; box.inner
   box.querySelectorAll('button').forEach(bt => bt.onpointerdown = e => { e.preventDefault(); bt.classList.add('on'); setTimeout(() => bt.classList.remove('on'), 120); bhTap(bt.dataset.a); }); }
 function bhNeueKuh() {
   const n = gbh.kuh, k = mbh.kuh; gbh.name = BH_NAMEN[n % BH_NAMEN.length]; gbh.schritt = 'futter'; gbh.hunger = .05 + Math.random() * .2; gbh.zone = [.62 - Math.min(.12, n * .015), .82]; gbh.unruh = 0; gbh.rein = 0; gbh.ft = 0;
-  gbh.brauch = 8 + Math.min(10, n * 2); gbh.iv = Math.max(.36, .8 - n * .05); gbh.win = Math.max(.1, .17 - n * .008);
+  gbh.brauch = 6 + Math.min(8, n * 1.5 | 0); gbh.iv = Math.max(.45, .9 - n * .05); gbh.win = Math.max(.15, .26 - n * .012);
   k.g.position.set(-8, 0, 0); gbh.rein = 1; mbh.milch.position.y = .02; mbh.milch.visible = false;
   // jede Kuh bekommt neue Flecken
   const c = k.fell.map.image, x = c.getContext('2d'); x.fillStyle = n % 3 === 2 ? '#c89060' : '#f4f0e6'; x.fillRect(0, 0, 256, 128); x.fillStyle = n % 3 === 1 ? '#7a4a2a' : '#2a2420';
@@ -7492,13 +7535,13 @@ function bhTap(a) {
       const gut = 1 - Math.abs(gbh.hunger - (lo + hi) / 2) / ((hi - lo) / 2), pl = 10 + Math.round(gut * 15); gbh.pts += pl; pop(`Satt! +${pl}`); hudHof(); bhMelken(); } return; }
   if (gbh.schritt === 'melk' && (a === 'L' || a === 'R')) {
     const t = gbh.tz, nb = gbh.takt.find(b => !b.done && Math.abs(t - b.t) < gbh.iv / 2);
-    if (nb && Math.abs(t - nb.t) <= gbh.win && nb.s === a) { nb.done = true; gbh.combo++; gbh.liter += .25; gbh.pts += 5 + Math.min(10, gbh.combo); gbh.unruh = Math.max(0, gbh.unruh - .4); gbh.strahl = .18;
+    if (nb && Math.abs(t - nb.t) <= gbh.win) { const recht = nb.s === a; nb.done = true; if (recht) gbh.combo++; else { gbh.combo = 0; pop('Andere Hand wär besser gwea'); } gbh.liter += .25; gbh.pts += recht ? 5 + Math.min(10, gbh.combo) : 2; gbh.unruh = Math.max(0, gbh.unruh - .4); gbh.strahl = .18;
       const n = gbh.takt.filter(b => b.done && !b.miss).length; mbh.milch.visible = true; mbh.milch.position.y = .02 + .33 * Math.min(1, n / gbh.brauch); (sfx('melken', .7), tone)(a === 'L' ? 620 : 740, .06, 'sine', 520, .05);
       if (n >= gbh.brauch) { gbh.voll++; gbh.pts += 40; pop(`Eimer voll! Merci, ${gbh.name}! +40`); (sfx('muh', .6, 1.1), tone)(1046, .2, 'triangle', 1320, .06); gbh.kuh++; hudHof(); bhWeiter(); return; } }
-    else { if (nb) { nb.done = true; nb.miss = true; } bhUnruh(nb && nb.s !== a ? 'Falsche Hand!' : 'Aus em Takt!'); }
+    else { if (nb) { nb.done = true; nb.miss = true; } bhUnruh('Aus em Takt!'); }
     hudHof(); }
 }
-function bhUnruh(t) { gbh.combo = 0; gbh.unruh++; tone(170, .1, 'square', null, .05); pop(t); if (gbh.unruh >= 3) { gbh.tritt = 1; pop(`${gbh.name} tritt dr Eimer um! Heilandsack!`); (sfx('ball_pfosten', .6), sfx('muh', .8, .9), tone)(90, .5, 'sawtooth', 60, .08); gbh.kuh++; bhFehler(); } }
+function bhUnruh(t) { gbh.combo = 0; gbh.unruh++; tone(170, .1, 'square', null, .05); pop(t); if (gbh.unruh >= 4) { gbh.tritt = 1; pop(`${gbh.name} tritt dr Eimer um! Heilandsack!`); (sfx('ball_pfosten', .6), sfx('muh', .8, .9), tone)(90, .5, 'sawtooth', 60, .08); gbh.kuh++; bhFehler(); } }
 function bhMelken() {
   gbh.schritt = 'melk'; gbh.tz = 0; gbh.takt = []; for (let i = 0; i < 400; i++) gbh.takt.push({t: 1.4 + i * gbh.iv, s: i % 2 ? 'R' : 'L'});
   const b = bhBox(); b.className = 'melk'; b.innerHTML = `<i>Kuh ${gbh.name}</i><div class="takt"><span class="l">Links</span><div class="ring"><em></em></div><span class="r">Rechts</span></div>`;
@@ -7525,7 +7568,7 @@ function updHof(dt) {
   // Kuh kommt rein, geht raus
   if (gbh.rein > 0) { k.g.position.x += dt * 4; if (k.g.position.x >= 0) { k.g.position.x = 0; gbh.rein = 0; } }
   else if (gbh.schritt === 'pause' && gbh.pause < 1.2) k.g.position.x += dt * 6;
-  const geht = gbh.rein > 0 || (gbh.schritt === 'pause' && gbh.pause < 1.2); k.beine.forEach((bn, i) => bn.rotation.z = geht ? Math.sin(T * 9 + i * 1.6) * .3 : 0);
+  const geht = gbh.rein > 0 || (gbh.schritt === 'pause' && gbh.pause < 1.2); k.beine.forEach((bn, i) => bn.rotation.z = geht ? Math.sin(T * 9 + i * 1.6) * .3 : 0); k.g.position.y = geht ? Math.abs(Math.sin(T * 9)) * .03 : 0;
   k.kopf.rotation.z = gbh.schritt === 'futter' ? -.5 + Math.sin(T * 6) * .08 : Math.sin(T * .8) * .06; k.schwanz.rotation.x = Math.sin(T * 2.2) * (.2 + gbh.unruh * .25);
   k.g.rotation.z = gbh.unruh * Math.sin(T * 13) * .012;
   if (gbh.tritt > 0) { gbh.tritt -= dt; k.beine[3].rotation.z = -.9 * Math.sin(Math.min(1, 1 - gbh.tritt) * Math.PI); b.eimer.rotation.z = Math.min(1.4, (1 - gbh.tritt) * 4); b.milch.visible = false; } else b.eimer.rotation.z = 0;
@@ -7823,7 +7866,8 @@ function buildVoelker() {
     for (let j = 0; j < 9; j++) { const q = mesh(new THREE.BoxGeometry(.06, .06, 2.6), M(0xc89a5a)); q.position.set(sx * 7.35, .3 + j * .32, -4.75); sc.add(q); } }
   const brett = mesh(new THREE.BoxGeometry(1.8, 1.05, .06), M(0xf4f4f4)); brett.position.set(0, 3.6, -11.2); sc.add(brett);
   const korb = mesh(new THREE.TorusGeometry(.23, .03, 6, 16), M(0xe06a2a)); korb.rotation.x = Math.PI / 2; korb.position.set(0, 3.1, -10.9); sc.add(korb);
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(textCanvas(['Hossingen gegen Lautlingen'], {size: 46, bg: '#1f4a32', fg: '#ffe9a8'}))}));
+  const bc = textCanvas(['Hossingen gegen Lautlingen'], {size: 46, bg: '#1f4a32', fg: '#ffe9a8'}), bTex = new THREE.CanvasTexture(bc); bTex.encoding = THREE.sRGBEncoding; bTex.anisotropy = 8;
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.1 * bc.width / bc.height, 1.1), new THREE.MeshBasicMaterial({map: bTex})); // Seitenverhältnis wie die Schrift, nichts gestaucht
   banner.position.set(0, 7.2, -11.4); sc.add(banner);
   // Lautlinger (rot) und die eigene Mannschaft (grün)
   const gegner = []; for (let i = 0; i < 6; i++) { const p = person({body: 0xc8302a, legs: 0x2a2a3a, hair: pick([0x2a1a10, 0x8a5a2a, 0xd8b060])}); p.g.rotation.y = Math.PI; sc.add(p.g); gegner.push({p, x: 0, ziel: 0, aus: false, weg: 0}); }
@@ -7840,7 +7884,7 @@ function buildVoelker() {
 function introVoelker() {
   overlay(`<h2>Völkerball gegen Lautlingen</h2>
     <p>In dr Sporthalle geht’s gegen Lautlingen. Die roten Lautlinger werfen, du weichst aus und wirfst zurück.</p>
-    <ul><li>Wirft ein Lautlinger, zeigt dir der <b>rote Kreis</b>, wo der Ball hinfliegt. <b>Links oder rechts tippen</b> (oder ← →) und raus da!</li>
+    <ul><li>Wirft ein Lautlinger, zeigt dir der <b>rote Kreis</b>, wo der Ball hinfliegt. <b>Nach links oder rechts wischen</b> oder auf die Seite tippen (oder ← →), und raus da!</li>
     <li>Hast du den Ball, wandert die <b>gelbe Zielscheibe</b>. Steht sie auf einem Lautlinger: <b>🏐 Werfen</b>.</li>
     <li>Sind alle Lautlinger abgeworfen, kommt die nächste Runde, schneller. Nach <b>3 Treffern</b> gegen dich isch Schluss.</li></ul><!--btns-->`,
     [{t: '🏐 Anpfiff', f: startVoelker}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
@@ -7916,7 +7960,11 @@ function doneVoelker() {
     h2: stars === 3 ? 'Lautlingen hot koi Chance!' : stars === 2 ? 'A ordentlichs Spiel' : 'Lautlingen hot gwonna',
     text: `${gvb.treffer} Lautlinger abgeworfen, ${gvb.runde} Runden gewonnen und ${gvb.ausgew}× ausgewichen.<br>Dr Trainer: „${stars === 3 ? 'So schickt mr die Lautlinger hoim!' : stars === 2 ? 'Nägschts Mol packet mr se ganz.' : 'Ausweicha, net Wurzla schlaga, du Schmalzkopf!'}“`});
 }
-addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'voelkerball' || e.target.closest('button')) return; vbSpur(e.clientX < innerWidth / 2 ? -1 : 1); });
+// Wischen: in Wischrichtung ausweichen. Tippen: zur getippten Seite. Entschieden wird schon beim Wischen, nicht erst beim Loslassen.
+const vbW = {id: null, x: 0, fertig: false};
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'voelkerball' || e.target.closest('button')) return; Object.assign(vbW, {id: e.pointerId, x: e.clientX, fertig: false}); });
+addEventListener('pointermove', e => { if (vbW.id !== e.pointerId || vbW.fertig) return; const dx = e.clientX - vbW.x; if (Math.abs(dx) > 22) { vbW.fertig = true; vbSpur(dx < 0 ? -1 : 1); } });
+addEventListener('pointerup', e => { if (vbW.id !== e.pointerId) return; vbW.id = null; if (!vbW.fertig && mode === 'mini' && mini.id === 'voelkerball') vbSpur(e.clientX < innerWidth / 2 ? -1 : 1); });
 addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'voelkerball') return;
   if (e.code === 'ArrowLeft') { e.preventDefault(); vbSpur(-1); } if (e.code === 'ArrowRight') { e.preventDefault(); vbSpur(1); }
   if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); vbWurf(); } });
@@ -8979,18 +9027,19 @@ function buildSchlitten() {
 function introSchlitten() {
   overlay(`<h2>Schlittenfahren am Hang</h2>
     <p>Es hat gschneit! Mit dem Holzschlitten geht’s den Hang runter, immer schneller.</p>
-    <ul><li><b>Finger links oder rechts</b> halten (oder ← →): Du lenkst.</li>
+    <ul><li><b>Handy kippen</b> lenkt nach links und rechts. <b>Nach vorn kippen</b> gibt Gas, nach hinten bremst. Oder <b>Finger auflegen und ziehen</b>: Der Schlitten folgt deinem Finger (Tasten: ← → lenken, ↑ ↓ Gas und Bremse).</li>
+    <li>Wer schneller fährt, kommt weiter und kriegt mehr Punkte, aber Obacht!</li>
     <li>Weich <b>Bäumen und Steinen</b> aus. Jeder Zusammenstoß ist ein Fehler.</li>
     <li>Über die <b>Schanzen</b> springen gibt Bonuspunkte, in der Luft fliegst du über alles drüber. Die 🥨 Brezeln sammeln.</li>
     <li>Nach <b>3 Zusammenstößen</b> isch dr Schlitta hee.</li></ul><!--btns-->`,
-    [{t: '🛷 Ab de Hang na', f: startSchlitten}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
+    [{t: '🛷 Ab de Hang na', f: () => { askTilt(); startSchlitten(); }}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startSchlitten() {
   if (!msl) msl = buildSchlitten();
-  Object.assign(gsl, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, weg: 0, v: 9, x: 0, vx: 0, y: 0, vy: 0, naechst: 14, sprung: 0, brez: 0, ende: 0, schutz: 0, sprungPts: 0});
+  Object.assign(gsl, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, weg: 0, v: 9, x: 0, vx: 0, y: 0, vy: 0, boost: 0, ori0: null, naechst: 14, sprung: 0, brez: 0, ende: 0, schutz: 0, sprungPts: 0});
   msl.obj.forEach(o => { o.aktiv = false; o.g.visible = false; }); msl.schl.rotation.set(0, 0, 0);
   mini.on = true; mini.id = 'schlitten'; mini.sc = msl.sc; mini.cam = msl.cam; mini.upd = updSchlitten; mode = 'mini';
-  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Finger links oder rechts halten zum Lenken';
+  hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Kippen: lenken · vor: Gas · zurück: bremsen · oder Finger ziehen';
   hudSchlitten();
 }
 function hudSchlitten() { $('mthrows').textContent = `${'❤️'.repeat(3 - gsl.fehler)}${'🖤'.repeat(gsl.fehler)} · ${Math.floor(gsl.weg)} m · 🥨 ${gsl.brez}`; $('mscore').textContent = `${gsl.pts} P`; }
@@ -9005,7 +9054,15 @@ function updSchlitten(dt) {
   else if (p === 'ende') { gsl.ende += dt; gsl.v = Math.max(0, gsl.v - dt * 10); if (gsl.ende > 2.4) { doneSchlitten(); return; } }
   const lauf = p === 'spiel' || p === 'ende'; const ds = lauf ? gsl.v * dt : 0;
   if (p === 'spiel') { gsl.v = Math.min(22, 9 + gsl.weg / 60); gsl.weg += ds; if (Math.floor(gsl.weg / 10) !== gsl.lastM) { gsl.lastM = Math.floor(gsl.weg / 10); gsl.pts += 1; hudSchlitten(); }
-    const lenk = (slIn.l || slIn.pl ? -1 : 0) + (slIn.r || slIn.pr ? 1 : 0); gsl.vx += (lenk * 9 - gsl.vx) * Math.min(1, dt * 5); gsl.x = Math.max(-SL_B, Math.min(SL_B, gsl.x + gsl.vx * dt)); if (Math.abs(gsl.x) >= SL_B) gsl.vx = 0;
+    // Lenken: Tasten, Finger (fein: Schlitten folgt dem Finger-Weg) oder Handy kippen; nach vorn kippen gibt Gas, nach hinten bremst
+    let ziel = ((slIn.l ? -1 : 0) + (slIn.r ? 1 : 0)) * 9, gas = 0;
+    if (slIn.id !== null && slIn.fx0 !== undefined) { const zx = Math.max(-SL_B, Math.min(SL_B, slIn.sx0 + (slIn.fx - slIn.fx0) / innerWidth * SL_B * 2.6)); ziel = Math.max(-11, Math.min(11, (zx - gsl.x) * 7)); }
+    else if (tiltLive()) { gsl._sT = performance.now(); if (!gsl.ori0) gsl.ori0 = {b: ori.b, g: ori.g}; const dg = ori.g - gsl.ori0.g, db = gsl.ori0.b - ori.b, tot = 1.5;
+      if (!slIn.l && !slIn.r) ziel = Math.sign(dg) * Math.min(1, Math.max(0, Math.abs(dg) - tot) / 20) * 10;
+      gas = Math.abs(db) < 3 ? 0 : Math.max(-1, Math.min(1, (db - Math.sign(db) * 3) / 14)); }
+    if (slIn.u) gas = 1; if (slIn.d) gas = -1;
+    gsl.boost += ((gas > 0 ? gas * 7 : gas * 5) - gsl.boost) * Math.min(1, dt * 2.5); gsl.v = Math.max(5, Math.min(29, gsl.v + gsl.boost));
+    gsl.vx += (ziel - gsl.vx) * Math.min(1, dt * 9); gsl.x = Math.max(-SL_B, Math.min(SL_B, gsl.x + gsl.vx * dt)); if (Math.abs(gsl.x) >= SL_B) gsl.vx = 0;
     gsl.schutz = Math.max(0, gsl.schutz - dt); }
   // Sprung
   if (gsl.y > 0 || gsl.vy > 0) { gsl.vy -= dt * 22; gsl.y += gsl.vy * dt; gsl.sprung += dt; if (gsl.y <= 0) { gsl.y = 0; gsl.vy = 0; const pl = 15 + Math.round(gsl.sprung * 20); gsl.pts += pl; pop(pick([`Glandet! +${pl}`, `Was für en Satz! +${pl}`, `Flug, Flug! +${pl}`])); (sfx('fluegel', .4), tone)(330, .15, 'triangle', 220, .06); hudSchlitten();
@@ -9029,19 +9086,19 @@ function updSchlitten(dt) {
   b.mar.armL.rotation.x = b.mar.armR.rotation.x = gsl.y > .3 ? -2.8 : -.9; b.wehen.rotation.y = Math.sin(T * 14) * .4;
 }
 const slIn = {l: 0, r: 0, pl: 0, pr: 0, id: null};
-function slPtr(e) { const links = e.clientX < innerWidth / 2; slIn.pl = links ? 1 : 0; slIn.pr = links ? 0 : 1; }
+function slPtr(e) { slIn.fx = e.clientX; }
 function doneSchlitten() {
   gsl.phase = 'done'; const s = gsl.pts, m = Math.floor(gsl.weg), stars = m >= 900 ? 3 : m >= 400 ? 2 : 1;
-  miniEnde({key: 'hossingen-schlitten', s, a: `${m} m gfahra, ${gsl.brez} Brezeln`, stars, icon: '🛷', again: startSchlitten, titel: 'Die besten Schlittenfahrer auf diesem Handy',
+  miniEnde({key: 'hossingen-schlitten', s, a: `${m} m gfahra, ${gsl.brez} Brezeln`, stars, icon: '🛷', again: () => { askTilt(); startSchlitten(); }, titel: 'Die besten Schlittenfahrer auf diesem Handy',
     h2: stars === 3 ? 'Dr Schlittakönig vom Hang!' : stars === 2 ? 'Des war a schneidige Fahrt' : 'Bloß a kurzes Rutscherle',
     text: `${m} Meter den Hang hinunter, ${gsl.brez} Brezeln eingesammelt.<br>D’Kinder am Hang: „${stars === 3 ? 'Nomol, nomol!' : stars === 2 ? 'Morga wieder, gell?' : 'Gugg halt nach vorne, du Schmalzkopf!'}“`});
 }
-addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'schlitten' || e.target.closest('button')) return; initAudio(); slIn.id = e.pointerId; slPtr(e); });
+addEventListener('pointerdown', e => { if (mode !== 'mini' || mini.id !== 'schlitten' || e.target.closest('button')) return; initAudio(); slIn.id = e.pointerId; slIn.fx0 = slIn.fx = e.clientX; slIn.sx0 = gsl.x; });
 addEventListener('pointermove', e => { if (mode !== 'mini' || mini.id !== 'schlitten' || slIn.id !== e.pointerId) return; slPtr(e); });
 addEventListener('pointerup', e => { if (slIn.id === e.pointerId) { slIn.id = null; slIn.pl = slIn.pr = 0; } });
 addEventListener('pointercancel', e => { if (slIn.id === e.pointerId) { slIn.id = null; slIn.pl = slIn.pr = 0; } });
-addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'schlitten') return; if (e.code === 'ArrowLeft') { slIn.l = 1; e.preventDefault(); } if (e.code === 'ArrowRight') { slIn.r = 1; e.preventDefault(); } });
-addEventListener('keyup', e => { if (e.code === 'ArrowLeft') slIn.l = 0; if (e.code === 'ArrowRight') slIn.r = 0; });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'schlitten') return; if (e.code === 'ArrowLeft') { slIn.l = 1; e.preventDefault(); } if (e.code === 'ArrowRight') { slIn.r = 1; e.preventDefault(); } if (e.code === 'ArrowUp') { slIn.u = 1; e.preventDefault(); } if (e.code === 'ArrowDown') { slIn.d = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') slIn.l = 0; if (e.code === 'ArrowRight') slIn.r = 0; if (e.code === 'ArrowUp') slIn.u = 0; if (e.code === 'ArrowDown') slIn.d = 0; });
 /* ---------- Hexe Hermeline und die Glaskugel ---------- */
 // In der Glaskugel liegt Nebel über einem Bild aus Hossingen. Wegwischen, erkennen, antworten. Je weniger gewischt, desto mehr Punkte.
 let mhx = null; const ghx = {};
@@ -9408,10 +9465,10 @@ addEventListener('keyup', e => { if ((e.code === 'Space' || e.code === 'Enter') 
   wurfKegeln(x0, y0, x0 + kk.r * len, y0 - len, 420 - w * 330); } });
 
 // Stockkampf: Pfeiltaste in Richtung des Angreifers blockt, Leertaste haut den Benommenen um
-addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'stock' || e.repeat) return;
-  const r = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.code];
-  if (r) { e.preventDefault(); initAudio(); const [hx, hy] = stockScreen({x: 0, z: 0}, 1); stockSwipe(hx, hy, hx + r[0] * 100, hy + r[1] * 100); }
-  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); initAudio(); const k = mk2.pool.find(k => k.st === 'stun'); if (k) { const [x, y] = stockScreen(k, 1); stockTap(x, y); } else stockTap(-9999, -9999); } });
+addEventListener('keydown', e => { if (mode !== 'mini' || mini.id !== 'stock') return;
+  if (e.code === 'ArrowLeft') { e.preventDefault(); gk2.drehL = 1; } if (e.code === 'ArrowRight') { e.preventDefault(); gk2.drehR = 1; }
+  if (e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); initAudio(); stockHau(); } if (e.code === 'ArrowDown' || e.code === 'KeyB' || e.code === 'ArrowUp') { e.preventDefault(); initAudio(); stockBlock(); } });
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft') gk2.drehL = 0; if (e.code === 'ArrowRight') gk2.drehR = 0; });
 /* ---------- Zustand über Neuladen hinweg ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => ({level: st.level, score: st.levelStartScore, total: stats.totalSpawned})); }
 function start(d) {
