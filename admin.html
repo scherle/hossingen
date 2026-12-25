@@ -125,5 +125,9 @@ function zeigFb() {
 $('fFb').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbFilter = b.dataset.f; $('fFb').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigFb(); };
 $('fSpiele').onclick = e => { const b = e.target.closest('button'); if (!b) return; spZeit = b.dataset.z; $('fSpiele').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpiele(); };
 addEventListener('resize', () => stat && laden());
+// live: alle 5 Sekunden neu laden, solange die Seite sichtbar ist
+let ladeLaeuft = false;
+setInterval(async () => { if (!stat || ladeLaeuft || document.visibilityState !== 'visible') return; ladeLaeuft = true; try { await laden(); const z = $('status'); if (z) z.textContent = 'Angemeldet · live, Stand ' + new Date().toLocaleTimeString('de-DE'); } finally { ladeLaeuft = false; } }, 5000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stat) laden(); });
 if (!window.PublicKeyCredential) $('status').textContent = 'Dieser Browser kann keine Passkeys.'; else start();
 </script></body></html>
