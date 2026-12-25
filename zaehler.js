@@ -134,6 +134,10 @@ export async function zaehler(request, env, weg) {
     ]).catch(() => [{results: []}, {results: []}]);
     return json({spieler: spieler.results, neuSpieler: neu.results, tage: tage.results, spiele: spiele.results, spiele7: spiele7.results, besucherGesamt: gesamt.results[0].n, mitBestenliste: geraete.results[0].n, online: jetzt.results[0].n, wo: wo.results, feedback: fb.results[0]});
   }
+  if (request.method === 'GET' && a === 'live') { // leicht: nur was sich sekündlich ändert, für die Live-Anzeige
+    const t = Date.now() - ONLINE_FENSTER, [on, wo, fb] = await db.batch([db.prepare('SELECT COUNT(*) AS n FROM online WHERE zeit > ?').bind(t), db.prepare('SELECT spiel, COUNT(*) AS n FROM online WHERE zeit > ? GROUP BY spiel').bind(t), db.prepare('SELECT COUNT(*) AS n, MAX(id) AS max FROM feedback WHERE erledigt = 0')]);
+    return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max});
+  }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
   return json({fehler: 'Nicht gefunden'}, 404);
 }
