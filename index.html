@@ -4976,10 +4976,13 @@ function updMaibaum(dt) {
   // Baum: kippt um x (liegt vom Betrachter weg Richtung −z), Wind um z
   b.kipp.rotation.x = -(Math.PI / 2 - gmb.ang); b.fuss.rotation.z = -gmb.lean;
   // Burschen stemmen die Schwalben gegen den Stamm
-  b.leute.forEach((l, i) => { const h = 2.5 + l.row * 2 + hoch * 1.5, s = l.side * (.25 + l.row * .2);
-    const tx = s, ty = Math.sin(gmb.ang) * h, tz = -2 - Math.cos(gmb.ang) * h;
-    const px = l.side * (1.4 + l.row * .8), pz = tz - 4.2 + gmb.push * .4; l.p.g.position.set(px, 0, pz + l.row * -.6); l.p.g.rotation.y = Math.atan2(px - tx, pz - tz);
-    const m = new THREE.Vector3(px * .9, 1.35, pz), e = new THREE.Vector3(tx, Math.max(1.4, ty), tz); l.st.position.copy(m).add(e).multiplyScalar(.5); l.st.lookAt(e); l.st.rotateX(Math.PI / 2); l.st.scale.y = m.distanceTo(e) / 4.5;
+  b.fuss.updateMatrixWorld(true);
+  b.leute.forEach((l, i) => { const h = 2.5 + l.row * 2 + hoch * 1.5;
+    // Berührpunkt auf der echten Stammachse, also mit Aufrichten und Wind-Schwanken
+    const e = b.kipp.localToWorld(new THREE.Vector3(0, h, 0)), tx = e.x, tz = e.z;
+    const ruhZ = -2 - Math.cos(gmb.ang) * h, px = l.side * (1.4 + l.row * .8), pz = ruhZ - 4.2 + gmb.push * .4; l.p.g.position.set(px, 0, pz + l.row * -.6); l.p.g.rotation.y = Math.atan2(px - tx, pz - tz);
+    const m = new THREE.Vector3(px * .9, 1.35, pz); const zu = m.clone().sub(e); zu.y = 0; if (zu.lengthSq() > 1e-4) e.add(zu.normalize().multiplyScalar(.2)); // Spitze liegt außen am Stamm an
+    l.st.position.copy(m).add(e).multiplyScalar(.5); l.st.lookAt(e); l.st.rotateX(Math.PI / 2); l.st.scale.y = m.distanceTo(e) / 4.5;
     l.p.armL.rotation.x = l.p.armR.rotation.x = 2 + gmb.push * 2; const st = Math.sin(gmb.t * 3 + i) * .2; l.p.legL.rotation.x = .4 + st; l.p.legR.rotation.x = -.3 - st; });
 }
 function doneMaibaum(ok) {
