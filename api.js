@@ -11,6 +11,7 @@
 import {mailSenden} from './mail.js';
 import {zaehler} from './zaehler.js';
 import {pushSenden} from './push.js';
+import {social, ereignisse} from './social.js';
 const SPIELE_FB = ['allgemein'];
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
@@ -64,6 +65,7 @@ export async function bestenliste(request, env, ctx) {
   try {
     await tabellen(db);
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg); if (r) return r; }
+    if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
       const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');
       if (!SPIELE.includes(spiel)) return antwort({fehler: 'Unbekanntes Spiel'}, 400);
@@ -126,14 +128,21 @@ export async function bestenliste(request, env, ctx) {
       if (n >= 30) return antwort({fehler: 'Zu viele Einträge, bitte später'}, 429);
       const info = typeof d.info === 'string' ? d.info.slice(0, 60) : '';
       const vorher = await Promise.all([erster(db, d.spiel), erster(db, 'gesamt')]).catch(() => [null, null]);
+      const meinBest = await db.prepare('SELECT MAX(sterne) AS s FROM punkte WHERE geraet = ? AND spiel = ?').bind(d.geraet, d.spiel).first('s').catch(() => 3);
       await db.batch([
         db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt),
         db.prepare('DELETE FROM anfragen WHERE zeit < ?').bind(jetzt - 86400000),
         db.prepare('INSERT INTO punkte (spiel, geraet, name, punkte, sterne, info, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(d.spiel, d.geraet, name, punkte, sterne, info, jetzt),
-        db.prepare('UPDATE punkte SET name = ? WHERE geraet = ?').bind(name, d.geraet), // Namensänderung gilt für alle eigenen Einträge
+        db.prepare('UPDATE punkte SET name = ? WHERE geraet = ? AND name != ?').bind(name, d.geraet, name), // Namensänderung gilt für alle eigenen Einträge
       ]);
       // Vom 1. Platz verdrängt? Dann bekommt der bisherige Erste eine Push-Nachricht (Spiel und Gesamtwertung)
       const job = (async () => { const nachher = await Promise.all([erster(db, d.spiel), erster(db, 'gesamt')]); const titel = textSauber(d.titel, 60) || d.spiel;
+        // Einträge für "Wos isch passiert": neuer Rekord (mit Überholtem), neuer Bester Hossinger, erstmals 3 Sterne
+        const ev = [], basis = {spiel: d.spiel, titel, name, geraet: d.geraet, wert: String(punkte)};
+        if (nachher[0] && nachher[0].geraet === d.geraet && (!vorher[0] || vorher[0].geraet !== d.geraet)) ev.push({...basis, art: vorher[0] ? 'ueberholt' : 'rekord', ueber: vorher[0]?.name, ueber_geraet: vorher[0]?.geraet});
+        if (nachher[1] && nachher[1].geraet === d.geraet && vorher[1] && vorher[1].geraet !== d.geraet) ev.push({...basis, spiel: 'gesamt', titel: 'Bester Hossinger', art: 'gesamt', ueber: vorher[1].name, ueber_geraet: vorher[1].geraet});
+        if (sterne === 3 && !(meinBest >= 3) && !ev.some(e => e.spiel === d.spiel)) ev.push({...basis, art: 'drei'});
+        await ereignisse(db, ev).catch(() => {});
         for (let i = 0; i < 2; i++) { const a = vorher[i], b = nachher[i]; if (!a || !b || a.geraet === b.geraet || b.geraet !== d.geraet) continue;
           await pushAn(db, env, 'geraet', a.geraet, i === 0 ? {titel: '🏆 Platz 1 ist weg!', text: `${name} hat dich bei „${titel}“ vom 1. Platz verdrängt. Holst du ihn dir zurück?`, url: '/', tag: 'platz-' + d.spiel}
             : {titel: '🏆 Nicht mehr Bester Hossinger!', text: `${name} hat dich in der Gesamtwertung vom 1. Platz verdrängt.`, url: '/', tag: 'platz-gesamt'}); } })().catch(() => {});

@@ -32,6 +32,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <div class="kpis" id="kpis"></div>
   <h2>Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
   <h2>Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
+  <h2>Neuigkeiten für die Spieler</h2><div class="card" id="newsBox"><input id="nTitel" maxlength="80" placeholder="Titel, z. B. Neues Spiel: Maibaum" style="width:100%;margin-bottom:8px">
+    <textarea id="nText" maxlength="1200" rows="4" placeholder="Text (optional)" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)"></textarea>
+    <p style="margin:8px 0"><label class="mut">Spiel verlinken (optional): <select id="nSpiel"><option value="">kein Spiel</option></select></label></p>
+    <p><button id="nSenden">📣 Veröffentlichen</button> <button class="alt" id="nAbbr" hidden>Abbrechen</button> <span class="err" id="nErr"></span></p><div id="nListe"></div></div>
   <h2>Spieler</h2><div class="card"><div class="filter" id="fSp"><button data-s="zuletzt" aria-pressed="true">Zuletzt gespielt</button><button data-s="runden" aria-pressed="false">Meiste Runden</button><button data-s="sterne" aria-pressed="false">Meiste Sterne</button><button data-s="erst" aria-pressed="false">Neueste Spieler</button></div><div id="tbSpieler" style="overflow-x:auto"></div></div>
   <h2>Neue Spieler pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chNeu"></div></div>
   <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="fertig" aria-pressed="false">Abgeschlossen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
@@ -94,7 +98,7 @@ function balken(box, daten) { // waagrecht, sortiert, Wert direkt am Balken
 }
 let stat = null, fbAlle = [], fbFilter = 'offen', spZeit = '7';
 async function laden() {
-  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s);
+  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s); if (!newsGeladen) newsLaden();
 }
 function zeichnen(s, nurZahlen) {
   const heute = new Date(Date.now() + 3600000).toISOString().slice(0, 10), h = (s.tage.find(t => t.tag === heute) || {}).n || 0, w = s.tage.slice(-7).reduce((a, t) => a + t.n, 0);
@@ -110,6 +114,19 @@ function zeichnen(s, nurZahlen) {
 let spSort = 'zuletzt';
 const wann = t => { const d = new Date(t), h = new Date(); const tag = d.toDateString() === h.toDateString() ? 'heute' : d.toDateString() === new Date(h - 86400000).toDateString() ? 'gestern' : d.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}); return tag === 'heute' ? d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : tag; };
 const datum = t => new Date(t).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'});
+let newsAlle = [], newsEdit = 0;
+let newsGeladen = false;
+async function newsLaden() { if (!newsGeladen) { newsGeladen = true; $('nSpiel').insertAdjacentHTML('beforeend', Object.keys(NAMEN).map(k => `<option value="${k}">${esc(NAMEN[k])}</option>`).join('')); } const d = await get('news'); newsAlle = d ? d.liste : []; zeigNews(); }
+function zeigNews() {
+  $('nListe').innerHTML = newsAlle.length ? newsAlle.map(n => `<div class="card" style="margin-top:10px"><b>${esc(n.titel)}</b> <span class="mut">${new Date(n.zeit).toLocaleString('de-DE')}${n.spiel ? ' · ' + esc(nm(n.spiel)) : ''}</span>${n.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(n.text)}</p>` : ''}<p><button class="alt" data-ned="${n.id}">Ändern</button> <button class="alt" data-nweg="${n.id}">Löschen</button></p></div>`).join('') : '<p class="mut">Noch keine Neuigkeiten.</p>';
+}
+function newsFormular(n) { newsEdit = n ? n.id : 0; $('nTitel').value = n ? n.titel : ''; $('nText').value = n ? n.text || '' : ''; $('nSpiel').value = n && n.spiel || ''; $('nSenden').textContent = n ? '💾 Speichern' : '📣 Veröffentlichen'; $('nAbbr').hidden = !n; $('nErr').textContent = ''; }
+$('nSenden').onclick = async () => { const t = $('nTitel').value.trim(); if (!t) { $('nErr').textContent = 'Bitte einen Titel eingeben.'; return; }
+  const r = await post('news', {id: newsEdit, titel: t, text: $('nText').value.trim(), spiel: $('nSpiel').value}); if (!r.ok) { $('nErr').textContent = 'Hat nicht geklappt.'; return; } newsFormular(null); newsLaden(); };
+$('nAbbr').onclick = () => newsFormular(null);
+$('nListe').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ned) { newsFormular(newsAlle.find(n => n.id === +b.dataset.ned)); $('newsBox').scrollIntoView({behavior: 'smooth'}); }
+  if (b.dataset.nweg && confirm('Diese Neuigkeit löschen?')) { await post('news_weg', {id: +b.dataset.nweg}); newsLaden(); } };
 function zeigSpieler() {
   const l = (stat.spieler || []).slice().sort((a, b) => spSort === 'erst' ? b.erst - a.erst : b[spSort] - a[spSort]);
   $('tbSpieler').innerHTML = l.length ? `<p class="mut">${l.length} Spieler mit Namen in der Bestenliste, davon ${l.filter(x => Date.now() - x.zuletzt < 86400000).length} in den letzten 24 Stunden aktiv.</p>

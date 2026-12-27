@@ -1,3 +1,4 @@
+import {newsAdmin} from './social.js';
 // Besucherzähler, Live-Anzeige "gerade online" und die geschützte Seite für den Betreiber (Passkey-Anmeldung).
 // POST /api/ping   {geraet, spiel, neu, gespielt}  zählt Besuch und Spiele, liefert {online}
 // GET  /api/online                                   {online}
@@ -138,6 +139,7 @@ export async function zaehler(request, env, weg) {
     const t = Date.now() - ONLINE_FENSTER, [on, wo, fb] = await db.batch([db.prepare('SELECT COUNT(*) AS n FROM online WHERE zeit > ?').bind(t), db.prepare('SELECT spiel, COUNT(*) AS n FROM online WHERE zeit > ? GROUP BY spiel').bind(t), db.prepare('SELECT COUNT(*) AS n, MAX(id) AS max FROM feedback WHERE erledigt = 0')]);
     return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max});
   }
+  if (a === 'news' || a === 'news_weg') { const r = await newsAdmin(request, env, a, json); if (r) return r; }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
   return json({fehler: 'Nicht gefunden'}, 404);
 }

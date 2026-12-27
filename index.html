@@ -207,7 +207,13 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .card .btns{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin:12px 0 16px}
 .card .btn{grid-column:1/-1;min-height:50px;border-radius:14px;box-shadow:0 3px 0 #8b1b18}.card .btn.alt{box-shadow:0 3px 0 var(--deep)}.card .btn.extra{box-shadow:0 3px 0 #1c4a70}
 .card .btn.kachel{grid-column:span 3;min-height:62px;padding:6px 2px;background:#fff8e6;color:var(--green);border:1.5px solid #e3d3a8;box-shadow:none;font:800 11.5px/1.15 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.card .btn.kachel.k3{grid-column:span 4}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
+.card .btn.kachel.k3{grid-column:span 4}.card .btn.kachel{position:relative}.kbadge{position:absolute;top:4px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d2332f;color:#fff;font:800 12px/20px Nunito,sans-serif;font-style:normal}
+#sozm{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid var(--green);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #0005;font:600 15px/1.3 Nunito,sans-serif;color:#2c2418;max-width:560px;margin:0 auto}#sozm p{margin:0;flex:1}#sozm span{font-size:22px}#sozm button{background:var(--green);color:#fff;border:0;border-radius:10px;padding:8px 10px;font:800 14px Nunito,sans-serif}#sozm.klein{font-size:13px;padding:6px 10px;opacity:.95}
+.news{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.news h3{margin:2px 0 4px}.news p{margin:4px 0}.news small,.ereig small{color:#7a6a50;display:block;font-size:12px}.news.neu,.ereig.neu{border-color:#d2332f;box-shadow:inset 4px 0 0 #d2332f}.card .btn.klein2{min-height:40px;margin-top:6px;font-size:15px}
+.blink{animation:sozblink 1.2s 3}@keyframes sozblink{50%{background:#f2c14e66}}
+.ereig{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.ekopf{display:flex;gap:10px;align-items:flex-start}.ekopf p{margin:0;font-size:15px;line-height:1.35}.eicon{font-size:26px;line-height:1}.wert{white-space:nowrap;font-weight:800;color:var(--green)}
+.eknopf,.ereakt,.ewahl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eknopf:empty{display:none}.eknopf button,.ereakt button,.ewahl button{border:1.5px solid #e3d3a8;background:#fff;border-radius:18px;padding:5px 10px;font:700 14px Nunito,sans-serif;color:#2c4a38;min-height:34px}.ereakt button.an,.ewahl button.an{background:#f2c14e;border-color:#d4a32a}.ereakt button:disabled{opacity:.55}.eknopf .ezurueck{background:#d2332f;color:#fff;border-color:#a82622}.eknopf .espiel{background:var(--green);color:#fff;border-color:var(--green)}.ewahl[hidden]{display:none}.esprueche{margin-top:6px}.esprueche p{margin:2px 0;font-size:14px}
+.naechst{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 6px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(#7fcf5a,#4fae3c);box-shadow:0 4px 0 #2f6a24;color:#173a10;text-align:left;font-family:Nunito,sans-serif;cursor:pointer}.naechst:active{transform:translateY(2px);box-shadow:0 2px 0 #2f6a24}.nicon{flex:none;width:50px;height:50px;border-radius:50%;background:#fff8e6;border:3px solid #2f4a20;display:grid;place-items:center;font-size:26px}.ntxt{flex:1;display:flex;flex-direction:column;gap:1px}.ntxt small{font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2c5a1c}.ntxt b{font:400 21px/1.1 'Fredericka the Great','UnifrakturMaguntia',serif;font-family:inherit;font-weight:900;font-size:19px}.ntxt em{font-style:normal;font-weight:800;font-size:13.5px}.nlos{flex:none;width:44px;height:44px;border-radius:50%;background:#f2c14e;border:3px solid #2f4a20;display:grid;place-items:center;font-size:20px}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
 .card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
 .card .btn.klein .ki{font-size:22px;flex:none;width:28px;text-align:center}.card .btn.klein .mst{display:block;font-size:12px;margin-top:1px}
 .card .btn.lock.klein::after{font-size:18px;justify-content:flex-end;padding-right:10px}
@@ -1145,6 +1151,7 @@ function menu() {
   $('card').addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('card').querySelector('.btn').click(); } });
   $('card').querySelector('.snd.linkbtn').onclick = () => { initAudio(); setSound(!soundOn); }; $('card').querySelector('.implink').onclick = () => showImpressum(menu);
+  setTimeout(sozNewsKarte, 600);
 }
 function takeName() {
   const v = $('pname').value.trim().replace(/\s+/g, ' ').slice(0, 16);
@@ -1994,7 +2001,11 @@ function showEmpfehlen(zur = menu) {
 }
 const KACHELN = zur => { const k = [...(apiOk() ? [{t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
   {t: `<b>📜</b>Chronik ${seiten()}/${ORDER.length}`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen ${abzHabe().length}/${ABZ.length}`, cls: 'kachel', f: () => showAbzeichen(zur)},
-  {t: '<b>💡</b>Idee / Sage', cls: 'kachel', f: () => { const v = $('pname')?.value.trim(); if (v) playerName = v.slice(0, 16); showIdee(zur); }}]; if (k.length === 3) k.forEach(b => b.cls += ' k3'); return k; };
+  {t: '<b>💡</b>Idee / Sage', cls: 'kachel', f: () => { const v = $('pname')?.value.trim(); if (v) playerName = v.slice(0, 16); showIdee(zur); }}];
+  if (apiOk()) { const nimm = () => { const v = $('pname')?.value.trim(); if (v) playerName = v.slice(0, 16); }; const z = sozZahl();
+    k.push({t: `<b>📰</b>Neuigkeiten<i class="kbadge" id="kbNews" ${z.news ? '' : 'hidden'}>${z.news > 9 ? '9+' : z.news}</i>`, cls: 'kachel', f: () => { nimm(); showNews(); }},
+      {t: `<b>🔔</b>Wos isch passiert<i class="kbadge" id="kbFeed" ${z.feed ? '' : 'hidden'}>${z.feed > 9 ? '9+' : z.feed}</i>`, cls: 'kachel', f: () => { nimm(); showFeed(); }}); }
+  if (k.length === 3 || k.length === 6) k.forEach(b => b.cls += ' k3'); return k; };
 function showMap() {
   if (dorfFrei() && !localStorage.getItem('hossingen-chronik-intro')) { try { localStorage.setItem('hossingen-chronik-intro', '1'); } catch (e) {} mode = 'menu';
     return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: showMap}]); }
@@ -4674,12 +4685,107 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   const neu = abzNeu(); if (neu.length) html += `<div class="abzneu">${neu.map(a => `<span>${a[1]}</span> Neues Abzeichen: <b>${esc(a[2])}</b>`).join('<br>')}</div>`;
   if (e) html += `<button class="btn teilen">${duell && duell.g === id ? '⚔️ Revanche schicken' : '📣 Teilen & Freunde herausfordern'}</button>`;
   if (e) { const ein = appEinladung(); if (ein) html += ein; else if (apiOk() && !pushAktiv()) html += pushKnopf(); }
+  { const nk = naechstesKarte(id), bt = card.querySelector('.btns'); if (nk && bt) bt.before(nk); }
   box.innerHTML = html; const ref = card.querySelector('.fb') || [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box);
   box.querySelector('.wazurueck')?.addEventListener('click', () => { hstatsPlus(x => { x.duelle++; x.geteilt++; }); nachAbz(); tone(880, .08, 'triangle'); });
   appEinladungAn(box); pushKnopfAn(box); box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
   if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
   onlineGezeigt = null;
+}
+/* ---------- Neuigkeiten, „Wos isch passiert“ (Rekorde, Überholt, 3 Sterne) mit Reaktionen und Sprüchen, Meldungen ---------- */
+const SOZ_REAKT = ['👏', '😂', '🔥', '😮'], SOZ_TON = {'👏': [660, 880], '😂': [520, 780], '🔥': [300, 900], '😮': [700, 420]};
+const SOZ_SPRUECHE = ['Sauber!', 'Respekt, Kerle!', 'Des hol i mir zrück!', 'Revanche, du Seckel!', 'Glück ghet, sonst nix!', 'Heilandsack, wie hosch des gmacht?', 'Do kannsch dir a Scheible abschneida', 'Wart no, i komm!'];
+function soz() { try { return Object.assign({st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}, JSON.parse(localStorage.getItem('hossingen-soz')) || {}); } catch (e) { return {st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}; } }
+function sozSetz(f) { const s = soz(); f(s); try { localStorage.setItem('hossingen-soz', JSON.stringify(s)); } catch (e) {} return s; }
+const sozIch = () => geraetId().slice(-8);
+const sozZahl = () => { const s = soz(); return {feed: s.ids.filter(i => i > s.erG).length, news: s.newsIds.filter(i => i > s.newsG).length}; };
+function sozBadges() { const z = sozZahl(); [['kbFeed', z.feed], ['kbNews', z.news]].forEach(([id, n]) => { const e = $(id); if (e) { e.textContent = n > 9 ? '9+' : n; e.hidden = !n; } }); }
+let sozLaeuft = false;
+async function sozPruefen() {
+  if (!apiOk() || document.hidden || sozLaeuft) return; sozLaeuft = true;
+  try { const s = soz(), d = await api(`neu?st=${s.st}&geraet=${geraetId()}&ab=${s.ab}`); if (!d) return;
+    const neuM = (d.meldungen || []).filter(m => m.id > s.ab);
+    sozSetz(x => { x.st = d.st; if (d.ids) { x.ids = d.ids; x.newsIds = d.newsIds; x.news = d.news; if (!x.erG && !x.newsG && !x.newsK) { x.erG = d.ids[0] || 0; x.newsG = x.newsK = (d.newsIds[0] || 0) - 1; } } if (neuM.length) x.ab = Math.max(...neuM.map(m => m.id)); });
+    sozBadges(); if (neuM.length) sozMeldung(neuM); sozNewsKarte();
+  } finally { sozLaeuft = false; }
+}
+setTimeout(sozPruefen, 2500); setInterval(sozPruefen, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sozPruefen(); });
+function sozMeldung(liste) { // Kärtchen oben: im Menü mit „Anschauen“, im Spiel klein und kurz
+  const imSpiel = mode === 'mini' || mode === 'play'; let k = $('sozm'); if (!k) { k = document.createElement('div'); k.id = 'sozm'; document.body.append(k); }
+  const m = liste[0], mehr = liste.length > 1 ? ` <small>(+${liste.length - 1} weitere)</small>` : '';
+  k.className = imSpiel ? 'klein' : ''; k.innerHTML = `<span>🔔</span><p>${esc(m.text)}${mehr}</p>${imSpiel ? '' : '<button>Anschauen</button>'}`; k.hidden = false;
+  tone(880, .08, 'triangle', 1320, .05); clearTimeout(k._t); k._t = setTimeout(() => { k.hidden = true; }, imSpiel ? 7000 : 12000);
+  k.onclick = () => { k.hidden = true; if (!imSpiel) showFeed(m.ereignis); };
+}
+function sozNewsKarte() { // neue Neuigkeit einmal als Karte zeigen, nur im Startmenü
+  const s = soz(); if (!s.news || s.news.id <= s.newsK || mode !== 'menu' || !$('pname') || document.activeElement === $('pname')) return;
+  sozSetz(x => { x.newsK = s.news.id; }); showNews(s.news.id, true);
+}
+const sozWann = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : m < 2880 ? 'gestern' : new Date(t).toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); };
+const sozSpielen = (id, duellMit) => { if (!playerName) { pop('Erst einen Namen eingeben'); return menu(); } duell = duellMit || null; if (id === 'main') startLevel(); else if (INTRO[id]) INTRO[id](); };
+async function showNews(markId, karte) {
+  mode = 'menu'; overlay('<h2>📰 Neuigkeiten</h2><p class="small">Lädt …</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  const d = await api('feed'); const s = soz(), liste = d ? d.news : [];
+  if (d) sozSetz(x => { x.newsG = Math.max(x.newsG, liste[0]?.id || 0); x.newsK = Math.max(x.newsK, liste[0]?.id || 0); });
+  const zeig = karte ? liste.filter(n => n.id === markId) : liste;
+  overlay(`<h2>📰 ${karte ? 'Neu in Hossingen' : 'Neuigkeiten'}</h2>${!d ? '<p>Gerade keine Verbindung. Schau später nochmal rein.</p>' : zeig.length ? zeig.map(n => `<div class="news${n.id > s.newsG && !karte ? ' neu' : ''}${n.id === markId && !karte ? ' blink' : ''}"><small>${sozWann(n.zeit)}</small><h3>${esc(n.titel)}</h3>${n.text ? `<p>${esc(n.text).replace(/\n/g, '<br>')}</p>` : ''}${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<button class="btn klein2" data-spiel="${esc(n.spiel)}">▶ ${esc(spielName(n.spiel))}</button>` : ''}</div>`).join('') : '<p>Noch keine Neuigkeiten.</p>'}<!--btns-->`,
+    karte ? [{t: 'Weiter', f: menu}, {t: 'Alle Neuigkeiten', alt: 1, f: () => showNews()}] : [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  $('card').querySelectorAll('[data-spiel]').forEach(b => b.onclick = () => sozSpielen(b.dataset.spiel));
+  sozBadges();
+}
+let sozDaten = null;
+function sozEintragText(e) {
+  const t = `„${esc(e.titel || spielName(e.spiel))}“`, w = e.spiel !== 'gesamt' && e.wert !== '' ? ` <span class="wert">${esc(wertTxt(e.spiel, e.wert))}</span>` : '';
+  return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hat den ersten Rekord bei ${t} aufgestellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hat <b>${esc(e.ueber)}</b> bei ${t} überholt und ist jetzt Erster.${w}`
+    : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> ist neuer <b>Bester Hossinger</b> und hat <b>${esc(e.ueber)}</b> abgelöst.` : `<b>${esc(e.name)}</b> hat bei ${t} zum ersten Mal ⭐⭐⭐ geholt.${w}`;
+}
+function sozListe(markId) {
+  const d = sozDaten, ich = sozIch(), s = soz();
+  return d.ereignisse.length ? d.ereignisse.map(e => { const mein = e.geraet === ich, rs = d.reaktionen.filter(r => r[0] === e.id), sp = d.sprueche.filter(x => x[0] === e.id), meinSp = sp.find(x => x[2] === ich);
+    return `<div class="ereig${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}<small>${sozWann(e.zeit)}</small></p></div>
+      <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
+      <div class="ereakt">${SOZ_REAKT.map(r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; }).join('')}${mein ? '' : `<button class="espruch${meinSp ? ' an' : ''}">💬 Spruch</button>`}</div>
+      ${sp.length ? `<div class="esprueche">${sp.map(x => `<p><b>${esc(x[3])}:</b> „${esc(SOZ_SPRUECHE[x[1]] || '')}“</p>`).join('')}</div>` : ''}
+      <div class="ewahl" hidden>${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }).join('')
+    : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>';
+}
+async function showFeed(markId) {
+  mode = 'menu'; overlay('<h2>🔔 Wos isch passiert</h2><p class="small">Lädt …</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  const d = await api('feed'); if (!d) return overlay('<h2>🔔 Wos isch passiert</h2><p>Gerade keine Verbindung. Schau später nochmal rein.</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  sozDaten = d; const zeichnen = () => { const box = $('sozliste'); if (box) box.innerHTML = sozListe(markId); };
+  overlay(`<h2>🔔 Wos isch passiert</h2><p class="small">Rekorde, Überholte und 3 Sterne aus dem ganzen Dorf. Gib Applaus oder schick an Spruch.</p><div id="sozliste">${sozListe(markId)}</div><!--btns-->`, [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  sozSetz(x => { x.erG = Math.max(x.erG, d.ereignisse[0]?.id || 0); }); sozBadges();
+  if (markId) setTimeout(() => $('card').querySelector('.ereig.blink')?.scrollIntoView({block: 'center', behavior: 'smooth'}), 200);
+  const senden = async (pfad, body) => { if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
+    const r = await api(pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})});
+    if (!r) { pop('Hat ned klappt. Später nomol probiera.'); return; } const n = await api('feed'); if (n) { sozDaten = n; zeichnen(); } };
+  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
+    if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r]; tone(a, .09, 'triangle', z, .06); b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
+    else if (b.classList.contains('espruch')) { const w = ei.querySelector('.ewahl'); w.hidden = !w.hidden; }
+    else if (b.dataset.nr !== undefined) { tone(740, .08, 'triangle', 990, .05); senden('spruch', {ereignis: id, nr: +b.dataset.nr}); }
+    else if (b.classList.contains('ezurueck')) sozSpielen(ev.spiel, {g: ev.spiel, p: +ev.wert, n: String(ev.name).slice(0, 16), h: null});
+    else if (b.dataset.spiel) sozSpielen(b.dataset.spiel); };
+}
+try { const f = new URLSearchParams(location.search).get('feed'); if (f && /^\d+$/.test(f)) setTimeout(() => showFeed(+f), 1200); } catch (e) {}
+
+/* ---------- Nächstes Spiel vorschlagen: wo du noch Sterne holen kannst, was im Dorf selten gespielt wird ---------- */
+let beliebtCache = null;
+async function beliebtLaden() { try { const c = JSON.parse(localStorage.getItem('hossingen-beliebt')); if (c && Date.now() - c.t < 3600000) return beliebtCache = c.d; } catch (e) {}
+  const d = await api('beliebt'); if (d) { beliebtCache = d; try { localStorage.setItem('hossingen-beliebt', JSON.stringify({t: Date.now(), d})); } catch (e) {} } return beliebtCache; }
+setTimeout(beliebtLaden, 4000);
+function naechstesSpiel(jetzt) {
+  const ms = meister(), bel = beliebtCache || {}, max = Math.max(1, ...Object.values(bel)), letzte = (hstats().letzte || []);
+  const ids = ['main', ...ORDER.filter(id => GAMES.find(g => g.id === id)?.ready && INTRO[id])].filter(id => id !== jetzt && (id === 'main' || dorfFrei()));
+  const wert = id => { const st = ms[id]; let w = st === undefined ? 4 : (3 - st) * 2.2; w += 3 * (1 - (bel[id] || 0) / max); if (letzte.includes(id)) w -= 5; return w + Math.random() * 1.2; };
+  const id = ids.sort((a, b) => wert(b) - wert(a))[0]; if (!id) return null; const st = ms[id];
+  return {id, txt: st === undefined ? '🆕 Noch nie gspielt, probier’s aus!' : st < 3 ? `${'⭐'.repeat(Math.max(1, st))} ${st} von 3 Sternen, hol dir no oin!` : '🌱 Im Dorf grad selten gspielt, schau mal rein!'};
+}
+function naechstesKarte(jetzt) {
+  const v = naechstesSpiel(jetzt); if (!v) return null; hstatsPlus(x => { x.letzte = [jetzt, ...(x.letzte || []).filter(i => i !== jetzt)].slice(0, 5); });
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'naechst';
+  k.innerHTML = `<span class="nicon">${spielIcon(v.id)}</span><span class="ntxt"><small>👉 Nächstes Spiel</small><b>${esc(spielName(v.id))}</b><em>${v.txt}</em></span><span class="nlos">▶</span>`;
+  k.onclick = () => { initAudio(); sozSpielen(v.id); }; return k;
 }
 function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
@@ -4692,6 +4798,7 @@ function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
     <p class="small"><b>Besucherzählung und „gerade online“:</b> Solange das Spiel offen ist, meldet es etwa jede Minute die zufällige Geräte-Nummer und welches Spiel gerade läuft an unsere Datenbank bei Cloudflare. Daraus zählen wir, wie viele gerade spielen, wie viele Geräte pro Tag kommen und wie oft welches Spiel gespielt wird. Name, IP-Adresse oder Standort werden dafür nicht gespeichert (Art. 6 Abs. 1 lit. f DSGVO, Verbesserung des Spiels).</p>
     <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
     <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
+    <p class="small"><b>„Wos isch passiert“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
