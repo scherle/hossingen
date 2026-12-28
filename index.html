@@ -4618,7 +4618,7 @@ function vorspannVideo(nochmal) {
   return true;
 }
 function vorspann(nochmal) {
-  if (nochmal) { document.querySelector('.vs')?.remove(); initAudio(); } else try { if (sessionStorage.getItem('hossingen-vorspann') || duell) return; sessionStorage.setItem('hossingen-vorspann', '1'); } catch (e) {}
+  if (nochmal) { document.querySelector('.vs')?.remove(); initAudio(); } else try { if (localStorage.getItem('hossingen-vorspann') || duell || playerName) { localStorage.setItem('hossingen-vorspann', '1'); return; } localStorage.setItem('hossingen-vorspann', '1'); } catch (e) {} // nur beim allerersten Besuch, danach über „Intro nochmal ansehen“
   const sparen = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
   if (!sparen && !matchMedia('(prefers-reduced-motion: reduce)').matches && vorspannVideo(nochmal)) return;
   vorspannBilder();

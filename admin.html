@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Hossingen · Betreiber</title><link rel="icon" href="favicon-32.png"><link rel="apple-touch-icon" href="admin-touch-icon.png"><link rel="manifest" href="admin.webmanifest"><meta name="apple-mobile-web-app-title" content="Hossingen-Betreiber">
 <style>
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
 :root{--bg:#f6f1e4;--card:#fffaf0;--ink:#221a12;--mut:#6b5d4a;--line:#e3d6b5;--bar:#2f6b4a;--bar2:#9cc5ad;--rot:#c62828}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:22px 0 8px}
@@ -37,6 +38,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
     <p style="margin:8px 0"><label class="mut">Spiel verlinken (optional): <select id="nSpiel"><option value="">kein Spiel</option></select></label></p>
     <p><button id="nSenden">📣 Veröffentlichen</button> <button class="alt" id="nAbbr" hidden>Abbrechen</button> <span class="err" id="nErr"></span></p><div id="nListe"></div></div>
   <h2>Spieler</h2><div class="card"><div class="filter" id="fSp"><button data-s="zuletzt" aria-pressed="true">Zuletzt gespielt</button><button data-s="runden" aria-pressed="false">Meiste Runden</button><button data-s="sterne" aria-pressed="false">Meiste Sterne</button><button data-s="erst" aria-pressed="false">Neueste Spieler</button></div><div id="tbSpieler" style="overflow-x:auto"></div></div>
+  <div id="spDetail" hidden></div>
+  <h2>Verlauf: wer hat wann was gespielt <span class="mut" style="font-size:14px;font-weight:600">(live)</span></h2><div class="card"><div id="verlauf"><p class="mut">Lädt …</p></div></div>
   <h2>Neue Spieler pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chNeu"></div></div>
   <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="fertig" aria-pressed="false">Abgeschlossen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
   <p><button class="alt" id="btnLogout">Abmelden</button></p>
@@ -109,7 +112,7 @@ function zeichnen(s, nurZahlen) {
   saeulen($('chTage'), tage); $('tbTage').innerHTML = `<table><tr><th>Tag</th><th class="n">Besucher</th></tr>${tage.slice().reverse().map(t => `<tr><td>${t.x}</td><td class="n">${t.y}</td></tr>`).join('')}</table>`;
   const neu = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() + 3600000 - i * 86400000).toISOString().slice(0, 10), n = ((s.neuSpieler || []).find(t => t.tag === d) || {}).n || 0; neu.push({x: d.slice(8, 10) + '.' + d.slice(5, 7) + '.', y: n, tip: `${d.slice(8, 10)}.${d.slice(5, 7)}.: <b>${n}</b> neue Spieler`}); }
   saeulen($('chNeu'), neu);
-  zeigSpiele(); zeigSpieler(); zeigFb();
+  zeigSpiele(); zeigSpieler(); zeigFb(); zeigVerlauf();
 }
 let spSort = 'zuletzt';
 const wann = t => { const d = new Date(t), h = new Date(); const tag = d.toDateString() === h.toDateString() ? 'heute' : d.toDateString() === new Date(h - 86400000).toDateString() ? 'gestern' : d.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}); return tag === 'heute' ? d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : tag; };
@@ -127,10 +130,38 @@ $('nAbbr').onclick = () => newsFormular(null);
 $('nListe').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ned) { newsFormular(newsAlle.find(n => n.id === +b.dataset.ned)); $('newsBox').scrollIntoView({behavior: 'smooth'}); }
   if (b.dataset.nweg && confirm('Diese Neuigkeit löschen?')) { await post('news_weg', {id: +b.dataset.nweg}); newsLaden(); } };
+const sterneTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const tagKey = t => new Date(t + 3600000).toISOString().slice(0, 10);
+async function zeigDetail(g) {
+  const box = $('spDetail'), sp = (stat.spieler || []).find(x => x.g === g); box.hidden = false;
+  box.innerHTML = `<h2>${esc(sp ? sp.name : 'Spieler')}</h2><div class="card"><p class="mut">Lädt …</p></div>`; box.scrollIntoView({behavior: 'smooth'});
+  const d = await get('spieler?g=' + encodeURIComponent(g)); if (!d) { box.innerHTML = '<div class="card">Konnte nicht laden.</div>'; return; }
+  const r = d.runden, tage = [], stunden = Array(24).fill(0), proSpiel = {};
+  for (let i = 29; i >= 0; i--) { const k = new Date(Date.now() + 3600000 - i * 86400000).toISOString().slice(0, 10), n = r.filter(x => tagKey(x.zeit) === k).length, war = d.besuche.includes(k);
+    tage.push({x: k.slice(8, 10) + '.' + k.slice(5, 7) + '.', y: n, tip: `${k.slice(8, 10)}.${k.slice(5, 7)}.: <b>${n}</b> Runden${war && !n ? ' (nur reingeschaut)' : ''}`}); }
+  r.forEach(x => { stunden[new Date(x.zeit).getHours()]++; proSpiel[x.spiel] = (proSpiel[x.spiel] || 0) + 1; });
+  const aktivTage = new Set(r.map(x => tagKey(x.zeit))).size;
+  box.innerHTML = `<h2>${esc(sp ? sp.name : 'Spieler')} <button class="alt" id="spZu" style="float:right;font-size:14px;padding:6px 12px">Schließen</button></h2><div class="card">
+    <p>${sp ? `Dabei seit ${datum(sp.erst)} · ${sp.runden} Runden insgesamt · ${sp.spiele} Spiele · ${sp.sterne} ★${sp.push ? ' · 🔔 Push an' : ''}` : ''}<br><span class="mut">Letzte 60 Tage: ${r.length} Runden an ${aktivTage} Tagen, ${d.besuche.length} Besuchstage</span></p>
+    <h3>Runden pro Tag (30 Tage)</h3><div id="dTage"></div><h3>Zu welcher Uhrzeit</h3><div id="dStd"></div><h3>Welche Spiele</h3><div id="dSpiele"></div>
+    <h3>Letzte Runden</h3><table><tr><th>Wann</th><th>Spiel</th><th class="n">Ergebnis</th><th>★</th></tr>${r.slice(0, 60).map(x => `<tr><td>${tagName(x.zeit)}, ${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte}</td><td style="color:#c9a227">${sterneTxt(x.sterne)}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">Keine Runden in den letzten 60 Tagen</td></tr>'}</table></div>`;
+  saeulen($('dTage'), tage); saeulen($('dStd'), stunden.map((n, h) => ({x: h + ' Uhr', y: n, tip: `${h}–${h + 1} Uhr: <b>${n}</b> Runden`})));
+  balken($('dSpiele'), Object.entries(proSpiel).map(([spiel, n]) => ({spiel, n})).sort((a, b) => b.n - a.n));
+  $('spZu').onclick = () => { box.hidden = true; $('tbSpieler').scrollIntoView({behavior: 'smooth'}); };
+}
+$('tbSpieler').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) zeigDetail(b.dataset.g); });
+let verlaufMax = null;
+const tagName = t => { const d = new Date(t), h = new Date(); return d.toDateString() === h.toDateString() ? 'Heute' : d.toDateString() === new Date(h - 86400000).toDateString() ? 'Gestern' : d.toLocaleDateString('de-DE', {weekday: 'long', day: '2-digit', month: '2-digit'}); };
+async function zeigVerlauf() {
+  const d = await get('verlauf'); if (!d) return; const l = d.liste; verlaufMax = l[0]?.id ?? 0; let alt = '';
+  $('verlauf').innerHTML = l.length ? `<table>${l.map(x => { const t = tagName(x.zeit), kopf = t !== alt ? `<tr><th colspan="4" style="padding-top:12px">${esc(t)}</th></tr>` : ''; alt = t;
+    return kopf + `<tr><td class="mut">${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button></td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte} <span style="color:#c9a227">${sterneTxt(x.sterne)}</span></td></tr>`; }).join('')}</table>` : '<p class="mut">Noch keine Runden.</p>';
+}
+$('verlauf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) zeigDetail(b.dataset.g); });
 function zeigSpieler() {
   const l = (stat.spieler || []).slice().sort((a, b) => spSort === 'erst' ? b.erst - a.erst : b[spSort] - a[spSort]);
   $('tbSpieler').innerHTML = l.length ? `<p class="mut">${l.length} Spieler mit Namen in der Bestenliste, davon ${l.filter(x => Date.now() - x.zuletzt < 86400000).length} in den letzten 24 Stunden aktiv.</p>
-    <table><tr><th>Spitzname</th><th class="n">Runden</th><th class="n">Spiele</th><th class="n">★</th><th>Zuletzt</th></tr>${l.map(x => `<tr><td><b>${esc(x.name)}</b>${x.push ? ' 🔔' : ''}<br><span class="mut" style="font-size:12px">seit ${datum(x.erst)}</span></td><td class="n">${x.runden}</td><td class="n">${x.spiele}</td><td class="n">${x.sterne}</td><td>${wann(x.zuletzt)}</td></tr>`).join('')}</table>`
+    <table><tr><th>Spitzname</th><th class="n">Runden</th><th class="n">Spiele</th><th class="n">★</th><th>Zuletzt</th></tr>${l.map(x => `<tr><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button>${x.push ? ' 🔔' : ''}<br><span class="mut" style="font-size:12px">seit ${datum(x.erst)}</span></td><td class="n">${x.runden}</td><td class="n">${x.spiele}</td><td class="n">${x.sterne}</td><td>${wann(x.zuletzt)}</td></tr>`).join('')}</table>`
     : '<p class="mut">Noch keine Spieler.</p>';
 }
 $('fSp').onclick = e => { const b = e.target.closest('button'); if (!b) return; spSort = b.dataset.s; $('fSp').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpieler(); };
@@ -153,6 +184,7 @@ setInterval(async () => { if (!stat || ladeLaeuft || document.visibilityState !=
   try { const l = await get('live'); if (!l) return;
     if (Date.now() - letzteVoll > 120000 || (fbMaxAlt !== null && l.fbMax !== fbMaxAlt)) { letzteVoll = Date.now(); await laden(); }
     else { stat.online = l.online; stat.wo = l.wo; stat.feedback.offen = l.offen; zeichnen(stat, true); }
+    if (verlaufMax !== null && l.pMax != null && l.pMax !== verlaufMax) zeigVerlauf();
     fbMaxAlt = l.fbMax; const z = $('status'); if (z) z.textContent = 'Angemeldet · live, Stand ' + new Date().toLocaleTimeString('de-DE');
   } finally { ladeLaeuft = false; } }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stat) laden(); });

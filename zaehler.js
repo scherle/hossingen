@@ -129,7 +129,7 @@ export async function zaehler(request, env, weg) {
       db.prepare(`WITH b AS (SELECT geraet, spiel, MAX(sterne) AS st FROM punkte GROUP BY geraet, spiel), s AS (SELECT geraet, SUM(st) AS sterne FROM b GROUP BY geraet),
         p AS (SELECT geraet, COUNT(*) AS runden, COUNT(DISTINCT spiel) AS spiele, MIN(zeit) AS erst, MAX(zeit) AS zuletzt FROM punkte GROUP BY geraet),
         n AS (SELECT geraet, name FROM punkte WHERE id IN (SELECT MAX(id) FROM punkte GROUP BY geraet))
-        SELECT n.name, p.runden, p.spiele, s.sterne, p.erst, p.zuletzt, EXISTS (SELECT 1 FROM push_abo a WHERE a.geraet = p.geraet) AS push
+        SELECT n.name, p.geraet AS g, p.runden, p.spiele, s.sterne, p.erst, p.zuletzt, EXISTS (SELECT 1 FROM push_abo a WHERE a.geraet = p.geraet) AS push
         FROM p JOIN n ON n.geraet = p.geraet JOIN s ON s.geraet = p.geraet ORDER BY p.zuletzt DESC LIMIT 500`),
       db.prepare(`SELECT date(erst / 1000, 'unixepoch', '+1 hour') AS tag, COUNT(*) AS n FROM (SELECT MIN(zeit) AS erst FROM punkte GROUP BY geraet) GROUP BY tag ORDER BY tag`),
     ]).catch(() => [{results: []}, {results: []}]);
@@ -137,7 +137,19 @@ export async function zaehler(request, env, weg) {
   }
   if (request.method === 'GET' && a === 'live') { // leicht: nur was sich sekündlich ändert, für die Live-Anzeige
     const t = Date.now() - ONLINE_FENSTER, [on, wo, fb] = await db.batch([db.prepare('SELECT COUNT(*) AS n FROM online WHERE zeit > ?').bind(t), db.prepare('SELECT spiel, COUNT(*) AS n FROM online WHERE zeit > ? GROUP BY spiel').bind(t), db.prepare('SELECT COUNT(*) AS n, MAX(id) AS max FROM feedback WHERE erledigt = 0')]);
-    return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max});
+    const pMax = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m').catch(() => 0);
+    return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max, pMax});
+  }
+  if (request.method === 'GET' && a === 'verlauf') { // die letzten Runden aller Spieler, neueste zuerst (liest höchstens 150 Zeilen)
+    return json({liste: (await db.prepare('SELECT id, zeit, name, geraet AS g, spiel, punkte, sterne FROM punkte ORDER BY id DESC LIMIT 150').all()).results});
+  }
+  if (request.method === 'GET' && a === 'spieler') { // ein Spieler: alle Runden der letzten 60 Tage und seine Besuchstage
+    const g = new URL(request.url).searchParams.get('g') || ''; if (!/^[A-Za-z0-9_-]{8,64}$/.test(g)) return json({fehler: 'Ungültig'}, 400);
+    await db.prepare('CREATE INDEX IF NOT EXISTS besuche_geraet ON besuche (geraet, tag)').run();
+    const ab = Date.now() - 60 * 86400000, [r, b] = await db.batch([
+      db.prepare('SELECT zeit, name, spiel, punkte, sterne FROM punkte WHERE geraet = ? AND zeit > ? ORDER BY zeit DESC LIMIT 3000').bind(g, ab),
+      db.prepare('SELECT tag FROM besuche WHERE geraet = ? ORDER BY tag DESC LIMIT 90').bind(g)]);
+    return json({runden: r.results, besuche: b.results.map(x => x.tag)});
   }
   if (a === 'news' || a === 'news_weg') { const r = await newsAdmin(request, env, a, json); if (r) return r; }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
