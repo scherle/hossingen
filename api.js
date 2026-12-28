@@ -13,6 +13,7 @@ import {zaehler} from './zaehler.js';
 import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
 const SPIELE_FB = ['allgemein'];
+let uebMerk = null;
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben'];
@@ -81,6 +82,22 @@ export async function bestenliste(request, env, ctx) {
         aus.rang = (z.besser || 0) + 1; aus.anzahl = (z.n || 0) + 1;
       }
       return antwort(aus);
+    }
+    if (request.method === 'GET' && weg === '/api/uebersicht') { // je Spiel: Top 3 und wie oft gespielt. Gemerkt, solange keine neue Runde dazukommt (höchstens 1× pro Minute neu)
+      const jetzt = Date.now();
+      if (!uebMerk || jetzt - uebMerk.t > 60000) { const max = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m');
+        if (!uebMerk || uebMerk.max !== max) {
+          const [b, n, c] = await db.batch([db.prepare('SELECT spiel, geraet, MAX(punkte) AS mx, MIN(punkte) AS mn, MIN(zeit) AS z FROM punkte GROUP BY spiel, geraet'),
+            db.prepare('SELECT geraet, name FROM punkte WHERE id IN (SELECT MAX(id) FROM punkte GROUP BY geraet)'), db.prepare('SELECT spiel, COUNT(*) AS n FROM punkte GROUP BY spiel')]);
+          const nam = Object.fromEntries(n.results.map(x => [x.geraet, x.name])), sp = {};
+          for (const x of c.results) sp[x.spiel] = {n: x.n, top: []};
+          const gr = {}; for (const x of b.results) (gr[x.spiel] ||= []).push(x);
+          for (const [id, l] of Object.entries(gr)) { const w = WENIGER.includes(id);
+            l.sort((a, b) => (w ? a.mn - b.mn : b.mx - a.mx) || a.z - b.z);
+            (sp[id] ||= {n: 0, top: []}).top = l.slice(0, 3).map(x => ({name: nam[x.geraet] || '?', g: x.geraet.slice(-8), p: w ? x.mn : x.mx})); }
+          uebMerk = {max, d: {spiele: sp}}; }
+        uebMerk.t = jetzt; }
+      return antwort(uebMerk.d);
     }
     if (request.method === 'GET' && weg === '/api/gesamt') {
       const ich = url.searchParams.get('geraet') || '';
