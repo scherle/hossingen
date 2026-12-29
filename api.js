@@ -236,6 +236,26 @@ export async function bestenliste(request, env, ctx) {
       const {results} = await db.prepare('SELECT id, spiel, art, substr(text, 1, 160) AS text, zeit, erledigt, erledigt_zeit, antwort, antwort_zeit FROM feedback WHERE geraet = ? ORDER BY id DESC LIMIT 30').bind(g).all();
       return antwort({liste: results});
     }
+    if (request.method === 'POST' && (weg === '/api/wechsel/neu' || weg === '/api/wechsel/einloesen')) { // Handywechsel: Code auf dem alten Handy holen, auf dem neuen eingeben
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      await db.prepare('CREATE TABLE IF NOT EXISTS wechsel (code TEXT PRIMARY KEY, geraet TEXT NOT NULL, zeit INTEGER NOT NULL)').run();
+      const jetzt = Date.now();
+      if (weg === '/api/wechsel/neu') {
+        if (!geraetOk(d.geraet)) return antwort({fehler: 'Ungültig'}, 400);
+        const Z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', zf = crypto.getRandomValues(new Uint8Array(8)), code = [...zf].map(b => Z[b % 32]).join('');
+        await db.batch([db.prepare('DELETE FROM wechsel WHERE geraet = ? OR zeit < ?').bind(d.geraet, jetzt - 864e5), db.prepare('INSERT INTO wechsel (code, geraet, zeit) VALUES (?, ?, ?)').bind(code, d.geraet, jetzt)]);
+        return antwort({code, bis: jetzt + 864e5});
+      }
+      const ip = request.headers.get('CF-Connecting-IP') || 'x', wer = 'wechsel:' + ip, n = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - 3600000).first('n');
+      if (n >= 10) return antwort({fehler: 'Zu viele Versuche. In einer Stunde nochmal.'}, 429); // gegen Durchprobieren
+      await db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt).run();
+      const code = String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/I/g, '1').slice(0, 8);
+      const r = await db.prepare('SELECT geraet FROM wechsel WHERE code = ? AND zeit > ?').bind(code, jetzt - 864e5).first();
+      if (!r) return antwort({fehler: 'Code falsch oder abgelaufen.'}, 404);
+      await db.prepare('DELETE FROM wechsel WHERE code = ?').bind(code).run(); // nur einmal gültig
+      const nm = await db.prepare('SELECT name FROM punkte WHERE geraet = ? ORDER BY id DESC LIMIT 1').bind(r.geraet).first('name');
+      return antwort({geraet: r.geraet, name: nm || ''});
+    }
     if (request.method === 'GET' && weg === '/api/woche') { await wochePushPruefen(db, env, ctx).catch(() => {}); return antwort(await wocheDaten(db)); }
     if (request.method === 'GET' && weg === '/api/meine') { // eigene Bestwerte je Spiel (nach Neuinstallation oder Handywechsel), über den Index punkte_geraet
       const g = url.searchParams.get('geraet') || ''; if (!geraetOk(g)) return antwort({spiele: {}});

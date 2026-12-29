@@ -219,6 +219,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .sheet.rein{animation:blattRein .28s cubic-bezier(.2,.8,.25,1)}@keyframes blattRein{from{transform:translate3d(0,100%,0)}}
 .sheet::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c9b48a}
 #sheetBg{position:fixed;inset:0;background:#0009;z-index:2;animation:bgRein .25s}@keyframes bgRein{from{opacity:0}}
+.wccode{font:800 38px/1.1 Nunito,sans-serif;letter-spacing:.14em;text-align:center;background:#fff;border:2px dashed #c9a227;border-radius:16px;padding:14px;margin:12px 0 6px;user-select:all;-webkit-user-select:all}
 .card-x{float:right;margin:-12px -8px 0 8px;background:none;border:0;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.6;width:40px;height:40px;cursor:pointer;padding:0}.card-x:active{opacity:1}
 .woche{display:flex;flex-direction:column;gap:6px;width:100%;margin:10px 0 6px;padding:12px 14px;border:2px solid #d4a32a;border-radius:18px;background:linear-gradient(#fff6d6,#ffe9a8);box-shadow:0 4px 0 #c9a227;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .wo-kopf small{display:block;font:800 12px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8a6a10}.wo-kopf b{font-size:19px}.wo-top{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:15px}.wo-top i{font-style:normal;color:#6b5a3a;font-weight:600}.wo-top .ich{color:var(--green)}.wo-ich{font-weight:800;font-size:14px;color:var(--green)}.wo-vor{font-size:13px;color:#6b5a3a}
@@ -236,7 +237,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 #sozm{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid var(--green);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #0005;font:600 15px/1.3 Nunito,sans-serif;color:#2c2418;max-width:560px;margin:0 auto}#sozm p{margin:0;flex:1}#sozm span{font-size:22px}#sozm button{background:var(--green);color:#fff;border:0;border-radius:10px;padding:8px 10px;font:800 14px Nunito,sans-serif}#sozm.klein{font-size:13px;padding:6px 10px;opacity:.95}
 .news{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.news h3{margin:2px 0 4px}.news p{margin:4px 0}.news small,.ereig small{color:#7a6a50;display:block;font-size:12px}.news.neu,.ereig.neu{border-color:#d2332f;box-shadow:inset 4px 0 0 #d2332f}.card .btn.klein2{min-height:40px;margin-top:6px;font-size:15px}
 .blink{animation:sozblink 1.2s 3}@keyframes sozblink{50%{background:#f2c14e66}}
-.ereig{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.ekopf{display:flex;gap:10px;align-items:flex-start}.ekopf p{margin:0;font-size:15px;line-height:1.35}.eicon{font-size:26px;line-height:1}.wert{white-space:nowrap;font-weight:800;color:var(--green)}
+.ereig{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.ekopf{display:flex;gap:12px;align-items:flex-start}.ekopf p{margin:0;font-size:15px;line-height:1.35}.eicon{font-size:26px;line-height:1;flex:0 0 34px;width:34px;text-align:center}.wert{white-space:nowrap;font-weight:800;color:var(--green)}
 .eknopf,.ereakt,.ewahl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eknopf:empty{display:none}.eknopf button,.ereakt button,.ewahl button{border:1.5px solid #e3d3a8;background:#fff;border-radius:18px;padding:5px 10px;font:700 14px Nunito,sans-serif;color:#2c4a38;min-height:34px}.ereakt button.an,.ewahl button.an{background:#f2c14e;border-color:#d4a32a}.ereakt button:disabled{opacity:.55}.eknopf .ezurueck{background:#d2332f;color:#fff;border-color:#a82622}.eknopf .espiel{background:var(--green);color:#fff;border-color:var(--green)}.ewahl[hidden]{display:none}.esprueche{margin-top:6px}.esprueche p{margin:2px 0;font-size:14px}
 .naechst{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 6px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(#7fcf5a,#4fae3c);box-shadow:0 4px 0 #2f6a24;color:#173a10;text-align:left;font-family:Nunito,sans-serif;cursor:pointer}.naechst:active{transform:translateY(2px);box-shadow:0 2px 0 #2f6a24}.nicon{flex:none;width:50px;height:50px;border-radius:50%;background:#fff8e6;border:3px solid #2f4a20;display:grid;place-items:center;font-size:26px}.ntxt{flex:1;display:flex;flex-direction:column;gap:1px}.ntxt small{font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2c5a1c}.ntxt b{font-weight:900;font-size:19px}.ntxt em{font-style:normal;font-weight:800;font-size:13.5px}.nlos{flex:none;width:44px;height:44px;border-radius:50%;background:#f2c14e;border:3px solid #2f4a20;display:grid;place-items:center;font-size:20px}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
 .card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
@@ -1175,7 +1176,7 @@ function menu(ziel) {
     ${playerName ? `<p class="hallo">Servus <b>${esc(playerName)}</b>! <button type="button" class="linkbtn kl-nedu">Ned du?</button></p>`
       : `<div class="namebox"><p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler und spiel dich durch ${ORDER.length} Dorfspiele.</p><label class="lbl" for="pname">Wie heißt du? (für die Bestenliste)</label>
         <div class="namezeile"><input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus"><button type="button" class="btn nameok">Los</button></div>
-        <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p>' : ''}</div>`}
+        <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p><p class="small" style="margin:6px 0 0"><button type="button" class="linkbtn kl-wechsel">📱 Schon auf einem anderen Handy gspielt?</button></p>' : ''}</div>`}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 ${ORDER.length} Dorfspiele warten. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
     ${jahrZeit() && apiOk() ? '<button type="button" class="naechst jahrk"><span class="nicon">🎆</span><span class="ntxt"><small>Jahresrückblick</small><b>Dein Jahr 2026</b><em>Runden, Lieblingsspiel, Rekorde …</em></span><span class="nlos">▶</span></button>' : ''}
@@ -1202,6 +1203,7 @@ function menu(ziel) {
   q('.kl-ich').onclick = () => { nameDa(true); showMehr(); };
   if (q('.kl-nedu')) q('.kl-nedu').onclick = () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); };
   const inp = $('pname'); if (inp) { inp.value = ''; const ok = () => { if (nameDa()) menu(); };
+    if (q('.kl-wechsel')) q('.kl-wechsel').onclick = () => showWechsel();
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
   q('.empfbtn').onclick = () => showEmpfehlen(menu); if (q('.jahrk')) q('.jahrk').onclick = showJahr;
   q('.introlink').onclick = () => vorspann(true); if (q('.applink')) q('.applink').onclick = () => showApp(menu); q('.implink').onclick = () => showImpressum(menu);
@@ -1287,6 +1289,7 @@ function showMehr() { sheetWunsch = Date.now();
     {t: soundOn ? '🔊 Musik und Ton: an' : '🔇 Musik und Ton: aus', alt: 1, f: () => { initAudio(); setSound(!soundOn); showMehr(); }},
     ...(apiOk() ? [{t: `📬 Deine Rückmeldungen${rueckNeu().length ? ` (${rueckNeu().length} neu)` : ''}`, alt: 1, f: () => showRueck(showMehr)}] : []),
     ...(jahrZeit() && apiOk() ? [{t: '🎆 Dein Jahr 2026', alt: 1, f: showJahr}] : []),
+    ...(apiOk() ? [{t: '📱 Handy wechseln', alt: 1, f: () => showWechsel(showMehr)}] : []),
     {t: '📣 Freunde einladen', alt: 1, f: () => showEmpfehlen(showMehr)},
     ...(istApp() ? [] : [{t: '📲 Als App aufs Handy', alt: 1, f: () => showApp(showMehr)}]),
     {t: '🎬 Intro nochmal ansehen', alt: 1, f: () => { menu(); vorspann(true); }},
@@ -4991,8 +4994,8 @@ async function wocheLaden() { const d = await api('woche'); if (!d) return; woch
 try { if (new URLSearchParams(location.search).get('woche')) setTimeout(() => { if (mode === 'menu') $('wocheSlot')?.scrollIntoView({block: 'center'}); }, 2500); } catch (e) {}
 
 /* ---------- Eigene Bestwerte vom Server holen (nach Neuinstallation oder Handywechsel), nie weniger als auf dem Handy ---------- */
-async function meineHolen() {
-  if (!apiOk()) return; let zuletzt = 0; try { zuletzt = +localStorage.getItem('hossingen-meine-t') || 0; } catch (e) {} if (Date.now() - zuletzt < 6 * 3600e3) return;
+async function meineHolen(sofort) {
+  if (!apiOk()) return; let zuletzt = 0; try { zuletzt = +localStorage.getItem('hossingen-meine-t') || 0; } catch (e) {} if (!sofort && Date.now() - zuletzt < 6 * 3600e3) return;
   const d = await api(`meine?geraet=${geraetId()}`); if (!d || !d.spiele) return; let neu = 0;
   const ms = meister();
   for (const [id, x] of Object.entries(d.spiele)) {
@@ -5001,7 +5004,7 @@ async function meineHolen() {
       if (!b.length) { try { localStorage.setItem(key, JSON.stringify([{n: playerName || 'Du', s: x.p, d: Date.now(), a: ''}])); } catch (e) {} } }
   }
   try { localStorage.setItem('hossingen-meister', JSON.stringify(ms)); localStorage.setItem('hossingen-meine-t', String(Date.now())); } catch (e) {}
-  if (neu && mode === 'menu' && $('spListe')) { pop(`☁️ ${neu} Spiele mit deinen Sternen vom Server geholt`); menu(); }
+  if (sofort) return; if (neu && mode === 'menu' && $('spListe')) { pop(`☁️ ${neu} Spiele mit deinen Sternen vom Server geholt`); menu(); }
 }
 setTimeout(meineHolen, 2000);
 
@@ -5051,6 +5054,27 @@ function zuEinbauen() {
     c.style.transition = 'transform .2s'; if (dy > 110 || schnell) { const k = zuKnopf(); if (sheetOffen) { c.style.transform = 'translate3d(0,100%,0)'; setTimeout(() => { c.style.transition = ''; if (k) k.click(); }, 190); return; } c.style.transform = ''; if (k) k.click(); } else c.style.transform = ''; setTimeout(() => { c.style.transition = ''; }, 220); });
   document.addEventListener('click', e => { if (e.target.id === 'sheetBg') zuKnopf()?.click(); });
 })();
+/* ---------- 📱 Handywechsel: Code auf dem alten Handy holen, auf dem neuen eingeben. Name, Sterne und Rekorde ziehen mit ---------- */
+function showWechsel(zurueck = menu) {
+  sheetWunsch = Date.now(); mode = 'menu';
+  overlay(`<h2>📱 Handy wechseln</h2>
+    <h3>Auf dem alten Handy</h3><p>Hol dir einen Code. Er gilt 24 Stunden und nur einmal.</p>
+    <button type="button" class="send" id="wcHol">🔑 Code holen</button><div id="wcCode"></div>
+    <h3 style="margin-top:20px">Auf dem neuen Handy</h3><p>Gib den Code vom alten Handy ein. Dann hast du hier deinen Namen, deine Sterne und Rekorde.</p>
+    <input id="wcEin" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM 2XRA" style="width:100%;border:2px solid #c9b48a;border-radius:14px;padding:11px 14px;font:800 22px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#fff;color:#2c2418">
+    <button type="button" class="send" id="wcLos" style="margin-top:8px">Übernehmen</button><p id="wcMsg" class="small" style="margin:8px 0 0"></p><!--btns-->`, [{t: 'Zurück', alt: 1, f: zurueck}]);
+  $('wcHol').onclick = async () => {
+    const b = $('wcHol'); b.disabled = true; const r = await api('wechsel/neu', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId()})}); b.disabled = false;
+    $('wcCode').innerHTML = r && r.code ? `<p class="wccode">${r.code.slice(0, 4)} ${r.code.slice(4)}</p><p class="small">Gilt bis ${new Date(r.bis).toLocaleString('de-DE', {weekday: 'short', hour: '2-digit', minute: '2-digit'})} Uhr. Zeig ihn niemandem, sonst spielt er unter deinem Namen.</p>` : '<p class="err">Grad ned erreichbar. Glei nomal probiera!</p>';
+  };
+  $('wcLos').onclick = async () => {
+    const code = $('wcEin').value, msg = $('wcMsg'); if (code.replace(/\W/g, '').length < 8) { msg.textContent = 'Der Code hat 8 Zeichen.'; return; }
+    $('wcLos').disabled = true; const r = await api('wechsel/einloesen', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code})}); $('wcLos').disabled = false;
+    if (!r || !r.geraet) { msg.textContent = (r && r.fehler) || 'Code falsch oder abgelaufen.'; return; }
+    try { localStorage.setItem('hossingen-geraet', r.geraet); localStorage.removeItem('hossingen-meine-t'); if (r.name) { localStorage.setItem('hossingen-name', r.name); playerName = r.name; } localStorage.setItem('hossingen-vorspann', '1'); localStorage.setItem('hossingen-chronik-intro', '1'); } catch (e) {}
+    tone(880, .1, 'triangle'); pop(`📱 Willkommen zurück${r.name ? ', ' + r.name : ''}!`); await meineHolen(true); menu();
+  };
+}
 function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
