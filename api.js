@@ -13,7 +13,39 @@ import {zaehler} from './zaehler.js';
 import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
 const SPIELE_FB = ['allgemein'];
-let uebMerk = null;
+let uebMerk = null, jahrMerk = null, jahrPush = false;
+async function jahrDaten(db) {
+  const max = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m');
+  if (jahrMerk && jahrMerk.max === max) return jahrMerk.d;
+  const von = Date.UTC(2025, 11, 31, 23), bis = Date.UTC(2026, 11, 31, 23);
+  const {results} = await db.prepare('SELECT id, spiel, geraet, name, punkte, sterne, zeit FROM punkte WHERE zeit >= ? AND zeit < ? ORDER BY id').bind(von, bis).all();
+  const L = {}, best = {}, halter = {}, spielRunden = {}, nam = {}; let runden = 0;
+  for (const r of results) {
+    nam[r.geraet] = r.name; const p = L[r.geraet] ||= {runden: 0, tage: {}, spiele: {}, st: {}, ueber: {}, erst: null, nacht: 0};
+    p.runden++; runden++; const d = new Date(r.zeit + 3600000), tag = d.toISOString().slice(0, 10); p.tage[tag] = 1; if (!p.erst) p.erst = tag; if (d.getUTCHours() >= 22 || d.getUTCHours() < 5) p.nacht++;
+    p.spiele[r.spiel] = (p.spiele[r.spiel] || 0) + 1; spielRunden[r.spiel] = (spielRunden[r.spiel] || 0) + 1; p.st[r.spiel] = Math.max(p.st[r.spiel] || 0, r.sterne);
+    const w = WENIGER.includes(r.spiel), besser = best[r.spiel] == null || (w ? r.punkte < best[r.spiel] : r.punkte > best[r.spiel]);
+    if (besser) { if (halter[r.spiel] && halter[r.spiel] !== r.geraet) p.ueber[halter[r.spiel]] = (p.ueber[halter[r.spiel]] || 0) + 1; best[r.spiel] = r.punkte; halter[r.spiel] = r.geraet; }
+  }
+  const rek = {}; for (const sp in halter) (rek[halter[sp]] ||= []).push(sp);
+  const leute = {};
+  for (const g in L) { const p = L[g], sp = Object.entries(p.spiele).sort((a, b) => b[1] - a[1]), ue = Object.entries(p.ueber).sort((a, b) => b[1] - a[1]), st = Object.values(p.st);
+    leute[g] = {name: nam[g], runden: p.runden, tage: Object.keys(p.tage).length, erst: p.erst, spiele: sp.length, lieb: sp[0]?.[0] || null, liebN: sp[0]?.[1] || 0, nacht: p.nacht,
+      sterne: st.reduce((a, b) => a + b, 0), gold: st.filter(x => x >= 3).length, rekorde: (rek[g] || []).filter(x => x !== 'main'), ueber: ue[0] ? nam[ue[0][0]] : null, ueberN: ue[0]?.[1] || 0, ueberAlle: ue.reduce((a, b) => a + b[1], 0)}; }
+  const nachSterne = Object.values(leute).sort((a, b) => b.sterne - a.sterne || b.runden - a.runden), fleissig = Object.values(leute).sort((a, b) => b.runden - a.runden)[0], top = Object.entries(spielRunden).sort((a, b) => b[1] - a[1])[0];
+  const d = {leute, dorf: {runden, leute: Object.keys(leute).length, spiele: Object.keys(spielRunden).length, top3: nachSterne.slice(0, 3).map(x => [x.name, x.sterne]), fleissig: fleissig ? [fleissig.name, fleissig.runden] : null, topSpiel: top || null}};
+  jahrMerk = {max, d}; return d;
+}
+// Push „Dein Jahr 2026“ an alle, einmal: am 31.12.2026 ab 10 Uhr, ausgelöst vom ersten Aufruf danach (kein Cron nötig)
+async function jahrPushPruefen(db, env, ctx) {
+  const jetzt = Date.now(), ab = Date.UTC(2026, 11, 31, 9); if (jahrPush || jetzt < ab || jetzt > ab + 3 * 864e5) return; jahrPush = true;
+  await db.prepare('CREATE TABLE IF NOT EXISTS push_einmal (id TEXT PRIMARY KEY, zeit INTEGER NOT NULL)').run();
+  const r = await db.prepare('INSERT OR IGNORE INTO push_einmal (id, zeit) VALUES (?, ?)').bind('jahr-2026', jetzt).run(); if (!r.meta?.changes) return;
+  const job = (async () => { const {results} = await db.prepare('SELECT endpoint, p256dh, auth FROM push_abo').all();
+    for (const a of results) { const st = await pushSenden(a, {titel: '🎆 Dein Hossingen-Jahr 2026', text: 'Dein Jahresrückblick ist da: Runden, Lieblingsspiel, Rekorde und wen du am öftesten überholt hast.', url: '/?jahr=1', tag: 'jahr'}, env).catch(() => 0);
+      if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); } })().catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+}
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben'];
@@ -37,6 +69,8 @@ async function tabellen(db) {
   await db.prepare('CREATE INDEX IF NOT EXISTS push_geraet ON push_abo (geraet)').run(); await db.prepare('CREATE INDEX IF NOT EXISTS push_pid ON push_abo (pid)').run();
   await db.prepare('ALTER TABLE feedback ADD COLUMN bild TEXT').run().catch(() => {}); // ältere Datenbank: Spalte für Screenshots nachrüsten
   await db.prepare('ALTER TABLE feedback ADD COLUMN erledigt INTEGER NOT NULL DEFAULT 0').run().catch(() => {}); // abgehakt, wenn das Feedback bearbeitet ist
+  for (const sp of ['antwort TEXT', 'antwort_zeit INTEGER', 'erledigt_zeit INTEGER']) await db.prepare('ALTER TABLE feedback ADD COLUMN ' + sp).run().catch(() => {}); // Antwort vom Betreiber, Zeitpunkt umgesetzt
+  await db.prepare('CREATE INDEX IF NOT EXISTS feedback_geraet ON feedback (geraet)').run();
   bereit = true;
 }
 const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
@@ -56,7 +90,7 @@ async function erster(db, spiel) { // wer führt? (Gerät + Name)
   const wenig = WENIGER.includes(spiel);
   return db.prepare(`SELECT geraet, name FROM (SELECT geraet, name, ${wenig ? 'MIN' : 'MAX'}(punkte) AS p, MIN(zeit) AS z FROM punkte WHERE spiel = ? GROUP BY geraet) ORDER BY p ${wenig ? 'ASC' : 'DESC'}, z ASC LIMIT 1`).bind(spiel).first();
 }
-async function pushAn(db, env, spalte, wert, nachricht) { // an alle Abos eines Geräts bzw. einer Push-ID
+export async function pushAn(db, env, spalte, wert, nachricht) { // an alle Abos eines Geräts bzw. einer Push-ID
   const {results} = await db.prepare(`SELECT endpoint, p256dh, auth FROM push_abo WHERE ${spalte === 'pid' ? 'pid' : 'geraet'} = ?`).bind(wert).all();
   for (const a of results) { const st = await pushSenden(a, nachricht, env); if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); }
 }
@@ -65,7 +99,8 @@ export async function bestenliste(request, env, ctx) {
   const db = env.DB, url = new URL(request.url), weg = url.pathname.replace(/\/+$/, '');
   try {
     await tabellen(db);
-    if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg); if (r) return r; }
+    if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg, ctx); if (r) return r; }
+    if (weg === '/api/neu') await jahrPushPruefen(db, env, ctx).catch(() => {});
     if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
       const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');
@@ -165,6 +200,15 @@ export async function bestenliste(request, env, ctx) {
             : {titel: '🏆 Nicht mehr Bester Hossinger!', text: `${name} hat dich in der Gesamtwertung vom 1. Platz verdrängt.`, url: '/', tag: 'platz-gesamt'}); } })().catch(() => {});
       if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
       return antwort({ok: true});
+    }
+    if (request.method === 'GET' && weg === '/api/feedback') { // eigene Rückmeldungen mit Stand und Antwort (nur dieses Gerät)
+      const g = url.searchParams.get('meine') || ''; if (!geraetOk(g)) return antwort({liste: []});
+      const {results} = await db.prepare('SELECT id, spiel, art, substr(text, 1, 160) AS text, zeit, erledigt, erledigt_zeit, antwort, antwort_zeit FROM feedback WHERE geraet = ? ORDER BY id DESC LIMIT 30').bind(g).all();
+      return antwort({liste: results});
+    }
+    if (request.method === 'GET' && weg === '/api/jahr') { // Jahresrückblick 2026: für alle auf einmal gerechnet und gemerkt, solange keine neue Runde dazukommt
+      const g = url.searchParams.get('geraet') || '', j = await jahrDaten(db);
+      return antwort({jahr: 2026, ich: j.leute[g] || null, dorf: j.dorf});
     }
     if (request.method === 'POST' && weg === '/api/feedback') {
       let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }

@@ -1,4 +1,5 @@
 import {newsAdmin} from './social.js';
+import {pushAn} from './api.js';
 // Besucherzähler, Live-Anzeige "gerade online" und die geschützte Seite für den Betreiber (Passkey-Anmeldung).
 // POST /api/ping   {geraet, spiel, neu, gespielt}  zählt Besuch und Spiele, liefert {online}
 // GET  /api/online                                   {online}
@@ -52,7 +53,7 @@ async function angemeldet(db, request) {
   return !!(await db.prepare('SELECT token FROM admin_sitzung WHERE token = ? AND bis > ?').bind(m[1], Date.now()).first());
 }
 
-export async function zaehler(request, env, weg) {
+export async function zaehler(request, env, weg, ctx) {
   const db = env.DB, host = new URL(request.url).hostname; await tabellen(db);
   if (request.method === 'POST' && weg === '/api/ping') {
     let d; try { d = await request.json(); } catch (e) { return json({fehler: 'Kein JSON'}, 400); }
@@ -100,7 +101,7 @@ export async function zaehler(request, env, weg) {
   if (!(await angemeldet(db, request))) return json({fehler: 'Nicht angemeldet'}, 401);
   if (request.method === 'POST' && a === 'abmelden') { const m = (request.headers.get('cookie') || '').match(/hs_admin=([A-Za-z0-9_-]+)/); if (m) await db.prepare('DELETE FROM admin_sitzung WHERE token = ?').bind(m[1]).run(); return json({ok: true}, 200, {'set-cookie': 'hs_admin=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict'}); }
   if (request.method === 'GET' && a === 'feedback') {
-    const r = await db.prepare('SELECT id, spiel, art, text, name, punkte, zeit, gemailt, erledigt, bild IS NOT NULL AS hatbild FROM feedback ORDER BY id DESC LIMIT 500').all();
+    const r = await db.prepare('SELECT id, spiel, art, text, name, punkte, zeit, gemailt, erledigt, antwort, antwort_zeit, IFNULL(LENGTH(geraet), 0) > 0 AS kann, bild IS NOT NULL AS hatbild FROM feedback ORDER BY id DESC LIMIT 500').all();
     return json({liste: r.results});
   }
   if (request.method === 'GET' && a === 'bild') {
@@ -110,7 +111,19 @@ export async function zaehler(request, env, weg) {
   }
   if (request.method === 'POST' && a === 'erledigt') {
     let d; try { d = await request.json(); } catch (e) { return json({fehler: 'Kein JSON'}, 400); }
-    await db.prepare('UPDATE feedback SET erledigt = ? WHERE id = ?').bind(d.erledigt ? 1 : 0, +d.id || 0).run(); return json({ok: true});
+    const id = +d.id || 0, f = await db.prepare('SELECT geraet, erledigt_zeit, spiel FROM feedback WHERE id = ?').bind(id).first();
+    await db.prepare('UPDATE feedback SET erledigt = ?, erledigt_zeit = COALESCE(erledigt_zeit, ?) WHERE id = ?').bind(d.erledigt ? 1 : 0, d.erledigt ? Date.now() : null, id).run();
+    // Wer die Rückmeldung geschickt hat, erfährt einmal, dass sie umgesetzt ist
+    if (d.erledigt && f && f.geraet && !f.erledigt_zeit) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '✅ Deine Rückmeldung ist umgesetzt', text: 'Danke! Schau in Hossingen unter „📬 Deine Rückmeldungen“.', url: '/?rueck=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
+    return json({ok: true});
+  }
+  if (request.method === 'POST' && a === 'antwort') { // Antwort an den Spieler, der die Rückmeldung geschickt hat
+    let d; try { d = await request.json(); } catch (e) { return json({fehler: 'Kein JSON'}, 400); }
+    const id = +d.id || 0, text = String(d.text || '').replace(/[<>]/g, '').trim().slice(0, 600), f = await db.prepare('SELECT geraet, antwort FROM feedback WHERE id = ?').bind(id).first();
+    if (!f) return json({fehler: 'Unbekannt'}, 404);
+    await db.prepare('UPDATE feedback SET antwort = ?, antwort_zeit = ? WHERE id = ?').bind(text || null, text ? Date.now() : null, id).run();
+    if (text && f.geraet && text !== f.antwort) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '📬 Antwort auf deine Rückmeldung', text: text.slice(0, 120), url: '/?rueck=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
+    return json({ok: true});
   }
   if (request.method === 'GET' && a === 'statistik') {
     const ab = tag(Date.now() - 29 * 86400000), ab7 = tag(Date.now() - 6 * 86400000);

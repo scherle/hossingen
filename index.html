@@ -208,6 +208,13 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .card .btn{grid-column:1/-1;min-height:50px;border-radius:14px;box-shadow:0 3px 0 #8b1b18}.card .btn.alt{box-shadow:0 3px 0 var(--deep)}.card .btn.extra{box-shadow:0 3px 0 #1c4a70}
 .card .btn.kachel{grid-column:span 3;min-height:62px;padding:6px 2px;background:#fff8e6;color:var(--green);border:1.5px solid #e3d3a8;box-shadow:none;font:800 11.5px/1.15 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .card .btn.kachel.k3{grid-column:span 4}
+.jr-voll{position:fixed;inset:0;z-index:80;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(40px + env(safe-area-inset-top)) 28px calc(30px + env(safe-area-inset-bottom));text-align:center;user-select:none;-webkit-user-select:none}
+.jr-bg1{background:linear-gradient(#16324f,#5a2a6e 60%,#b8452f)}.jr-bg2{background:linear-gradient(#1f5c3a,#2f8a4f)}.jr-bg3{background:linear-gradient(#2b4c7e,#4f86c6)}.jr-bg4{background:linear-gradient(#8a3b12,#d9822b)}.jr-bg5{background:linear-gradient(#6b5200,#c9a227)}.jr-bg6{background:linear-gradient(#5a1a1a,#b8452f)}.jr-bg7{background:linear-gradient(#3b2a5c,#7a4fa8)}.jr-bg8{background:linear-gradient(#24452c,#5d8a3a)}
+.jr-balken{position:absolute;top:calc(14px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px}.jr-balken i{flex:1;height:4px;border-radius:2px;background:#fff5}.jr-balken b{display:block;height:100%;background:#fff;border-radius:2px}
+.jr-zu{position:absolute;top:calc(26px + env(safe-area-inset-top));right:10px;background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px;opacity:.85;text-shadow:0 1px 3px #0008}
+.jr-e{font-size:96px;line-height:1;margin-bottom:18px}.jr-g{font:400 clamp(34px,10vw,56px)/1.1 'Grenze Gotisch',Georgia,serif;margin:0 0 14px;color:#fff;text-shadow:0 2px 8px #0006}.jr-k{font:700 19px/1.4 Nunito,sans-serif;max-width:460px;margin:0}
+.jr-top{list-style:none;padding:0;margin:20px 0 0;font:700 18px Nunito,sans-serif}.jr-top li{display:flex;gap:10px;justify-content:center;margin:6px 0}.jr-top span{opacity:.85}.jr-teil{margin-top:26px;background:#f2c14e;color:#2c2418;border:0;border-radius:16px;padding:14px 22px;font:800 18px Nunito,sans-serif;box-shadow:0 4px 0 #a8801c}
+.naechst.jahrk{background:linear-gradient(#5a2a6e,#2b4c7e);box-shadow:0 4px 0 #1c2e4c;color:#fff}.naechst.jahrk small,.naechst.jahrk em{color:#ffe9a8}.rantw{background:#eef6ea;border-radius:10px;padding:8px 10px}
 .kopfl{display:flex;align-items:center;gap:8px;margin:-6px 0 10px}.kl-mitte{flex:1;min-width:0;text-align:center}.card .kopfl .onl{margin:0;font-size:13.5px;padding:5px 10px;line-height:1.25}.klb{position:relative;flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #d9c48e;background:#fffaf0;font:800 18px Nunito,sans-serif;color:var(--green);display:grid;place-items:center;cursor:pointer;padding:0}.klb .kbadge{top:-4px;right:-6px}.kl-ich{background:var(--green);color:#fff;border-color:var(--green)}
 .hallo{font-size:17px;margin:10px 0 4px;text-align:center}.hallo .linkbtn{font-size:14px;margin-left:6px}.namebox{margin:8px 0}.namezeile{display:flex;gap:8px}.namezeile input{flex:1;min-width:0}.namezeile .btn{flex:none;width:auto;padding:0 18px;margin:0}
 .abschn{margin:22px 0 6px;font-size:21px}#tippSlot:empty{display:none}.card .hsbtn{width:100%;margin:8px 0 4px}.hsneu{display:block;margin:0 auto 4px}.empfbtn{width:100%;margin:16px 0 8px}
@@ -222,7 +229,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .blink{animation:sozblink 1.2s 3}@keyframes sozblink{50%{background:#f2c14e66}}
 .ereig{background:#fffaf0;border:1px solid #e3d3a8;border-radius:14px;padding:10px 12px;margin:10px 0}.ekopf{display:flex;gap:10px;align-items:flex-start}.ekopf p{margin:0;font-size:15px;line-height:1.35}.eicon{font-size:26px;line-height:1}.wert{white-space:nowrap;font-weight:800;color:var(--green)}
 .eknopf,.ereakt,.ewahl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eknopf:empty{display:none}.eknopf button,.ereakt button,.ewahl button{border:1.5px solid #e3d3a8;background:#fff;border-radius:18px;padding:5px 10px;font:700 14px Nunito,sans-serif;color:#2c4a38;min-height:34px}.ereakt button.an,.ewahl button.an{background:#f2c14e;border-color:#d4a32a}.ereakt button:disabled{opacity:.55}.eknopf .ezurueck{background:#d2332f;color:#fff;border-color:#a82622}.eknopf .espiel{background:var(--green);color:#fff;border-color:var(--green)}.ewahl[hidden]{display:none}.esprueche{margin-top:6px}.esprueche p{margin:2px 0;font-size:14px}
-.naechst{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 6px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(#7fcf5a,#4fae3c);box-shadow:0 4px 0 #2f6a24;color:#173a10;text-align:left;font-family:Nunito,sans-serif;cursor:pointer}.naechst:active{transform:translateY(2px);box-shadow:0 2px 0 #2f6a24}.nicon{flex:none;width:50px;height:50px;border-radius:50%;background:#fff8e6;border:3px solid #2f4a20;display:grid;place-items:center;font-size:26px}.ntxt{flex:1;display:flex;flex-direction:column;gap:1px}.ntxt small{font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2c5a1c}.ntxt b{font:400 21px/1.1 'Fredericka the Great','UnifrakturMaguntia',serif;font-family:inherit;font-weight:900;font-size:19px}.ntxt em{font-style:normal;font-weight:800;font-size:13.5px}.nlos{flex:none;width:44px;height:44px;border-radius:50%;background:#f2c14e;border:3px solid #2f4a20;display:grid;place-items:center;font-size:20px}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
+.naechst{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 6px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(#7fcf5a,#4fae3c);box-shadow:0 4px 0 #2f6a24;color:#173a10;text-align:left;font-family:Nunito,sans-serif;cursor:pointer}.naechst:active{transform:translateY(2px);box-shadow:0 2px 0 #2f6a24}.nicon{flex:none;width:50px;height:50px;border-radius:50%;background:#fff8e6;border:3px solid #2f4a20;display:grid;place-items:center;font-size:26px}.ntxt{flex:1;display:flex;flex-direction:column;gap:1px}.ntxt small{font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2c5a1c}.ntxt b{font-weight:900;font-size:19px}.ntxt em{font-style:normal;font-weight:800;font-size:13.5px}.nlos{flex:none;width:44px;height:44px;border-radius:50%;background:#f2c14e;border:3px solid #2f4a20;display:grid;place-items:center;font-size:20px}.card .btn.kachel b{font-size:22px;line-height:1}.card .btn.kachel:active{transform:scale(.96);background:#f6ebcc}
 .card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
 .card .btn.klein .ki{font-size:22px;flex:none;width:28px;text-align:center}.card .btn.klein .mst{display:block;font-size:12px;margin-top:1px}
 .card .btn.lock.klein::after{font-size:18px;justify-content:flex-end;padding-right:10px}
@@ -1146,7 +1153,7 @@ function menu(ziel) {
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true;
   const cont = st.level > 0, desk = !matchMedia('(pointer:coarse)').matches, soon = GAMES.filter(g => !g.ready), z = sozZahl(), gl = z.feed + z.news;
   overlay(`<div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte">${onlineChip()}</span>
-      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Wos isch passiert">🔔<i class="kbadge" id="kbGlocke" ${gl ? '' : 'hidden'}>${gl > 9 ? '9+' : gl}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}</button></div>
+      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Wos isch passiert">🔔<i class="kbadge" id="kbGlocke" ${gl ? '' : 'hidden'}>${gl > 9 ? '9+' : gl}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
     <img class="cover" src="cover.jpg?v=7" alt="Es war einmal in Hossingen" width="1280" height="720"><h1 class="sr">Es war einmal in Hossingen</h1>
     ${playerName ? `<p class="hallo">Servus <b>${esc(playerName)}</b>! <button type="button" class="linkbtn kl-nedu">Ned du?</button></p>`
       : `<div class="namebox"><p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler und spiel dich durch ${ORDER.length} Dorfspiele.</p><label class="lbl" for="pname">Wie heißt du? (für die Bestenliste)</label>
@@ -1154,6 +1161,7 @@ function menu(ziel) {
         <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p>' : ''}</div>`}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 ${ORDER.length} Dorfspiele warten. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
+    ${jahrZeit() && apiOk() ? '<button type="button" class="naechst jahrk"><span class="nicon">🎆</span><span class="ntxt"><small>Jahresrückblick</small><b>Dein Jahr 2026</b><em>Runden, Lieblingsspiel, Rekorde …</em></span><span class="nlos">▶</span></button>' : ''}
     <div id="tippSlot"></div>
     <button type="button" class="btn haupt hsbtn">${cont ? `▶ Hauptspiel: weiter mit Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler'}${sterneTxt('main')}</button>
     ${cont ? '<button type="button" class="linkbtn hsneu">↺ Hauptspiel von vorn</button>' : ''}
@@ -1178,7 +1186,7 @@ function menu(ziel) {
   if (q('.kl-nedu')) q('.kl-nedu').onclick = () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); };
   const inp = $('pname'); if (inp) { inp.value = ''; const ok = () => { if (nameDa()) menu(); };
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
-  q('.empfbtn').onclick = () => showEmpfehlen(menu);
+  q('.empfbtn').onclick = () => showEmpfehlen(menu); if (q('.jahrk')) q('.jahrk').onclick = showJahr;
   q('.introlink').onclick = () => vorspann(true); if (q('.applink')) q('.applink').onclick = () => showApp(menu); q('.implink').onclick = () => showImpressum(menu);
   q('.sfilter').onclick = e => { const b = e.target.closest('button'); if (!b) return; spFilter = b.dataset.f; try { localStorage.setItem('hossingen-spfilter', spFilter); } catch (e) {}
     q('.sfilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); spListe(); };
@@ -1198,7 +1206,7 @@ function menu(ziel) {
       box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5), true) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); });
     card.addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
     Promise.all([api('uebersicht'), api('feed')]).then(([u, f]) => { if (u) { uebDaten = u; try { localStorage.setItem('hossingen-ueb', JSON.stringify(u)); } catch (e) {} }
-      if (f) { feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
+      if (f && f.ereignisse) { feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
       if (mode === 'menu' && $('spListe')) { spListe(); tippZeigen(); } });
   }
   if (ziel === 'karte') setTimeout(() => $('abKarte')?.scrollIntoView({block: 'start'}), 50);
@@ -1259,6 +1267,8 @@ function showMehr() {
   overlay(`<h2>${playerName ? '👤 ' + esc(playerName) : '👤 Mein Menü'}</h2><!--btns-->`, [
     {t: '✏️ Name ändern', alt: 1, f: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); }},
     {t: soundOn ? '🔊 Musik und Ton: an' : '🔇 Musik und Ton: aus', alt: 1, f: () => { initAudio(); setSound(!soundOn); showMehr(); }},
+    ...(apiOk() ? [{t: `📬 Deine Rückmeldungen${rueckNeu().length ? ` (${rueckNeu().length} neu)` : ''}`, alt: 1, f: () => showRueck(showMehr)}] : []),
+    ...(jahrZeit() && apiOk() ? [{t: '🎆 Dein Jahr 2026', alt: 1, f: showJahr}] : []),
     {t: '📣 Freunde einladen', alt: 1, f: () => showEmpfehlen(showMehr)},
     ...(istApp() ? [] : [{t: '📲 Als App aufs Handy', alt: 1, f: () => showApp(showMehr)}]),
     {t: '🎬 Intro nochmal ansehen', alt: 1, f: () => { menu(); vorspann(true); }},
@@ -4862,6 +4872,91 @@ function naechstesKarte(jetzt) {
   k.innerHTML = `<span class="nicon">${spielIcon(v.id)}</span><span class="ntxt"><small>👉 Nächstes Spiel</small><b>${esc(spielName(v.id))}</b><em>${v.txt}</em></span><span class="nlos">▶</span>`;
   k.onclick = () => { initAudio(); sozSpielen(v.id); }; return k;
 }
+/* ---------- 📬 Deine Rückmeldungen: Stand und Antwort vom Betreiber, neue Antworten als Hinweis ---------- */
+let rueckListe = []; try { rueckListe = JSON.parse(localStorage.getItem('hossingen-rueckl')) || []; } catch (e) {}
+const rueckSig = f => (f.erledigt ? 'e' : '') + (f.antwort_zeit || '');
+function rueckNeu() { let g = {}; try { g = JSON.parse(localStorage.getItem('hossingen-rueckg')) || {}; } catch (e) {} return rueckListe.filter(f => rueckSig(f) && g[f.id] !== rueckSig(f)); }
+function rueckGesehen() { const g = {}; rueckListe.forEach(f => { g[f.id] = rueckSig(f); }); try { localStorage.setItem('hossingen-rueckg', JSON.stringify(g)); } catch (e) {} }
+async function rueckLaden() {
+  if (!apiOk() || document.hidden) return; const d = await api(`feedback?meine=${geraetId()}`); if (!d) return;
+  const vorher = rueckNeu().length; rueckListe = d.liste; try { localStorage.setItem('hossingen-rueckl', JSON.stringify(rueckListe)); } catch (e) {}
+  const neu = rueckNeu(); if (neu.length > vorher && mode !== 'mini' && mode !== 'play') { const f = neu[0];
+    sozMeldung([{text: f.antwort ? `📬 Antwort auf deine Rückmeldung: „${f.antwort.slice(0, 80)}“` : '✅ Deine Rückmeldung ist umgesetzt. Danke!', ereignis: 0}]);
+    const k = $('sozm'); if (k) k.onclick = () => { k.hidden = true; showRueck(); }; }
+  const b = $('kbIch'); if (b) { b.hidden = !neu.length; b.textContent = neu.length; }
+}
+setTimeout(rueckLaden, 3500); setInterval(rueckLaden, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) rueckLaden(); });
+function showRueck(zurueck = menu) {
+  mode = 'menu'; const neu = new Set(rueckNeu().map(f => f.id)); rueckGesehen(); const b = $('kbIch'); if (b) b.hidden = true;
+  overlay(`<h2>📬 Deine Rückmeldungen</h2>${rueckListe.length ? rueckListe.map(f => `<div class="news${neu.has(f.id) ? ' neu' : ''}"><small>${new Date(f.zeit).toLocaleDateString('de-DE')} · ${esc(f.spiel === 'allgemein' ? 'Idee / Sage' : spielName(f.spiel))}</small>
+      <p>${esc(f.text || f.art)}</p><p><b>${f.erledigt ? `✅ Umgesetzt${f.erledigt_zeit ? ' am ' + new Date(f.erledigt_zeit).toLocaleDateString('de-DE') : ''}` : '⏳ Noch offen, wird angeschaut'}</b></p>
+      ${f.antwort ? `<p class="rantw">💬 <b>Antwort:</b> ${esc(f.antwort)}</p>` : ''}</div>`).join('') : '<p>Du hast noch nichts eingeschickt. Nach jedem Spiel kannst du sagen, was nicht passt, oder unter 💡 eine Idee schicken.</p>'}<!--btns-->`,
+    [{t: 'Zurück', alt: 1, f: zurueck}]);
+}
+try { if (new URLSearchParams(location.search).get('rueck')) setTimeout(() => showRueck(), 1500); } catch (e) {}
+
+/* ---------- 🎆 Jahresrückblick 2026: Folien zum Durchtippen, am Ende als Bild teilen (28.12.2026 bis 10.1.2027) ---------- */
+const JAHR_VON = new Date(2026, 11, 28), JAHR_BIS = new Date(2027, 0, 11);
+const jahrZeit = () => { const n = new Date(); return n >= JAHR_VON && n < JAHR_BIS; };
+let jahrD = null, jahrI = 0, jahrT = 0, jahrEl = null, jahrF = [];
+function jahrFolien() {
+  const me = jahrD.ich, f = jahrD.dorf, n = esc(playerName || me?.name || ''), l = [], zahl = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (!me) l.push({bg: 1, e: '🎆', g: 'Hossingen 2026', k: 'Du hosch heuer no ned gspielt. Schau trotzdem, was im Dorf los war!'});
+  else {
+    l.push({bg: 1, e: '🎆', g: 'Dein Jahr 2026', k: `Servus ${n}! Schau mr mal, was du in Hossingen so triebe hosch …`});
+    l.push({bg: 2, e: '🎮', g: `${zahl(me.runden)} Mal gspielt`, k: `an ${me.tage} ${me.tage === 1 ? 'Tag' : 'Tagen'}.${me.erst ? ` Angfange hosch am ${me.erst.slice(8, 10)}.${me.erst.slice(5, 7)}.` : ''}${me.nacht ? ` Und ${me.nacht}× nachts zwischen 22 und 5 Uhr, du Nachteule!` : ''}`});
+    l.push({bg: 3, e: '🗺️', g: `${me.spiele} Spiele`, k: `hosch ausprobiert, von ${ORDER.length + 1}.${me.spiele >= 40 ? ' A echter Dorfkenner!' : me.spiele >= 15 ? ' Ned schlecht!' : ' Do goht no was!'}`});
+    if (me.lieb) l.push({bg: 4, e: spielIcon(me.lieb), g: esc(spielName(me.lieb)), k: `isch dein Lieblingsspiel: ${me.liebN} Mal gspielt.`});
+    l.push({bg: 5, e: '⭐', g: `${me.sterne} Sterne`, k: me.gold ? `${me.gold}× Gold mit 3 Sternen!` : 'Gold hosch heuer no koins. Nächsts Johr!'});
+    l.push(me.rekorde.length ? {bg: 6, e: '🏆', g: `${me.rekorde.length} ${me.rekorde.length === 1 ? 'Dorfrekord' : 'Dorfrekorde'}`, k: 'ghöre dir: ' + me.rekorde.slice(0, 4).map(x => esc(spielName(x))).join(', ') + (me.rekorde.length > 4 ? ' …' : '')}
+      : {bg: 6, e: '🏆', g: 'No koi Rekord', k: 'Aber des wird scho! Die Bestenliste wartet auf di.'});
+    l.push(me.ueber ? {bg: 7, e: '⚔️', g: `${esc(me.ueber)} überholt`, k: `hosch du am öftesten: ${me.ueberN} Mal. Insgesamt hosch ${me.ueberAlle} Mal an Rekord gholt, wo vorher wer anderer vorne war.`}
+      : {bg: 7, e: '🕊️', g: 'Friedlich', k: 'Du hosch heuer neamerd an Rekord wegg’schnappt. Nächsts Johr greifsch an!'});
+  }
+  const top = (f.top3 || []).map((x, j) => `<li>${['🥇', '🥈', '🥉'][j]} <b>${esc(x[0])}</b><span>${x[1]} ⭐</span></li>`).join('');
+  l.push({bg: 8, e: '🏘️', g: 'Hossingen 2026', k: `${zahl(f.runden)} Runden von ${f.leute} Leut.${f.topSpiel ? ` Am meisten gspielt: ${spielIcon(f.topSpiel[0])} ${esc(spielName(f.topSpiel[0]))}.` : ''}${f.fleissig ? ` Am fleißigsten: ${esc(f.fleissig[0])} mit ${f.fleissig[1]} Runden.` : ''}`, h: top ? `<ol class="jr-top">${top}</ol>` : ''});
+  l.push({bg: 1, e: '🎉', g: 'A guats Neus!', k: 'Danke fürs Mitspielen. Auf a saumäßig guats 2027 in Hossingen!', h: me ? '<button type="button" class="jr-teil">📸 Mein Jahr als Bild teilen</button>' : ''});
+  return l;
+}
+function jahrMal() {
+  const x = jahrF[jahrI]; if (!x) return; const D = 6500;
+  jahrEl.querySelector('.jr-balken').innerHTML = jahrF.map((_, j) => `<i><b style="width:${j < jahrI ? 100 : 0}%"></b></i>`).join('');
+  const b = jahrEl.querySelectorAll('.jr-balken b')[jahrI]; b.style.transition = 'none'; b.style.width = '0%'; void b.offsetWidth; b.style.transition = `width ${D}ms linear`; b.style.width = '100%';
+  jahrEl.className = 'jr-voll jr-bg' + x.bg; jahrEl.querySelector('.jr-inhalt').innerHTML = `<div class="jr-e">${x.e}</div><h2 class="jr-g">${x.g}</h2><p class="jr-k">${x.k}</p>${x.h || ''}`;
+  clearTimeout(jahrT); if (jahrI < jahrF.length - 1) jahrT = setTimeout(() => jahrGeh(1), D);
+}
+function jahrGeh(r) { const n = Math.max(0, jahrI + r); if (n >= jahrF.length) return jahrZu(); jahrI = n; tone(520 + jahrI * 40, .05, 'triangle'); jahrMal(); }
+function jahrZu() { clearTimeout(jahrT); if (jahrEl) jahrEl.hidden = true; }
+async function showJahr() {
+  initAudio(); const d = await api(`jahr?geraet=${geraetId()}`); if (!d) { pop('Grad ned erreichbar. Glei nomal probiera!'); return; }
+  jahrD = d; jahrF = jahrFolien(); jahrI = 0;
+  if (!jahrEl) { jahrEl = document.createElement('div'); jahrEl.hidden = true; jahrEl.innerHTML = '<div class="jr-balken"></div><button type="button" class="jr-zu" aria-label="Schließen">✕</button><div class="jr-inhalt"></div>'; document.body.append(jahrEl);
+    jahrEl.addEventListener('click', e => { if (e.target.closest('.jr-zu')) return jahrZu(); const t = e.target.closest('.jr-teil'); if (t) return jahrTeilen(t); jahrGeh(e.clientX < innerWidth * .33 ? -1 : 1); });
+    let y0 = null; jahrEl.addEventListener('touchstart', e => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, {passive: true});
+    jahrEl.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) jahrZu(); y0 = null; }); }
+  jahrEl.hidden = false; jahrMal();
+}
+function jahrBild() {
+  return new Promise(res => { const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), me = jahrD.ich || {}, FN = '"Fredericka the Great", Georgia, serif';
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16324f'); g.addColorStop(.6, '#2f6b3a'); g.addColorStop(1, '#b8452f'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let s = 0; s < 90; s++) { x.fillStyle = `rgba(255,240,200,${.25 + Math.random() * .6})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H * .45, 2 + Math.random() * 4, 0, 6.3); x.fill(); }
+    const txt = (t, py, size, fill) => { x.textAlign = 'center'; x.font = `${size}px ${FN}`; while (x.measureText(t).width > W - 140 && size > 24) { size -= 2; x.font = `${size}px ${FN}`; } x.fillStyle = fill; x.fillText(t, W / 2, py); };
+    txt('🎆 Mein Jahr 2026', 250, 104, '#f2c14e'); txt('in Hossingen', 345, 62, '#fff6e2'); txt(playerName || me.name || '', 520, 96, '#fff');
+    const z = [['🎮', `${me.runden || 0} Mal gspielt`], ['🗺️', `${me.spiele || 0} Spiele probiert`], ['⭐', `${me.sterne || 0} Sterne, ${me.gold || 0}× Gold`], ['🏆', `${(me.rekorde || []).length} Dorfrekorde`]];
+    if (me.lieb) z.splice(2, 0, ['❤️', 'Liebling: ' + spielName(me.lieb)]); if (me.ueber) z.push(['⚔️', `${me.ueber} ${me.ueberN}× überholt`]);
+    z.forEach((r, j) => { const y = 720 + j * 165; x.fillStyle = 'rgba(255,246,226,.94)'; x.beginPath(); x.roundRect ? x.roundRect(110, y - 95, W - 220, 130, 40) : x.rect(110, y - 95, W - 220, 130); x.fill();
+      x.font = '74px serif'; x.textAlign = 'left'; x.fillStyle = '#000'; x.fillText(r[0], 150, y); x.font = `bold 56px Nunito, sans-serif`; x.fillStyle = '#2c2418'; let t = r[1]; while (x.measureText(t).width > W - 420 && t.length > 4) t = t.slice(0, -2); x.fillText(t === r[1] ? t : t + '…', 260, y - 4); });
+    txt('A guats Neus! 🎉', H - 200, 84, '#f2c14e'); txt('hossingen.com', H - 100, 52, '#fff6e2');
+    c.toBlob(b => res(b), 'image/jpeg', .9); });
+}
+async function jahrTeilen(btn) {
+  clearTimeout(jahrT); btn.disabled = true; btn.textContent = 'Moment …';
+  const b = await jahrBild(), f = new File([b], 'hossingen-2026.jpg', {type: 'image/jpeg'}), text = 'Mein Jahr 2026 in Hossingen 🎆 Und deins? 👉 https://hossingen.com/?jahr=1';
+  try { if (navigator.canShare?.({files: [f]})) { await navigator.share({files: [f], text}); hstatsPlus(x => { x.geteilt++; }); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } } catch (e) {}
+  btn.disabled = false; btn.textContent = '📸 Mein Jahr als Bild teilen';
+}
+try { if (new URLSearchParams(location.search).get('jahr')) setTimeout(showJahr, 1500); } catch (e) {}
 function showImpressum(zurueck = showMap) { // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
@@ -4899,7 +4994,7 @@ function showApp(zurueck = menu) {
 }
 function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
-    <p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
+    ${rueckListe.length ? '<p><button type="button" class="linkbtn rlink">📬 Deine Rückmeldungen ansehen</button></p>' : ''}<p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
     <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitznamen mitteilen</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
     ${SHOT_HTML}
@@ -4909,6 +5004,7 @@ function showIdee(zurueck = showMap) { // Spielideen, Sagen und Legenden aus Hos
     <button type="button" class="send" id="idsend">Abschicka</button><p id="idmsg" class="small" style="margin:8px 0 0"></p></div><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
   let art = 'idee'; const card = $('card'), start = Date.now();
+  card.querySelector('.rlink')?.addEventListener('click', () => showRueck(() => showIdee(zurueck)));
   card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
     $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'spitz' ? 'Welcher Spitzname? Wer heißt so, und woher kommt er? Nur was der Betroffene auch lustig findet.' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
   $('idname').value = playerName || ''; const tsToken = turnstile($('idts')), shot = shotWahl(card);

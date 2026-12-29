@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Hossingen · Betreiber</title><link rel="icon" href="favicon-32.png"><link rel="apple-touch-icon" href="admin-touch-icon.png"><link rel="manifest" href="admin.webmanifest"><meta name="apple-mobile-web-app-title" content="Hossingen-Betreiber">
 <style>
+.antw{margin:8px 0 4px}.antw textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
 :root{--bg:#f6f1e4;--card:#fffaf0;--ink:#221a12;--mut:#6b5d4a;--line:#e3d6b5;--bar:#2f6b4a;--bar2:#9cc5ad;--rot:#c62828}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
@@ -166,11 +167,15 @@ function zeigSpieler() {
 }
 $('fSp').onclick = e => { const b = e.target.closest('button'); if (!b) return; spSort = b.dataset.s; $('fSp').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpieler(); };
 function zeigSpiele() { balken($('chSpiele'), (spZeit === '7' ? stat.spiele7 : stat.spiele).slice().sort((a, b) => b.n - a.n)); }
+$('fbListe').addEventListener('click', async e => { const b = e.target.closest('[data-asend]'); if (!b) return; const id = +b.dataset.asend, t = $('fbListe').querySelector(`[data-aid="${id}"]`).value.trim();
+  b.disabled = true; const r = await post('antwort', {id, text: t}); b.disabled = false; if (!r.ok) { alert('Hat nicht geklappt.'); return; }
+  const f = fbAlle.find(x => x.id === id); if (f) { f.antwort = t || null; f.antwort_zeit = t ? Date.now() : null; } zeigFb(); });
 function zeigFb() {
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#fbListe textarea')) return; // nicht beim Tippen einer Antwort neu zeichnen
   const l = fbAlle.filter(f => fbFilter === 'alle' || (fbFilter === 'fertig' ? f.erledigt : !f.erledigt));
   $('fbListe').innerHTML = l.length ? l.map(f => `<div class="card fb ${f.erledigt ? 'done' : ''}"><input type="checkbox" data-id="${f.id}" ${f.erledigt ? 'checked' : ''} aria-label="erledigt" style="width:22px;height:22px">
     <div><b>${esc(nm(f.spiel))}</b> <span class="chip">${esc(f.art)}</span><span class="mut">${new Date(f.zeit).toLocaleString('de-DE')}${f.name ? ' · ' + esc(f.name) : ''}${f.punkte != null ? ' · ' + f.punkte + ' Punkte' : ''}</span>
-    ${f.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(f.text)}</p>` : ''}${f.hatbild ? `<a href="/api/admin/bild?id=${f.id}" target="_blank"><img loading="lazy" src="/api/admin/bild?id=${f.id}" alt="Screenshot"></a>` : ''}</div></div>`).join('') : `<p class="mut">${fbFilter === 'fertig' ? 'Noch nichts abgeschlossen.' : 'Nichts offen. 👍'}</p>`;
+    ${f.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(f.text)}</p>` : ''}${f.kann ? `<div class="antw"><textarea data-aid="${f.id}" rows="2" maxlength="600" placeholder="Antwort an den Spieler (kommt als Push und unter „📬 Deine Rückmeldungen“)">${esc(f.antwort || '')}</textarea><button type="button" class="alt" data-asend="${f.id}">📬 ${f.antwort ? 'Antwort ändern' : 'Antworten'}</button>${f.antwort_zeit ? `<span class="mut"> beantwortet ${new Date(f.antwort_zeit).toLocaleString('de-DE')}</span>` : ''}</div>` : '<p class="mut" style="font-size:12px">ohne Gerät, Antwort nicht möglich</p>'}${f.hatbild ? `<a href="/api/admin/bild?id=${f.id}" target="_blank"><img loading="lazy" src="/api/admin/bild?id=${f.id}" alt="Screenshot"></a>` : ''}</div></div>`).join('') : `<p class="mut">${fbFilter === 'fertig' ? 'Noch nichts abgeschlossen.' : 'Nichts offen. 👍'}</p>`;
   $('fbListe').querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = async () => { await post('erledigt', {id: +c.dataset.id, erledigt: c.checked}); const f = fbAlle.find(x => x.id === +c.dataset.id); f.erledigt = c.checked ? 1 : 0; setTimeout(zeigFb, 250); });
 }
 $('fFb').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbFilter = b.dataset.f; $('fFb').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigFb(); };
