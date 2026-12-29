@@ -1,4 +1,5 @@
 import {newsAdmin} from './social.js';
+import {gschichtAdmin} from './gschichtn.js';
 import {pushAn} from './api.js';
 // Besucherzähler, Live-Anzeige "gerade online" und die geschützte Seite für den Betreiber (Passkey-Anmeldung).
 // POST /api/ping   {geraet, spiel, neu, gespielt}  zählt Besuch und Spiele, liefert {online}
@@ -164,6 +165,7 @@ export async function zaehler(request, env, weg, ctx) {
       db.prepare('SELECT tag FROM besuche WHERE geraet = ? ORDER BY tag DESC LIMIT 90').bind(g)]);
     return json({runden: r.results, besuche: b.results.map(x => x.tag)});
   }
+  if (a === 'gschichtn' || a === 'gschicht_weg') { const r = await gschichtAdmin(request, env, a, json); if (r) return r; }
   if (a === 'news' || a === 'news_weg') { const r = await newsAdmin(request, env, a, json); if (r) return r; }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
   return json({fehler: 'Nicht gefunden'}, 404);

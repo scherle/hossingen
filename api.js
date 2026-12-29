@@ -12,6 +12,7 @@ import {mailSenden} from './mail.js';
 import {zaehler} from './zaehler.js';
 import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
+import {gschicht} from './gschichtn.js';
 const SPIELE_FB = ['allgemein'];
 let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
 // Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
@@ -131,6 +132,7 @@ export async function bestenliste(request, env, ctx) {
     await tabellen(db);
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg, ctx); if (r) return r; }
     if (weg === '/api/neu') { await jahrPushPruefen(db, env, ctx).catch(() => {}); await wochePushPruefen(db, env, ctx).catch(() => {}); }
+    if (weg === '/api/gschicht') { const r = await gschicht(request, env, ctx, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
       const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');

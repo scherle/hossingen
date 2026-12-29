@@ -220,6 +220,44 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .sheet::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c9b48a}
 #sheetBg{position:fixed;inset:0;background:#0009;z-index:2;animation:bgRein .25s}@keyframes bgRein{from{opacity:0}}
 .wccode{font:800 38px/1.1 Nunito,sans-serif;letter-spacing:.14em;text-align:center;background:#fff;border:2px dashed #c9a227;border-radius:16px;padding:14px;margin:12px 0 6px;user-select:all;-webkit-user-select:all}
+.offlzeile{display:flex;justify-content:center;margin:-4px 0 2px;min-height:0}#offlTop{font:700 11.5px Nunito,sans-serif;color:#2f6b3a;background:#eaf3e2;border-radius:99px;padding:3px 10px}
+.gsl{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;margin:0 -4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gsl::-webkit-scrollbar{display:none}
+.gsk{flex:none;width:70px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;cursor:pointer;font-family:Nunito,sans-serif}
+.gsr{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(#f58529,#dd2a7b,#8134af,#f2c14e,#f58529);display:grid;place-items:center}.gsr.alt{background:#c9b48a}.gsr.leer{background:#e3d3a8}
+.gsr b{width:100%;height:100%;border-radius:50%;background:var(--green);color:#fff;border:3px solid var(--paper);display:grid;place-items:center;font:800 24px Nunito,sans-serif}
+.gsk small{font:700 12px/1.15 Nunito,sans-serif;color:#2c2418;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsplus{position:absolute;right:2px;top:44px;width:24px;height:24px;border-radius:50%;background:#2f7de1;color:#fff;border:2.5px solid var(--paper);font:800 17px/19px Nunito,sans-serif;font-style:normal;text-align:center}
+body.gsoffen{overflow:hidden}
+.gsv,.gse{position:fixed;inset:0;z-index:90;background:#000;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Nunito,sans-serif}
+.gsv-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#111;transition:transform .15s}
+.gsv-bild,.gse canvas{width:100%;height:100%;display:block;object-fit:cover}.gsv-bild{pointer-events:none;-webkit-user-drag:none}
+.gsv-balken{position:absolute;top:calc(28px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2}.gsv-balken i{flex:1;height:3px;border-radius:2px;background:#fff5;overflow:hidden}.gsv-balken b{display:block;height:100%;background:#fff}
+.gsv-kopf{position:absolute;top:calc(40px + env(safe-area-inset-top));left:12px;right:6px;display:flex;align-items:center;gap:8px;z-index:2;text-shadow:0 1px 3px #0009}
+.gsv-av{width:34px;height:34px;border-radius:50%;background:var(--green);border:2px solid #fff;display:grid;place-items:center;font-weight:800;flex:none;text-shadow:none}.gsv-av.klein{width:30px;height:30px;font-size:14px}
+.gsv-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsv-zeit{opacity:.8;font-size:13px;white-space:nowrap;flex:1}
+.gsv-mehr,.gsv-zu{background:none;border:0;color:#fff;font-size:24px;width:42px;height:42px;flex:none;text-shadow:0 1px 3px #0009;cursor:pointer}
+.gsv-fuss{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:2;padding:0 10px}
+.gsv-schnell{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.gsv-schnell button,.gsv-gsehn{background:rgba(0,0,0,.45);border:1.5px solid #fff8;color:#fff;border-radius:99px;font:700 15px Nunito,sans-serif;min-width:44px;height:44px;padding:0 12px;cursor:pointer}.gsv-schnell [data-r]{font-size:22px;padding:0 8px}
+.gsv-blatt{position:absolute;left:0;right:0;bottom:0;max-height:75%;overflow:auto;background:var(--paper);color:#2c2418;border-radius:22px 22px 0 0;padding:26px 18px calc(18px + env(safe-area-inset-bottom));z-index:5;animation:blattRein .25s cubic-bezier(.2,.8,.25,1);touch-action:pan-y}
+.gsv-griff{position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c9b48a}
+.gsv-blatt h3{margin:0 0 8px;font-family:'Grenze Gotisch',serif;color:var(--green);font-size:26px}.gsv-gross{display:flex;justify-content:space-around;margin:0 0 12px}.gsv-gross button{font-size:40px;background:none;border:0;cursor:pointer;width:60px;height:60px}
+.gsv-sprueche{display:flex;flex-wrap:wrap;gap:8px}.gsv-sprueche button,.gsv-grund{border:1.5px solid #d9c48e;background:#fff;border-radius:99px;padding:9px 14px;font:700 15px Nunito,sans-serif;color:#2c2418;cursor:pointer}.gsv-grund{display:block;width:100%;margin:0 0 8px;border-radius:14px;text-align:left}
+.gsv-bzu{display:block;width:100%;margin-top:14px;border:1.5px solid #b7c4a8;background:none;border-radius:14px;padding:12px;font:800 16px Nunito,sans-serif;color:var(--green);cursor:pointer}.gsv-rot{display:block;width:100%;background:#c62828;color:#fff;border:0;border-radius:14px;padding:13px;font:800 16px Nunito,sans-serif;cursor:pointer}
+.gsv-liste{list-style:none;padding:0;margin:0}.gsv-liste li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eadfc2}.gsv-liste li span:last-child{margin-left:auto;font-size:15px;text-align:right}.gsv-liste .gsv-av{color:#fff}
+.gsv-flug{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.gsv-flug span{position:absolute;bottom:90px;font-size:44px;animation:gsFlug 1.5s ease-out forwards}@keyframes gsFlug{to{transform:translateY(-55vh) scale(1.4);opacity:0}}
+.gsv-um{position:absolute;left:0;right:0;top:58%;display:flex;justify-content:center;z-index:2}
+.gs-umfrage{width:78%;background:rgba(255,255,255,.96);color:#2c2418;border-radius:18px;padding:12px;box-shadow:0 6px 20px #0005;display:flex;flex-direction:column;gap:7px;text-align:center}.gs-umfrage b{font-size:17px;line-height:1.25}.gs-umfrage small{color:#6b5a3a;font-weight:700}
+.gsu-o{position:relative;overflow:hidden;border:1.5px solid #d9c48e;background:#fff;border-radius:12px;padding:9px 12px;font:800 15px Nunito,sans-serif;color:#2c2418;display:flex;justify-content:space-between;gap:8px;cursor:pointer}.gsu-o i{position:absolute;left:0;top:0;bottom:0;background:#f2c14e66}.gsu-o.mein i{background:#7fb06988}.gsu-o span,.gsu-o em{position:relative;font-style:normal}.gsu-o:not(.erg){justify-content:center}
+.gse-werkz{position:absolute;top:calc(30px + env(safe-area-inset-top));right:62px;display:flex;gap:6px;z-index:3}.gse-werkz button,.gse-zu,.gse-weg{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer}
+.gse-zu{position:absolute;top:calc(30px + env(safe-area-inset-top));right:10px;z-index:3;font-size:22px}.gse-weg{position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;font-size:20px}
+.gse-teil{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#111;border:0;border-radius:99px;padding:12px 20px;font:800 16px Nunito,sans-serif;cursor:pointer}.gse-teil:disabled{opacity:.6}
+.gse-stand{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);padding:12px 18px;border-radius:14px;font-weight:800;z-index:6}
+.gse-panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:#2c2418;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));z-index:5;max-height:70%;overflow:auto;touch-action:pan-y}
+.gse-panel h3{margin:0 0 8px;font-family:'Grenze Gotisch',serif;color:var(--green);font-size:24px}.gse-panel textarea,.gse-in{width:100%;box-sizing:border-box;border:2px solid #c9b48a;border-radius:14px;padding:10px 12px;font:700 17px Nunito,sans-serif;background:#fff;color:#2c2418;margin:0 0 8px;user-select:text;-webkit-user-select:text}
+.gse-farben{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.gse-farben [data-f]{width:30px;height:30px;border-radius:50%;border:2px solid #0003;cursor:pointer}.gse-farben .an{outline:3px solid var(--green);outline-offset:2px}.gse-stil{margin-left:auto;border:1.5px solid #d9c48e;background:#fff;border-radius:99px;padding:6px 12px;font:800 14px Nunito,sans-serif}
+.gse-ok,.gse-raus{display:block;width:100%;background:var(--green);color:#fff;border:0;border-radius:14px;padding:12px;font:800 16px Nunito,sans-serif;cursor:pointer}.gse-zeile{display:flex;gap:8px}.gse-raus{background:#fff;color:#c62828;border:1.5px solid #e3b3b3}
+.gse-sticker{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 10px}.gse-sticker button{font-size:30px;background:none;border:0;height:48px;cursor:pointer}
+.gsw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.gsw-b{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border:2px solid #d9c48e;border-radius:18px;background:#fff;font:800 15px Nunito,sans-serif;color:#2c2418;cursor:pointer}.gsw-b b{font-size:30px;line-height:1}
 .card-x{float:right;margin:-12px -8px 0 8px;background:none;border:0;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.6;width:40px;height:40px;cursor:pointer;padding:0}.card-x:active{opacity:1}
 .woche{display:flex;flex-direction:column;gap:6px;width:100%;margin:10px 0 6px;padding:12px 14px;border:2px solid #d4a32a;border-radius:18px;background:linear-gradient(#fff6d6,#ffe9a8);box-shadow:0 4px 0 #c9a227;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .wo-kopf small{display:block;font:800 12px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8a6a10}.wo-kopf b{font-size:19px}.wo-top{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:15px}.wo-top i{font-style:normal;color:#6b5a3a;font-weight:600}.wo-top .ich{color:var(--green)}.wo-ich{font-weight:800;font-size:14px;color:var(--green)}.wo-vor{font-size:13px;color:#6b5a3a}
@@ -1172,6 +1210,7 @@ function menu(ziel) {
   const cont = st.level > 0, desk = !matchMedia('(pointer:coarse)').matches, soon = GAMES.filter(g => !g.ready), z = sozZahl(), gl = z.feed + z.news;
   overlay(`<div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte">${onlineChip()}</span>
       ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Wos isch passiert">🔔<i class="kbadge" id="kbGlocke" ${gl ? '' : 'hidden'}>${gl > 9 ? '9+' : gl}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
+    <div class="offlzeile"><span id="offlTop" hidden></span></div>${apiOk() ? `<div class="gsl" id="gsLeiste">${gsLeisteHtml()}</div>` : ''}
     <img class="cover" src="cover.jpg?v=7" alt="Es war einmal in Hossingen" width="1280" height="720"><h1 class="sr">Es war einmal in Hossingen</h1>
     ${playerName ? `<p class="hallo">Servus <b>${esc(playerName)}</b>! <button type="button" class="linkbtn kl-nedu">Ned du?</button></p>`
       : `<div class="namebox"><p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler und spiel dich durch ${ORDER.length} Dorfspiele.</p><label class="lbl" for="pname">Wie heißt du? (für die Bestenliste)</label>
@@ -1219,12 +1258,12 @@ function menu(ziel) {
     else if (g.ready) { tone(660, .08, 'triangle'); spielOeffnen(id); }
     else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
   });
-  spListe(); tippZeigen(); wocheZeigen(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
+  spListe(); tippZeigen(); wocheZeigen(); gsLeisteZeigen(); offlineAnzeige(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
   if (apiOk()) {
     api(`gesamt?geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
       box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5), true) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); });
     card.addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
-    wocheLaden();
+    wocheLaden(); gsLaden();
     Promise.all([api('uebersicht'), api('feed')]).then(([u, f]) => { if (u) { uebDaten = u; try { localStorage.setItem('hossingen-ueb', JSON.stringify(u)); } catch (e) {} }
       if (f && f.ereignisse) { feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
       if (mode === 'menu' && $('spListe')) { spListe(); tippZeigen(); } });
@@ -2009,9 +2048,10 @@ async function offlineLaden() {
     offline.an = false; offline.ok = Object.keys(dateien).every(p => meta[p] === dateien[p]); offlineAnzeige();
   } catch (e) { console.warn('offline', e); }
 }
-function offlineAnzeige() { const el = $('offl'); if (!el) return; const zeig = offline.an || offline.ok;
-  el.textContent = offline.an ? `⬇️ Lädt fürs Offline-Spielen: ${Math.round(offline.fertig / Math.max(1, offline.gesamt) * 100)} %` : '✓ Offline spielbar';
-  el.hidden = !zeig || !(mode === 'menu' || mode === 'map'); }
+function offlineAnzeige() { const el = $('offl'), top = document.getElementById('offlTop'), zeig = offline.an || offline.ok; // oben auf der Startseite, unten nur noch auf der Karte
+  const t = offline.an ? `⬇️ Lädt fürs Offline-Spielen: ${Math.round(offline.fertig / Math.max(1, offline.gesamt) * 100)} %` : '✓ Offline spielbar';
+  if (top) { if (top.textContent !== t) top.textContent = t; top.hidden = !zeig; }
+  if (!el) return; el.textContent = t; el.hidden = !zeig || !!top || !(mode === 'menu' || mode === 'map'); }
 setTimeout(offlineLaden, 1500); setInterval(offlineAnzeige, 1000);
 // Neue Version: alle 2 Minuten (und beim Zurückkehren in die App) nachschauen. Gibt es eine, wird sie geladen und die Seite neu gestartet, sobald gerade kein Spiel läuft.
 let neuBereit = false;
@@ -4822,7 +4862,7 @@ function sozMeldung(liste) { // Kärtchen oben: im Menü mit „Anschauen“, im
   const m = liste[0], mehr = liste.length > 1 ? ` <small>(+${liste.length - 1} weitere)</small>` : '';
   k.className = imSpiel ? 'klein' : ''; k.innerHTML = `<span>🔔</span><p>${esc(m.text)}${mehr}</p>${imSpiel ? '' : '<button>Anschauen</button>'}`; k.hidden = false;
   tone(880, .08, 'triangle', 1320, .05); clearTimeout(k._t); k._t = setTimeout(() => { k.hidden = true; }, imSpiel ? 7000 : 12000);
-  k.onclick = () => { k.hidden = true; if (!imSpiel) showFeed(m.ereignis); };
+  k.onclick = () => { k.hidden = true; if (imSpiel) return; if (!m.ereignis && /Gschicht/.test(m.text) && typeof gsMeine === 'function' && gsMeine().length) return gsZeigen('ich'); showFeed(m.ereignis); };
 }
 function sozNewsKarte() { // neue Neuigkeit einmal als Karte zeigen, nur im Startmenü
   const s = soz(); if (!s.news || s.news.id <= s.newsK || mode !== 'menu' || !$('pname') || document.activeElement === $('pname')) return;
@@ -5075,6 +5115,255 @@ function showWechsel(zurueck = menu) {
     tone(880, .1, 'triangle'); pop(`📱 Willkommen zurück${r.name ? ', ' + r.name : ''}!`); await meineHolen(true); menu();
   };
 }
+/* ---------- 📸 Gschichtn (Stories) wie in Loidl Park: Leiste oben, Vollbild, Hochwischen = Reaktionen, Editor mit Text, Stickern und Umfrage ----------
+   Jede Gschicht ist ein fertiges Bild 900×1600 (das Handy setzt alles zusammen und speichert neu als JPEG, dabei fallen GPS und Metadaten weg).
+   Die Umfrage liegt als Knöpfe drüber. 7 Tage sichtbar, für alle sofort. */
+const GS_FARBEN = [['#f58529', '#dd2a7b'], ['#2b5876', '#4e4376'], ['#11998e', '#38ef7d'], ['#ee0979', '#ff6a00'], ['#1f4a32', '#7fb069'], ['#232526', '#5a5d60'], ['#8e2de2', '#4a00e0'], ['#f7b733', '#fc4a1a']];
+const GS_REAKT = ['👏', '😂', '🔥', '😮', '❤️'], GS_W = 900, GS_H = 1600, GS_DAUER = 6000;
+const GS_STICKER = ['😂', '😍', '🔥', '👏', '🥳', '😎', '🙈', '😮', '❤️', '👍', '🍻', '🍺', '🥨', '⚽', '🐄', '🐑', '🐓', '🚜', '🌲', '⛪', '🏰', '🐉', '🧙', '🎉', '☀️', '❄️', '🌧️', '⭐', '👑', '🏆', '💪', '🤘'];
+let gsD = null; try { gsD = JSON.parse(localStorage.getItem('hossingen-gs')); } catch (e) {}
+const gsIch = () => geraetId().slice(-8);
+function gsGsehn() { try { return new Set(JSON.parse(localStorage.getItem('hossingen-gs-gsehn')) || []); } catch (e) { return new Set(); } }
+function gsMerk(id) { const s = gsGsehn(); if (s.has(id)) return; s.add(id); try { localStorage.setItem('hossingen-gs-gsehn', JSON.stringify([...s].slice(-600))); } catch (e) {} gsPost({gsehn: id}); }
+async function gsPost(d) { // eigener Aufruf, damit Fehlermeldungen vom Server ankommen
+  if (!apiOk()) return {fehler: 'Grad ned erreichbar.'};
+  try { const r = await fetch('/api/gschicht', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...d, geraet: geraetId(), name: playerName})}); return await r.json(); } catch (e) { return {fehler: 'Grad ned erreichbar. Glei nomal probiera!'}; }
+}
+function gsAktuell() { return (gsD?.liste || []).filter(x => x.bis > Date.now()); }
+function gsPersonen() { // andere Leute: ungesehene zuerst, dann die neueste Gschicht zuerst
+  const ich = gsIch(), gs = gsGsehn(), by = {};
+  gsAktuell().forEach(x => { if (x.g === ich) return; (by[x.g] ||= {g: x.g, name: x.name, l: []}).l.push(x); by[x.g].name = x.name; });
+  return Object.values(by).map(p => ({...p, neu: p.l.some(x => !gs.has(x.id)), zuletzt: Math.max(...p.l.map(x => x.zeit))})).sort((a, b) => b.neu - a.neu || b.zuletzt - a.zuletzt);
+}
+const gsMeine = () => gsAktuell().filter(x => x.g === gsIch());
+function gsWann(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 2 ? 'grad eben' : m < 60 ? `vor ${m} Min` : m < 1440 ? `vor ${Math.round(m / 60)} Std` : `vor ${Math.round(m / 1440)} Tg`; }
+const gsKopf = n => esc(String(n || '?').trim().slice(0, 1).toUpperCase() || '?');
+function gsLeisteHtml() {
+  const mein = gsMeine(), gs = gsGsehn();
+  return `<button type="button" class="gsk" data-g="ich"><span class="gsr ${mein.length ? (mein.every(x => gs.has(x.id)) ? 'alt' : '') : 'leer'}"><b>${playerName ? gsKopf(playerName) : '👤'}</b></span><i class="gsplus" data-neu="1">+</i><small>Dei Gschicht</small></button>`
+    + gsPersonen().map(p => `<button type="button" class="gsk" data-g="${esc(p.g)}"><span class="gsr ${p.neu ? '' : 'alt'}"><b>${gsKopf(p.name)}</b></span><small>${esc(p.name)}</small></button>`).join('');
+}
+function gsLeisteZeigen() {
+  const el = $('gsLeiste'); if (!el) return; const x = el.scrollLeft; el.innerHTML = gsLeisteHtml(); el.scrollLeft = x;
+  el.onclick = e => { const b = e.target.closest('.gsk'); if (!b) return; initAudio(); tone(660, .05, 'triangle');
+    if (b.dataset.g === 'ich') { if (e.target.closest('.gsplus') || !gsMeine().length) return gsNeu(); return gsZeigen('ich'); } gsZeigen(b.dataset.g); };
+}
+async function gsLaden() {
+  const d = await api(`gschicht?st=${gsD?.st || 0}`); if (!d) return;
+  if (d.liste) { gsD = d; try { localStorage.setItem('hossingen-gs', JSON.stringify(d)); } catch (e) {} gsLeisteZeigen(); gsVorladen(); }
+}
+function gsVorladen() { gsPersonen().slice(0, 4).forEach(p => p.l.slice(0, 2).forEach(x => { const i = new Image(); i.src = `/api/gschicht?bild=${x.id}`; })); }
+setInterval(() => { if (!document.hidden && mode === 'menu' && !gsV) gsLaden(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'menu') gsLaden(); });
+
+/* ----- Vollbild ----- */
+let gsV = null, gsEl = null;
+function gsZeigen(g, abId) {
+  const pers = g === 'ich' ? [{g: gsIch(), name: playerName, l: gsMeine(), ich: true}] : gsPersonen();
+  let pi = g === 'ich' ? 0 : Math.max(0, pers.findIndex(p => p.g === g)); if (!pers[pi] || !pers[pi].l.length) return;
+  const gs = gsGsehn(), l = pers[pi].l; let ii = abId ? Math.max(0, l.findIndex(x => x.id === abId)) : Math.max(0, l.findIndex(x => !gs.has(x.id)));
+  if (!gsEl) gsBauen();
+  gsV = {pers, pi, ii, t: 0, start: 0, pause: false, raf: 0}; gsEl.hidden = false; document.body.classList.add('gsoffen'); gsMal();
+}
+function gsBauen() {
+  gsEl = document.createElement('div'); gsEl.className = 'gsv'; gsEl.hidden = true;
+  gsEl.innerHTML = `<div class="gsv-box"><img class="gsv-bild" alt="" draggable="false"><div class="gsv-um"></div></div><div class="gsv-balken"></div>
+    <div class="gsv-kopf"><span class="gsv-av"></span><b class="gsv-name"></b><small class="gsv-zeit"></small><button type="button" class="gsv-mehr" aria-label="Mehr">⋯</button><button type="button" class="gsv-zu" aria-label="Schließen">✕</button></div>
+    <div class="gsv-fuss"></div><div class="gsv-blatt" hidden></div><div class="gsv-flug"></div>`;
+  document.body.append(gsEl);
+  let x0 = 0, y0 = 0, t0 = 0, zieh = false, an = false;
+  gsEl.addEventListener('pointerdown', e => { if (e.target.closest('button, .gsv-blatt, input')) return; x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); zieh = true; an = false; gsPause(true); });
+  gsEl.addEventListener('pointermove', e => { if (!zieh) return; const dy = e.clientY - y0; if (Math.abs(dy) > 10) an = true; if (dy > 0) gsEl.querySelector('.gsv-box').style.transform = `translate(-50%,calc(-50% + ${dy}px)) scale(${1 - Math.min(.15, dy / 2000)})`; });
+  const los = e => { if (!zieh) return; zieh = false; const dx = e.clientX - x0, dy = e.clientY - y0, kurz = Date.now() - t0 < 260; gsEl.querySelector('.gsv-box').style.transform = '';
+    if (dy > 110) return gsZu(); if (dy < -80 && !gsJetzt().ich) { gsReaktBlatt(); return; } gsPause(false);
+    if (kurz && Math.abs(dx) < 12 && Math.abs(dy) < 12) gsGeh(e.clientX < innerWidth * .33 ? -1 : 1); };
+  gsEl.addEventListener('pointerup', los); gsEl.addEventListener('pointercancel', los);
+  gsEl.querySelector('.gsv-zu').onclick = gsZu; gsEl.querySelector('.gsv-mehr').onclick = gsMehr;
+  document.addEventListener('keydown', e => { if (!gsV || gsEl.hidden || gsEl.querySelector('.gsv-blatt:not([hidden])')) return; if (e.key === 'Escape') gsZu(); if (e.key === 'ArrowRight') gsGeh(1); if (e.key === 'ArrowLeft') gsGeh(-1); });
+}
+const gsJetzt = () => { const p = gsV.pers[gsV.pi]; return {p, x: p.l[gsV.ii], ich: p.g === gsIch()}; };
+function gsMal() {
+  const {p, x, ich} = gsJetzt(); if (!x) return gsZu();
+  gsEl.querySelector('.gsv-balken').innerHTML = p.l.map((_, j) => `<i><b style="width:${j < gsV.ii ? 100 : 0}%"></b></i>`).join('');
+  const img = gsEl.querySelector('.gsv-bild'); img.src = `/api/gschicht?bild=${x.id}`; img.onerror = () => { img.removeAttribute('src'); };
+  gsEl.querySelector('.gsv-av').textContent = gsKopf(p.name); gsEl.querySelector('.gsv-name').textContent = ich ? 'Dei Gschicht' : p.name; gsEl.querySelector('.gsv-zeit').textContent = gsWann(x.zeit);
+  gsUmfrage(x); gsFuss(x, ich); gsMerk(x.id);
+  const n = p.l[gsV.ii + 1] || gsV.pers[gsV.pi + 1]?.l[0]; if (n) { const i = new Image(); i.src = `/api/gschicht?bild=${n.id}`; }
+  gsV.t = 0; gsV.start = performance.now(); gsV.pause = false; cancelAnimationFrame(gsV.raf); gsTick();
+}
+function gsTick() {
+  if (!gsV) return; const b = gsEl.querySelectorAll('.gsv-balken b')[gsV.ii]; const now = performance.now();
+  if (!gsV.pause) { gsV.t += now - gsV.start; } gsV.start = now;
+  if (b) b.style.width = Math.min(100, gsV.t / GS_DAUER * 100) + '%';
+  if (gsV.t >= GS_DAUER) return gsGeh(1); gsV.raf = requestAnimationFrame(gsTick);
+}
+function gsPause(an) { if (gsV) gsV.pause = an; }
+function gsGeh(r) {
+  if (!gsV) return; const p = gsV.pers[gsV.pi]; let ii = gsV.ii + r;
+  if (ii >= p.l.length) { if (gsV.pi + 1 >= gsV.pers.length || p.g === gsIch()) return gsZu(); gsV.pi++; const gs = gsGsehn(), l = gsV.pers[gsV.pi].l; ii = Math.max(0, l.findIndex(x => !gs.has(x.id))); }
+  else if (ii < 0) { if (gsV.pi === 0 || p.g === gsIch()) ii = 0; else { gsV.pi--; ii = 0; } }
+  gsV.ii = ii; tone(560, .03, 'triangle'); gsMal();
+}
+function gsZu() { if (!gsEl) return; cancelAnimationFrame(gsV?.raf); gsV = null; gsEl.hidden = true; gsEl.querySelector('.gsv-blatt').hidden = true; document.body.classList.remove('gsoffen'); gsLeisteZeigen(); }
+function gsStimmen() { try { return JSON.parse(localStorage.getItem('hossingen-gs-stimme')) || {}; } catch (e) { return {}; } }
+function gsUmfrage(x) {
+  const el = gsEl.querySelector('.gsv-um'); if (!x.frage || !x.opt) { el.innerHTML = ''; return; }
+  const meine = gsStimmen()[x.id], s = x.s || x.opt.map(() => 0), sum = s.reduce((a, b) => a + b, 0);
+  el.innerHTML = `<div class="gs-umfrage"><b>${esc(x.frage)}</b>${x.opt.map((o, i) => meine !== undefined
+    ? `<button type="button" class="gsu-o erg ${meine === i ? 'mein' : ''}" data-w="${i}"><i style="width:${sum ? Math.round(s[i] / sum * 100) : 0}%"></i><span>${esc(o)}</span><em>${sum ? Math.round(s[i] / sum * 100) : 0} %</em></button>`
+    : `<button type="button" class="gsu-o" data-w="${i}"><span>${esc(o)}</span></button>`).join('')}${meine !== undefined ? `<small>${sum} ${sum === 1 ? 'Stimme' : 'Stimmen'}</small>` : ''}</div>`;
+  el.querySelectorAll('.gsu-o').forEach(b => b.onclick = ev => { ev.stopPropagation(); const w = +b.dataset.w, alt = gsStimmen()[x.id]; if (alt === w) return;
+    const st = gsStimmen(); st[x.id] = w; try { localStorage.setItem('hossingen-gs-stimme', JSON.stringify(st)); } catch (e) {}
+    x.s = x.s || x.opt.map(() => 0); if (alt !== undefined && x.s[alt] > 0) x.s[alt]--; x.s[w]++; tone(880, .06, 'triangle'); gsPost({stimme: x.id, wahl: w}); gsUmfrage(x); });
+}
+function gsFuss(x, ich) {
+  const f = gsEl.querySelector('.gsv-fuss'), r = x.r || {}, n = Object.values(r).reduce((a, b) => a + b, 0);
+  if (ich) { f.innerHTML = `<button type="button" class="gsv-gsehn">👁 Gsehn vo …${n ? ` · ${n} Reaktion${n === 1 ? '' : 'en'}` : ''}</button>`; f.querySelector('.gsv-gsehn').onclick = () => gsGsehnBlatt(x); return; }
+  f.innerHTML = `<div class="gsv-schnell">${GS_REAKT.map(e => `<button type="button" data-r="${e}">${e}</button>`).join('')}<button type="button" class="gsv-auf">⬆︎ Spruch</button></div>`;
+  f.querySelectorAll('[data-r]').forEach(b => b.onclick = () => gsReakt(x, b.dataset.r)); f.querySelector('.gsv-auf').onclick = gsReaktBlatt;
+}
+function gsFlug(t) { const el = gsEl.querySelector('.gsv-flug'); for (let i = 0; i < 6; i++) { const s = document.createElement('span'); s.textContent = t; s.style.left = (20 + Math.random() * 60) + '%'; s.style.animationDelay = (i * 70) + 'ms'; el.append(s); setTimeout(() => s.remove(), 1600); } }
+function gsReakt(x, was) { x.r = x.r || {}; x.r[was] = (x.r[was] || 0) + 1; gsFlug(was.startsWith('s') ? '💬' : was); tone(990, .06, 'triangle'); gsPost({reakt: x.id, was}); pop(was.startsWith('s') ? `💬 „${SOZ_SPRUECHE[+was.slice(1)]}“ gschickt` : `${was} gschickt`); }
+function gsBlatt(html) { gsPause(true); const b = gsEl.querySelector('.gsv-blatt'); b.innerHTML = `<i class="gsv-griff"></i>${html}<button type="button" class="gsv-bzu">Schließen</button>`; b.hidden = false;
+  b.querySelector('.gsv-bzu').onclick = gsBlattZu; let y0 = null; b.ontouchstart = e => { y0 = b.scrollTop > 0 ? null : e.touches[0].clientY; }; b.ontouchend = e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) gsBlattZu(); y0 = null; }; return b; }
+function gsBlattZu() { gsEl.querySelector('.gsv-blatt').hidden = true; gsPause(false); }
+function gsReaktBlatt() {
+  const {x} = gsJetzt(); const b = gsBlatt(`<div class="gsv-gross">${GS_REAKT.map(e => `<button type="button" data-r="${e}">${e}</button>`).join('')}</div><div class="gsv-sprueche">${SOZ_SPRUECHE.map((s, i) => `<button type="button" data-r="s${i}">${esc(s)}</button>`).join('')}</div>`);
+  b.querySelectorAll('[data-r]').forEach(k => k.onclick = () => { gsReakt(x, k.dataset.r); gsBlattZu(); });
+}
+async function gsGsehnBlatt(x) {
+  const b = gsBlatt('<h3>👁 Gsehn vo</h3><p class="small">Lädt …</p>'); const d = await api(`gschicht?gsehn=${x.id}&geraet=${geraetId()}`); if (b.hidden) return;
+  const r = {}; (d?.r || []).forEach(([w, n]) => { (r[n] ||= []).push(w.startsWith('s') ? `„${SOZ_SPRUECHE[+w.slice(1)]}“` : w); });
+  const l = d?.liste || [], namen = new Set(l.map(y => y.name)); Object.keys(r).forEach(n => namen.add(n));
+  b.querySelector('p').outerHTML = namen.size ? `<ul class="gsv-liste">${[...namen].map(n => `<li><span class="gsv-av klein">${gsKopf(n)}</span><b>${esc(n)}</b><span>${esc((r[n] || []).join(' '))}</span></li>`).join('')}</ul>` : '<p class="small">No koiner. Wart a bissle!</p>';
+}
+function gsMehr() {
+  const {x, ich} = gsJetzt();
+  if (ich) { const b = gsBlatt('<h3>Gschicht löschen?</h3><p class="small">Dann isch se für alle weg.</p><button type="button" class="gsv-rot">🗑️ Ja, weg damit</button>');
+    b.querySelector('.gsv-rot').onclick = async () => { const r = await gsPost({weg: x.id}); if (r.ok) { gsD.liste = gsD.liste.filter(y => y.id !== x.id); try { localStorage.setItem('hossingen-gs', JSON.stringify(gsD)); } catch (e) {} pop('🗑️ Gschicht gelöscht'); gsZu(); gsLaden(); } else pop(r.fehler || 'Hat ned klappt.'); }; return; }
+  const b = gsBlatt(`<h3>⚠️ Gschicht melden</h3><p class="small">Der Betreiber schaut’s an und löscht, was ned passt.</p>${['Anstößig oder eklig', 'Foto von mir ohne Erlaubnis', 'Beleidigend', 'Sonstiges'].map(g => `<button type="button" class="gsv-grund">${g}</button>`).join('')}`);
+  b.querySelectorAll('.gsv-grund').forEach(k => k.onclick = async () => { await gsPost({melden: x.id, grund: k.textContent}); pop('⚠️ Danke, isch gmeldet.'); gsBlattZu(); });
+}
+
+/* ----- Neue Gschicht: Auswahl, Editor, Teilen ----- */
+function gsNeu() {
+  if (!nameDa(true)) return; sheetWunsch = Date.now(); mode = 'menu';
+  overlay(`<h2>📸 Dei Gschicht</h2><p>Für alle in Hossingen sichtbar, 7 Tage lang.</p>
+    <div class="gsw"><button type="button" class="gsw-b" data-a="foto"><b>📷</b>Foto</button><button type="button" class="gsw-b" data-a="text"><b>Aa</b>Text</button><button type="button" class="gsw-b" data-a="umfrage"><b>🗳️</b>Umfrage</button></div>
+    <input type="file" id="gsDatei" accept="image/*" multiple hidden><p class="small">Bis zu 10 Fotos auf oimol, jedes wird a eigene Gschicht. Keine Fotos von anderen ohne deren Erlaubnis, nix Anstößiges.</p><!--btns-->`, [{t: 'Zurück', alt: 1, f: menu}]);
+  const card = $('card'), inp = $('gsDatei');
+  card.querySelectorAll('.gsw-b').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'foto') inp.click(); else gsEditor({typ: 'farbe', i: Math.floor(Math.random() * GS_FARBEN.length)}, [], a === 'umfrage'); });
+  inp.onchange = async () => { const f = [...inp.files].slice(0, 10); if (!f.length) return; pop('Moment …');
+    const bilder = []; for (const d of f) { const c = await gsFotoLaden(d); if (c) bilder.push(c); }
+    if (!bilder.length) { pop('Des Foto ko i ned lesa.'); return; } gsEditor({typ: 'foto', c: bilder[0]}, bilder.slice(1), false); };
+}
+async function gsFotoLaden(datei) { // auf höchstens 1600 px verkleinert in ein Canvas, Drehung aus der Kamera übernimmt der Browser
+  try { const url = URL.createObjectURL(datei), img = new Image(); img.src = url; await img.decode(); const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c; } catch (e) { return null; }
+}
+function gsHintergrund(x, bg) {
+  if (bg.typ === 'farbe') { const [a, b] = GS_FARBEN[bg.i % GS_FARBEN.length], g = x.createLinearGradient(0, 0, GS_W * .4, GS_H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, GS_W, GS_H); return; }
+  const c = bg.c, kc = Math.max(GS_W / c.width, GS_H / c.height), kf = Math.min(GS_W / c.width, GS_H / c.height);
+  x.save(); x.filter = 'blur(28px) brightness(.55)'; x.drawImage(c, (GS_W - c.width * kc) / 2 - 40, (GS_H - c.height * kc) / 2 - 40, c.width * kc + 80, c.height * kc + 80); x.restore();
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 0, GS_W, GS_H); x.drawImage(c, (GS_W - c.width * kf) / 2, (GS_H - c.height * kf) / 2, c.width * kf, c.height * kf);
+}
+function gsZeilen(x, t, max) { const out = []; String(t).split('\n').forEach(abs => { let z = ''; abs.split(' ').forEach(w => { const p = z ? z + ' ' + w : w; if (x.measureText(p).width > max && z) { out.push(z); z = w; } else z = p; }); out.push(z); }); return out; }
+const GS_TFARBEN = ['#ffffff', '#111111', '#f2c14e', '#e63946', '#2f8a3a', '#4f86c6', '#ff7eb6'];
+function gsElement(x, it, sel) {
+  x.save(); x.translate(it.x, it.y); x.rotate(it.r); x.scale(it.s, it.s); x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (it.typ === 'emoji') { x.font = '130px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif'; x.fillText(it.t, 0, 6); it._w = 150; it._h = 150; }
+  else { x.font = '800 62px Nunito, sans-serif'; const z = gsZeilen(x, it.t, 720), w = Math.max(...z.map(l => x.measureText(l).width)), lh = 76, h = z.length * lh; it._w = w + 56; it._h = h + 36;
+    const farbe = GS_TFARBEN[it.f || 0];
+    if (it.stil === 1 || it.stil === 2) { x.fillStyle = it.stil === 1 ? 'rgba(255,255,255,.95)' : farbe; x.beginPath(); x.roundRect ? x.roundRect(-it._w / 2, -it._h / 2, it._w, it._h, 26) : x.rect(-it._w / 2, -it._h / 2, it._w, it._h); x.fill(); }
+    x.fillStyle = it.stil === 1 ? (farbe === '#ffffff' ? '#111' : farbe) : it.stil === 2 ? (farbe === '#ffffff' || farbe === '#f2c14e' ? '#111' : '#fff') : farbe;
+    if (!it.stil) { x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14; x.shadowOffsetY = 3; }
+    z.forEach((l, i) => x.fillText(l, 0, -h / 2 + lh / 2 + i * lh + 2)); }
+  if (sel) { x.shadowColor = 'transparent'; x.setLineDash([14, 10]); x.lineWidth = 4 / it.s; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeRect(-it._w / 2 - 6, -it._h / 2 - 6, it._w + 12, it._h + 12); }
+  x.restore();
+}
+let gsE = null;
+function gsEditor(bg, extra, umfrage) {
+  const el = document.createElement('div'); el.className = 'gse'; document.body.append(el); document.body.classList.add('gsoffen');
+  el.innerHTML = `<div class="gsv-box"><canvas width="${GS_W}" height="${GS_H}"></canvas><div class="gsv-um"></div></div>
+    <div class="gse-werkz"><button type="button" data-w="text" aria-label="Text">Aa</button><button type="button" data-w="sticker" aria-label="Sticker">😀</button>${bg.typ === 'farbe' ? '<button type="button" data-w="farbe" aria-label="Farbe">🎨</button>' : ''}<button type="button" data-w="umfrage" aria-label="Umfrage">🗳️</button></div>
+    <button type="button" class="gse-zu" aria-label="Abbrechen">✕</button><button type="button" class="gse-weg" hidden aria-label="Löschen">🗑️</button>
+    <button type="button" class="gse-teil">${extra.length ? `Teilen (${extra.length + 1}) ➤` : 'Teilen ➤'}</button><div class="gse-panel" hidden></div><div class="gse-stand" hidden></div>`;
+  const cv = el.querySelector('canvas'), x = cv.getContext('2d');
+  gsE = {el, bg, extra, items: [], sel: null, umfrage: null};
+  const mal = (ohneAuswahl) => { gsHintergrund(x, gsE.bg); gsE.items.forEach(it => gsElement(x, it, !ohneAuswahl && it === gsE.sel)); el.querySelector('.gse-weg').hidden = !gsE.sel; };
+  gsE.mal = mal;
+  const umMal = () => { const u = gsE.umfrage, b = el.querySelector('.gsv-um'); b.innerHTML = u ? `<div class="gs-umfrage"><b>${esc(u.frage)}</b>${u.opt.map(o => `<button type="button" class="gsu-o"><span>${esc(o)}</span></button>`).join('')}</div>` : ''; b.firstElementChild?.addEventListener('click', () => gsUmfragePanel(umMal)); };
+  gsE.umMal = umMal;
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * GS_W / r.width, y: (e.clientY - r.top) * GS_H / r.height}; };
+  const treffer = p => { for (let i = gsE.items.length - 1; i >= 0; i--) { const it = gsE.items[i], dx = p.x - it.x, dy = p.y - it.y, c = Math.cos(-it.r), s = Math.sin(-it.r), lx = (dx * c - dy * s) / it.s, ly = (dx * s + dy * c) / it.s;
+    if (Math.abs(lx) < it._w / 2 + 30 && Math.abs(ly) < it._h / 2 + 30) return it; } return null; };
+  const pts = new Map(); let g = null; const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), wink = (a, b) => Math.atan2(b.y - a.y, b.x - a.x), mitte = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = pos(e); pts.set(e.pointerId, p);
+    if (pts.size === 1) { const it = treffer(p); if (it) { gsE.sel = it; gsE.items.splice(gsE.items.indexOf(it), 1); gsE.items.push(it); } g = {typ: 'zieh', it, p0: p, x0: it?.x, y0: it?.y, t0: Date.now(), weg: false, warSel: it && it === gsE.sel}; }
+    else if (pts.size === 2 && gsE.sel) { const [a, b] = [...pts.values()], it = gsE.sel; g = {typ: 'zwei', it, d0: dist(a, b), w0: wink(a, b), s0: it.s, r0: it.r, m0: mitte(a, b), x0: it.x, y0: it.y}; }
+    mal(); });
+  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pos(e); pts.set(e.pointerId, p); if (!g) return;
+    if (g.typ === 'zieh' && g.it && pts.size === 1) { if (dist(p, g.p0) > 8) g.weg = true; g.it.x = g.x0 + p.x - g.p0.x; g.it.y = g.y0 + p.y - g.p0.y; mal(); }
+    else if (g.typ === 'zwei' && pts.size === 2) { const [a, b] = [...pts.values()], m = mitte(a, b); g.it.s = Math.max(.3, Math.min(5, g.s0 * dist(a, b) / g.d0)); let r = g.r0 + wink(a, b) - g.w0; r = Math.atan2(Math.sin(r), Math.cos(r)); g.it.r = r; g.it.x = g.x0 + m.x - g.m0.x; g.it.y = g.y0 + m.y - g.m0.y; mal(); } });
+  const hoch = e => { pts.delete(e.pointerId); if (!g) return;
+    if (g.typ === 'zieh' && !g.weg && Date.now() - g.t0 < 350) { if (g.it && g.it.typ === 'text') gsTextPanel(g.it); else if (!g.it) { gsE.sel = null; if (!gsE.items.length && gsE.bg.typ === 'farbe') gsTextPanel(); } }
+    if (!pts.size) g = null; mal(); };
+  cv.addEventListener('pointerup', hoch); cv.addEventListener('pointercancel', hoch);
+  cv.addEventListener('wheel', e => { if (!gsE.sel) return; e.preventDefault(); gsE.sel.s = Math.max(.3, Math.min(5, gsE.sel.s * (e.deltaY < 0 ? 1.08 : .93))); mal(); }, {passive: false});
+  el.querySelector('.gse-weg').onclick = () => { gsE.items = gsE.items.filter(i => i !== gsE.sel); gsE.sel = null; mal(); };
+  el.querySelector('.gse-zu').onclick = gsEditorZu;
+  el.querySelectorAll('.gse-werkz button').forEach(b => b.onclick = () => { const w = b.dataset.w; if (w === 'text') gsTextPanel(); if (w === 'sticker') gsStickerPanel(); if (w === 'farbe') { gsE.bg.i = (gsE.bg.i + 1) % GS_FARBEN.length; mal(); } if (w === 'umfrage') gsUmfragePanel(umMal); });
+  el.querySelector('.gse-teil').onclick = gsTeilen;
+  mal(); if (umfrage) gsUmfragePanel(umMal); else if (bg.typ === 'farbe') gsTextPanel();
+}
+function gsEditorZu() { if (!gsE) return; gsE.el.remove(); gsE = null; document.body.classList.remove('gsoffen'); }
+function gsPanel(html) { const p = gsE.el.querySelector('.gse-panel'); p.innerHTML = html; p.hidden = false; return p; }
+function gsTextPanel(it) {
+  const neu = !it; it = it || {typ: 'text', t: '', x: GS_W / 2, y: GS_H * .4, s: 1, r: 0, f: 0, stil: 0};
+  const p = gsPanel(`<textarea maxlength="200" rows="3" placeholder="Schreib was …">${esc(it.t)}</textarea><div class="gse-farben">${GS_TFARBEN.map((f, i) => `<button type="button" data-f="${i}" style="background:${f}" class="${(it.f || 0) === i ? 'an' : ''}" aria-label="Farbe"></button>`).join('')}<button type="button" class="gse-stil">A̲ Stil</button></div><button type="button" class="gse-ok">Fertig</button>`);
+  const ta = p.querySelector('textarea'); setTimeout(() => ta.focus(), 50);
+  p.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { it.f = +b.dataset.f; p.querySelectorAll('[data-f]').forEach(k => k.classList.toggle('an', k === b)); });
+  p.querySelector('.gse-stil').onclick = () => { it.stil = ((it.stil || 0) + 1) % 3; pop(['Stil: Schatten', 'Stil: weiße Box', 'Stil: Farbbox'][it.stil]); };
+  p.querySelector('.gse-ok').onclick = () => { it.t = ta.value.trim(); p.hidden = true; ta.blur();
+    if (!it.t) { gsE.items = gsE.items.filter(i => i !== it); gsE.sel = null; } else { if (neu) gsE.items.push(it); gsE.sel = it; } gsE.mal(); };
+}
+function gsStickerPanel() {
+  const p = gsPanel(`<div class="gse-sticker">${GS_STICKER.map(s => `<button type="button">${s}</button>`).join('')}</div><button type="button" class="gse-ok">Fertig</button>`);
+  p.querySelectorAll('.gse-sticker button').forEach(b => b.onclick = () => { const it = {typ: 'emoji', t: b.textContent, x: GS_W / 2 + (Math.random() - .5) * 200, y: GS_H * .3 + (Math.random() - .5) * 200, s: 1, r: (Math.random() - .5) * .4}; gsE.items.push(it); gsE.sel = it; p.hidden = true; gsE.mal(); });
+  p.querySelector('.gse-ok').onclick = () => { p.hidden = true; };
+}
+function gsUmfragePanel(umMal) {
+  const u = gsE.umfrage || {frage: '', opt: ['Jo', 'Noi']};
+  const p = gsPanel(`<h3>🗳️ Umfrage</h3><input class="gse-in" maxlength="80" placeholder="Frage, z. B. Wer gwinnt am Samstag?" value="${esc(u.frage)}">${[0, 1, 2, 3].map(i => `<input class="gse-in o" maxlength="30" placeholder="${i < 2 ? 'Antwort ' + (i + 1) : 'Antwort ' + (i + 1) + ' (freiwillig)'}" value="${esc(u.opt[i] || '')}">`).join('')}
+    <div class="gse-zeile">${gsE.umfrage ? '<button type="button" class="gse-raus">Umfrage weg</button>' : ''}<button type="button" class="gse-ok">Fertig</button></div>`);
+  setTimeout(() => p.querySelector('.gse-in').focus(), 50);
+  p.querySelector('.gse-raus')?.addEventListener('click', () => { gsE.umfrage = null; p.hidden = true; umMal(); });
+  p.querySelector('.gse-ok').onclick = () => { const frage = p.querySelector('.gse-in').value.trim(), opt = [...p.querySelectorAll('.gse-in.o')].map(i => i.value.trim()).filter(Boolean);
+    if (!frage && !gsE.umfrage) { p.hidden = true; return; } if (!frage || opt.length < 2) { pop('Frage und mindestens 2 Antworten'); return; }
+    gsE.umfrage = {frage, opt}; p.hidden = true; document.activeElement?.blur?.(); umMal(); };
+}
+function gsJpeg(c, max) { // Qualität runter, bis es passt
+  for (const q of [.86, .8, .72, .62, .5, .4]) { const b = c.toDataURL('image/jpeg', q).split(',')[1]; if (b.length <= max) return b; } return null;
+}
+function gsKlein(c) { const k = document.createElement('canvas'); k.width = 180; k.height = 320; k.getContext('2d').drawImage(c, 0, 0, 180, 320); return gsJpeg(k, 58000); }
+async function gsTeilen() {
+  if (!gsE) return;
+  let ok = false; try { ok = !!localStorage.getItem('hossingen-gs-regel'); } catch (e) {}
+  if (!ok) { const p = gsPanel(`<h3>Kurz vorab</h3><p>Deine Gschicht sieht ganz Hossingen, 7 Tage lang.</p><p><b>Keine Fotos von anderen ohne deren Erlaubnis, nix Anstößiges. Wird gelöscht.</b></p><button type="button" class="gse-ok">Verstanden, teilen</button>`);
+    p.querySelector('.gse-ok').onclick = () => { try { localStorage.setItem('hossingen-gs-regel', '1'); } catch (e) {} p.hidden = true; gsTeilen(); }; return; }
+  const btn = gsE.el.querySelector('.gse-teil'), stand = gsE.el.querySelector('.gse-stand'); btn.disabled = true;
+  const cv = gsE.el.querySelector('canvas'); gsE.sel = null; gsE.mal(true);
+  const liste = [{daten: gsJpeg(cv, 940000), klein: gsKlein(cv), frage: gsE.umfrage?.frage, opt: gsE.umfrage?.opt}];
+  for (const c of gsE.extra) { const t = document.createElement('canvas'); t.width = GS_W; t.height = GS_H; gsHintergrund(t.getContext('2d'), {typ: 'foto', c}); liste.push({daten: gsJpeg(t, 940000), klein: gsKlein(t)}); }
+  let fertig = 0, fehler = '';
+  for (const n of liste) { stand.hidden = false; stand.textContent = liste.length > 1 ? `Lädt hoch … ${fertig + 1} von ${liste.length}` : 'Lädt hoch …';
+    if (!n.daten) { fehler = 'Bild zu groß.'; break; } const r = await gsPost({neu: n}); if (!r.ok) { fehler = r.fehler || 'Hat ned klappt.'; break; } fertig++; }
+  stand.hidden = true; btn.disabled = false;
+  if (!fertig) { pop(fehler || 'Hat ned klappt.'); return; }
+  tone(880, .1, 'triangle'); pop(fertig > 1 ? `📸 ${fertig} Gschichtn teilt!` : '📸 Gschicht teilt!'); if (fehler) setTimeout(() => pop(fehler), 2500);
+  gsEditorZu(); gsD = {...(gsD || {}), st: 0}; await gsLaden(); menu();
+}
+try { const q = new URLSearchParams(location.search).get('gs'); if (q) setTimeout(async () => { await gsLaden(); const x = gsAktuell().find(y => y.id === +q); if (x) gsZeigen(x.g === gsIch() ? 'ich' : x.g, x.id); }, 1800); } catch (e) {}
 function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
@@ -5087,6 +5376,7 @@ function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impress
     <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
     <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
     <p class="small"><b>„Wos isch passiert“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
+    <p class="small"><b>Gschichtn (Stories):</b> Teilst du eine Gschicht, speichern wir das Bild (dein Foto mit Text, Stickern und einer möglichen Umfrage), deinen Spitznamen und die zufällige Geräte-Nummer in der Datenbank bei Cloudflare. Dein Handy speichert jedes Foto vor dem Hochladen neu und verkleinert es, dabei fallen Standort (GPS), Kameradaten und alle anderen Metadaten weg. Die Gschicht ist für alle Spieler 7 Tage sichtbar und wird danach gelöscht, ebenso wer sie angeschaut hat, Reaktionen und Stimmen. Du kannst sie jederzeit selbst löschen (⋯ in der Gschicht). Wer eine Gschicht meldet, schickt uns den Hinweis per E-Mail, wir löschen, was nicht passt. Lade keine Fotos von anderen ohne deren Erlaubnis hoch (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
