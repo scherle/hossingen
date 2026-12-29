@@ -13,7 +13,37 @@ import {zaehler} from './zaehler.js';
 import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
 const SPIELE_FB = ['allgemein'];
-let uebMerk = null, jahrMerk = null, jahrPush = false;
+let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
+// Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
+const WOCHE = ['7m', 'maibaum', 'kegeln', 'stock', 'drachen', 'krone', 'schanze', 'feuer', 'kirche', 'bauernhof', 'grenz', 'sack', 'brunnen', 'hammel', 'kutsche', 'schuh', 'burtel', 'weckle', 'reiter', 'maus', 'rat', 'ski', 'loben', 'lamm', 'kisten', 'fass', 'hockete', 'goela', 'kelten', 'hexe', 'grombira', 'bagger', 'feuerwehr', 'gaertnerei', 'laterne', 'holz', 'schlitten', 'neubau', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'voelkerball', 'pommes', 'party', 'schaefer'];
+const WOCHE0 = Date.UTC(2026, 11, 27, 23), WOCHE_MS = 7 * 864e5;
+const wocheNr = t => Math.floor((t - WOCHE0) / WOCHE_MS);
+async function wocheRang(db, nr) {
+  const spiel = WOCHE.filter(id => SPIELE.includes(id))[((nr % WOCHE.length) + WOCHE.length) % WOCHE.length], ab = WOCHE0 + nr * WOCHE_MS, w = WENIGER.includes(spiel);
+  const {results} = await db.prepare(`WITH b AS (SELECT geraet, ${w ? 'MIN' : 'MAX'}(punkte) AS p, MIN(zeit) AS z FROM punkte WHERE spiel = ? AND zeit >= ? AND zeit < ? GROUP BY geraet),
+    n AS (SELECT geraet, name FROM punkte WHERE id IN (SELECT MAX(id) FROM punkte GROUP BY geraet))
+    SELECT n.name, substr(b.geraet, -8) AS g, b.p FROM b JOIN n ON n.geraet = b.geraet ORDER BY b.p ${w ? 'ASC' : 'DESC'}, b.z ASC LIMIT 30`).bind(spiel, ab, ab + WOCHE_MS).all();
+  return {nr, spiel, ab, bis: ab + WOCHE_MS, liste: results};
+}
+async function wocheDaten(db) { // gemerkt, solange keine neue Runde dazukommt (höchstens 1× pro Minute neu)
+  const jetzt = Date.now(), nr = wocheNr(jetzt);
+  if (wocheMerk && wocheMerk.nr === nr && jetzt - wocheMerk.t < 60000) return wocheMerk.d;
+  const max = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m');
+  if (!(wocheMerk && wocheMerk.nr === nr && wocheMerk.max === max)) { const d = await wocheRang(db, nr), v = nr > 0 ? await wocheRang(db, nr - 1) : null;
+    d.vorher = v && v.liste[0] ? {spiel: v.spiel, name: v.liste[0].name, g: v.liste[0].g, p: v.liste[0].p} : null; wocheMerk = {nr, max, d}; }
+  wocheMerk.t = jetzt; return wocheMerk.d;
+}
+// Montags ab 8 Uhr einmal Push an alle: Sieger der letzten Woche und das neue Spiel
+async function wochePushPruefen(db, env, ctx) {
+  const jetzt = Date.now(), nr = wocheNr(jetzt); if (nr < 1 || wochePush[nr] || jetzt < WOCHE0 + nr * WOCHE_MS + 8 * 3600e3 || jetzt > WOCHE0 + nr * WOCHE_MS + 2 * 864e5) return; wochePush[nr] = 1;
+  await db.prepare('CREATE TABLE IF NOT EXISTS push_einmal (id TEXT PRIMARY KEY, zeit INTEGER NOT NULL)').run();
+  const r = await db.prepare('INSERT OR IGNORE INTO push_einmal (id, zeit) VALUES (?, ?)').bind('woche-' + nr, jetzt).run(); if (!r.meta?.changes) return;
+  const d = await wocheDaten(db), text = (d.vorher ? `${d.vorher.name} hat das Spiel der Woche gewonnen! ` : '') + 'Neues Spiel der Woche ist da. Wer holt sich den Wochensieg?';
+  const job = (async () => { const {results} = await db.prepare('SELECT endpoint, p256dh, auth FROM push_abo').all();
+    for (const a of results) { const st = await pushSenden(a, {titel: '🏅 Spiel der Woche', text, url: '/?woche=1', tag: 'woche'}, env).catch(() => 0);
+      if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); } })().catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+}
 async function jahrDaten(db) {
   const max = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m');
   if (jahrMerk && jahrMerk.max === max) return jahrMerk.d;
@@ -100,7 +130,7 @@ export async function bestenliste(request, env, ctx) {
   try {
     await tabellen(db);
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg, ctx); if (r) return r; }
-    if (weg === '/api/neu') await jahrPushPruefen(db, env, ctx).catch(() => {});
+    if (weg === '/api/neu') { await jahrPushPruefen(db, env, ctx).catch(() => {}); await wochePushPruefen(db, env, ctx).catch(() => {}); }
     if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') {
       const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');
@@ -205,6 +235,12 @@ export async function bestenliste(request, env, ctx) {
       const g = url.searchParams.get('meine') || ''; if (!geraetOk(g)) return antwort({liste: []});
       const {results} = await db.prepare('SELECT id, spiel, art, substr(text, 1, 160) AS text, zeit, erledigt, erledigt_zeit, antwort, antwort_zeit FROM feedback WHERE geraet = ? ORDER BY id DESC LIMIT 30').bind(g).all();
       return antwort({liste: results});
+    }
+    if (request.method === 'GET' && weg === '/api/woche') { await wochePushPruefen(db, env, ctx).catch(() => {}); return antwort(await wocheDaten(db)); }
+    if (request.method === 'GET' && weg === '/api/meine') { // eigene Bestwerte je Spiel (nach Neuinstallation oder Handywechsel), über den Index punkte_geraet
+      const g = url.searchParams.get('geraet') || ''; if (!geraetOk(g)) return antwort({spiele: {}});
+      const {results} = await db.prepare('SELECT spiel, MAX(sterne) AS st, MAX(punkte) AS mx, MIN(punkte) AS mn, COUNT(*) AS n FROM punkte WHERE geraet = ? GROUP BY spiel').bind(g).all();
+      return antwort({spiele: Object.fromEntries(results.map(r => [r.spiel, {st: r.st, p: WENIGER.includes(r.spiel) ? r.mn : r.mx, n: r.n}]))});
     }
     if (request.method === 'GET' && weg === '/api/jahr') { // Jahresrückblick 2026: für alle auf einmal gerechnet und gemerkt, solange keine neue Runde dazukommt
       const g = url.searchParams.get('geraet') || '', j = await jahrDaten(db);

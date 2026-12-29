@@ -1,5 +1,5 @@
 // Offline-Speicher: Die Seite lädt alle Dateien aus offline.json in den Cache "hossingen", dieser Service Worker liefert sie von dort aus.
-const V = '9b0582a411'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
+const V = '118e8f13f1'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
 const C = 'hossingen';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
