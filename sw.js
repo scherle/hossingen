@@ -1,10 +1,12 @@
 // Offline-Speicher: Die Seite lädt alle Dateien aus offline.json in den Cache "hossingen", dieser Service Worker liefert sie von dort aus.
-const V = '2e4762816c'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
+const V = '2b5d0e7bcf'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
 const C = 'hossingen';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
+  if (r.method === 'GET' && u.origin === location.origin && u.pathname === '/api/profilbild' && u.searchParams.get('v')) { // Profilbilder: versioniert, also dauerhaft speichern (offline sichtbar)
+    e.respondWith(caches.open('hossingen-pb').then(c => c.match(r).then(a => a || fetch(r).then(n => { if (n.ok) c.put(r, n.clone()); return n; })))); return; }
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.endsWith('.mp4') || u.pathname === '/offline.json') return;
   const pfad = u.pathname === '/' ? '/index.html' : u.pathname;
   if (r.mode === 'navigate' && pfad !== '/index.html') return; // andere Seiten (z. B. /admin) nie als Spielseite speichern

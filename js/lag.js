@@ -19,6 +19,8 @@ var Lag = (function () {
   function norm(s) { return String(s || '').trim().toLocaleLowerCase('de-DE'); }
   function vorn(n) { return String(n || '').replace(/^(Oma|Opa) /, ''); }
   function kopf(n, kl) {
+    var pu = window.pbUrl && n ? window.pbUrl(n) : '';   // Hossingen: Profilbild
+    if (pu) return '<img class="' + (kl || '') + ' lg-pb" src="' + pu + '" alt="">';
     var k = KOPF[n];
     return k ? '<img class="' + (kl || '') + '" src="img/kopf/' + k + '.png" alt="">' : '<span class="' + (kl || '') + ' lg-ini">' + esc(String(n || '?').charAt(0)) + '</span>';
   }

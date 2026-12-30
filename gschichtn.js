@@ -191,7 +191,8 @@ export async function gschicht(request, env, ctx, url, weg, h) {
       if (istRegler) q.push(db.prepare("DELETE FROM foto_reakt WHERE eintrag = ? AND geraet = ? AND was LIKE 's%' AND was <> ?").bind(eintrag, dev, was));
       if (istSpruch) { const k = Object.keys(SPRUCH); q.push(db.prepare(`DELETE FROM foto_reakt WHERE eintrag = ? AND geraet = ? AND was IN (${k.map(() => '?').join(',')}) AND was <> ?`).bind(eintrag, dev, ...k, was)); }
       q.push(db.prepare('INSERT OR IGNORE INTO foto_reakt (eintrag, was, name, geraet, zeit) VALUES (?, ?, ?, ?, ?)').bind(eintrag, was, name, dev, jetzt));
-    } else q.push(db.prepare('DELETE FROM foto_reakt WHERE eintrag = ? AND was = ? AND geraet = ?').bind(eintrag, was, dev));
+    } else { q.push(db.prepare('DELETE FROM foto_reakt WHERE eintrag = ? AND was = ? AND geraet = ?').bind(eintrag, was, dev));
+      if (EMOJI[was] || SPRUCH[was]) q.push(db.prepare('DELETE FROM meldung WHERE ereignis = ? AND von = ? AND text LIKE ?').bind(eintrag, dev, '%' + (EMOJI[was] || SPRUCH[was]) + '%')); }   // zurückgenommen: auch aus „Für di“
     const vorher = an ? await db.prepare('SELECT 1 AS x FROM foto_reakt WHERE eintrag = ? AND was = ? AND geraet = ?').bind(eintrag, was, dev).first() : 1;
     q.push(db.prepare(STAND)); await db.batch(q);
     if (!vorher && e.geraet !== dev) {

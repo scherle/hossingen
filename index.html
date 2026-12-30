@@ -284,6 +284,12 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .mn-sw{flex:none;width:46px;height:28px;border-radius:14px;background:#cfc3ae;position:relative;transition:background .15s}.mn-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.mn-sw.an{background:#3c8a46}.mn-sw.an i{left:21px}
 .mn-pill{flex:none;margin:0 0 0 auto;padding:5px 12px;border:2px solid #3c8a46;border-radius:14px;background:#fff;box-shadow:none;color:#2f6b3a;font:800 13.5px/1.2 Nunito,sans-serif;white-space:nowrap;min-height:0;cursor:pointer}
 .btns .mn-zruck{display:block;width:100%;margin:6px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:13px;box-shadow:0 4px 0 #b8860b;cursor:pointer}
+img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.lg-pb{object-fit:cover;border-radius:50%}
+.pf-kopf{position:relative}.pf-pbk{position:absolute;left:calc(50% + 26px);top:72px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#2f8a3e;font-size:16px;box-shadow:0 2px 4px #0004;cursor:pointer}
+.pbe{text-align:center}.pbe-rund{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:4px auto 10px;border-radius:50%;overflow:hidden;border:4px solid var(--ink);background:#2f8a3e;touch-action:none}
+.pbe-rund canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.pbe-leer{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 90px/1 Nunito,sans-serif;background:#2f8a3e}.pbe-leer img{width:100%;height:100%;object-fit:cover}
+.pbe-zoom{width:80%;margin:0 auto 4px;display:block}.pbe-regel{font-size:14px;background:#fff4d6;border:2px solid #e3c56a;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
+.pbe-wahl{display:block;border:2px dashed #b8860b;border-radius:14px;padding:11px;font:800 16px Nunito,sans-serif;cursor:pointer;margin:0 0 8px}.pbe-ok{display:block;width:100%;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer;margin:0 0 8px}
 .unten-akt{margin-top:10px}.fbseite{text-align:left}.fbf-lab{display:block;margin:0 0 10px}.fbf-spiel{display:block;width:100%;margin-top:4px;padding:9px;border-radius:12px;border:2px solid #d8c8a0;font:700 15px Nunito,sans-serif;background:#fff}.fbseite .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fbseite textarea{width:100%;box-sizing:border-box;min-height:80px;margin:6px 0}.fbf-send{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}.fbf-rueck{margin-top:10px;text-align:left}.textblatt{text-align:left;font-size:15px;line-height:1.5}.al-liste{list-style:none;padding:0;margin:0 0 6px;text-align:left}.al-liste li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}.al-e{flex:none;width:26px;font-size:20px;text-align:center}.al-glei{display:block;margin:0 auto 8px;border:0;border-radius:99px;background:#2f8a3e;color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;cursor:pointer}
 .akt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid #8a6414;border-radius:18px;background:linear-gradient(135deg,#fff6c8,#ffe27a);box-shadow:0 4px 0 #8a6414;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .akt-ic{flex:none;width:50px;height:50px;border-radius:50%;background:#fffbea;display:grid;place-items:center;font-size:26px}.akt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.akt-tx b{position:relative;font-size:17px}.akt-tx small{font-size:14px;font-weight:700;color:#6a5020}.akt-pf{flex:none;font-size:30px;font-weight:900;color:#2c2418}
@@ -1252,14 +1258,14 @@ let uebDaten = null; try { uebDaten = JSON.parse(localStorage.getItem('hossingen
 let feedKurz = null; try { feedKurz = JSON.parse(localStorage.getItem('hossingen-feedkurz')); } catch (e) {}
 const SP_FILTER = [['alle', 'Alle'], ['thronweg', '⚔️ Thron weg'], ['stehlen', '👑 Thron stehlen'], ['neu', '🆕 Noch nie gspielt'], ['fast', '⭐ Fast fertig'], ['schwach', '🐌 Meine schwächsten'], ['best', '💪 Meine besten']];
 let spFilter = 'alle'; try { spFilter = localStorage.getItem('hossingen-spfilter') || 'alle'; } catch (e) {}
-function menu(ziel) {
+function menu(ziel) { pbLaden();
   if (duell) return duellStart();
   if (dorfFrei() && !localStorage.getItem('hossingen-chronik-intro')) { try { localStorage.setItem('hossingen-chronik-intro', '1'); } catch (e) {} mode = 'menu';
     return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: () => menu()}]); }
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true;
   const cont = st.level > 0, desk = !matchMedia('(pointer:coarse)').matches, soon = GAMES.filter(g => !g.ready), z = sozZahl(), gl = z.feed + z.news;
   overlay(`<div class="obn-gruen"><div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte"><span id="offlTop" hidden></span></span>
-      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Für di: wer auf di reagiert hot">🔔<i class="kbadge" id="kbGlocke" ${glN() ? '' : 'hidden'}>${glN() > 9 ? '9+' : glN()}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
+      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Für di: wer auf di reagiert hot">🔔<i class="kbadge" id="kbGlocke" ${glN() ? '' : 'hidden'}>${glN() > 9 ? '9+' : glN()}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? pbKopf(playerName) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
     ${apiOk() ? '<div id="lagSlot"></div>' : ''}<div class="onlzeile">${onlineChip()}${apiOk() ? '<button type="button" class="rausf">⚔️ Wen rausfordern</button>' : ''}</div></div>
     <div class="home"><h1 class="sr">Es war einmal in Hossingen</h1>
     ${iabHtml()}
@@ -1428,8 +1434,9 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
   mode = 'menu';
   const z = (k, ic, t, sub, rechts = '<span class="mn-go">›</span>') => `<button type="button" class="mn-z" data-k="${k}"><span class="mn-ic">${ic}</span><span class="mn-t">${t}${sub ? `<small>${sub}</small>` : ''}</span>${rechts}</button>`;
   const sw = an => `<span class="mn-sw${an ? ' an' : ''}"><i></i></span>`, pushT = () => pushAktiv() ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : !pushGeht() ? (iosOhneApp() ? 'Goht am iPhone nur als App vom Home-Bildschirm' : 'Goht in dem Browser ned') : 'Isch aus';
-  overlay(`<div class="mn-wrap"><div class="mn-kopf"><button type="button" class="mn-av" data-k="av" aria-label="Profilbild">${esc((playerName || '?').slice(0, 1).toUpperCase())}</button><span><b>${esc(playerName || 'Unbekannt')}</b><button type="button" class="mn-link" data-k="nam">Ned du? Nama ändern</button></span></div>
+  overlay(`<div class="mn-wrap"><div class="mn-kopf"><button type="button" class="mn-av" data-k="av" aria-label="Profilbild">${pbKopf(playerName || '?')}</button><span><b>${esc(playerName || 'Unbekannt')}</b><button type="button" class="mn-link" data-k="nam">Ned du? Nama ändern</button></span></div>
     ${playerName ? `<div class="mn-gr">${z('profil', '👤', 'Mein Profil', 'Gschichtn, Rekorde, Abzeichen')}</div>` : ''}
+    ${playerName && apiOk() ? `<div class="mn-gr" style="margin-top:8px">${z('pb', '📷', 'Profilbild', pbUrl(playerName) ? 'Ändern oder entferna' : 'Rundes Bild statt Buchstabe')}</div>` : ''}
     <h3>⚙️ Einstellungen</h3><div class="mn-gr">
       <div class="mn-z" data-k="ton" role="switch" aria-checked="${soundOn}"><span class="mn-ic">🔊</span><span class="mn-t">Musik, Ton und Gräusch<small>${soundOn ? 'An' : 'Aus'}</small></span><button type="button" class="mn-pill" data-k="tontest">Testa</button>${sw(soundOn)}</div>
       ${apiOk() ? `<div class="mn-z" data-k="push" role="switch" aria-checked="${pushAktiv()}"><span class="mn-ic">🔔</span><span class="mn-t">Nachrichta aufs Handy<small id="mnPushT">${pushT()}</small></span>${pushGeht() ? sw(pushAktiv()) : ''}</div>` : ''}
@@ -1455,7 +1462,7 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
       if (pushAktiv()) { try { localStorage.setItem('hossingen-push', '0'); const r = await navigator.serviceWorker.ready; const s = await r.pushManager.getSubscription(); await s?.unsubscribe(); } catch (er) {} }
       else { if (t) t.textContent = 'Schalt ei …'; const ok = await pushEinschalten(); if (ok !== true && t) { t.textContent = ok === 'nein' ? 'Im Browser blockiert: in de Einstellunga erlauba' : 'Hot ned klappt'; return; } }
       return mnStand(); }
-    const ziel = {profil: () => showProfil(playerName, showMehr), av: () => playerName ? showProfil(playerName, showMehr) : null, nam: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (er) {} menu(); setTimeout(() => $('pname')?.focus(), 100); },
+    const ziel = {profil: () => showProfil(playerName, showMehr), av: () => playerName ? showProfilbild(showMehr) : null, pb: () => showProfilbild(showMehr), nam: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (er) {} menu(); setTimeout(() => $('pname')?.focus(), 100); },
       wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
       intro: () => { menu(); vorspann(true); }, impr: () => showImpressum(showMehr), zruck: menu}[k];
     if (ziel) ziel(); };
@@ -4805,6 +4812,55 @@ function showWasNedRecht(zurueck = menu) { sheetWunsch = Date.now(); // 💬 eig
   fbFormular(box, {arten: FB_SEITE, spiel: () => c.querySelector('.fbf-spiel')?.value || 'allgemein'});
   c.querySelector('.rlink')?.addEventListener('click', () => showRueck(() => showWasNedRecht(zurueck)));
 }
+/* ---------- 📷 Profilbild: rundes Bild statt Buchstabe (profilbild.js) ---------- */
+const PB = {k: {}, n: {}, t: 0};
+async function pbLaden(neu) { if (!apiOk() || (!neu && Date.now() - PB.t < 60000)) return; PB.t = Date.now(); const d = await api('profilbilder'); if (!d || !Array.isArray(d.l)) return;
+  const k = {}, n = {}, dop = new Set(); d.l.forEach(([g, z, nm]) => { k[g] = z; const s = String(nm || '').toLocaleLowerCase('de-DE'); if (!s) return; if (n[s] && n[s] !== g) dop.add(s); else n[s] = g; });
+  dop.forEach(s => delete n[s]); const alt = JSON.stringify(PB.k); PB.k = k; PB.n = n; try { localStorage.setItem('hossingen-pb', JSON.stringify({k, n})); } catch (e) {} if (alt !== JSON.stringify(k)) pbNeuMalen(); }
+try { const m = JSON.parse(localStorage.getItem('hossingen-pb')); if (m) { PB.k = m.k || {}; PB.n = m.n || {}; } } catch (e) {}
+function pbUrl(name, kurz) { // eigenes Gerät zuerst, dann Kurz-ID, dann eindeutiger Name
+  if (name && playerName && pfGleich(name, playerName) && !kurz) kurz = geraetId().slice(-8);
+  let g = kurz && PB.k[kurz] ? kurz : null; if (!g && name) g = PB.n[String(name).toLocaleLowerCase('de-DE')] || null;
+  return g && PB.k[g] ? `/api/profilbild?g=${g}&v=${PB.k[g]}` : ''; }
+window.pbUrl = pbUrl;
+function pbKopf(name, kurz, buchstabe) { const u = pbUrl(name, kurz); return u ? `<img class="pb" src="${u}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(String(name || '?').slice(0, 1).toUpperCase()).replace(/'/g, '')}'))">` : (buchstabe ?? esc(String(name || '?').slice(0, 1).toUpperCase())); }
+function pbNeuMalen() { const k = document.querySelector('.kl-ich'); if (k && playerName) { const b = k.querySelector('.kbadge'); k.innerHTML = pbKopf(playerName); if (b) k.append(b); } try { window.Lag?.neuMalen?.(); } catch (e) {} }
+function showProfilbild(zurueck = showMehr) { sheetWunsch = Date.now();
+  let regel = false; try { regel = !!localStorage.getItem('hossingen-pb-regel'); } catch (e) {}
+  const hat = !!pbUrl(playerName);
+  overlay(`<h2>📷 Profilbild</h2><div class="pbe"><div class="pbe-rund"><canvas width="560" height="560"></canvas><div class="pbe-leer">${hat ? `<img src="${pbUrl(playerName)}" alt="">` : esc((playerName || '?').slice(0, 1).toUpperCase())}</div></div>
+    <input type="range" class="pbe-zoom" min="1" max="4" step="0.01" value="1" hidden aria-label="Größer oder kleiner">
+    <p class="small pbe-tipp" hidden>Mit dem Finger verschieba, mit zwei Fingern oder dem Regler größer macha.</p>
+    <p class="pbe-regel"${regel ? ' hidden' : ''}><b>Nur ein Bild von dir selbst oder ein Symbol, nix Anstößiges.</b> Wird sonst glöscht.</p>
+    <label class="pbe-wahl">🖼️ Bild aussuacha<input type="file" accept="image/*" hidden></label>
+    <button type="button" class="pbe-ok" hidden>✓ Speichra</button>${hat ? '<button type="button" class="linkbtn pbe-weg">Bild entferna</button>' : ''}<p class="small pbe-st"></p></div>`, [{t: 'Zruck', alt: 1, f: zurueck}]);
+  const c = $('card'), cv = c.querySelector('canvas'), cx = cv.getContext('2d'), zoom = c.querySelector('.pbe-zoom'), st = c.querySelector('.pbe-st');
+  let img = null, s = 1, x = 0, y = 0;   // s: Zoom über „passt genau“, x/y: Verschiebung in Canvas-Pixeln
+  const grund = () => img ? Math.max(560 / img.width, 560 / img.height) : 1;
+  const mal = () => { if (!img) return; const k = grund() * s, w = img.width * k, hh = img.height * k; x = Math.min(0, Math.max(560 - w, x)); y = Math.min(0, Math.max(560 - hh, y)); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 560, 560); cx.drawImage(img, x, y, w, hh); };
+  const zoomAuf = (ns, mx = 280, my = 280) => { ns = Math.max(1, Math.min(4, ns)); x = mx - (mx - x) * ns / s; y = my - (my - y) * ns / s; s = ns; zoom.value = s; mal(); };
+  c.querySelector('.pbe-wahl input').onchange = e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), i = new Image();
+    i.onload = () => { img = i; s = 1; const k = grund(); x = (560 - i.width * k) / 2; y = (560 - i.height * k) / 2; zoom.value = 1; c.querySelector('.pbe-leer').hidden = true; zoom.hidden = c.querySelector('.pbe-tipp').hidden = c.querySelector('.pbe-ok').hidden = false; mal(); };
+    i.onerror = () => { st.textContent = 'Des Bild kann i ned lesa.'; }; i.src = u; };
+  zoom.oninput = () => zoomAuf(+zoom.value);
+  const pt = new Map(); let d0 = 0, s0 = 1;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 560 / r.width, (e.clientY - r.top) * 560 / r.height]; };
+  cv.onpointerdown = e => { if (!img) return; cv.setPointerCapture(e.pointerId); pt.set(e.pointerId, pos(e)); if (pt.size === 2) { const [a, b] = [...pt.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = s; } };
+  cv.onpointermove = e => { if (!pt.has(e.pointerId)) return; const alt = pt.get(e.pointerId), neu = pos(e); pt.set(e.pointerId, neu);
+    if (pt.size === 1) { x += neu[0] - alt[0]; y += neu[1] - alt[1]; mal(); } else if (pt.size === 2) { const [a, b] = [...pt.values()]; zoomAuf(s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } };
+  cv.onpointerup = cv.onpointercancel = e => pt.delete(e.pointerId);
+  cv.onwheel = e => { if (!img) return; e.preventDefault(); const [mx, my] = pos(e); zoomAuf(s * (e.deltaY < 0 ? 1.1 : 0.9), mx, my); };
+  const schick = async body => { st.textContent = 'Wird gspeichert …'; const r = await fetch('/api/profilbild', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})}).then(q => q.json()).catch(() => null);
+    if (!r || !r.ok) { st.textContent = (r && r.fehler) || 'Hot ned klappt. Bisch online?'; return false; } await pbLaden(true); return true; };
+  c.querySelector('.pbe-ok').onclick = async () => { const o = document.createElement('canvas'); o.width = o.height = 256; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(cv, 0, 0, 256, 256);
+    let q = .82, daten = o.toDataURL('image/jpeg', q); while (daten.length > 54000 && q > .4) { q -= .1; daten = o.toDataURL('image/jpeg', q); }   // ~20–40 KB, ohne Metadaten
+    try { localStorage.setItem('hossingen-pb-regel', '1'); } catch (e) {}
+    if (await schick({daten})) { pop('📷 Dei Profilbild isch drin'); zurueck(); } };
+  c.querySelector('.pbe-weg')?.addEventListener('click', async () => { if (await schick({weg: 1})) { pop('Profilbild entfernt'); zurueck(); } });
+}
+function pbMelden(name, kurz) { const g = kurz || PB.n[String(name).toLocaleLowerCase('de-DE')]; if (!g) return;
+  const d = gsDialog(`<p class="gsm-h">⚠️ Bild melde</p><p class="small" style="text-align:center;margin:0 0 6px">Steffen guckt’s a und löscht, was ned passt.</p>${['Anstößig', 'Ned die Person selber', 'Beleidigend', 'Sonstiges'].map(t => `<button type="button" class="gsm-g" data-g="${t}">${t}</button>`).join('')}<button type="button" class="gsm-g" data-g="">Abbrecha</button>`);
+  d.hg.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { d.zu(); if (!b.dataset.g) return; await fetch('/api/profilbild', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({melden: g, grund: b.dataset.g, name: playerName, geraet: geraetId()})}).catch(() => {}); pop('⚠️ Danke, isch gmeldet.'); }); }
 /* ---------- Rote Linie: die verwehte Hossinger Chronik ---------- */
 // Jedes Dorfspiel bringt eine Seite der Dorfchronik zurück (frei erzählt, mit einem Augenzwinkern). Gezählt wird über die gemerkten Sterne.
 const CHRONIK = {
@@ -5053,7 +5109,7 @@ async function showFuerDi() { sheetWunsch = Date.now(); mode = 'menu';
     html: e.art === 'gesamt' ? `👑 <b>${esc(e.name)}</b> isch jetzt Bester Hossinger und hot di abglöst` : `⚔️ <b>${esc(e.name)}</b> hot di vom Thron gstoßa${e.wert !== '' ? ` (${esc(wertTxt(e.spiel, e.wert))})` : ''}`, her: e.art === 'gesamt' ? 'Bestenliste' : spielName(e.spiel), k: e.art === 'gesamt' ? 'b' : 's:' + e.spiel}));
   rueckListe.filter(r => r.antwort || r.erledigt).forEach(r => l.push({z: r.erledigt_zeit || r.zeit, neu: neuR.has(r.id), av: '📬', html: r.antwort ? `📬 <b>Antwort</b> auf dei Rückmeldung: ${esc(r.antwort)}` : `✅ <b>Umgsetzt:</b> ${esc(String(r.text || '').slice(0, 80))}`, her: 'Rückmeldung', k: 'r'}));
   l.sort((a, b) => b.z - a.z); const box = $('fdliste'); if (!box) return;
-  box.innerHTML = !m && !f ? '<p>Gerade keine Verbindung. Schau später nochmal rein.</p>' : l.length ? l.slice(0, 50).map((x, i) => `<button type="button" class="fdi${x.neu ? ' neu' : ''}" data-i="${i}"><span class="fd-av">${x.av === '📬' ? '📬' : esc(String(x.av || '?').slice(0, 1).toUpperCase())}</span><span class="fdi-t"><span>${x.html} <small class="fdi-h">(${esc(x.her)})</small></span><small>${sozWann(x.z)}</small></span></button>`).join('')
+  box.innerHTML = !m && !f ? '<p>Gerade keine Verbindung. Schau später nochmal rein.</p>' : l.length ? l.slice(0, 50).map((x, i) => `<button type="button" class="fdi${x.neu ? ' neu' : ''}" data-i="${i}"><span class="fd-av">${x.av === '📬' ? '📬' : pbKopf(x.av || '?')}</span><span class="fdi-t"><span>${x.html} <small class="fdi-h">(${esc(x.her)})</small></span><small>${sozWann(x.z)}</small></span></button>`).join('')
     : '<p>Noch nix für di. Wenn jemand auf deine Rekorde oder Gschichtn reagiert, steht’s do.</p>';
   box.onclick = e => { const b = e.target.closest('.fdi'); if (!b) return; const k = l[+b.dataset.i].k; initAudio();
     if (k.startsWith('g:')) { if (window.Lag) Lag.zeig(+k.slice(2)); } else if (k.startsWith('f:')) showFeed(+k.slice(2)); else if (k.startsWith('s:')) spielOeffnen(k.slice(2)); else if (k === 'b') showBestenliste(); else if (k === 'r') showRueck(showFuerDi); };
@@ -5098,7 +5154,7 @@ function fdTag(t) { const d = new Date(t), h = new Date(), g = new Date(Date.now
 function fdGschichtn() { // Gschichtn pro Person zusammengefasst, solange weniger als 2 Std. dazwischen liegen
   const l = (window.Lag && Lag._daten && Lag._daten().lag || []).slice().sort((a, b) => a.zeit - b.zeit), out = [];
   l.forEach(x => { const g = out.find(o => o.name === x.name && x.zeit - o.bis < 7200); if (g) { g.l.push(x); g.bis = x.zeit; } else out.push({name: x.name, l: [x], bis: x.zeit}); });
-  return out.map(g => ({z: g.bis * 1000, typ: 'gs', html: `<div class="ereig fdgs" data-typ="gs"><div class="ekopf"><span class="eicon fd-av">${esc(String(g.name).slice(0, 1).toUpperCase())}</span><p><b>${esc(g.name)}</b> hot ${g.l.length > 1 ? g.l.length + ' Gschichtn' : 'a Gschicht'} teilt${g.l[0].text ? `: ${esc(g.l[0].text)}` : ''}</p><span class="ezeit">${fdUhr(g.bis * 1000)}</span></div>
+  return out.map(g => ({z: g.bis * 1000, typ: 'gs', html: `<div class="ereig fdgs" data-typ="gs"><div class="ekopf"><span class="eicon fd-av">${pbKopf(g.name)}</span><p><b>${esc(g.name)}</b> hot ${g.l.length > 1 ? g.l.length + ' Gschichtn' : 'a Gschicht'} teilt${g.l[0].text ? `: ${esc(g.l[0].text)}` : ''}</p><span class="ezeit">${fdUhr(g.bis * 1000)}</span></div>
     <div class="fdgs-l">${g.l.slice(0, 6).map(x => `<button type="button" class="fdgs-b" data-lag="${x.id}" aria-label="Gschicht ansehen"><img src="/api/foto?bild=${x.id}&klein=1" alt="" loading="lazy"></button>`).join('')}</div></div>`}));
 }
 function fdListe(markId, newsMark) {
@@ -5247,7 +5303,7 @@ function wocheHtml() { // Aufbau wie „Spiel da Woch“ in Loidl Park: Kopf mit
   const d = wocheD; if (!d || !d.spiel || !(d.spiel === 'main' || INTRO[d.spiel]) || Date.now() > d.bis) return '';
   const ich = geraetId().slice(-8), pl = d.liste.findIndex(x => x.g === ich), top = d.liste.slice(0, 3), tage = Math.ceil((d.bis - Date.now()) / 864e5);
   const vorher = d.vorher && Date.now() - d.ab < 3 * 864e5 ? `<span class="wo-vor">Letzte Woche: 🏆 ${esc(d.vorher.name)} bei ${esc(spielName(d.vorher.spiel))}</span>` : '';
-  const zeile = (x, i) => `<span class="wo-z${x.g === ich ? ' ich' : ''}"><span class="wo-m">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><span class="wo-av">${esc(String(x.name || '?').slice(0, 1).toUpperCase())}</span><span class="wo-n">${x.g === ich ? 'Du' : esc(x.name)}</span><span class="wo-w">${esc(wertTxt(d.spiel, x.p))}</span></span>`;
+  const zeile = (x, i) => `<span class="wo-z${x.g === ich ? ' ich' : ''}"><span class="wo-m">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><span class="wo-av">${pbKopf(x.name || '?', x.g)}</span><span class="wo-n">${x.g === ich ? 'Du' : esc(x.name)}</span><span class="wo-w">${esc(wertTxt(d.spiel, x.p))}</span></span>`;
   return `<button type="button" class="woche" data-id="${d.spiel}"><span class="wo-kopf"><b>🏅 Spiel der Woche</b><span class="wo-rest" title="${wocheRest(d.bis)}">${tage > 1 ? `noch ${tage} Tag` : wocheRest(d.bis)}</span></span>
     <span class="wo-spiel"><span class="wo-ic">${spielIcon(d.spiel)}</span><b>${esc(spielName(d.spiel))}</b><span class="wo-los">▶ Spielen</span></span>
     <span class="wo-top">${top.length ? top.map(zeile).join('') + (pl > 2 ? zeile(d.liste[pl], pl) : '') : '<span class="wo-leer">Noch koiner diese Woche. Hol dir Platz 1!</span>'}</span>
@@ -5396,6 +5452,7 @@ function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impress
     <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
     <p class="small"><b>„Wos isch los“, „Für di“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
     <p class="small"><b>Gschichtn (Stories):</b> Teilst du eine Gschicht, speichern wir das Bild (dein Foto mit Text, Stickern und einer möglichen Umfrage), deinen Spitznamen und die zufällige Geräte-Nummer in der Datenbank bei Cloudflare. Dein Handy speichert jedes Foto vor dem Hochladen neu und verkleinert es, dabei fallen Standort (GPS), Kameradaten und alle anderen Metadaten weg. Die Gschicht ist für alle Spieler 7 Tage sichtbar und wird danach gelöscht, ebenso wer sie angeschaut hat, Reaktionen, Kommentare und Stimmen. Behältst du sie als Highlight (☆ in der Gschicht), bleibt sie stehen, bis du sie löschst. Du kannst sie jederzeit selbst löschen (⋯ in der Gschicht). Wer eine Gschicht meldet, schickt uns den Hinweis per E-Mail, wir löschen, was nicht passt. Lade keine Fotos von anderen ohne deren Erlaubnis hoch (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
+    <p class="small"><b>Profilbild:</b> Lädst du ein Profilbild hoch, wird es auf deinem Handy rund zugeschnitten, auf 256 × 256 Pixel verkleinert und ohne Metadaten (kein Ort, kein Kameramodell) mit deinem Spitznamen und der zufälligen Geräte-Nummer in der Datenbank bei Cloudflare gespeichert. Es ist für alle Spieler neben deinem Namen sichtbar. Du kannst es jederzeit unter 👤 → Profilbild entfernen, dann wird es sofort gelöscht. Gemeldete oder unpassende Bilder löscht der Betreiber (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
@@ -10088,10 +10145,11 @@ function showProfil(name, zurueck = menu) {
     const zeile = (id, unten, rechts) => `<button type="button" class="pf-zl" data-pf="spiel" data-v="${id}"><span class="pf-ic">${spielIcon(id)}</span><span class="pf-tx"><b>${esc(spielName(id))}</b><small>${unten}</small></span><span class="pf-go">${rechts || '›'}</span></button>`;
     const ev = (dgDaten?.ereignisse || []).filter(e => pfGleich(e.name, name)).slice(0, 4);
     let x = meins ? '<div class="pf-du">✨ Des bisch du</div>' : '';
-    x += `<div class="pf-kopf"><button type="button" class="pf-ring${st.length ? (neu ? ' pf-neu' : ' pf-gsehn') : ''}"${st.length ? ' data-pf="kopf"' : ' disabled'} aria-label="Gschichtn aschaua"><span class="pf-ini">${esc(name.charAt(0).toUpperCase())}</span></button><h2 class="pf-nam">${esc(name)}</h2></div>`;
+    x += `<div class="pf-kopf"><button type="button" class="pf-ring${st.length ? (neu ? ' pf-neu' : ' pf-gsehn') : ''}"${st.length ? ' data-pf="kopf"' : ' disabled'} aria-label="Gschichtn aschaua"><span class="pf-ini">${pbKopf(name)}</span></button>${meins && apiOk() ? '<button type="button" class="pf-pbk" data-pf="pb" aria-label="Profilbild ändern">📷</button>' : ''}<h2 class="pf-nam">${esc(name)}</h2></div>`;
     x += `<div class="pf-zahln">${z('📸', st.length, 'Gschichtn', st.length ? 'pfGsch' : '')}${z('👑', uebDaten ? vorn.length : '…', 'Rekorde', vorn.length ? 'pfVorn' : '')}${z('⭐', da ? sterne : '…', 'Sterne', ids.length ? 'pfBest' : '')}${z('🎮', srv ? runden : da ? ids.length : '…', srv ? 'Runden' : 'Spiele', ids.length ? 'pfBest' : '')}</div>`;
     if (meins && window.Lag && Lag.neu) x += '<div class="pf-akt"><button type="button" class="pf-btn" data-pf="neu">📷 Neue Gschicht</button></div>';
     else if (!meins && playerName && apiOk()) x += `<div class="pf-akt"><button type="button" class="pf-btn" data-pf="duell">⚔️ ${esc(name)} rausfordern</button></div>`;
+    if (!meins && apiOk() && pbUrl(name)) x += '<div style="text-align:center;margin:-4px 0 8px"><button type="button" class="linkbtn" data-pf="pbmeld" style="font-size:13px">⚠️ Bild melde</button></div>';
     x += ab(`⭐ Highlights${hl.length > 1 ? ` <small>${hl.length}</small>` : ''}`, hl.length ? `<div class="pf-hl">${hl.map(h_ => `<button type="button" class="pf-hk" data-pf="lag" data-v="${h_.id}"><span><img src="${bild(h_.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><small>${esc(h_.text || '')}</small></button>`).join('')}</div>` : '');
     x += ab(`📸 Gschichtn <small>${st.length || ''}</small>`, st.length ? `<div class="pf-raster">${st.map(g => `<button type="button" class="pf-g" data-pf="lag" data-v="${g.id}"><img src="${bild(g.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(sozWann(g.zeit * 1000))}</small></button>`).join('')}</div>` : '', 'pfGsch');
     x += ab(meins ? '👑 Do bisch du vorn' : `👑 Do isch ${esc(name)} vorn`, vorn.map(id => { const u = U[id], zw = u.top[1]; return zeile(id, `${esc(wertTxt(id, u.top[0].p))}${zw ? ` · vor ${esc(zw.name)}` : ' · bis jetzt alloi'}`); }).join(''), 'pfVorn');
@@ -10106,6 +10164,8 @@ function showProfil(name, zurueck = menu) {
   const box = $('pfInh'); if (!box) return;
   box.onclick = e => { const b = e.target.closest('[data-pf]'); if (!b) return; initAudio(); const a = b.dataset.pf, v = b.dataset.v;
     if (a === 'lag') { if (window.Lag) Lag.zeig(+v); }
+    else if (a === 'pb') showProfilbild(() => showProfil(name, zurueck));
+    else if (a === 'pbmeld') pbMelden(name);
     else if (a === 'kopf') { const L = (Lag._daten().lag || []).filter(x => pfGleich(x.name, name)); let gs = []; try { gs = JSON.parse(localStorage.getItem('lp-lag-gsehn') || '[]'); } catch (er) {} const f = L.find(x => !gs.includes(x.id)) || L[0]; if (f) Lag.zeig(f.id); }
     else if (a === 'sprung') { const t = $(v); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }
     else if (a === 'spiel') spielOeffnen(v);
@@ -10524,6 +10584,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=5"></script><script src="js/zieh.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script>
 </body>
 </html>

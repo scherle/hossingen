@@ -34,11 +34,12 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <p class="err" id="lerr"></p>
 </section>
 <section id="app" hidden>
-  <nav><a href="#kpis">Übersicht</a><a href="#sFb">Feedback</a><a href="#sVerlauf">Verlauf</a><a href="#sSpieler">Spieler</a><a href="#sTage">Besucher</a><a href="#sSpiele">Runden</a><a href="#sGs">Gschichtn</a><a href="#sNews">Neuigkeiten</a><a href="#sNeu">Neue Spieler</a></nav>
+  <nav><a href="#kpis">Übersicht</a><a href="#sFb">Feedback</a><a href="#sVerlauf">Verlauf</a><a href="#sSpieler">Spieler</a><a href="#sTage">Besucher</a><a href="#sSpiele">Runden</a><a href="#sGs">Gschichtn</a><a href="#sPb">Profilbilder</a><a href="#sNews">Neuigkeiten</a><a href="#sNeu">Neue Spieler</a></nav>
   <div class="kpis" id="kpis"></div>
   <h2 id="sTage">Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
   <h2 id="sSpiele">Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
   <h2 id="sGs">📸 Gschichtn <span class="mut" id="gsZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">7 Tage sichtbar. Gemeldete stehen oben. Antippen vergrößert.</p><div id="gsListe" class="gsgrid"></div></div>
+  <h2 id="sPb">📷 Profilbilder <span class="mut" id="pbZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">Gemeldete stehen oben.</p><div class="gsgrid" id="pbListe"><p class="mut">Lädt …</p></div></div>
   <h2 id="sNews">Neuigkeiten für die Spieler</h2><div class="card" id="newsBox"><input id="nTitel" maxlength="80" placeholder="Titel, z. B. Neues Spiel: Maibaum" style="width:100%;margin-bottom:8px">
     <textarea id="nText" maxlength="1200" rows="4" placeholder="Text (optional)" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)"></textarea>
     <p style="margin:8px 0"><label class="mut">Spiel verlinken (optional): <select id="nSpiel"><option value="">kein Spiel</option></select></label></p>
@@ -108,7 +109,7 @@ function balken(box, daten) { // waagrecht, sortiert, Wert direkt am Balken
 }
 let stat = null, fbAlle = [], fbFilter = 'offen', spZeit = '7';
 async function laden() {
-  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s); if (!newsGeladen) newsLaden(); gsAdminLaden();
+  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s); if (!newsGeladen) newsLaden(); gsAdminLaden(); pbAdminLaden();
 }
 function zeichnen(s, nurZahlen) {
   const heute = new Date(Date.now() + 3600000).toISOString().slice(0, 10), h = (s.tage.find(t => t.tag === heute) || {}).n || 0, w = s.tage.slice(-7).reduce((a, t) => a + t.n, 0);
@@ -134,6 +135,12 @@ async function gsAdminLaden() { if (Date.now() - gsAdminT < 20000) return; gsAdm
     <b>${esc(x.name)}</b><span class="mut">${new Date(x.zeit).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} · 👁 ${x.gsehn} · 💬 ${x.reakt}</span>${x.hl ? '<span class="mut">⭐ Highlight</span>' : ''}${x.text ? `<span class="mut">${esc(x.text)}</span>` : ''}${x.frage ? `<span class="mut">🗳️ ${esc(x.frage)}</span>` : ''}
     ${x.gemeldet ? `<span class="err">⚠️ ${x.gemeldet}× gemeldet${x.grund ? ': ' + esc(x.grund) : ''}</span>` : ''}<button class="alt" data-gsweg="${x.id}">🗑️ Löschen</button></div>`).join('') : '<p class="mut">Grad keine Gschichtn.</p>'; }
 $('gsListe').addEventListener('click', async e => { const b = e.target.closest('[data-gsweg]'); if (!b || !confirm('Diese Gschicht für alle löschen?')) return; b.disabled = true; await post('gschicht_weg', {id: +b.dataset.gsweg}); gsAdminT = 0; gsAdminLaden(); });
+let pbAdminT = 0;
+async function pbAdminLaden() { if (Date.now() - pbAdminT < 20000) return; pbAdminT = Date.now(); const d = await get('profilbilder'); const l = (d && Array.isArray(d.liste)) ? d.liste : [];
+  $('pbZahl').textContent = l.length ? `${l.length}${l.filter(x => x.gemeldet).length ? ', ' + l.filter(x => x.gemeldet).length + ' gemeldet' : ''}` : '';
+  $('pbListe').innerHTML = l.length ? l.map(x => `<div class="gsa${x.gemeldet ? ' gem' : ''}"><img loading="lazy" src="/api/profilbild?g=${encodeURIComponent(x.kurz)}&v=${x.zeit}" alt="" style="border-radius:50%;aspect-ratio:1;object-fit:cover">
+    <b>${esc(x.name || '?')}</b><span class="mut">${new Date(x.zeit).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} · ${esc(x.kurz)}</span>${x.gemeldet ? `<span class="err">⚠️ ${x.gemeldet}× gemeldet${x.grund ? ': ' + esc(x.grund) : ''}</span>` : ''}<button class="alt" data-pbweg="${esc(x.kurz)}">🗑️ Löschen</button></div>`).join('') : '<p class="mut">Noch keine Profilbilder.</p>'; }
+$('pbListe').addEventListener('click', async e => { const b = e.target.closest('[data-pbweg]'); if (!b || !confirm('Dieses Profilbild löschen?')) return; b.disabled = true; await post('profilbild_weg', {kurz: b.dataset.pbweg}); pbAdminT = 0; pbAdminLaden(); });
 function zeigNews() {
   $('nListe').innerHTML = newsAlle.length ? newsAlle.map(n => `<div class="card" style="margin-top:10px"><b>${esc(n.titel)}</b> <span class="mut">${new Date(n.zeit).toLocaleString('de-DE')}${n.spiel ? ' · ' + esc(nm(n.spiel)) : ''}</span>${n.text ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(n.text)}</p>` : ''}<p><button class="alt" data-ned="${n.id}">Ändern</button> <button class="alt" data-nweg="${n.id}">Löschen</button></p></div>`).join('') : '<p class="mut">Noch keine Neuigkeiten.</p>';
 }
