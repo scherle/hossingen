@@ -290,7 +290,9 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .pbe-rund canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.pbe-leer{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 90px/1 Nunito,sans-serif;background:#2f8a3e}.pbe-leer img{width:100%;height:100%;object-fit:cover}
 .pbe-zoom{width:80%;margin:0 auto 4px;display:block}.pbe-regel{font-size:14px;background:#fff4d6;border:2px solid #e3c56a;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
 .pbe-wahl{display:block;border:2px dashed #b8860b;border-radius:14px;padding:11px;font:800 16px Nunito,sans-serif;cursor:pointer;margin:0 0 8px}.pbe-ok{display:block;width:100%;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer;margin:0 0 8px}
-.erg{text-align:center;position:relative;padding-top:30px}.erg-karte-an{padding-top:14px}.erg-x{position:absolute;right:-6px;top:-8px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.65;cursor:pointer;z-index:2}
+.erg{text-align:center;position:relative;padding-top:30px}.erg-karte-an{padding-top:14px}
+.erg{--erg-luft:22px}.erg>*{margin-bottom:0!important}.erg>*+*{margin-top:var(--erg-luft)!important}.erg>.erg-x+*{margin-top:0!important}
+.erg>.stars+h1,.erg>.stars+h2,.erg>h1+.erg-text,.erg>h2+.erg-text{margin-top:8px!important}.erg .erg-nav{padding-top:var(--erg-luft)}.erg .erg-stats{margin:0}.erg-x{position:absolute;right:-6px;top:-8px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.65;cursor:pointer;z-index:2}
 .erg-bild{margin:4px auto 10px;padding:6px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 #0002;max-width:420px}.erg-bild img{display:block;width:100%;border-radius:12px;margin:0}
 .erg .stars{font-size:44px;line-height:1;margin:4px 0 2px}.erg h1,.erg h2{margin:2px 0 6px}.erg-text p{margin:0 0 6px}.erg-text p.small{opacity:.85}
 .erg .naechst{margin:8px 0 4px}.erg-bl{margin:14px 0 6px;text-align:left}.erg-bl h3{margin:0 0 6px}
@@ -311,8 +313,8 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .erg-teil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.erg-teil button{min-height:0;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:900 15px Nunito,sans-serif;padding:11px 6px;box-shadow:0 3px 0 #0003;cursor:pointer}
 .erg-stats{border:2px solid #d8c8a0;border-radius:14px;background:#fffaf0;padding:10px;margin:0 0 10px}.erg-rek{margin:0 0 6px;color:#c0262c;font:900 18px Nunito,sans-serif}.erg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;text-align:left}.erg-grid small{display:block;font-weight:700;font-size:12px;color:#8a6a4a}.erg-grid b{font-size:16px}
 .erg-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;padding-top:14px;border-top:2px dashed #c9b48a}.erg-nav button{min-height:0;border-radius:14px;font:900 16px Nunito,sans-serif;padding:13px 6px;cursor:pointer}.erg-karte{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 #0003}.erg-nomol{border:0;background:#ffd23c;color:#2c2418;box-shadow:0 4px 0 #b8860b}
-.erg-mehr{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.erg-mehr .btn{margin:0}.erg .fb{margin:14px 0 0;padding-top:14px;border-top:2px dashed #c9b48a;text-align:left}.erg .fb h3{margin:0 0 4px}.fbf-snap{display:flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;margin:4px 0 6px}
-.unten-akt{margin-top:10px}.fbseite{text-align:left}.fbf-lab{display:block;margin:0 0 10px}.fbf-spiel{display:block;width:100%;margin-top:4px;padding:9px;border-radius:12px;border:2px solid #d8c8a0;font:700 15px Nunito,sans-serif;background:#fff}.fbseite .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fbseite textarea{width:100%;box-sizing:border-box;min-height:80px;margin:6px 0}.fbf-send{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}.fbf-rueck{margin-top:10px;text-align:left}.textblatt{text-align:left;font-size:15px;line-height:1.5}.al-liste{list-style:none;padding:0;margin:0 0 6px;text-align:left}.al-liste li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}.al-e{flex:none;width:26px;font-size:20px;text-align:center}.al-glei{display:block;margin:0 auto 8px;border:0;border-radius:99px;background:#2f8a3e;color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;cursor:pointer}
+.erg-mehr{display:flex;flex-direction:column;gap:8px}#card .erg-mehr .btn{flex:none;width:100%;min-height:48px;height:auto;margin:0;padding:11px 8px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #0003;font:900 15px Nunito,sans-serif}.erg .fb{margin:14px 0 0;padding-top:14px;border-top:2px dashed #c9b48a;text-align:left}.erg .fb h3{margin:0 0 4px}.fbf-snap{display:flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;margin:4px 0 6px}
+.unten-akt{margin-top:10px}.fbseite{text-align:left}.fbf-lab{display:block;margin:0 0 10px}.fbf-spiel{display:block;width:100%;margin-top:4px;padding:9px;border-radius:12px;border:2px solid #d8c8a0;font:700 15px Nunito,sans-serif;background:#fff}.fbseite .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fbseite textarea{width:100%;box-sizing:border-box;min-height:80px;margin:6px 0}.fbf-send{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}.fbf-rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 14px;border:2px solid #d8c8a0;border-radius:14px;background:#fffaf0;color:var(--ink);font:800 15px Nunito,sans-serif;text-align:left;cursor:pointer}.fbf-rueck b{font-size:22px;line-height:1;color:#8a6a4a}.textblatt{text-align:left;font-size:15px;line-height:1.5}.al-liste{list-style:none;padding:0;margin:0 0 6px;text-align:left}.al-liste li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}.al-e{flex:none;width:26px;font-size:20px;text-align:center}.al-glei{display:block;margin:0 auto 8px;border:0;border-radius:99px;background:#2f8a3e;color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;cursor:pointer}
 .akt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid #8a6414;border-radius:18px;background:linear-gradient(135deg,#fff6c8,#ffe27a);box-shadow:0 4px 0 #8a6414;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .akt-ic{flex:none;width:50px;height:50px;border-radius:50%;background:#fffbea;display:grid;place-items:center;font-size:26px}.akt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.akt-tx b{position:relative;font-size:17px}.akt-tx small{font-size:14px;font-weight:700;color:#6a5020}.akt-pf{flex:none;font-size:30px;font-weight:900;color:#2c2418}
 .akt .kbadge{position:static;display:inline-grid;margin-left:6px;vertical-align:middle}
@@ -2226,7 +2228,7 @@ async function offlineLaden() {
 function offlineAnzeige() { const el = $('offl'), top = document.getElementById('offlTop'), zeig = offline.an || offline.ok; // oben auf der Startseite, unten nur noch auf der Karte
   const t = offline.an ? `⬇️ Lädt fürs Offline-Spielen: ${Math.round(offline.fertig / Math.max(1, offline.gesamt) * 100)} %` : '✓ Offline spielbar';
   if (top) { if (top.textContent !== t) top.textContent = t; top.hidden = !zeig; }
-  if (!el) return; el.textContent = t; el.hidden = !zeig || !!top || !(mode === 'menu' || mode === 'map'); }
+  if (!el) return; el.textContent = t; el.hidden = !zeig || !!top || !(mode === 'map' || (mode === 'menu' && $('card')?.classList.contains('startseite') && $('ov') && !$('ov').classList.contains('hide') && !sheetOffen)); }
 setTimeout(offlineLaden, 1500); setInterval(offlineAnzeige, 1000);
 // Neue Version: alle 2 Minuten (und beim Zurückkehren in die App) nachschauen. Gibt es eine, wird sie geladen und die Seite neu gestartet, sobald gerade kein Spiel läuft.
 let neuBereit = false;
@@ -4675,6 +4677,8 @@ addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'Arrow
 /* ---------- Gemeinsames Ende für die neuen Dorfspiele ---------- */
 /* ---------- Online-Bestenliste: nur wenn das Spiel bei Cloudflare mit /api läuft ---------- */
 let ONLINE = null, letzteSendung = null; // ONLINE: null = noch unbekannt
+// Bestenliste und „Platz im Dorf“ nach einem Spiel erst laden, wenn das eigene Ergebnis angekommen ist (höchstens 4 s warten)
+const sendungAbwarten = (s = letzteSendung) => Promise.race([Promise.resolve(s).catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
 function geraetId() {
   let g = ''; try { g = localStorage.getItem('hossingen-geraet') || ''; } catch (e) {}
   if (!/^[a-z0-9]{12,40}$/.test(g)) { g = ((crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 32); try { localStorage.setItem('hossingen-geraet', g); } catch (e) {} }
@@ -4759,7 +4763,7 @@ async function onlineZeigen(spiel, sendung, wert) { // setzt "Alle Hossinger" vo
   onlineGezeigt = spiel;
   if (!apiOk()) return; const card = $('card'), box = document.createElement('div'); box.innerHTML = '<h3>🌍 Alle Hossinger</h3><p class="small">Lädt …</p>';
   const ref = [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach, .fb')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box); // nie in die Chronik-Seite hinein
-  if (sendung) await sendung;
+  try { await sendungAbwarten(sendung || letzteSendung); } catch (e) {}
   const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}${wert != null ? '&wert=' + onlinePunkte(spiel, wert) : ''}`);
   if (!box.isConnected) return; if (!d) { box.remove(); return; }
   if (d.rang) platzAlle(card, d.rang, d.anzahl);
@@ -4802,7 +4806,7 @@ function feedbackBox(spiel, punkte) { // „💬 Wos isch ned recht?“ auf der 
   const sh = document.createElement('label'); sh.className = 'fbf-snap'; sh.innerHTML = '<input type="checkbox"> Bildschirmfoto vom Spiel mitschicka'; box.querySelector('.shot')?.before(sh);
   const snapBild = (() => { try { const c = document.querySelector('canvas#c, #game canvas, canvas'); return c && c.width ? c.toDataURL('image/jpeg', .6) : null; } catch (e) { return null; } })();
   box.__snap = () => sh.querySelector('input').checked ? snapBild : null;
-  if (apiOk()) { const r = document.createElement('details'); r.className = 'fbf-rueck'; r.innerHTML = `<summary>📬 Deine Rückmeldungen (${rueckListe.length})</summary><button type="button" class="linkbtn">Alle aschaua</button>`; r.querySelector('button').onclick = () => { sheetWunsch = Date.now(); showRueck(() => sheetZu()); }; box.append(r); }
+  if (apiOk()) { const r = document.createElement('button'); r.type = 'button'; r.className = 'fbf-rueck'; r.innerHTML = `<span>📬 Deine Rückmeldungen (${rueckListe.length})</span><b>›</b>`; r.onclick = () => { sheetWunsch = Date.now(); showRueck(() => sheetZu()); }; box.append(r); }
 }
 // gemeinsames Rückmelde-Formular (Blatt „Was isch ned recht?“ und Ergebnisseite): Chips, Text, Screenshot, Turnstile, Honeypot
 function fbFormular(box, {arten, spiel, punkte, knopf = 'Schicka', fertig}) {
@@ -4826,7 +4830,7 @@ function showWasNedRecht(zurueck = menu) { sheetWunsch = Date.now(); // 💬 eig
   const grp = {}; opt.slice(1).forEach(([id, n, t]) => { (grp[t] ||= []).push([id, n]); }); GAMES.filter(g => g.ready && INTRO[g.id] && artVon(g.id) === 'sonst').forEach(g => { (grp['✨ Sonstigs'] ||= []).push([g.id, spielName(g.id)]); });
   overlay(`<h2>💬 Was isch ned recht?</h2><p class="small" style="margin:-4px 0 10px">Fehler, Ruckeln oder Wunsch? Des kommt direkt beim Steffen a.</p>
     <div class="fbseite"><label class="small fbf-lab">Um welches Spiel goht’s?<select class="fbf-spiel"><option value="allgemein">Allgemein / ganze Seite</option><option value="main">🪜 Hossinger Leiter</option>${Object.entries(grp).map(([t, l]) => `<optgroup label="${esc(t.replace(/^\S+ /, ''))}">${l.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
-    ${apiOk() ? `<details class="fbf-rueck"><summary>📬 Deine Rückmeldungen (${rueckListe.length})</summary><button type="button" class="linkbtn rlink">Alle ansehen</button></details>` : ''}`, [{t: 'Zruck', alt: 1, f: zurueck}]);
+    ${apiOk() ? `<button type="button" class="fbf-rueck rlink"><span>📬 Deine Rückmeldungen (${rueckListe.length})</span><b>›</b></button>` : ''}`, [{t: 'Zruck', alt: 1, f: zurueck}]);
   const c = $('card'), box = c.querySelector('.fbseite');
   fbFormular(box, {arten: FB_SEITE, spiel: () => c.querySelector('.fbf-spiel')?.value || 'allgemein'});
   c.querySelector('.rlink')?.addEventListener('click', () => showRueck(() => showWasNedRecht(zurueck)));
@@ -5067,6 +5071,7 @@ function blVor(ms) { const d = Math.max(0, Date.now() - ms) / 1000; return d < 3
 function bestenBox(spiel, {wert, nomol, zurueck} = {}) {
   const box = document.createElement('div'); box.className = 'blb'; let zr = 'ewig';
   const laden = async () => {
+    try { await sendungAbwarten(); } catch (e) {}
     box.innerHTML = `<div class="blb-tabs" role="tablist">${BL_ZR.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === zr}" data-zr="${k}">${t}</button>`).join('')}</div><div class="blb-in"><p class="small">Lädt …</p></div>`;
     const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}&zeitraum=${zr}${wert != null && zr === 'ewig' ? '&wert=' + onlinePunkte(spiel, wert) : ''}`), inn = box.querySelector('.blb-in'); if (!inn) return;
     if (!d || !Array.isArray(d.liste)) { inn.innerHTML = '<p class="small">Grad koi Verbindung.</p>'; return; }
