@@ -481,3 +481,8 @@ body.se-offen{overflow:hidden}
 .se-pia input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;text-align:left;line-height:38px}
 .se-pia input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 .ia-sp-w i{background:currentColor}
+/* iPhone mit runden Ecken: unten links/rechts mehr Abstand, damit Knöpfe nicht abgeschnitten wirken */
+@supports (padding:max(0px)){
+  .lg-unten{padding-left:max(12px,calc(env(safe-area-inset-bottom) * .8));padding-right:max(12px,calc(env(safe-area-inset-bottom) * .8));padding-bottom:max(0px,calc(env(safe-area-inset-bottom) * .25))}
+  .rk-unten,.rk-form{margin-left:max(0px,calc(env(safe-area-inset-bottom) * .4 - 4px));margin-right:max(0px,calc(env(safe-area-inset-bottom) * .4 - 4px))}
+}
