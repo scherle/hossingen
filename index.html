@@ -42,6 +42,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pop .blase i{display:block;font-style:normal;font-size:.7em;font-weight:900;color:#2f6b4a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 #pop.gut,#pop.schlecht{top:25%;width:auto;max-width:min(92vw,560px);padding:8px 16px;border-radius:14px;text-shadow:0 2px 3px #0008}#pop.gut{background:#2f8a3ae6}#pop.schlecht{background:#c62828e6}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
+/* Rückmeldungen auch über dem Dorf-News-Vollbild und dem Reaktions-Blatt sichtbar (sonst liegt #pop darunter) */
+body:has(.pn-voll:not([hidden])) #pop,body:has(.rk-blatt:not([hidden])) #pop{z-index:9700}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1f4a32ee,#0b1f14f5);overflow:auto}
 #ov.hide{display:none}
 .card{width:min(560px,100%);background:var(--paper);border-radius:18px;padding:26px 24px 22px;box-shadow:0 0 0 6px #e8d49e,0 0 0 9px var(--green),0 20px 40px #0008;max-height:calc(100% - 10px);overflow:auto;touch-action:pan-y}
@@ -1404,7 +1406,7 @@ function neisZeigen() { const box = $('neisSlot'); if (!box) return; const n = n
 function neisKarten(newsMark) { const neu = new Set(neisL.slice(0, neisUngelesen()).map(m => m.id));
   return neisL.map(m => { const z = Date.parse(m.zeit) || 0, [e, t] = neisEmo(m.titel), id = 'neis:' + m.id;
     const knopf = m.aktion && NEIS_AKT[m.aktion] ? `<button class="eneis" data-aktion="${esc(m.aktion)}">${esc(m.knopf || 'Ausprobiera')}</button>` : m.spiel && (m.spiel === 'main' || INTRO[m.spiel]) ? `<button class="espiel" data-spiel="${esc(m.spiel)}">▶ Spielen</button>` : '';
-    return {z, html: `<div class="ereig fdneu${neu.has(m.id) ? ' neu' : ''}${id === newsMark ? ' blink' : ''}" data-typ="neu" data-neis="${esc(m.id)}"><div class="ekopf"><span class="eicon">${e}</span><p><b>${esc(t)}</b>${m.text ? `<span class="fdneu-t">${esc(m.text)}</span>` : ''}</p><span class="ezeit">${fdUhr(z)}</span></div>${knopf ? `<div class="eknopf">${knopf}</div>` : ''}</div>`}; }); }
+    return {z, html: `<div class="ereig fdneu${neu.has(m.id) ? ' neu' : ''}${id === newsMark ? ' blink' : ''}" data-typ="neu" data-neis="${esc(m.id)}" data-id="${neisKey(m.id)}"><div class="ekopf"><span class="eicon">${e}</span><p><b>${esc(t)}</b>${m.text ? `<span class="fdneu-t">${esc(m.text)}</span>` : ''}</p><span class="ezeit">${fdUhr(z)}</span></div>${knopf ? `<div class="eknopf">${knopf}</div>` : ''}${sozDaten ? sozRx(neisKey(m.id), false) : ''}</div>`}; }); }
 // Startseite (Aufbau wie Loidl Park): Kopfleiste, Name nur beim ersten Mal, Kacheln, Tipp, Hauptspiel, Landkarte, alle Spiele mit Filtern
 let uebDaten = null; try { uebDaten = JSON.parse(localStorage.getItem('hossingen-ueb')); } catch (e) {}
 let feedKurz = null; try { feedKurz = JSON.parse(localStorage.getItem('hossingen-feedkurz')); } catch (e) {}
@@ -5455,14 +5457,20 @@ function sozEintragText(e) {
   return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hot den erschta Rekord bei ${t} aufgstellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hot <b>${esc(e.ueber)}</b> bei ${t} überholt und isch jetzt Erschter.${w}`
     : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> isch neuer <b>Bester Hossinger</b> und hot <b>${esc(e.ueber)}</b> abglöst.` : `<b>${esc(e.name)}</b> hot bei ${t} zum erschta Mol ⭐⭐⭐ gholt.${w}`;
 }
+// Schlüssel für Reaktionen/Sprüch/Kommentare (wie social.js): Ereignis id > 0, Neuigkeit aus D1 -id, neis.json-Eintrag -(1e9 + FNV-Hash der id)
+function neisKey(id) { let h = 0x811c9dc5; const t = String(id); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return -(1e9 + h); }
+function newsKey(n) { if (!n) return 0; const s = String(n.id); return s.startsWith('neis:') ? neisKey(s.slice(5)) : +n.id > 0 ? -n.id : 0; }
+// Emoji-Knöpfe, ⋯-Blatt, Sprüch und Kommentare unter einer Karte im Feed (Ereignis oder Neuigkeit)
+function sozRx(key, mein) { const d = sozDaten || {}, ich = sozIch(), rs = (d.reaktionen || []).filter(r => r[0] === key), sp = (d.sprueche || []).filter(x => x[0] === key), meinSp = sp.find(x => x[2] === ich), ko = (d.kommentare || []).filter(k => k[1] === key);
+  const knopf = r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; };
+  return `<div class="ereakt">${SOZ_REAKT.filter(r => SOZ_KURZ.includes(r) && !mein || rs.some(x => x[1] === r)).map(knopf).join('')}${mein ? '' : `<button class="emehr" aria-label="Alle Emojis und Sprüch" aria-expanded="false">⋯</button>`}</div>
+      ${sp.length ? `<div class="esprueche">${sp.map(x => `<p><b>${esc(x[3])}:</b> „${esc(SOZ_SPR_ALLE[x[1]] || '')}“</p>`).join('')}</div>` : ''}${ko.length ? `<div class="esprueche ekomm">${ko.map(k => `<p>💬 <b>${esc(k[2])}:</b> ${esc(k[3])}</p>`).join('')}</div>` : ''}
+      <div class="epop" hidden><div class="epop-e">${SOZ_REAKT.map(knopf).join('')}</div><div class="ewahl">${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }
 function sozListe(markId) { const d = sozDaten; return d.ereignisse.length ? d.ereignisse.map(e => sozEv(e, markId)).join('') : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>'; }
-function sozEv(e, markId) { const d = sozDaten, ich = sozIch(), s = soz(); { const mein = e.geraet === ich, rs = (d.reaktionen || []).filter(r => r[0] === e.id), sp = (d.sprueche || []).filter(x => x[0] === e.id), meinSp = sp.find(x => x[2] === ich);
-    const knopf = r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; };
-    return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
+function sozEv(e, markId) { const ich = sozIch(), s = soz(), mein = e.geraet === ich;
+  return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
       <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
-      <div class="ereakt">${SOZ_REAKT.filter(r => SOZ_KURZ.includes(r) && !mein || rs.some(x => x[1] === r)).map(knopf).join('')}${mein ? '' : `<button class="emehr" aria-label="Alle Emojis und Sprüch" aria-expanded="false">⋯</button>`}</div>
-      ${sp.length ? `<div class="esprueche">${sp.map(x => `<p><b>${esc(x[3])}:</b> „${esc(SOZ_SPR_ALLE[x[1]] || '')}“</p>`).join('')}</div>` : ''}${(sozDaten.kommentare || []).some(k => k[1] === e.id) ? `<div class="esprueche ekomm">${sozDaten.kommentare.filter(k => k[1] === e.id).map(k => `<p>💬 <b>${esc(k[2])}:</b> ${esc(k[3])}</p>`).join('')}</div>` : ''}
-      <div class="epop" hidden><div class="epop-e">${SOZ_REAKT.map(knopf).join('')}</div><div class="ewahl">${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div></div>`; }
+      ${sozRx(e.id, mein)}</div>`;
 }
 /* ---------- 📣 Wos isch los: Spiele, Neuigkeiten und Gschichtn in einem Strom (wie „Wos is los“ in Loidl Park) ---------- */
 const FD_FILTER = [['alle', 'Alle'], ['rekord', '🏆 Rekorde'], ['neu', '📣 Neues'], ['gs', '📸 Gschichtn']];
@@ -5477,7 +5485,7 @@ function fdGschichtn() { // Gschichtn pro Person zusammengefasst, solange wenige
 function fdListe(markId, newsMark) {
   const d = sozDaten, s = soz(), l = [];
   (d.ereignisse || []).forEach(e => l.push({z: e.zeit, html: sozEv(e, markId)}));
-  (d.news || []).forEach(n => l.push({z: n.zeit, html: `<div class="ereig fdneu${n.id > s.newsG ? ' neu' : ''}${n.id === newsMark ? ' blink' : ''}" data-typ="neu" data-n="${n.id}"><div class="ekopf"><span class="eicon">📣</span><p><b>${esc(n.titel)}</b>${n.text ? `<span class="fdneu-t">${esc(n.text).replace(/\n/g, '<br>')}</span>` : ''}</p><span class="ezeit">${fdUhr(n.zeit)}</span></div>${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<div class="eknopf"><button class="espiel" data-spiel="${n.spiel}">▶ Spielen</button></div>` : ''}</div>`}));
+  (d.news || []).forEach(n => l.push({z: n.zeit, html: `<div class="ereig fdneu${n.id > s.newsG ? ' neu' : ''}${n.id === newsMark ? ' blink' : ''}" data-typ="neu" data-n="${n.id}" data-id="${-n.id}"><div class="ekopf"><span class="eicon">📣</span><p><b>${esc(n.titel)}</b>${n.text ? `<span class="fdneu-t">${esc(n.text).replace(/\n/g, '<br>')}</span>` : ''}</p><span class="ezeit">${fdUhr(n.zeit)}</span></div>${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<div class="eknopf"><button class="espiel" data-spiel="${n.spiel}">▶ Spielen</button></div>` : ''}${sozRx(-n.id, false)}</div>`}));
   l.push(...fdGschichtn(), ...neisKarten(newsMark));
   if (!l.length) return '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>';
   l.sort((a, b) => b.z - a.z); let tag = '', h = '';
@@ -5498,11 +5506,9 @@ async function showFeed(markId, filter = 'alle', newsMark) { sheetWunsch = Date.
   sozSetz(x => { x.erG = Math.max(x.erG, d.ereignisse[0]?.id || 0); x.newsG = Math.max(x.newsG, d.news?.[0]?.id || 0); x.newsK = Math.max(x.newsK, d.news?.[0]?.id || 0); }); sozBadges();
   $('card').querySelector('.fdfilter').onclick = e => { const b = e.target.closest('[data-ff]'); if (!b) return; fil = b.dataset.ff; $('card').querySelectorAll('[data-ff]').forEach(x => x.setAttribute('aria-pressed', x === b)); fdFiltern(fil); };
   if (markId || newsMark) setTimeout(() => $('card').querySelector('.ereig.blink')?.scrollIntoView({block: 'center', behavior: 'smooth'}), 200);
-  const senden = async (pfad, body) => { if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
-    const r = await api(pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})});
-    if (!r) { pop('Hat ned klappt. Später nomol probiera.'); return; } const n = await api('feed'); if (n) { sozDaten = n; zeichnen(); } };
+  const senden = async (pfad, body) => { if (!body.ereignis) { pop('Do goht grad koi Reaktion. Lad mol neu.'); return; } await dgSchick(pfad, body); zeichnen(); };
   $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.closest('.epop')) $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); if (!b || b.disabled) return; if (b.dataset.aktion) { initAudio(); NEIS_AKT[b.dataset.aktion]?.(); return; } if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
-    if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r]; tone(a, .09, 'triangle', z, .06); b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
+    if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r] || [660, 880]; tone(a, .09, 'triangle', z, .06); if (playerName) b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
     else if (b.classList.contains('emehr')) { const w = ei.querySelector('.epop'), auf = w.hidden; $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); $('sozliste').querySelectorAll('.emehr').forEach(x => x.setAttribute('aria-expanded', 'false')); w.hidden = !auf; b.setAttribute('aria-expanded', auf); if (auf) { b.closest('.ereakt').after(w); w.style.setProperty('--px', Math.max(14, b.getBoundingClientRect().left + b.offsetWidth / 2 - w.getBoundingClientRect().left - 6) + 'px'); } if (auf) w.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
     else if (b.dataset.nr !== undefined) { tone(740, .08, 'triangle', 990, .05); senden('spruch', {ereignis: id, nr: +b.dataset.nr}); }
     else if (b.classList.contains('ezurueck') && ev) sozSpielen(ev.spiel, {g: ev.spiel, p: +ev.wert, n: String(ev.name).slice(0, 16), h: null});
@@ -10537,28 +10543,38 @@ window.Chronik = {
   feed(id) { const r = Chronik.daten().find(x => x.id === id); if (r && r.n) showFeed(null, 'neu', r.n.id); else showFeed(r && r.e ? r.e.id : null); },
   oeffneSpiel: id => spielOeffnen(id),
   // Reaktionen, Sprüche und Kommentare der Dorf-News-Karten laufen über denselben Eintrag wie im Feed „Wos isch los“ (social.js)
-  rx(id) { const f = sozDaten || {}, ev = dgEv(id); if (!ev) return {r: [], k: []};
-    const r = (f.reaktionen || []).filter(x => x[0] === ev.id).map(x => [DG_EMO_K[x[1]], x[3], 0]).filter(x => x[0])
-      .concat((f.sprueche || []).filter(x => x[0] === ev.id).map(x => [DG_SPR_K[SOZ_SPR_ALLE[x[1]]], x[3], 0]).filter(x => x[0]));
-    return {r, k: (f.kommentare || []).filter(x => x[1] === ev.id).map(x => [x[0], x[2], x[3], Math.floor(x[4] / 1000), x[5] || [], 0, ''])}; },
-  async reagier(id, name, w) { const ev = dgEv(id), f = sozDaten; if (!ev || !f) return; const ich8 = geraetId().slice(-8);
-    if (DG_EMO[w]) { const e = DG_EMO[w], i = f.reaktionen.findIndex(x => x[0] === ev.id && x[1] === e && x[2] === ich8);
-      if (i >= 0) f.reaktionen.splice(i, 1); else f.reaktionen.push([ev.id, e, ich8, playerName]); Chronik.onRx?.();
-      await dgSchick('reaktion', {ereignis: ev.id, was: e}); }
-    else if (DG_SPR[w]) { const nr = SOZ_SPR_ALLE.indexOf(DG_SPR[w]), alt = f.sprueche.find(x => x[0] === ev.id && x[2] === ich8), weg = alt && alt[1] === nr;
-      f.sprueche = f.sprueche.filter(x => !(x[0] === ev.id && x[2] === ich8)); if (!weg) f.sprueche.push([ev.id, nr, ich8, playerName]); Chronik.onRx?.();
-      await dgSchick('spruch', {ereignis: ev.id, nr: weg ? -1 : nr}); } },
-  async kommentier(id, name, text) { const ev = dgEv(id), f = sozDaten; if (!ev || !f) return; (f.kommentare ||= []).push([0, ev.id, playerName, text, Date.now(), [], geraetId().slice(-8)]); Chronik.onRx?.(); await dgSchick('ekomm', {ereignis: ev.id, text}); },
-  async herz(id, name, kid, an) { await dgSchick('ekomm', {herz: kid, an: !!an}); },
-  async kommWeg(id, name, kid) { await dgSchick('ekomm', {weg: kid}); }
+  rx(id) { const f = sozDaten || {}, k = dgKey(id); if (!k) return {r: [], k: []};
+    const r = (f.reaktionen || []).filter(x => x[0] === k).map(x => [DG_EMO_K[x[1]], x[3], 0]).filter(x => x[0])
+      .concat((f.sprueche || []).filter(x => x[0] === k).map(x => [DG_SPR_K[SOZ_SPR_ALLE[x[1]]], x[3], 0]).filter(x => x[0]));
+    return {r, k: (f.kommentare || []).filter(x => x[1] === k).map(x => [x[0], x[2], x[3], Math.floor(x[4] / 1000), x[5] || [], 0, ''])}; },
+  async reagier(id, name, w) { const k = dgKey(id), f = await dgBereit(k); if (!f) return; const ich8 = geraetId().slice(-8);
+    if (DG_EMO[w]) { const e = DG_EMO[w], i = f.reaktionen.findIndex(x => x[0] === k && x[1] === e && x[2] === ich8);
+      if (i >= 0) f.reaktionen.splice(i, 1); else f.reaktionen.push([k, e, ich8, playerName]); Chronik.onRx?.();
+      await dgSchick('reaktion', {ereignis: k, was: e}); }
+    else if (DG_SPR[w]) { const nr = SOZ_SPR_ALLE.indexOf(DG_SPR[w]), alt = f.sprueche.find(x => x[0] === k && x[2] === ich8), weg = alt && alt[1] === nr;
+      f.sprueche = f.sprueche.filter(x => !(x[0] === k && x[2] === ich8)); if (!weg) f.sprueche.push([k, nr, ich8, playerName]); Chronik.onRx?.();
+      await dgSchick('spruch', {ereignis: k, nr: weg ? -1 : nr}); }
+    else pop('Des goht grad ned.'); },
+  async kommentier(id, name, text) { const k = dgKey(id), f = await dgBereit(k); if (!f) return; (f.kommentare ||= []).push([0, k, playerName, text, Date.now(), [], geraetId().slice(-8)]); Chronik.onRx?.(); await dgSchick('ekomm', {ereignis: k, text}); },
+  async herz(id, name, kid, an) { if (!kid) { pop('Kurz warta, der Kommentar wird no gspeichert.'); return; } await dgSchick('ekomm', {herz: kid, an: !!an}); },
+  async kommWeg(id, name, kid) { if (!kid) { pop('Kurz warta, der Kommentar wird no gspeichert.'); return; } await dgSchick('ekomm', {weg: kid}); }
 };
 const DG_EMO = {applaus: '👏', lach: '😂', feuer: '🔥', staun: '😮', liab: '❤️', verliebt: '😍', party: '🥳', affe: '🙈', traurig: '😢', prost: '🍻'}, DG_EMO_K = Object.fromEntries(Object.entries(DG_EMO).map(([k, v]) => [v, k]));
 const DG_SPR = {sauber: 'Sauber!', respekt: 'Respekt, Kerle!', kannaa: 'Des kann i au!', glueck: 'Glück ghet!', revanche: 'Revanche!', wahnsinn: 'Heilandsack!', wart: 'Wart no, i krieg di!', pfundig: 'Subber!', schee: 'Isch des schee!', glaab: 'Des glaub i ned!', hammer: 'Hammer!', gfreit: 'Freit mi!', neid: 'Do wär i gern dabei!', aufpassn: 'Pass uff di uff!'}, DG_SPR_K = Object.fromEntries(Object.entries(DG_SPR).map(([k, v]) => [v, k]));
 function dgEv(id) { return ((sozDaten || dgDaten || {}).ereignisse || []).find(e => e.zeit === id) || null; }
+// Schlüssel einer Dorf-News-Karte (Chronik-id = Zeit): Ereignis -> seine id, Neuigkeit oder neis-Eintrag -> negativer Schlüssel (newsKey)
+function dgKey(id) { const r = Chronik.daten().find(x => x.id === id); if (r) return r.e ? r.e.id : newsKey(r.n); const ev = dgEv(id); return ev ? ev.id : 0; }
+async function dgBereit(k) { // vor dem Senden: Name, Eintrag und Feed-Daten da? Sonst sichtbar Bescheid geben, nie stumm
+  if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return null; }
+  if (!k) { pop('Do goht grad koi Reaktion. Lad mol neu.'); return null; }
+  if (!sozDaten) { const n = await api('feed'); if (n && n.ereignisse) { sozDaten = n; dgMerk(n); } }
+  if (!sozDaten) { pop('Hot ned klappt. Bisch online?'); return null; }
+  for (const t of ['reaktionen', 'sprueche', 'kommentare']) sozDaten[t] ||= [];
+  return sozDaten; }
 async function dgSchick(pfad, body) { // an social.js schicken, dann den Feed neu holen (gleiche Reaktionen wie in „Wos isch los“)
   if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
   const r = await fetch('/api/' + pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})}).then(x => x.json()).catch(() => null);
-  if (!r || r.fehler) pop(r && r.fehler === 'Nicht auf eigene Einträge' ? 'Auf dei eigne Meldung goht des ned.' : r && r.fehler === 'Langsam, langsam!' ? 'Langsam, langsam!' : 'Hot ned klappt. Bisch online?');
+  if (!r || r.fehler) pop(r && r.fehler === 'Nicht auf eigene Einträge' ? 'Auf dei eigne Meldung goht des ned.' : r && r.fehler === 'Langsam, langsam!' ? 'Langsam, langsam!' : r && r.fehler === 'Unbekannt' ? 'Den Eintrag gibt’s nimmer.' : r && r.fehler ? 'Hot ned klappt: ' + r.fehler : 'Hot ned klappt. Bisch online?');
   const n = await api('feed'); if (n && n.ereignisse) { sozDaten = n; dgMerk(n); } Chronik.onRx?.();
 }
 /* ---------- „Lad’s Dorf ei“: im Intro eines Spiels alle Hossinger per Push zum Mitspielen einladen, Link /?spiel=ID ---------- */
