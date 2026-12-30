@@ -6,7 +6,8 @@
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
 :root{--bg:#f6f1e4;--card:#fffaf0;--ink:#221a12;--mut:#6b5d4a;--line:#e3d6b5;--bar:#2f6b4a;--bar2:#9cc5ad;--rot:#c62828}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:22px 0 8px}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:22px 0 8px;scroll-margin-top:64px}#kpis{scroll-margin-top:64px}
+html{scroll-behavior:smooth}nav{position:sticky;top:0;z-index:5;background:var(--bg);margin:6px -16px 0;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--line);scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;text-decoration:none;color:var(--ink);background:#e7dfc8;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;background:var(--bar);color:#fff;cursor:pointer}button.alt{background:#e7dcc2;color:var(--ink)}
 input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;max-width:340px}
@@ -33,19 +34,20 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <p class="err" id="lerr"></p>
 </section>
 <section id="app" hidden>
+  <nav><a href="#kpis">Übersicht</a><a href="#sFb">Feedback</a><a href="#sVerlauf">Verlauf</a><a href="#sSpieler">Spieler</a><a href="#sTage">Besucher</a><a href="#sSpiele">Runden</a><a href="#sGs">Gschichtn</a><a href="#sNews">Neuigkeiten</a><a href="#sNeu">Neue Spieler</a></nav>
   <div class="kpis" id="kpis"></div>
-  <h2>Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
-  <h2>Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
-  <h2>📸 Gschichtn <span class="mut" id="gsZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">7 Tage sichtbar. Gemeldete stehen oben. Antippen vergrößert.</p><div id="gsListe" class="gsgrid"></div></div>
-  <h2>Neuigkeiten für die Spieler</h2><div class="card" id="newsBox"><input id="nTitel" maxlength="80" placeholder="Titel, z. B. Neues Spiel: Maibaum" style="width:100%;margin-bottom:8px">
+  <h2 id="sTage">Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
+  <h2 id="sSpiele">Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
+  <h2 id="sGs">📸 Gschichtn <span class="mut" id="gsZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">7 Tage sichtbar. Gemeldete stehen oben. Antippen vergrößert.</p><div id="gsListe" class="gsgrid"></div></div>
+  <h2 id="sNews">Neuigkeiten für die Spieler</h2><div class="card" id="newsBox"><input id="nTitel" maxlength="80" placeholder="Titel, z. B. Neues Spiel: Maibaum" style="width:100%;margin-bottom:8px">
     <textarea id="nText" maxlength="1200" rows="4" placeholder="Text (optional)" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)"></textarea>
     <p style="margin:8px 0"><label class="mut">Spiel verlinken (optional): <select id="nSpiel"><option value="">kein Spiel</option></select></label></p>
     <p><button id="nSenden">📣 Veröffentlichen</button> <button class="alt" id="nAbbr" hidden>Abbrechen</button> <span class="err" id="nErr"></span></p><div id="nListe"></div></div>
-  <h2>Spieler</h2><div class="card"><div class="filter" id="fSp"><button data-s="zuletzt" aria-pressed="true">Zuletzt gespielt</button><button data-s="runden" aria-pressed="false">Meiste Runden</button><button data-s="sterne" aria-pressed="false">Meiste Sterne</button><button data-s="erst" aria-pressed="false">Neueste Spieler</button></div><div id="tbSpieler" style="overflow-x:auto"></div></div>
+  <h2 id="sSpieler">Spieler</h2><div class="card"><div class="filter" id="fSp"><button data-s="zuletzt" aria-pressed="true">Zuletzt gespielt</button><button data-s="runden" aria-pressed="false">Meiste Runden</button><button data-s="sterne" aria-pressed="false">Meiste Sterne</button><button data-s="erst" aria-pressed="false">Neueste Spieler</button></div><div id="tbSpieler" style="overflow-x:auto"></div></div>
   <div id="spDetail" hidden></div>
-  <h2>Verlauf: wer hat wann was gespielt <span class="mut" style="font-size:14px;font-weight:600">(live)</span></h2><div class="card"><div id="verlauf"><p class="mut">Lädt …</p></div></div>
-  <h2>Neue Spieler pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chNeu"></div></div>
-  <h2>Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="fertig" aria-pressed="false">Abgeschlossen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
+  <h2 id="sVerlauf">Verlauf: wer hat wann was gespielt <span class="mut" style="font-size:14px;font-weight:600">(live)</span></h2><div class="card"><div id="verlauf"><p class="mut">Lädt …</p></div></div>
+  <h2 id="sNeu">Neue Spieler pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chNeu"></div></div>
+  <h2 id="sFb">Feedback</h2><div class="filter" id="fFb"><button data-f="offen" aria-pressed="true">Offen</button><button data-f="fertig" aria-pressed="false">Abgeschlossen</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="fbListe"></div>
   <p><button class="alt" id="btnLogout">Abmelden</button></p>
 </section>
 </main><div class="tip" id="tip"></div>
@@ -167,7 +169,7 @@ const tagName = t => { const d = new Date(t), h = new Date(); return d.toDateStr
 async function zeigVerlauf() { // pro Tag zuklappbar, anfangs alle zu; geöffnete Tage bleiben beim Live-Neuladen offen
   const d = await get('verlauf'); if (!d) return; const l = d.liste; verlaufMax = l[0]?.id ?? 0; const tage = [];
   l.forEach(x => { const t = tagName(x.zeit); let g = tage[tage.length - 1]; if (!g || g.t !== t) tage.push(g = {t, l: []}); g.l.push(x); });
-  $('verlauf').innerHTML = l.length ? tage.map(g => `<details class="vtag" data-t="${esc(g.t)}"${verlaufOffen.has(g.t) ? ' open' : ''}><summary><b>${esc(g.t)}</b> <span class="mut">${g.l.length} Runden · ${new Set(g.l.map(x => x.g)).size} Spieler</span></summary><table>${g.l.map(x => `<tr><td class="mut">${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button></td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte} <span style="color:#c9a227">${sterneTxt(x.sterne)}</span></td></tr>`).join('')}</table></details>`).join('') : '<p class="mut">Noch keine Runden.</p>';
+  $('verlauf').innerHTML = l.length ? tage.map(g => `<details class="vtag" data-t="${esc(g.t)}"${verlaufOffen.has(g.t) ? ' open' : ''}><summary><b>${esc(g.t)}</b> <span class="mut">${g.l.length} ${g.l.length === 1 ? "Runde" : "Runden"} · ${new Set(g.l.map(x => x.g)).size} Spieler</span></summary><table>${g.l.map(x => `<tr><td class="mut">${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button></td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte} <span style="color:#c9a227">${sterneTxt(x.sterne)}</span></td></tr>`).join('')}</table></details>`).join('') : '<p class="mut">Noch keine Runden.</p>';
 }
 const verlaufOffen = new Set(); $('verlauf').addEventListener('toggle', e => { const t = e.target.dataset?.t; if (!t) return; if (e.target.open) verlaufOffen.add(t); else verlaufOffen.delete(t); }, true);
 $('verlauf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) zeigDetail(b.dataset.g); });
