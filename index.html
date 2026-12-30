@@ -360,7 +360,7 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
 .card .btn.klein .ki{font-size:22px;flex:none;width:28px;text-align:center}.card .btn.klein .mst{display:block;font-size:12px;margin-top:1px}
 .card .btn.lock.klein::after{font-size:18px;justify-content:flex-end;padding-right:10px}
-.card .btn.haupt{min-height:60px;font-size:18px}
+.card .btn.haupt{min-height:60px;font-size:18px}.card .btn.versteckt{display:none}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:10px}.fuss .linkbtn{font-size:14px}
 .card details{border-top:1px solid #e3d3a8}.card details summary{padding:10px 0}
 @media (min-width: 900px) and (min-height: 520px) { .card .btns{grid-template-columns:repeat(24,1fr)} .card .btn{grid-column:span 12} .card .btn.kachel{grid-column:span 6;font-size:14px} .card .btn.kachel.k3{grid-column:span 8} .card .btn.klein{grid-column:span 6;font-size:14.5px} .card .btn.haupt{grid-column:1/-1} }
@@ -1465,7 +1465,7 @@ function menu(ziel) { pbLaden();
   q('.sfilter').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; spFilter = b.dataset.f; try { localStorage.setItem('hossingen-spfilter', spFilter); } catch (e) {}
     q('.sfilter').querySelectorAll('button[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); spListe(); };
   $('spListe').onclick = e => { if (e.target.closest('.hsneu')) { if (nameDa()) { initAudio(); newGame(); startLevel(); } return; }
-    if (e.target.closest('.hsbtn')) { initAudio(); hs(); return; }
+    if (e.target.closest('.hsbtn')) { initAudio(); startY = $('card').scrollTop; hs(); return; }
     const k = e.target.closest('[data-art]'); if (k) { const z = new Set(artZu()), a = k.dataset.art; z.has(a) ? z.delete(a) : z.add(a); try { localStorage.setItem('hossingen-art-zua', JSON.stringify([...z])); } catch (e) {} spListe(); return; }
     const b = e.target.closest('[data-id]'); if (!b) return; initAudio(); spielOeffnen(b.dataset.id); };
   mapZoom(q('svg.map'));
@@ -1487,7 +1487,9 @@ function menu(ziel) { pbLaden();
   if (ziel === 'karte') setTimeout(() => $('abKarte')?.scrollIntoView({block: 'start'}), 50);
   setTimeout(sozNewsKarte, 600);
 }
-function showMap() { if (sheetOffen && $('cardMenu')?.querySelector('#spListe')) return menu(); menu('karte'); } // Fenster über der Startseite: nur schließen und an derselben Stelle bleiben, nicht zur Karte springen
+let zuGeste = 0, startY = 0; // Stelle der Startseite, bevor ein Spiel geöffnet wurde
+function zurStart() { const y = startY; menu(); $('card').scrollTop = y; if (y) rollNach(y); else setTimeout(() => { if ($('card').querySelector('#spListe')) $('card').scrollTop = 0; }, 80); }
+function showMap() { if (Date.now() - zuGeste < 800 && !sheetOffen) { zuGeste = 0; return zurStart(); } if (sheetOffen && $('cardMenu')?.querySelector('#spListe')) return menu(); menu('karte'); } // Fenster über der Startseite: nur schließen und an derselben Stelle bleiben, nicht zur Karte springen
 // Name: aus dem Feld übernehmen; fehlt er, zum Feld springen. leise = nur übernehmen, nicht meckern
 function nameDa(leise) {
   const inp = $('pname'); if (inp) { const v = inp.value.trim().replace(/\s+/g, ' ').slice(0, 16); if (v) { playerName = v; try { localStorage.setItem('hossingen-name', v); } catch (e) {} } }
@@ -1496,7 +1498,7 @@ function nameDa(leise) {
   return false;
 }
 function takeName() { return nameDa(); }
-function spielOeffnen(id) { if (sheetOffen) sheetZu(); if (!nameDa()) return; try { localStorage.setItem('hossingen-zletzt', id); } catch (e) {} if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
+function spielOeffnen(id) { if (sheetOffen) sheetZu(); if ($('card')?.querySelector('#spListe')) startY = $('card').scrollTop; if (!nameDa()) return; try { localStorage.setItem('hossingen-zletzt', id); } catch (e) {} if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
 // je Spiel: was weiß man darüber (eigene Sterne, wer führt, wie oft gespielt, Thron weg?)
 function spielInfo(id) {
   const ms = meister()[id], u = uebDaten?.spiele?.[id] || {n: 0, top: []}, ich = geraetId().slice(-8), erster = u.top[0];
@@ -1727,7 +1729,7 @@ function anleitungKarte() { // „So wird gespielt“: kurz vor jedem Start der 
     ${z('🐎', 'Schimmelreiter:', 'ned unter d’ Hufe komma, abwarta oder drüberhopsa.')}
     ${z('🍺', 'Ziel:', 'nauf zum Gasthaus Adler, zum gelba Hossinger. Dann goht’s Dorf auf.')}</ul>
     <details class="al-gs"><summary>📜 Die Geschichte <small>mit Vorlesa</small></summary><div class="textblatt">${STORY.replace('class="vorlesen">🔊 Vorlesen lassen (gesprochen von Tobi)', 'class="vorlesen" data-l="🔊 Vorlesa">🔊 Vorlesa')}</div></details><!--btns-->`,
-    [{t: '▶ Los goht’s!', cls: 'haupt', f: los}]);
+    [{t: '▶ Los goht’s!', cls: 'haupt', f: los}, {t: 'Zurück', cls: 'versteckt', f: () => { vorlesenStop(); zurStart(); }}]);
   $('card').querySelector('.al-glei')?.addEventListener('click', los);
   $('card').querySelector('.al-gs')?.addEventListener('toggle', e => { if (!e.target.open) vorlesenStop(); });
 }
@@ -5679,13 +5681,13 @@ function showSuche(zurueck = menu) { sheetWunsch = Date.now();
 /* ---------- ✕ oben rechts und Runterziehen zum Schließen in jedem Fenster mit Zurück-Knopf ---------- */
 const ZU_TEXT = /^(Zurück|Zruck|Zum Startbildschirm|Zur Landkarte|Zur Karte|Schließen|Abbrechen|Erst mal umschauen)/;
 function zuKnopf() {
-  const card = $('card'); if (!card || mode === 'minidone' || mode === 'done' || mode === 'mini' || mode === 'play') return null;
+  const card = $('card'); if (!card || mode === 'minidone' || mode === 'done' || mode === 'play' || (mode === 'mini' && $('ov').classList.contains('hide'))) return null;
   return [...card.querySelectorAll('.btns .btn')].find(b => ZU_TEXT.test(b.textContent.trim())) || null;
 }
 function zuEinbauen() {
   const card = $('card'); card.querySelector('.card-x')?.remove(); const k = zuKnopf(); if (!k) return;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'card-x'; x.setAttribute('aria-label', 'Schließen'); x.textContent = '✕';
-  x.onclick = () => k.click(); card.prepend(x);
+  x.onclick = () => { zuGeste = Date.now(); k.click(); }; card.prepend(x);
 }
 (() => { // Runterziehen: Karte folgt dem Finger, ab 110 px (oder schnell) schließt sie
   let y0 = null, t0 = 0, dy = 0, an = false; const card = () => $('card');
@@ -5694,7 +5696,7 @@ function zuEinbauen() {
   document.addEventListener('touchmove', e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; const c = card();
     if (!an && (dy < 8 || c.scrollTop > 0)) { if (dy < -4) y0 = null; return; } an = true; c.style.transition = 'none'; c.style.transform = `translate3d(0,${Math.max(0, dy)}px,0)`; }, {passive: true});
   document.addEventListener('touchend', () => { if (y0 === null) return; const c = card(), schnell = dy > 40 && Date.now() - t0 < 250; y0 = null; if (!an) return;
-    c.style.transition = 'transform .2s'; if (dy > 110 || schnell) { const k = zuKnopf(); if (sheetOffen) { c.style.transform = 'translate3d(0,100%,0)'; setTimeout(() => { c.style.transition = ''; if (k) k.click(); }, 190); return; } c.style.transform = ''; if (k) k.click(); } else c.style.transform = ''; setTimeout(() => { c.style.transition = ''; }, 220); });
+    c.style.transition = 'transform .2s'; if (dy > 110 || schnell) { const k = zuKnopf(); zuGeste = Date.now(); if (sheetOffen) { c.style.transform = 'translate3d(0,100%,0)'; setTimeout(() => { c.style.transition = ''; if (k) k.click(); }, 190); return; } c.style.transform = ''; if (k) k.click(); } else c.style.transform = ''; setTimeout(() => { c.style.transition = ''; }, 220); });
   document.addEventListener('click', e => { if (e.target.id === 'sheetBg') zuKnopf()?.click(); });
 })();
 /* ---------- 📱 Handywechsel: Code auf dem alten Handy holen, auf dem neuen eingeben. Name, Sterne und Rekorde ziehen mit ---------- */
