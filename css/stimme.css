@@ -1,0 +1,22 @@
+/* 🎙️ Deine Sätze (js/stimme.js) */
+.stm-tipp{margin:-4px 0 10px}
+.stm-ok{display:flex;gap:10px;align-items:flex-start;background:#fff6c8;border:2px solid #8a6414;border-radius:14px;padding:10px 12px;margin:0 0 12px;font:700 15px/1.35 Nunito,sans-serif;color:#2c2418;cursor:pointer}
+.stm-ok input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#2f6b4a}
+.stm-h3{margin:16px 0 6px}
+#card .stm-liste,.stm-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stm-satz{background:#fffaf0;border:1px solid #e3d6b5;border-radius:14px;padding:10px 12px}
+.stm-satz.st-neu{border-color:#d6b24a;background:#fff8e0}.stm-satz.st-drin{border-color:#7fb48f;background:#f0f8f1}.stm-satz.st-nein{border-color:#e3a0a0;background:#fff3f1}
+.stm-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-bottom:8px}
+.stm-text{font:800 17px/1.3 Nunito,sans-serif;color:#221a12;min-width:0;overflow-wrap:anywhere}
+.stm-st{font:700 13px Nunito,sans-serif;color:#6b5d4a;white-space:nowrap}.st-drin .stm-st{color:#2f6b4a}.st-nein .stm-st{color:#b02a22}.st-neu .stm-st{color:#8a6414}
+.stm-knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stm-knoepfe .btn{flex:1 1 0;min-width:0;min-height:44px;font-size:15px;padding:8px 10px;box-shadow:0 3px 0 #8b1b18}
+.stm-knoepfe .btn.alt{box-shadow:0 3px 0 var(--deep,#1f4a33)}
+.stm-knoepfe .btn[disabled]{opacity:.5;cursor:default}
+.stm-knoepfe .btn.stm-weg{flex:0 0 48px;padding:8px 0}
+.stm-rec.an{background:#b02a22;animation:stmPuls 1s infinite}
+.stm-zeit{display:inline-block;min-width:1.4em;margin-left:4px;font-variant-numeric:tabular-nums}
+.stm-pegel{flex:1 1 100%;height:8px;border-radius:4px;background:#0002;overflow:hidden}.stm-pegel i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a9a4a,#e0b020 70%,#c62828);transition:width .06s}
+@keyframes stmPuls{50%{filter:brightness(1.25)}}
+#stmWer{position:fixed;left:50%;top:calc(22% - 40px);transform:translateX(-50%) translateY(-6px);z-index:60;max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#221a12d9;color:#fff;font:800 13px Nunito,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
+#stmWer.an{opacity:1;transform:translateX(-50%)}

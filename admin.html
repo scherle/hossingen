@@ -22,6 +22,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 .filter{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.filter button{padding:7px 12px}.filter button[aria-pressed=false]{background:#e7dcc2;color:var(--ink)}
 details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
 .gsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.gsa{display:flex;flex-direction:column;gap:3px;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:6px}.gsa.gem{border:2px solid #c62828;background:#fff1f1}.gsa img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block;background:#222}.gsa button{margin-top:4px}
+.nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--rot);color:#fff;font:700 12px system-ui;font-style:normal;vertical-align:1px}
+.auf{display:flex;flex-direction:column;gap:6px}.auf.ok{border-color:#7fb48f;background:#f2f8f3}.auf.nein{opacity:.55}.auf audio{width:100%;max-width:420px;height:40px}.auf .zeile{display:flex;gap:8px;flex-wrap:wrap}.auf .zeile button{flex:1 1 140px}
+.spw{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;margin:6px 0 10px}.spw label{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3;padding:3px 0}.spw input{width:18px;height:18px;flex:none;margin-top:1px}
+.splink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.splink input{flex:1 1 240px;max-width:none}
 </style></head><body><main>
 <h1>🍺 Hossingen · Betreiber</h1><p class="mut" id="status">Lädt …</p>
 <section id="login" hidden class="card">
@@ -34,10 +38,16 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <p class="err" id="lerr"></p>
 </section>
 <section id="app" hidden>
-  <nav><a href="#kpis">Übersicht</a><a href="#sFb">Feedback</a><a href="#sVerlauf">Verlauf</a><a href="#sSpieler">Spieler</a><a href="#sTage">Besucher</a><a href="#sSpiele">Runden</a><a href="#sGs">Gschichtn</a><a href="#sPb">Profilbilder</a><a href="#sNews">Neuigkeiten</a><a href="#sNeu">Neue Spieler</a></nav>
+  <nav><a href="#kpis">Übersicht</a><a href="#sFb">Feedback</a><a href="#sVerlauf">Verlauf</a><a href="#sSpieler">Spieler</a><a href="#sTage">Besucher</a><a href="#sSpiele">Runden</a><a href="#sAuf">🎙️ Aufnahmen<i class="nb" id="aufNb" hidden></i></a><a href="#sGs">Gschichtn</a><a href="#sPb">Profilbilder</a><a href="#sNews">Neuigkeiten</a><a href="#sNeu">Neue Spieler</a></nav>
   <div class="kpis" id="kpis"></div>
   <h2 id="sTage">Besucher pro Tag (letzte 30 Tage)</h2><div class="card"><div id="chTage"></div><details><summary>Als Tabelle</summary><div id="tbTage"></div></details></div>
   <h2 id="sSpiele">Gespielte Runden je Spiel</h2><div class="card"><div class="filter" id="fSpiele"><button data-z="7" aria-pressed="true">Letzte 7 Tage</button><button data-z="alle" aria-pressed="false">Gesamt</button></div><div id="chSpiele"></div></div>
+  <h2 id="sAuf">🎙️ Aufnahmen <i class="nb" id="aufNb2" hidden></i></h2><div class="card"><p class="mut" style="margin:0 0 8px">„Deine Sätze“ der Spieler und Sätze von Sprecher-Links. Erst nach „✓ Ins Spiel“ hört sie jeder. „✕ Ablehnen“ löscht die Datei.</p>
+    <div class="filter" id="fAuf"><button data-f="neu" aria-pressed="true">Offen</button><button data-f="ok" aria-pressed="false">Im Spiel</button><button data-f="nein" aria-pressed="false">Abgelehnt</button><button data-f="alle" aria-pressed="false">Alle</button></div><div id="aufListe"><p class="mut">Lädt …</p></div>
+    <h3>🔗 Aufnahme-Link für Sprecher erstellen</h3><p class="mut" style="margin:0 0 6px">Der Sprecher sieht über den Link nur diese Sätze, nimmt bis 20 Sekunden je Satz auf und schickt ab. Der Link gilt 30 Tage. Die Lücken der Geschichte sind vorausgewählt.</p>
+    <input id="spName" maxlength="40" placeholder="Name des Sprechers, z. B. Tobi"><div id="spSaetze"></div>
+    <textarea id="spFrei" rows="3" maxlength="3000" placeholder="Weitere Sätze, einer pro Zeile (optional)" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)"></textarea>
+    <p><button id="spNeu">🔗 Aufnahme-Link für Sprecher erstellen</button> <span class="err" id="spErr"></span></p><div id="spErg"></div><div id="spLinks"></div></div>
   <h2 id="sGs">📸 Gschichtn <span class="mut" id="gsZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">7 Tage sichtbar. Gemeldete stehen oben. Antippen vergrößert.</p><div id="gsListe" class="gsgrid"></div></div>
   <h2 id="sPb">📷 Profilbilder <span class="mut" id="pbZahl" style="font-size:14px"></span></h2><div class="card"><p class="mut" style="margin:0 0 8px">Gemeldete stehen oben.</p><div class="gsgrid" id="pbListe"><p class="mut">Lädt …</p></div></div>
   <h2 id="sNews">Neuigkeiten für die Spieler</h2><div class="card" id="newsBox"><input id="nTitel" maxlength="80" placeholder="Titel, z. B. Neues Spiel: Maibaum" style="width:100%;margin-bottom:8px">
@@ -52,6 +62,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
   <p><button class="alt" id="btnLogout">Abmelden</button></p>
 </section>
 </main><div class="tip" id="tip"></div>
+<script src="/js/stimmsaetze.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -109,7 +120,7 @@ function balken(box, daten) { // waagrecht, sortiert, Wert direkt am Balken
 }
 let stat = null, fbAlle = [], fbFilter = 'offen', spZeit = '7';
 async function laden() {
-  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s); if (!newsGeladen) newsLaden(); gsAdminLaden(); pbAdminLaden();
+  const [s, f] = await Promise.all([get('statistik'), get('feedback')]); if (!s) return start(); stat = s; fbAlle = f ? f.liste : []; zeichnen(s); if (!newsGeladen) newsLaden(); gsAdminLaden(); pbAdminLaden(); aufLaden(); spLinksLaden();
 }
 function zeichnen(s, nurZahlen) {
   const heute = new Date(Date.now() + 3600000).toISOString().slice(0, 10), h = (s.tage.find(t => t.tag === heute) || {}).n || 0, w = s.tage.slice(-7).reduce((a, t) => a + t.n, 0);
@@ -202,6 +213,43 @@ function zeigFb() {
 $('fFb').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbFilter = b.dataset.f; $('fFb').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigFb(); };
 $('fSpiele').onclick = e => { const b = e.target.closest('button'); if (!b) return; spZeit = b.dataset.z; $('fSpiele').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigSpiele(); };
 addEventListener('resize', () => stat && zeichnen(stat));
+// ---------- 🎙️ Aufnahmen (stimme.js): prüfen, freigeben, ablehnen; Sprecher-Links ----------
+let aufAlle = [], aufFilter = 'neu', aufOffen = null;
+const aufZeit = t => new Date(t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+function aufBadge(n) { aufOffen = n; ['aufNb', 'aufNb2'].forEach(id => { const b = $(id); b.hidden = !n; b.textContent = n; }); }
+async function aufLaden() { const d = await get('stimmen'); aufAlle = d && Array.isArray(d.liste) ? d.liste : []; aufBadge(aufAlle.filter(x => x.status === 'neu').length); zeigAuf(); }
+function zeigAuf() {
+  const l = aufAlle.filter(x => aufFilter === 'alle' || x.status === aufFilter), ST = {neu: '⏳ offen', ok: '✓ im Spiel', nein: '✕ abgelehnt'};
+  $('aufListe').innerHTML = l.length ? l.map(x => `<div class="card auf ${x.status}"><div><b>„${esc(x.text || x.k)}“</b> <span class="chip">${ST[x.status] || x.status}</span>${x.sprecher ? '<span class="chip">🔗 Sprecher-Link</span>' : ''}</div>
+    <span class="mut">${esc(x.name || '?')} · ${aufZeit(x.zeit)} · ${Math.round((x.bytes || 0) / 1024)} KB · ${esc(x.k)}${x.push ? '' : ' · ohne Push'}</span>
+    ${x.status !== 'nein' ? `<audio controls preload="none" src="/api/admin/stimme_ton?id=${x.id}"></audio>` : ''}
+    <div class="zeile">${x.status === 'neu' ? `<button data-auf="ok" data-id="${x.id}">✓ Ins Spiel</button>` : ''}${x.status !== 'nein' ? `<button class="alt" data-auf="nein" data-id="${x.id}">✕ ${x.status === 'ok' ? 'Aus dem Spiel nehmen' : 'Ablehnen'}</button>` : ''}</div></div>`).join('')
+    : `<p class="mut">${aufFilter === 'neu' ? 'Nichts offen.' : 'Keine Aufnahmen.'}</p>`;
+}
+$('fAuf').onclick = e => { const b = e.target.closest('button'); if (!b) return; aufFilter = b.dataset.f; $('fAuf').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); zeigAuf(); };
+$('aufListe').addEventListener('click', async e => { const b = e.target.closest('[data-auf]'); if (!b) return;
+  if (b.dataset.auf === 'nein' && !confirm('Ablehnen? Die Aufnahme wird gelöscht.')) return;
+  b.disabled = true; const r = await post('stimme_status', {id: +b.dataset.id, status: b.dataset.auf}); if (!r.ok) { alert(r.d.fehler || 'Ging nicht.'); b.disabled = false; return; } aufLaden(); });
+// Sätze zum Auswählen: Geschichte (Lücken vorausgewählt) und die Rufe aus dem Spiel
+(function () { const box = $('spSaetze'); if (!box || !window.STORY_SAETZE) return;
+  const cb = (k, t, an) => `<label><input type="checkbox" data-k="${esc(k)}" data-t="${esc(t)}"${an ? ' checked' : ''}><span>${esc(t)}</span></label>`;
+  let h = '<details open><summary>📜 Die Geschichte</summary><div class="spw">' + STORY_SAETZE.map(([k, t]) => cb(k, t, STORY_LUECKEN.includes(k))).join('') + '</div></details>';
+  h += '<details><summary>🎙️ Rufe im Spiel</summary>' + (window.STIMM_SAETZE || []).map(g => `<p class="mut" style="margin:8px 0 0"><b>${esc(g.g)}</b></p><div class="spw">${g.l.map(([k, t]) => cb(k, t, false)).join('')}</div>`).join('') + '</details>';
+  box.innerHTML = h; })();
+$('spNeu').onclick = async () => { $('spErr').textContent = '';
+  const saetze = [...$('spSaetze').querySelectorAll('input:checked')].map(c => ({k: c.dataset.k, t: c.dataset.t}))
+    .concat($('spFrei').value.split('\n').map(t => t.trim()).filter(Boolean).map(t => ({k: 'f' + Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, ''), t})));
+  if (!$('spName').value.trim()) return $('spErr').textContent = 'Bitte einen Namen eingeben.'; if (!saetze.length) return $('spErr').textContent = 'Bitte mindestens einen Satz auswählen.';
+  const r = await post('sprecher_neu', {name: $('spName').value, saetze}); if (!r.ok) return $('spErr').textContent = r.d.fehler || 'Ging nicht.';
+  const url = location.origin + '/?sprecher=' + r.d.code;
+  $('spErg').innerHTML = `<div class="card splink"><input readonly value="${esc(url)}" id="spUrl"><button id="spKopie">📋 Kopieren</button><span class="mut">gilt bis ${new Date(r.d.bis).toLocaleDateString('de-DE')}</span></div>`;
+  $('spKopie').onclick = () => kopier(url, $('spKopie')); $('spFrei').value = ''; spLinksLaden(); };
+function kopier(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const i = document.createElement('textarea'); i.value = t; document.body.append(i); i.select(); document.execCommand('copy'); i.remove(); }).finally(() => { const a = b.textContent; b.textContent = '✓ Kopiert'; setTimeout(() => b.textContent = a, 1500); }); }
+async function spLinksLaden() { const d = await get('sprecher_links'), l = d && Array.isArray(d.liste) ? d.liste : [];
+  $('spLinks').innerHTML = l.length ? '<h3>Bestehende Links</h3><table><tr><th>Sprecher</th><th>Sätze</th><th>gilt bis</th><th></th></tr>' + l.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.auf}/${x.n} aufgenommen</td><td>${x.bis > Date.now() ? new Date(x.bis).toLocaleDateString('de-DE') : '<span class="err">abgelaufen</span>'}</td>
+    <td><button class="alt" data-spk="${esc(x.code)}" style="padding:6px 10px">📋 Link</button> <button class="alt" data-spweg="${esc(x.code)}" style="padding:6px 10px">🗑️</button></td></tr>`).join('') + '</table>' : ''; }
+$('spLinks').addEventListener('click', async e => { const k = e.target.closest('[data-spk]'); if (k) return kopier(location.origin + '/?sprecher=' + k.dataset.spk, k);
+  const w = e.target.closest('[data-spweg]'); if (w && confirm('Link löschen? Schon aufgenommene Sätze bleiben.')) { await post('sprecher_weg', {code: w.dataset.spweg}); spLinksLaden(); } });
 // live: alle 5 Sekunden neu laden, solange die Seite sichtbar ist
 let ladeLaeuft = false;
 // live: alle 5 Sekunden nur die leichten Zahlen (online, offenes Feedback); alles andere alle 2 Minuten oder bei neuem Feedback. Schont das Datenbank-Kontingent.
@@ -211,6 +259,7 @@ setInterval(async () => { if (!stat || ladeLaeuft || document.visibilityState !=
     if (Date.now() - letzteVoll > 120000 || (fbMaxAlt !== null && l.fbMax !== fbMaxAlt)) { letzteVoll = Date.now(); await laden(); }
     else { stat.online = l.online; stat.wo = l.wo; stat.feedback.offen = l.offen; zeichnen(stat, true); }
     if (verlaufMax !== null && l.pMax != null && l.pMax !== verlaufMax) zeigVerlauf();
+    if (l.stimmen != null && l.stimmen !== aufOffen) aufLaden();
     fbMaxAlt = l.fbMax; const z = $('status'); if (z) z.textContent = 'Angemeldet · live, Stand ' + new Date().toLocaleTimeString('de-DE');
   } finally { ladeLaeuft = false; } }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stat) laden(); });

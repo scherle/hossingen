@@ -3,6 +3,7 @@
 // GET  /api/profil?name=…           Bestwerte je Spiel für die Profilseite (alle Handys mit diesem Namen)
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // GET  /api/profilbild?g=KURZ, /api/profilbilder, POST /api/profilbild  → profilbild.js
+// /api/stimmen, /api/stimme, /api/stimme/ton, /api/sprecher (🎙️ Deine Sätze, Sprecher-Links)  → stimme.js
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
 // GET  /api/push/key                öffentlicher VAPID-Schlüssel
@@ -17,6 +18,7 @@ import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
 import {gschicht, erinnerPush} from './gschichtn.js';
 import {profilbild} from './profilbild.js';
+import {stimme} from './stimme.js';
 const SPIELE_FB = ['allgemein'];
 const profilMerk = new Map(); let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
 // Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
@@ -145,6 +147,7 @@ export async function bestenliste(request, env, ctx) {
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg, ctx); if (r) return r; }
     if (weg === '/api/neu') { await jahrPushPruefen(db, env, ctx).catch(() => {}); await wochePushPruefen(db, env, ctx).catch(() => {}); await erinnerPush(env, ctx, pushAn).catch(() => {}); }
     if (weg === '/api/foto' || weg === '/api/reaktion' || weg === '/api/kommentar' || weg === '/api/giphy' || weg === '/api/ton') { const r = await gschicht(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
+    if (weg === '/api/stimmen' || weg === '/api/stimme' || weg === '/api/stimme/ton' || weg === '/api/sprecher') { const r = await stimme(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber}); if (r) return r; }
     if (weg === '/api/profilbild' || weg === '/api/profilbilder') { const r = await profilbild(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber}); if (r) return r; }
     if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch', '/api/ekomm'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (request.method === 'GET' && weg === '/api/top') { // zeitraum=woche|monat|ewig; Rangliste je Spiel+Zeitraum gemerkt, solange keine neue Runde dazukommt

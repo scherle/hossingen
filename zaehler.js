@@ -2,6 +2,7 @@ import {newsAdmin} from './social.js';
 import {gschichtAdmin} from './gschichtn.js';
 import {profilbildAdmin} from './profilbild.js';
 import {pushAn} from './api.js';
+import {stimmeAdmin, stimmeOffen} from './stimme.js';
 // Besucherzähler, Live-Anzeige "gerade online" und die geschützte Seite für den Betreiber (Passkey-Anmeldung).
 // POST /api/ping   {geraet, spiel, neu, gespielt}  zählt Besuch und Spiele, liefert {online}
 // GET  /api/online                                   {online}
@@ -153,7 +154,7 @@ export async function zaehler(request, env, weg, ctx) {
   if (request.method === 'GET' && a === 'live') { // leicht: nur was sich sekündlich ändert, für die Live-Anzeige
     const t = Date.now() - ONLINE_FENSTER, [on, wo, fb] = await db.batch([db.prepare('SELECT COUNT(*) AS n FROM online WHERE zeit > ?').bind(t), db.prepare('SELECT spiel, COUNT(*) AS n FROM online WHERE zeit > ? GROUP BY spiel').bind(t), db.prepare('SELECT COUNT(*) AS n, MAX(id) AS max FROM feedback WHERE erledigt = 0')]);
     const pMax = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m').catch(() => 0);
-    return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max, pMax});
+    return json({online: on.results[0].n, wo: wo.results, offen: fb.results[0].n, fbMax: fb.results[0].max, pMax, stimmen: await stimmeOffen(db)});
   }
   if (request.method === 'GET' && a === 'verlauf') { // die letzten Runden aller Spieler, neueste zuerst (liest höchstens 150 Zeilen)
     return json({liste: (await db.prepare('SELECT id, zeit, name, geraet AS g, spiel, punkte, sterne FROM punkte ORDER BY id DESC LIMIT 150').all()).results});
@@ -168,6 +169,7 @@ export async function zaehler(request, env, weg, ctx) {
   }
   if (a === 'gschichtn' || a === 'gschicht_weg') { const r = await gschichtAdmin(request, env, a, json); if (r) return r; }
   if (a === 'profilbilder' || a === 'profilbild_weg') { const r = await profilbildAdmin(request, env, a, json); if (r) return r; }
+  if (['stimmen', 'stimme_ton', 'stimme_status', 'sprecher_neu', 'sprecher_links', 'sprecher_weg'].includes(a)) { const r = await stimmeAdmin(request, env, ctx, a, json, pushAn); if (r) return r; }
   if (a === 'news' || a === 'news_weg') { const r = await newsAdmin(request, env, a, json); if (r) return r; }
   if (request.method === 'GET' && a === 'ich') return json({ok: true});
   return json({fehler: 'Nicht gefunden'}, 404);

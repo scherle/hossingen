@@ -1040,7 +1040,8 @@ function initAudio() { try { ac = ac || new (window.AudioContext || window.webki
 const SFXB = {}, SFXL = {}, SFXT = {};
 function sfxLade(n) { if (!ac || SFXB[n] || SFXL[n]) return; SFXL[n] = fetch('bild/sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { SFXB[n] = buf; }).catch(() => { SFXL[n] = null; }); }
 function sfx(n, vol = .7, rate = 1) {
-  if (!ac || !soundOn) return; const b = SFXB[n]; if (!b) { sfxLade(n); return; }
+  if (!ac || !soundOn) return; if ((n === 'jubel' || n === 'aww') && window.Stimme) Stimme.sfx(n); // 🎙️ freigegebene Aufnahmen der Spieler (js/stimme.js)
+  const b = SFXB[n]; if (!b) { sfxLade(n); return; }
   const t = ac.currentTime; if (SFXT[n] && t - SFXT[n] < .09) return; SFXT[n] = t;
   try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = vol; s.connect(g).connect(out()); s.start(); } catch (e) {}
 }
@@ -1246,8 +1247,8 @@ function boardHtml(hi = -1) {
 }
 const STORY = `<button type="button" class="vorlesen">🔊 Vorlesen lassen (gesprochen von Tobi)</button><p><span class="vl" data-t="1">Es war einmal in Hossingen, hoch oben auf der Schwäbischen Alb.</span> <span class="vl" data-t="2">In finsteren Zeiten herrschte dort ein strenger Ortsvorsteher.</span> <span class="vl" data-t="3">Wer zu laut sang, die Kehrwoch vergaß oder am Sonntag schaffte, den ließ er in ein Fass stecken und durchs Brunnental hinunter nach Lautlingen rollen.</span></p>
   <p><span class="vl" data-t="4">Doch keiner der Schmalzköpf hatte wirklich Unrecht getan.</span> <span class="vl" data-t="5">Da beschloss Marcilus aus Lautlingen, hinauf nach Hossingen zu steigen, über die Hossinger Leiter, rechts der Gräbelesberg, links das Muisloch, und oben vorbei an der Schutzhütte, über die Wiese und durchs Brial.</span> <span class="vl" data-t="6">Oben im Gasthaus Adler wartet ein Gläsle gelber Schnaps auf ihn: der Hossinger.</span></p>
-  <p><span class="vl" data-t="7 8">Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt.</span> Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</p>
-  <p>Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken. Seine Frau schwört, er sei nicht da. <span class="vl" data-t="9">Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</span></p>`;
+  <p><span class="vl" data-t="7 8">Im Tal lauern die schwarzen Kämpfer des Ortsvorstehers, und in der Dunkelheit geht der Burtales-Bua um, der Burggeist von der Burg Hossingen, ein Ritter, der seinen Kopf unter dem linken Arm trägt.</span> <span class="vl" data-t="10">Helfen können nur der Schuhmacher, der auf dem Schuhmacherfelsen sitzt und Nägel in einen Schuh schlägt, und ein Krug Träublesmost am Muisloch.</span></p>
+  <p><span class="vl" data-t="11">Aus dem Muisloch flattern Fledermäuse, und drinnen versteckt sich ein Schmuggler mit seinen Kornsäcken.</span> <span class="vl" data-t="12">Seine Frau schwört, er sei nicht da.</span> <span class="vl" data-t="9">Oben auf der Wiese galoppiert nachts der Schimmelreiter zu seiner Liebsten, dem Burgfräulein.</span></p>`;
 const WORTE = [['Schmalzköpf', 'Spitzname für die Hossinger'], ['Burtel', 'die Burgruine Hossingen; dort spukt der Burtales-Bua'], ['Träublesmost', 'Most aus Träuble, also Johannisbeeren'], ['Buabaspitzle', 'Schupfnudeln'], ['Gsälz', 'Marmelade'], ['Grombira', 'Kartoffeln'], ['Kehrwoch', 'Putzdienst vor dem Haus und im Treppenhaus'], ['Muggaseggele', 'die kleinste schwäbische Maßeinheit'], ['Obacht!', 'Vorsicht!'], ['Hanoi!', 'Ach nein! Na sowas!'], ['Sodele', 'So, das wäre geschafft'], ['Bloß ned hudla', 'Nur nicht hetzen'], ['Schaffa', 'arbeiten'], ['Bua', 'Junge'], ['Grasdaggl, Halbdaggl, Hirnbeidl, Simpl', 'Dummkopf in verschiedenen Stärken'], ['Gscheidle', 'Besserwisser'], ['Seggl, Hosaseggl', 'Depp, Blödmann'], ['Lellabebbel', 'Trottel, Weichei'], ['Bruddler', 'einer, der dauernd meckert'], ['Schussl', 'zerstreuter, hektischer Mensch'], ['Rotzleffel', 'frecher Bengel']];
 const WB = `<dl class="wb">${WORTE.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`;
 const HOWTO = `<ul>
@@ -1267,10 +1268,12 @@ function vorlesenStop() { vlLauf++; if (vlAudio) { vlAudio.pause(); vlAudio = nu
 let vlMusik = null;
 async function vorlesen(spans) { vorlesenStop(); const lauf = vlLauf, b = document.querySelector('.vorlesen'); if (b) b.textContent = '⏹ Vorlesen stoppen';
   initAudio(); if (master && ac) { vlMusik = master.gain.value; master.gain.setTargetAtTime(Math.min(vlMusik, .15), ac.currentTime, .2); }
-  for (const sp of spans) for (const t of sp.dataset.t.split(' ')) { if (lauf !== vlLauf || !sp.isConnected) return;
+  // Quelle je Satz: freigegebene Aufnahme vom Sprecher-Link (js/stimme.js, tobiN), sonst bild/tobi/tobiN.mp3 (gibt’s für 1 bis 9); ohne beides wird der Satz übersprungen
+  for (const sp of spans) { const ts = sp.dataset.t.split(' '), srv = window.Stimme?.tobi(ts[0]), q = srv ? [srv] : ts.filter(t => +t <= 9).map(t => `bild/tobi/tobi${t}.mp3`);
+   for (const src of q) { if (lauf !== vlLauf || !sp.isConnected) return;
     sp.classList.add('an'); sp.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-    await new Promise(ok => { const a = vlAudio = new Audio(`bild/tobi/tobi${t}.mp3`); a.onended = a.onerror = () => setTimeout(ok, 250); a.play().catch(() => ok()); });
-    if (lauf !== vlLauf) return; sp.classList.remove('an'); }
+    await new Promise(ok => { const a = vlAudio = new Audio(src); a.onended = a.onerror = () => setTimeout(ok, 250); a.play().catch(() => ok()); });
+    if (lauf !== vlLauf) return; sp.classList.remove('an'); } }
   if (lauf === vlLauf) vorlesenStop(); }
 addEventListener('click', e => { const b = e.target.closest('.vorlesen'); if (b) { if (vlAudio) vorlesenStop(); else vorlesen([...b.parentNode.querySelectorAll('.vl')]); return; }
   const sp = e.target.closest('.vl'); if (sp) vorlesen([sp]); else if (vlAudio && !e.target.closest('details')) vorlesenStop(); });
@@ -1466,6 +1469,7 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
     <h3>🎨 Gestalt’s Spiel mit</h3><div class="mn-gr">
       ${z('wnr', '💬', 'Was isch ned recht?', 'Fehler, Ruckeln oder Wunsch an Steffen')}
       ${z('idee', '💡', 'Idee, Sage oder Spitzname', 'Erzähl’s, dann kommt’s vielleicht ins Spiel')}
+      ${apiOk() && window.Stimme ? z('stimme', '🎙️', 'Deine Sätze', esc(Stimme.kurz())) : ''}
       ${apiOk() ? z('rueck', '📬', 'Deine Rückmeldungen', rueckNeu().length ? `${rueckNeu().length} neue Antwort${rueckNeu().length === 1 ? '' : 'a'}` : 'Was Steffen dazu gsagt hot') : ''}
     </div>
     <h3>📱 Dei Handy und Freunde</h3><div class="mn-gr">
@@ -1485,7 +1489,7 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
       else { if (t) t.textContent = 'Schalt ei …'; const ok = await pushEinschalten(); if (ok !== true && t) { t.textContent = ok === 'nein' ? 'Im Browser blockiert: in de Einstellunga erlauba' : 'Hot ned klappt'; return; } }
       return mnStand(); }
     const ziel = {profil: () => showProfil(playerName, showMehr), av: () => playerName ? showProfilbild(showMehr) : null, pb: () => showProfilbild(showMehr), nam: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (er) {} menu(); setTimeout(() => $('pname')?.focus(), 100); },
-      wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
+      wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), stimme: () => Stimme.oeffnen(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
       intro: () => { menu(); vorspann(true); }, impr: () => showImpressum(showMehr), zruck: menu}[k];
     if (ziel) ziel(); };
 }
@@ -1604,7 +1608,7 @@ function burst(x, y, z) {
 }
 const SHIRTS = [0xc94f3d, 0x3f8f5c, 0xe0a83a, 0x7b5ea7, 0x3a7ca5, 0xd96f9b, 0x8a6a3a];
 function rescue(b) {
-  $('jump').classList.remove('pulse'); st.score++; updHud(); pop(`${pick(['Gerettet', 'Befreit', 'Frei'])}: ${hossName()}! +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
+  $('jump').classList.remove('pulse'); st.score++; updHud(); window.Stimme?.moment('befreit', 'main', {p: .5}); pop(`${pick(['Gerettet', 'Befreit', 'Frei'])}: ${hossName()}! +1\n„${b.crime || pick(CRIMES)}“`); popT = 2;
   tone(523, .09, 'triangle'); setTimeout(() => tone(784, .14, 'triangle'), 80); setTimeout(() => tone(1046, .18, 'triangle'), 170);
   const by0 = b.g.position.y - BR; burst(b.x, b.g.position.y, b.z); scene.remove(b.g);
   const p = person({body: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hat: Math.random() < .4 ? 0x3b2f25 : null, hair: [0x5a3a1e, 0x2b1d12, 0xc9a25a, 0x9a9a9a][Math.floor(Math.random() * 4)], s: .95});
@@ -2348,7 +2352,7 @@ const KACHELN = zur => { const nimm = () => nameDa(true), z = sozZahl(); // vier
     {t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
     {t: `<b>📜</b>Chronik<small>${seiten()}/${ORDER.length}</small>`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen<small>${abzHabe().length}/${ABZ.length}</small>`, cls: 'kachel', f: () => showAbzeichen(zur)}];
   if (k.length === 2) k.forEach(b => b.cls += ' k2'); return k; };
-const AKTIONEN = () => [['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
+const AKTIONEN = () => [...(apiOk() && window.Stimme ? [['🎙️', 'Deine Sätze', esc(Stimme.kurz()), () => { nameDa(true); Stimme.oeffnen(menu); }]] : []), ['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
   ['💡', 'Idee, Sage oder Spitzname', 'Erzähl’s uns, vielleicht kommt’s ins Spiel', () => { nameDa(true); showIdee(menu); }],
   ['💬', 'Wos isch ned recht?', 'Idee, Fehler oder Wunsch schicken', () => { nameDa(true); showWasNedRecht(menu); }]];
 
@@ -2526,7 +2530,7 @@ function end7m(kind, msg) {
   if (kind === 'goal') {
     const winkel = Math.abs(g7.hit.x) > 1.1 && (g7.hit.y > 1.55 || g7.hit.y < .42), p = winkel ? 2 : 1;
     g7.goals++; g7.pts += p; g7.res.push(winkel ? 'w' : 'g');
-    pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : [`Do war sogar dr ${KEEPERS[keeper].n} z’langsam!`])) + fanSay(FANGOAL)); (sfx('ball_tor'), sfx('jubel', .6), tone)(180, .25, 'triangle', 90, .1);
+    window.Stimme?.moment('tor', '7m', {p: .8}); pop(winkel ? 'Im Winkel! Des gibt zwoi!' : pick(GOAL7.concat(keeper === 'junior' ? ['Do war dr Fuaß z’kurz!'] : [`Do war sogar dr ${KEEPERS[keeper].n} z’langsam!`])) + fanSay(FANGOAL)); (sfx('ball_tor'), sfx('jubel', .6), tone)(180, .25, 'triangle', 90, .1);
     [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .14, 'triangle'), 120 + j * 90));
   } else {
     g7.res.push('x'); pop(msg); (sfx(kind === 'post' ? 'ball_pfosten' : 'aww', .7), tone)(kind === 'post' ? 900 : 140, .15, kind === 'post' ? 'square' : 'sawtooth', kind === 'post' ? 600 : 80, .07);
@@ -5102,7 +5106,7 @@ function ergebnisOrdnen(id) { // Ergebnisseite wie in Loidl Park: Bild, Sterne, 
   if (e) { const t = document.createElement('div'); t.className = 'erg-teil'; t.innerHTML = '<button type="button" class="erg-duell">⚔️ Duell schicka</button><button type="button" class="erg-bildt">📸 Bild teila</button>';
     t.querySelector('.erg-duell').onclick = () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), false); }; t.querySelector('.erg-bildt').onclick = () => { initAudio(); bildTeilen(id, e.s, Math.max(1, sterne)); }; add(t);
     let bw = {}; try { bw = JSON.parse(localStorage.getItem('hossingen-bestw')) || {}; } catch (er) {} const alt = bw[id], besser = alt == null || (WENIGER_BESSER.includes(id) ? e.s < alt : e.s > alt);
-    if (besser) { bw[id] = e.s; try { localStorage.setItem('hossingen-bestw', JSON.stringify(bw)); } catch (er) {} }
+    if (besser) { bw[id] = e.s; try { localStorage.setItem('hossingen-bestw', JSON.stringify(bw)); } catch (er) {} if (alt != null) window.Stimme?.rekord(); }
     const n = hstats().spiele[id] || 1, z = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
     const st = document.createElement('div'); st.className = 'erg-stats';
     st.innerHTML = `${besser && alt != null ? '<p class="erg-rek">🎉 Neuer Rekord!</p>' : ''}<div class="erg-grid">${z('Ergebnis', esc(wertTxt(id, e.s)))}${z('Sterne', '★'.repeat(sterne) + '☆'.repeat(3 - sterne))}${z('Dei Bestes', esc(wertTxt(id, besser ? e.s : alt)))}${z('Gspielt', n + (n === 1 ? ' Mol' : ' Mol'))}${e.a !== '' && e.a != null && id !== 'main' ? z('Dazu', esc(String(e.a))) : ''}<div class="erg-platz" hidden><small>Platz im Dorf</small><b></b></div></div>`;
@@ -5115,7 +5119,11 @@ function ergebnisOrdnen(id) { // Ergebnisseite wie in Loidl Park: Bild, Sterne, 
   const fb = card.querySelector('.fb'); if (fb) add(fb);
   // Rest (lokale Listen, Überschriften) weg, nur die neue Ordnung bleibt
   [...card.children].forEach(k => { if (k !== btns) k.remove(); }); if (btns) btns.hidden = true; card.prepend(erg); card.classList.add('erg-karte-an');
-  const pl = setInterval(() => { const r = erg.querySelector('.blb')?.dataset.rang, f = erg.querySelector('.erg-platz'); if (r && f) { f.hidden = false; f.querySelector('b').textContent = r + '.'; clearInterval(pl); } if (!erg.isConnected) clearInterval(pl); }, 400); setTimeout(() => clearInterval(pl), 15000);
+  const pl = setInterval(() => { const r = erg.querySelector('.blb')?.dataset.rang, f = erg.querySelector('.erg-platz'); if (r && f) { f.hidden = false; f.querySelector('b').textContent = r + '.'; handyPlatzWeg(erg); clearInterval(pl); } if (!erg.isConnected) clearInterval(pl); }, 400); setTimeout(() => clearInterval(pl), 15000);
+}
+function handyPlatzWeg(erg) { // „, das ist Platz N auf diesem Handy“ aus dem Text, wenn oben der Platz im Dorf steht
+  erg.querySelectorAll('.erg-text b').forEach(b => { const n = b.nextSibling; if (!/^Platz \d+$/.test(b.textContent) || !n || n.nodeType !== 3 || !/^ auf diesem Handy/.test(n.textContent)) return;
+    n.textContent = n.textContent.replace(/^ auf diesem Handy/, ''); const v = b.previousSibling; if (v && v.nodeType === 3) v.textContent = v.textContent.replace(/,( das ist)? $/, ''); b.remove(); });
 }
 function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Duell und Teilen ein
   const card = $('card'); if (card.querySelector('.nach')) return;
@@ -5478,6 +5486,8 @@ window.hsLeute = () => { const s = new Set(); try { Object.values(uebDaten?.spie
 // Gräusch für Gschichtn und Antworten (js/storyedit.js, js/antwort.js): [Datei in bild/sfx, Emoji, Name]
 window.Soundboard = {test: {leute: () => [], tiere: () => [['muh', '🐄', 'Muh'], ['maeh', '🐑', 'Mäh'], ['wiehern', '🐴', 'Wiehern'], ['bellen', '🐕', 'Wau'], ['quieken', '🐖', 'Quiek'], ['kirchenglocke', '🔔', 'Kirchaglock'], ['glocke', '🛎️', 'Glöckle'], ['jubel', '🙌', 'Jubel'], ['lachen', '😂', 'Lacha'], ['kichern', '🤭', 'Kichra'], ['aww', '🥹', 'Ooh'], ['autsch', '🤕', 'Autsch'], ['pfiff', '😗', 'Pfiff'], ['feuerwerk_gross', '🎆', 'Feuerwerk'], ['trinken', '🍺', 'Prost'], ['zauber', '✨', 'Zauber'], ['platsch', '💦', 'Platsch'], ['kutsche', '🐎', 'Kutsch'], ['bagger', '🚜', 'Bagger'], ['axt', '🪓', 'Axt']]}};
 window.Rueck = {toast: t => pop(t)};
+window.HsStimme = {get soundOn() { return soundOn; }, get ac() { return ac; }, out: () => out(), get master() { return master; }, get mode() { return mode; }, get name() { return playerName; }, // für js/stimme.js (🎙️ Deine Sätze)
+  spielGibt: s => s === 'main' || GAMES.some(g => g.id === s && g.ready)};
 window.LagAufStart = () => mode === 'menu' && !$('ov').classList.contains('hide') && !!document.querySelector('#ov > .card.startseite');
 function gsDialog(html, an) { // kleine Karte über allem (auch über Gschicht und Editor), Stil wie Frag aus Loidl Park
   const hg = document.createElement('div'); hg.className = 'fr-hg da'; hg.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px';
@@ -5528,6 +5538,7 @@ function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impress
     <p class="small"><b>„Wos isch los“, „Für di“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
     <p class="small"><b>Gschichtn (Stories):</b> Teilst du eine Gschicht, speichern wir das Bild (dein Foto mit Text, Stickern und einer möglichen Umfrage), deinen Spitznamen und die zufällige Geräte-Nummer in der Datenbank bei Cloudflare. Dein Handy speichert jedes Foto vor dem Hochladen neu und verkleinert es, dabei fallen Standort (GPS), Kameradaten und alle anderen Metadaten weg. Die Gschicht ist für alle Spieler 7 Tage sichtbar und wird danach gelöscht, ebenso wer sie angeschaut hat, Reaktionen, Kommentare und Stimmen. Behältst du sie als Highlight (☆ in der Gschicht), bleibt sie stehen, bis du sie löschst. Du kannst sie jederzeit selbst löschen (⋯ in der Gschicht). Wer eine Gschicht meldet, schickt uns den Hinweis per E-Mail, wir löschen, was nicht passt. Lade keine Fotos von anderen ohne deren Erlaubnis hoch (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
     <p class="small"><b>Profilbild:</b> Lädst du ein Profilbild hoch, wird es auf deinem Handy rund zugeschnitten, auf 256 × 256 Pixel verkleinert und ohne Metadaten (kein Ort, kein Kameramodell) mit deinem Spitznamen und der zufälligen Geräte-Nummer in der Datenbank bei Cloudflare gespeichert. Es ist für alle Spieler neben deinem Namen sichtbar. Du kannst es jederzeit unter 👤 → Profilbild entfernen, dann wird es sofort gelöscht. Gemeldete oder unpassende Bilder löscht der Betreiber (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
+    <p class="small"><b>🎙️ Deine Sätze (Sprachaufnahmen):</b> Nimmst du einen Satz mit deiner Stimme auf, wird die Aufnahme auf deinem Handy gekürzt und mit dem Satz, deinem Spitznamen und der zufälligen Geräte-Nummer in der Datenbank bei Cloudflare gespeichert. Das Mikrofon läuft nur, solange du aufnimmst oder das Aufnahme-Blatt offen ist. Der Betreiber hört jede Aufnahme an, bevor sie ins Spiel kommt; abgelehnte Aufnahmen werden sofort gelöscht. Freigegebene Aufnahmen sind im Spiel für alle hörbar, mit deinem Spitznamen („gsprochen von …“), und werden auf den Handys der Spieler für das Spielen ohne Netz gespeichert. Über einen Sprecher-Link aufgenommene Sätze werden mit dem Namen gespeichert, den der Betreiber für den Link vergeben hat. Wir schicken dir eine Push-Nachricht, wenn deine Aufnahme freigegeben ist (falls eingeschaltet), und dem Betreiber eine E-Mail über STRATO, wenn eine neue Aufnahme da ist. Du kannst deine Aufnahmen jederzeit selbst löschen, dann sind sie auch aus dem Spiel. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Häkchen vor der ersten Aufnahme gibst und jederzeit durch Löschen widerrufen kannst.</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
@@ -5934,6 +5945,7 @@ function kegelWertung() {
   const um = mke.kegel.filter(k => k.down || Math.hypot(k.x - k.hx, k.z - k.hz) > .1), n = um.length, koenig = mke.kegel.find(k => k.center), kranz = n === 8 && !um.includes(koenig);
   let p = n; if (n === 9) { p += 5; gke.neun++; } else if (kranz) p += 3;
   gke.pts += p; gke.res.push(n); gke.last = n; gke.phase = 'zeig'; gke.t = 0;
+  if (n === 9) window.Stimme?.moment('neune', 'kegeln');
   pop(n === 9 ? 'Alle Neune! +14' : kranz ? `Dr Kranz! +${p}` : n === 0 ? 'A Pudel! Nix.' : n >= 6 ? `${n} Holz, sauber!` : `${n} Holz`);
   if (n === 9) [523, 659, 784, 1046].forEach((f, j) => setTimeout(() => tone(f, .18, 'triangle'), j * 110)); hudKegeln();
 }
@@ -6381,7 +6393,7 @@ function updFass(dt) {
     }
     // Ziel
     b.roller.forEach((r, i) => { if (!r.done && r.z >= FA_LEN) { r.done = true; gfa.ziel.push(i); r.rank = gfa.ziel.length;
-      if (i === 0) { gfa.zeit = gfa.t; pop(r.rank === 1 ? 'Erschter am Adler! 🍺' : `${r.rank}. Platz`); gfa.phase = 'aus'; gfa.t2 = 0; $('abtn').hidden = true; (sfx('jubel', .6), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); } } });
+      if (i === 0) { gfa.zeit = gfa.t; if (r.rank === 1) window.Stimme?.moment('erster', 'fass'); pop(r.rank === 1 ? 'Erschter am Adler! 🍺' : `${r.rank}. Platz`); gfa.phase = 'aus'; gfa.t2 = 0; $('abtn').hidden = true; (sfx('jubel', .6), [784, 988, 1318]).forEach((f, j) => setTimeout(() => tone(f, .1, 'triangle'), j * 90)); } } });
     if (gfa.phase === 'aus') { gfa.t2 += dt; if (gfa.t2 > 2.4) { doneFass(); return; } }
     else if (gfa.t > 75) { gfa.zeit = 75; me.rank = 3; gfa.phase = 'aus'; gfa.t2 = 0; pop('Z’lang! D’Wirtschaft macht zu.'); $('abtn').hidden = true; }
   }
@@ -8785,7 +8797,7 @@ function updVoelker(dt) {
       b.visier.visible = true; b.visier.position.set(gvb.vx, 0, VB_ZG - .4); }
     else if (s === 'meinFlug') { const t = Math.min(1, gvb.st / .5); ball.position.set(gvb.px + .4 + (gvb.wx - gvb.px - .4) * t, 1.3 + Math.sin(t * Math.PI) * .9, VB_ZS - .3 + (VB_ZG - .4 - VB_ZS + .3) * t); b.mar.armR.rotation.x = Math.PI * .85 * (1 - t);
       if (t >= 1) { const g = b.gegner.filter(g => !g.aus).sort((a, c) => Math.abs(a.x - gvb.wx) - Math.abs(c.x - gvb.wx))[0];
-        if (g && Math.abs(g.x - gvb.wx) < .5) { g.aus = true; gvb.treffer++; gvb.pts += 25; pop(pick(['Troffa! Der isch drauß! +25', 'Bumm! Raus mit dem Lautlinger! +25', 'Volltreffer! +25'])); (sfx('aufprall'), sfx('jubel', .4), tone)(660, .15, 'square', 990, .06); }
+        if (g && Math.abs(g.x - gvb.wx) < .5) { g.aus = true; gvb.treffer++; gvb.pts += 25; window.Stimme?.moment('treffer', 'voelkerball', {p: .6}); pop(pick(['Troffa! Der isch drauß! +25', 'Bumm! Raus mit dem Lautlinger! +25', 'Volltreffer! +25'])); (sfx('aufprall'), sfx('jubel', .4), tone)(660, .15, 'square', 990, .06); }
         else { pop(pick(['Danebe!', 'Der hot sich duckt!', 'Knapp vorbei!'])); tone(200, .15, 'square', null, .04); }
         hudVoelker(); const drin = b.gegner.filter(g => !g.aus).length;
         if (!drin) { gvb.runde++; gvb.pts += 100; pop(`Alle Lautlinger drauß! Runde ${gvb.runde} gwonna! +100`); (sfx('pfiff'), sfx('jubel', .6), tone)(784, .4, 'triangle', 1046, .07); gvb.schritt = 'pause'; gvb.st = 0; }
@@ -10162,7 +10174,7 @@ function cbLob(k, bt) {
 }
 function cbAngebot() { if (gcb.phase !== 'stube') return; gcb.phase = 'schnaps'; const mp = $('mpick');
   mp.innerHTML = `<button data-a="ja">🥃 Prost, gern!</button><button data-a="nein">Noi, danke</button>`; mp.hidden = false; pop(`„${pick(['A Schnäpsle druf?', 'Jetzt trinket mr oin!', 'Selbstbrennt, probier!'])}“`);
-  mp.querySelector('[data-a=ja]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.schnaps++; gcb.pts += 15; gcb.pegel += 16 + Math.random() * 6; mcb.glas.visible = true; (sfx('klirren'), tone)(330, .2, 'triangle', 220, .05); pop(pick(['„Prost!“ +15', '„Zum Wohl!“ +15', '„Hui, der brennt!“ +15'])); hudLoben(); cbPanel();
+  mp.querySelector('[data-a=ja]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.schnaps++; gcb.pts += 15; gcb.pegel += 16 + Math.random() * 6; window.Stimme?.moment('schnaps', 'loben', {p: .6}); mcb.glas.visible = true; (sfx('klirren'), tone)(330, .2, 'triangle', 220, .05); pop(pick(['„Prost!“ +15', '„Zum Wohl!“ +15', '„Hui, der brennt!“ +15'])); hudLoben(); cbPanel();
     if (gcb.pegel >= 100) { gcb.phase = 'ende'; gcb.ende = 0; mp.hidden = true; setTimeout(() => pop('Hicks! Jetzt isch gnug, ab hoim!'), 900); } else { gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1300); } };
   mp.querySelector('[data-a=nein]').onclick = () => { if (gcb.phase !== 'schnaps') return; gcb.pegel = Math.max(0, gcb.pegel - 12); pop(pick(['„Noi? Na halt net.“', '„Isch au recht.“', '„Schad, der wär guat gwä.“'])); tone(440, .12, 'triangle', null, .04); cbPanel(); gcb.phase = 'trinkt'; setTimeout(cbLaufen, 1000); }; }
 function cbFehler(t) { gcb.fehler++; pop(t); tone(140, .5, 'sawtooth', 70, .07); hudLoben(); if (gcb.fehler >= 3) { gcb.phase = 'ende'; gcb.ende = 0; setTimeout(() => { $('mpick').hidden = true; pop('Koiner macht dir mehr uf!'); }, 1200); } }
@@ -10660,6 +10672,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=1"></script>
 </body>
 </html>
