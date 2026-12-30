@@ -79,11 +79,11 @@ async function jahrPushPruefen(db, env, ctx) {
       if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); } })().catch(() => {});
   if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
 }
-const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
+const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges', komisch: 'Schaut komisch aus', ruckelt: 'Hängt oder ruckelt', wunsch: 'Wunsch'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben', 'silvester'];
 const MAX_PUNKTE = 100000;
-const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'spitz', 'sonst'];
+const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'spitz', 'sonst', 'komisch', 'ruckelt', 'wunsch'];
 // Grober Filter für Namen; trifft Teilwörter, Groß-/Kleinschreibung egal
 const SPERRE = ['arsch', 'fick', 'fotze', 'hure', 'nazi', 'hitler', 'nutte', 'wichs', 'schwuchtel', 'neger', 'kanake', 'fuck', 'shit', 'cunt', 'bitch', 'porn', 'sieg heil'];
 

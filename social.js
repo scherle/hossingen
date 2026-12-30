@@ -91,7 +91,7 @@ export async function social(request, env, ctx, weg, url, h) { // h = {antwort, 
     const name = h.nameSauber(d.name); if (!h.geraetOk(d.geraet) || !name) return h.antwort({fehler: 'Ungültig'}, 400);
     if (d.weg || d.herz) {
       const k = await db.prepare('SELECT id, ereignis, geraet, text, herz FROM ekomm WHERE id = ?').bind(+(d.weg || d.herz) || 0).first(); if (!k) return h.antwort({ok: true});
-      if (d.weg) { if (k.geraet !== d.geraet) return h.antwort({fehler: 'Ned deiner'}, 403); await db.batch([db.prepare('DELETE FROM ekomm WHERE id = ?').bind(k.id), standHoch(db)]); return h.antwort({ok: true}); }
+      if (d.weg) { if (k.geraet !== d.geraet) return h.antwort({fehler: 'Ned deiner'}, 403); await db.batch([db.prepare('DELETE FROM ekomm WHERE id = ?').bind(k.id), db.prepare("DELETE FROM meldung WHERE ereignis = ? AND von = ? AND text LIKE ?").bind(k.ereignis, d.geraet, '%💬%' + k.text), standHoch(db)]); return h.antwort({ok: true}); }
       let l = herzL(k.herz); const an = d.an !== false && d.an !== 0, drin = l.includes(name);
       if (an !== drin) { l = an ? l.concat([name]).slice(-50) : l.filter(n => n !== name); const q = [db.prepare('UPDATE ekomm SET herz = ? WHERE id = ?').bind(JSON.stringify(l), k.id), standHoch(db)];
         if (an && k.geraet !== d.geraet) q.push(db.prepare('INSERT INTO meldung (an, text, ereignis, von, zeit) VALUES (?, ?, ?, ?, ?)').bind(k.geraet, `${name} ❤️ gfällt dein Kommentar: ${k.text}`, k.ereignis, d.geraet, Date.now()));

@@ -174,7 +174,8 @@ body.hexe #mpick,body.loben #mpick{grid-template-columns:1fr;gap:8px}body.hexe #
 #upsplat{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:30vmin;background:radial-gradient(circle,#fffffff0 35%,#ffffffa0 60%,#fff0 85%);pointer-events:none;z-index:5}
 @media (orientation: landscape) and (min-width: 700px){#bpanel{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 6px)}body.desk #bpanel,body.desk #hbest{left:auto;right:12px;transform:none;width:330px;top:calc(100% + 52px)}}
 #mpick button.on{transform:translateY(3px);box-shadow:0 1px 0 #a57a12;background:#ffe08a}
-.fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
+.fb .ts:empty{display:none}.fb .ts{margin:8px 0 0}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fbseite .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.fbseite .ts:empty{display:none}.fbseite .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:7px 11px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer}.fbseite .chips button.on{background:#ffd23c;border-color:#b8860b}.fbseite textarea{border:2px solid #d8c8a0;border-radius:12px;padding:8px;font:15px Nunito,sans-serif}.fb{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#00000010}.fb p{margin:0 0 8px}.fb .chips{display:flex;flex-wrap:wrap;gap:6px}.fb .chips button{border:2px solid #c9b48a;background:#fffaf0;border-radius:20px;padding:6px 10px;font:700 14px Nunito,sans-serif;color:var(--ink)}.fb .chips button.on{background:var(--gold);border-color:#a57a12}.fb textarea{width:100%;margin-top:8px;min-height:64px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)}.fb .send{margin-top:6px;border:0;border-radius:12px;padding:9px 16px;background:var(--green);color:#fff;font:800 15px Nunito,sans-serif}
 #kbtn,#abtn{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:150px;height:150px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--ink);font:800 24px Nunito,sans-serif;box-shadow:0 7px 0 #a57a12,0 0 24px #f2c14e88;touch-action:none;z-index:6}
 #abtn{right:16px;left:auto;transform:none;width:124px;height:124px;font-size:21px} /* Aktionsknopf rechts; nur wenn der rechte Daumen lenkt, wandert er nach links */
 body.abtnL #abtn{right:auto;left:16px}
@@ -272,6 +273,18 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .artk{border:2px solid #2c2418!important;border-radius:16px;background:linear-gradient(#fff8e6,#fbe9bf)!important;box-shadow:0 3px 0 #2c2418;padding:12px 14px!important;margin:6px 0 4px!important;font:800 17px Nunito,sans-serif;color:#2c2418!important}
 .artk small{margin-left:auto;order:2;min-width:30px;height:30px;border-radius:99px;background:#2c2418;color:#fff!important;display:grid;place-items:center;font-size:14px!important;padding:0 8px}.artk .artk-dr{order:3;width:auto;font-size:14px}
 .aktionen{display:flex;flex-direction:column;gap:10px;margin-top:8px!important}
+.mn-wrap h3{margin:16px 2px 6px;font:900 15px Nunito,sans-serif;color:#7a5a3a;text-align:left}
+.mn-kopf{display:flex;align-items:center;gap:12px;margin:2px 0 10px;text-align:left}.mn-kopf b{display:block;font:700 30px/1.05 "Grenze Gotisch",serif;color:var(--green)}
+.mn-av{flex:none;display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%;border:3px solid var(--ink);background:#2f8a3e;color:#fff;font:900 26px/1 Nunito,sans-serif;overflow:hidden;cursor:pointer;min-height:0}.mn-av img{width:100%;height:100%;object-fit:cover}
+.mn-link{display:block;border:0;background:none;padding:2px 0;margin:0;color:#2a6fb0;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:0;box-shadow:none}
+.mn-gr{border:2px solid var(--ink);border-radius:16px;background:#fff;overflow:hidden}
+.mn-z{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:0;border-top:1.5px solid #eadfca;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left;font:800 15.5px Nunito,sans-serif;cursor:pointer;min-height:0}
+.mn-gr>.mn-z:first-child{border-top:0}.mn-z:active{background:#fdf3dc}.mn-ic{flex:none;width:26px;text-align:center;font-size:18px}.mn-t{flex:1;min-width:0}
+.mn-t small{display:block;font-weight:700;font-size:12.5px;color:#8a6a4a;margin-top:1px}.mn-go{color:#8a6a4a;font-weight:900;font-size:20px}
+.mn-sw{flex:none;width:46px;height:28px;border-radius:14px;background:#cfc3ae;position:relative;transition:background .15s}.mn-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.mn-sw.an{background:#3c8a46}.mn-sw.an i{left:21px}
+.mn-pill{flex:none;margin:0 0 0 auto;padding:5px 12px;border:2px solid #3c8a46;border-radius:14px;background:#fff;box-shadow:none;color:#2f6b3a;font:800 13.5px/1.2 Nunito,sans-serif;white-space:nowrap;min-height:0;cursor:pointer}
+.btns .mn-zruck{display:block;width:100%;margin:6px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:13px;box-shadow:0 4px 0 #b8860b;cursor:pointer}
+.unten-akt{margin-top:10px}.fbseite{text-align:left}.fbf-lab{display:block;margin:0 0 10px}.fbf-spiel{display:block;width:100%;margin-top:4px;padding:9px;border-radius:12px;border:2px solid #d8c8a0;font:700 15px Nunito,sans-serif;background:#fff}.fbseite .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fbseite textarea{width:100%;box-sizing:border-box;min-height:80px;margin:6px 0}.fbf-send{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}.fbf-rueck{margin-top:10px;text-align:left}.textblatt{text-align:left;font-size:15px;line-height:1.5}.al-liste{list-style:none;padding:0;margin:0 0 6px;text-align:left}.al-liste li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}.al-e{flex:none;width:26px;font-size:20px;text-align:center}.al-glei{display:block;margin:0 auto 8px;border:0;border-radius:99px;background:#2f8a3e;color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;cursor:pointer}
 .akt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid #8a6414;border-radius:18px;background:linear-gradient(135deg,#fff6c8,#ffe27a);box-shadow:0 4px 0 #8a6414;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .akt-ic{flex:none;width:50px;height:50px;border-radius:50%;background:#fffbea;display:grid;place-items:center;font-size:26px}.akt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.akt-tx b{position:relative;font-size:17px}.akt-tx small{font-size:14px;font-weight:700;color:#6a5020}.akt-pf{flex:none;font-size:30px;font-weight:900;color:#2c2418}
 .akt .kbadge{position:static;display:inline-grid;margin-left:6px;vertical-align:middle}
@@ -1265,14 +1278,12 @@ function menu(ziel) {
       <div class="sortwahl" hidden>${SP_SORT.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === spSort}">${t}</button>`).join('')}</div><div id="spListe"></div></div>
     ${soon.length ? `<details class="unten"><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <div class="aktionen">${AKTIONEN().map((x, i) => `<button type="button" class="akt" data-akt="${i}"><span class="akt-ic">${x[0]}</span><span class="akt-tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="akt-pf">›</span></button>`).join('')}</div>
-    <div class="unten"><details><summary>So wird gespielt</summary>${HOWTO}</details>
-    <details><summary>Die Geschichte</summary>${STORY}</details>
-    <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <p class="small" style="opacity:.7">Rote Spur auf der Karte: dein Weg von Lautlingen übers Wasserfall-Leiterle zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p></div>
+    <div class="aktionen unten-akt"><button type="button" class="akt" data-text="story"><span class="akt-ic">📜</span><span class="akt-tx"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="akt-pf">›</span></button><button type="button" class="akt" data-text="wb"><span class="akt-ic">🗣️</span><span class="akt-tx"><b>Schwäbisch für Neigschmeckte</b><small>Die wichtigsten Wörter erklärt</small></span><span class="akt-pf">›</span></button></div>
+    <div class="unten"><p class="small" style="opacity:.7">Rote Spur auf der Karte: dein Weg von Lautlingen übers Wasserfall-Leiterle zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p></div>
     </div>`,
     KACHELN(menu));
   const card = $('card'), q = s => card.querySelector(s); card.classList.add('startseite'); $('ov').classList.add('ovstart'); if (card.contains(document.activeElement)) document.activeElement.blur();
-  const hs = () => { if (!nameDa()) return; cont || anleitungGesehen() ? startLevel() : anleitungKarte(); };
+  const hs = () => { if (!nameDa()) return; cont ? startLevel() : anleitungKarte(); };
   q('.kl-snd').onclick = () => { initAudio(); setSound(!soundOn); q('.kl-snd').textContent = soundOn ? '🔊' : '🔇'; q('.kl-snd').setAttribute('aria-pressed', soundOn); };
   if (q('.kl-glocke')) q('.kl-glocke').onclick = () => { nameDa(true); showFuerDi(); };
   q('.kl-ich').onclick = () => { nameDa(true); showMehr(); };
@@ -1281,7 +1292,8 @@ function menu(ziel) {
     if (q('.kl-wechsel')) q('.kl-wechsel').onclick = () => showWechsel();
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
   if (q('.jahrk')) q('.jahrk').onclick = showJahr;
-  card.querySelectorAll('.akt').forEach(b => b.onclick = () => { initAudio(); AKTIONEN()[+b.dataset.akt][3](); });
+  card.querySelectorAll('.akt[data-akt]').forEach(b => b.onclick = () => { initAudio(); AKTIONEN()[+b.dataset.akt][3](); });
+  card.querySelectorAll('[data-text]').forEach(b => b.onclick = () => { initAudio(); showText(b.dataset.text); });
   if (q('.rausf')) q('.rausf').onclick = () => { initAudio(); if (nameDa()) showRausfordern(); };
   if ($('fdVorschau')) $('fdVorschau').onclick = () => { nameDa(true); showFeed(); };
   q('.spauf').onclick = () => { const o = !spOffen(); try { localStorage.setItem('hossingen-spiele-offen', o ? '1' : '0'); } catch (e) {} q('.spauf').setAttribute('aria-expanded', o); $('spBox').hidden = !o; };
@@ -1324,7 +1336,7 @@ function nameDa(leise) {
   return false;
 }
 function takeName() { return nameDa(); }
-function spielOeffnen(id) { if (sheetOffen) sheetZu(); if (!nameDa()) return; if (id === 'main') return anleitungGesehen() || st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
+function spielOeffnen(id) { if (sheetOffen) sheetZu(); if (!nameDa()) return; if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
 // je Spiel: was weiß man darüber (eigene Sterne, wer führt, wie oft gespielt, Thron weg?)
 function spielInfo(id) {
   const ms = meister()[id], u = uebDaten?.spiele?.[id] || {n: 0, top: []}, ich = geraetId().slice(-8), erster = u.top[0];
@@ -1412,32 +1424,65 @@ function tippZeigen() {
   box.innerHTML = `<button type="button" class="naechst tipp"><span class="nicon">${spielIcon(t.id)}</span><span class="ntxt"><small>💡 Tipp für di</small><b>${esc(spielName(t.id))}</b><em>${t.txt}</em></span><span class="nlos">›</span></button>`;
   box.firstChild.onclick = () => { initAudio(); spielOeffnen(t.id); };
 }
-function showMehr() { sheetWunsch = Date.now();
+function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park: Kopf, Profil, Gruppen mit Zeilen und Schaltern
   mode = 'menu';
-  overlay(`<h2>${playerName ? '👤 ' + esc(playerName) : '👤 Mein Menü'}</h2><!--btns-->`, [
-    ...(playerName ? [{t: '👤 Mei Profil', f: () => showProfil(playerName, showMehr)}] : []),
-    {t: '✏️ Name ändern', alt: 1, f: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); }},
-    {t: soundOn ? '🔊 Musik und Ton: an' : '🔇 Musik und Ton: aus', alt: 1, f: () => { initAudio(); setSound(!soundOn); showMehr(); }},
-    ...(apiOk() ? [{t: `📬 Deine Rückmeldungen${rueckNeu().length ? ` (${rueckNeu().length} neu)` : ''}`, alt: 1, f: () => showRueck(showMehr)}] : []),
-    ...(jahrZeit() && apiOk() ? [{t: '🎆 Dein Jahr 2026', alt: 1, f: showJahr}] : []),
-    ...(apiOk() ? [{t: '📱 Handy wechseln', alt: 1, f: () => showWechsel(showMehr)}] : []),
-    {t: '📣 Freunde einladen', alt: 1, f: () => showEmpfehlen(showMehr)},
-    ...(istApp() ? [] : [{t: '📲 Als App aufs Handy', alt: 1, f: () => showApp(showMehr)}]),
-    {t: '🎬 Intro nochmal ansehen', alt: 1, f: () => { menu(); vorspann(true); }},
-    {t: '§ Impressum & Datenschutz', alt: 1, f: () => showImpressum(showMehr)},
-    {t: 'Zurück', alt: 1, f: menu}]);
+  const z = (k, ic, t, sub, rechts = '<span class="mn-go">›</span>') => `<button type="button" class="mn-z" data-k="${k}"><span class="mn-ic">${ic}</span><span class="mn-t">${t}${sub ? `<small>${sub}</small>` : ''}</span>${rechts}</button>`;
+  const sw = an => `<span class="mn-sw${an ? ' an' : ''}"><i></i></span>`, pushT = () => pushAktiv() ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : !pushGeht() ? (iosOhneApp() ? 'Goht am iPhone nur als App vom Home-Bildschirm' : 'Goht in dem Browser ned') : 'Isch aus';
+  overlay(`<div class="mn-wrap"><div class="mn-kopf"><button type="button" class="mn-av" data-k="av" aria-label="Profilbild">${esc((playerName || '?').slice(0, 1).toUpperCase())}</button><span><b>${esc(playerName || 'Unbekannt')}</b><button type="button" class="mn-link" data-k="nam">Ned du? Nama ändern</button></span></div>
+    ${playerName ? `<div class="mn-gr">${z('profil', '👤', 'Mein Profil', 'Gschichtn, Rekorde, Abzeichen')}</div>` : ''}
+    <h3>⚙️ Einstellungen</h3><div class="mn-gr">
+      <div class="mn-z" data-k="ton" role="switch" aria-checked="${soundOn}"><span class="mn-ic">🔊</span><span class="mn-t">Musik, Ton und Gräusch<small>${soundOn ? 'An' : 'Aus'}</small></span><button type="button" class="mn-pill" data-k="tontest">Testa</button>${sw(soundOn)}</div>
+      ${apiOk() ? `<div class="mn-z" data-k="push" role="switch" aria-checked="${pushAktiv()}"><span class="mn-ic">🔔</span><span class="mn-t">Nachrichta aufs Handy<small id="mnPushT">${pushT()}</small></span>${pushGeht() ? sw(pushAktiv()) : ''}</div>` : ''}
+    </div>
+    <h3>🎨 Gestalt’s Spiel mit</h3><div class="mn-gr">
+      ${z('wnr', '💬', 'Was isch ned recht?', 'Fehler, Ruckeln oder Wunsch an Steffen')}
+      ${z('idee', '💡', 'Idee, Sage oder Spitzname', 'Erzähl’s, dann kommt’s vielleicht ins Spiel')}
+      ${apiOk() ? z('rueck', '📬', 'Deine Rückmeldungen', rueckNeu().length ? `${rueckNeu().length} neue Antwort${rueckNeu().length === 1 ? '' : 'a'}` : 'Was Steffen dazu gsagt hot') : ''}
+    </div>
+    <h3>📱 Dei Handy und Freunde</h3><div class="mn-gr">
+      ${jahrZeit() && apiOk() ? z('jahr', '🎆', 'Dein Jahr 2026', 'Dein Jahresrückblick') : ''}
+      ${z('einladen', '📣', 'Freunde einladen', 'Bild oder Video schicka')}
+      ${apiOk() ? z('wechsel', '📱', 'Handy wechseln', 'Spielstand aufs neue Handy mitnehma') : ''}
+      ${istApp() ? '' : z('app', '📲', 'Als App aufs Handy', 'Startet schneller, auch offline')}
+    </div>
+    <h3>Mehr</h3><div class="mn-gr">${z('intro', '🎬', 'Intro nomol aschaua')}${z('impr', '§', 'Impressum und Datenschutz')}</div>
+    </div>`, [{t: 'Zruck', cls: 'mn-zruck', f: menu}]);
+  const c = $('card').querySelector('.mn-wrap');
+  c.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b || !c.contains(b)) return; const k = b.dataset.k; initAudio();
+    if (k === 'tontest') { e.stopPropagation(); if (!soundOn) setSound(true); tone(660, .12, 'triangle', 990, .06); setTimeout(() => tone(880, .12, 'triangle', 1320, .06), 140); return mnStand(); }
+    if (k === 'ton') { setSound(!soundOn); return mnStand(); }
+    if (k === 'push') { if (!pushGeht()) return; const t = $('mnPushT');
+      if (pushAktiv()) { try { localStorage.setItem('hossingen-push', '0'); const r = await navigator.serviceWorker.ready; const s = await r.pushManager.getSubscription(); await s?.unsubscribe(); } catch (er) {} }
+      else { if (t) t.textContent = 'Schalt ei …'; const ok = await pushEinschalten(); if (ok !== true && t) { t.textContent = ok === 'nein' ? 'Im Browser blockiert: in de Einstellunga erlauba' : 'Hot ned klappt'; return; } }
+      return mnStand(); }
+    const ziel = {profil: () => showProfil(playerName, showMehr), av: () => playerName ? showProfil(playerName, showMehr) : null, nam: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (er) {} menu(); setTimeout(() => $('pname')?.focus(), 100); },
+      wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
+      intro: () => { menu(); vorspann(true); }, impr: () => showImpressum(showMehr), zruck: menu}[k];
+    if (ziel) ziel(); };
 }
+function mnStand() { const c = $('card')?.querySelector('.mn-wrap'); if (!c) return; // Schalter an Ort und Stell umlegen, ohne neu aufzubauen
+  const t = c.querySelector('[data-k="ton"]'); if (t) { t.setAttribute('aria-checked', soundOn); t.querySelector('.mn-sw')?.classList.toggle('an', soundOn); t.querySelector('small').textContent = soundOn ? 'An' : 'Aus'; }
+  const p = c.querySelector('[data-k="push"]'); if (p) { const a = pushAktiv(); p.setAttribute('aria-checked', a); p.querySelector('.mn-sw')?.classList.toggle('an', a); $('mnPushT').textContent = a ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : 'Isch aus'; } }
 // Kurze Anleitung vor dem allerersten Spiel; danach helfen Tipps im Spiel, wenn es passiert
 const tipp = {};
 function anleitungGesehen() { try { return !!localStorage.getItem('hossingen-anleitung'); } catch (e) { return true; } }
-function anleitungKarte() {
-  const desk = !matchMedia('(pointer:coarse)').matches;
-  overlay(`<h2>So goht’s, Marcilus</h2>
-    <ul class="kurz"><li><b>👉 Laufen:</b> ${desk ? 'Pfeiltasten oder WASD.' : 'Finger rechts auf den Bildschirm legen und ziehen.'}</li>
-    <li><b>🛢 Hopp!</b> Von oben aufs Fass springen, dann ist der Schmalzkopf darin frei. ${desk ? '(Leertaste)' : '(Knopf unten links)'}</li>
-    <li><b>🔥 Feuer:</b> Nur damit besiegst du den Burtales-Bua. Fässer kannst du auch wegschießen, gerettet ist dann aber keiner. ${desk ? '(Taste F)' : ''}</li>
-    <li><b>🍺 Ziel:</b> hinauf zum Gasthaus Adler, zum gelben Hossinger.</li></ul><!--btns-->`,
-    [{t: '▶ Los goht’s!', cls: 'haupt', f: () => { try { localStorage.setItem('hossingen-anleitung', '1'); } catch (e) {} startLevel(); }}]);
+function anleitungKarte() { // „So wird gespielt“: kurz vor jedem Start der Hossinger Leiter, ab der 3. Runde mit Schnellstart
+  const desk = !matchMedia('(pointer:coarse)').matches; let n = 0; try { n = +localStorage.getItem('hossingen-hl-starts') || 0; } catch (e) {}
+  const los = () => { try { localStorage.setItem('hossingen-anleitung', '1'); localStorage.setItem('hossingen-hl-starts', n + 1); } catch (e) {} startLevel(); };
+  const z = (e, t, x) => `<li><span class="al-e">${e}</span><span><b>${t}</b> ${x}</span></li>`;
+  overlay(`${n >= 2 ? '<button type="button" class="al-glei">⚡ Kennsch scho? Glei los</button>' : ''}<h2>🪜 Hossinger Leiter</h2><p class="small" style="margin:-4px 0 8px">So goht’s, Marcilus:</p>
+    <ul class="al-liste">${z('👉', 'Laufa:', desk ? 'Pfeiltasten oder WASD.' : 'Finger rechts auf da Bildschirm und ziehen.')}
+    ${z('🛢', 'Hopp!', (desk ? 'Leertaste. ' : 'Knopf unten links. ') + 'Von oba aufs Fass springa, dann isch dr Schmalzkopf frei.')}
+    ${z('🔥', 'Feuer:', (desk ? 'Taste F. ' : '') + 'Nur damit packsch den Burtales-Bua.')}
+    ${z('🪜', 'Die Leiter am Wasserfall:', desk ? 'davorstellen und Pfeil nach oba.' : 'davorstellen und nach oba ziehen.')}
+    ${z('👢', 'Schuhmacher:', 'wirft dir Stiefel, mit denen springsch höher. Pass auf d’ Nägel auf.')}
+    ${z('🐎', 'Schimmelreiter:', 'ned unter d’ Hufe komma, abwarta oder drüberhopsa.')}
+    ${z('🍺', 'Ziel:', 'nauf zum Gasthaus Adler, zum gelba Hossinger. Dann goht’s Dorf auf.')}</ul><!--btns-->`,
+    [{t: '▶ Los goht’s!', cls: 'haupt', f: los}]);
+  $('card').querySelector('.al-glei')?.addEventListener('click', los);
+}
+function showText(was, zurueck = menu) { sheetWunsch = Date.now(); // „Die Geschichte“ und „Schwäbisch für Neigschmeckte“ als Blatt
+  overlay(was === 'wb' ? `<h2>🗣️ Schwäbisch für Neigschmeckte</h2><div class="textblatt">${WB}</div>` : `<h2>📜 Die Geschichte</h2><div class="textblatt">${STORY}</div>`, [{t: 'Zruck', alt: 1, f: () => { vorlesenStop(); zurueck(); }}]);
 }
 function startLevel() {
   if (st.level === 0) { tipp.fass = tipp.fass2 = 0; } $('jump').classList.remove('pulse');
@@ -2276,7 +2321,7 @@ const KACHELN = zur => { const nimm = () => nameDa(true), z = sozZahl(); // vier
   if (k.length === 2) k.forEach(b => b.cls += ' k2'); return k; };
 const AKTIONEN = () => [['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
   ['💡', 'Idee, Sage oder Spitzname', 'Erzähl’s uns, vielleicht kommt’s ins Spiel', () => { nameDa(true); showIdee(menu); }],
-  ['💬', 'Wos isch ned recht?', 'Idee, Fehler oder Wunsch schicken', () => { nameDa(true); showIdee(menu, 'sonst'); }]];
+  ['💬', 'Wos isch ned recht?', 'Idee, Fehler oder Wunsch schicken', () => { nameDa(true); showWasNedRecht(menu); }]];
 
 /* ---------- Minispiel: 7m-Schießen auf dem Greut ---------- */
 const mini = {on: false, id: '', sc: null, cam: null, upd: null};
@@ -4654,7 +4699,7 @@ async function pushEinschalten() {
 setTimeout(() => { if (pushAktiv() && apiOk()) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(sub => sub && api('push/abo', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId(), pid: pushId(), sub: sub.toJSON()})})).catch(() => {}); }, 4000);
 function onlineSenden(spiel, punkte, sterne, info) {
   if (!apiOk() || !playerName) return null;
-  return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || ''), titel: spiel === 'main' ? 'Hauptspiel' : spielName(spiel)})});
+  return letzteSendung = api('score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, geraet: geraetId(), name: playerName, punkte: Math.round(punkte), sterne, info: String(info || ''), titel: spiel === 'main' ? 'Hossinger Leiter' : spielName(spiel)})});
 }
 function onlineListe(liste, sternWertung, spiel) {
   return '<ol class="board">' + liste.map(x => `<li class="${x.ich ? 'me' : ''}"><span>${x.platz}.</span><b>${esc(x.name)}</b><em>${esc(sternWertung ? x.spiele + (x.spiele === 1 ? ' Spiel' : ' Spiele') : x.info || '')}</em><strong>${sternWertung ? esc(x.sterne) + ' ★' : esc(onlineWert(spiel, x.punkte))}</strong></li>`).join('') + '</ol>';
@@ -4720,7 +4765,7 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
   let art = null; const mehr = box.querySelector('.mehr'), start = Date.now(), shot = shotWahl(box);
   let tsToken = null; box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; if (!tsToken) tsToken = turnstile(box.querySelector('.ts')); });
   box.querySelector('.send').onclick = async () => {
-    if (!art) return; const hp = box.querySelector('.hp').value, text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hauptspiel';
+    if (!art) return; const hp = box.querySelector('.hp').value, text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hossinger Leiter';
     if (apiOk()) {
       box.querySelector('.send').disabled = true; box.querySelector('.send').textContent = 'Wird geschickt …'; const ts = await tsToken();
       box.innerHTML = '<p class="small">Wird geschickt …</p>';
@@ -4732,6 +4777,33 @@ function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, 
       box.innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>';
     }
   };
+}
+// gemeinsames Rückmelde-Formular (Blatt „Was isch ned recht?“ und Ergebnisseite): Chips, Text, Screenshot, Turnstile, Honeypot
+function fbFormular(box, {arten, spiel, punkte, knopf = 'Schicka', fertig}) {
+  box.insertAdjacentHTML('beforeend', `<div class="chips fbf-chips">${arten.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea class="fbf-text" maxlength="600" placeholder="Was genau? Freiwillig, bitte koine persönlicha Daten."></textarea>${SHOT_HTML}
+    <button type="button" class="fbf-send">${knopf}</button><p class="small fbf-st"></p>`);
+  let art = null, tsToken = null; const start = Date.now(), shot = shotWahl(box), st = box.querySelector('.fbf-st'), send = box.querySelector('.fbf-send');
+  box.querySelectorAll('.fbf-chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.fbf-chips button').forEach(x => x.classList.toggle('on', x === b)); if (!tsToken && apiOk()) tsToken = turnstile(box.querySelector('.ts')); });
+  send.onclick = async () => {
+    if (!art) { st.textContent = 'Tipp oba a, um was es goht.'; return; }
+    const sp = typeof spiel === 'function' ? spiel() : spiel, hp = box.querySelector('.hp').value, text = box.querySelector('.fbf-text').value.trim(), name = sp === 'allgemein' ? 'Allgemein' : spielName(sp);
+    if (!apiOk()) { const a2 = arten.find(a => a[0] === art)[1].replace(/^\S+ /, ''); location.href = `mailto:feedback@hossingen.com?subject=${encodeURIComponent(`Feedback Hossingen: ${name} – ${a2}`)}&body=${encodeURIComponent(`Spiel: ${name}\nArt: ${a2}\n\n${text}`)}`; return; }
+    send.disabled = true; send.textContent = 'Wird gschickt …'; const ts = await tsToken();
+    const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: sp, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, bild: shot(), dauer: Date.now() - start})});
+    if (r && r.ok) { box.innerHTML = '<p><b>Merci!</b> Des isch beim Steffen aakomma.</p>'; rueckLaden?.(); fertig?.(); } else { send.disabled = false; send.textContent = knopf; st.textContent = 'Hot grad ned klappt. Probier’s nomol.'; }
+  };
+}
+const FB_SEITE = [['fehler', '🐞 Fehler'], ['komisch', '🎨 Schaut komisch aus'], ['ruckelt', '🐢 Hängt oder ruckelt'], ['unlogisch', '🤔 Unlogisch'], ['wunsch', '🙏 Wunsch']];
+function showWasNedRecht(zurueck = menu) { sheetWunsch = Date.now(); // 💬 eigenes Blatt statt des Ideen-Fensters
+  const opt = [['main', 'Hossinger Leiter']].concat(...ARTEN.map(([k, t, ids]) => ids.filter(id => INTRO[id]).map(id => [id, spielName(id), t])));
+  const grp = {}; opt.slice(1).forEach(([id, n, t]) => { (grp[t] ||= []).push([id, n]); }); GAMES.filter(g => g.ready && INTRO[g.id] && artVon(g.id) === 'sonst').forEach(g => { (grp['✨ Sonstigs'] ||= []).push([g.id, spielName(g.id)]); });
+  overlay(`<h2>💬 Was isch ned recht?</h2><p class="small" style="margin:-4px 0 10px">Fehler, Ruckeln oder Wunsch? Des kommt direkt beim Steffen a.</p>
+    <div class="fbseite"><label class="small fbf-lab">Um welches Spiel goht’s?<select class="fbf-spiel"><option value="allgemein">Allgemein / ganze Seite</option><option value="main">🪜 Hossinger Leiter</option>${Object.entries(grp).map(([t, l]) => `<optgroup label="${esc(t.replace(/^\S+ /, ''))}">${l.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
+    ${apiOk() ? `<details class="fbf-rueck"><summary>📬 Deine Rückmeldungen (${rueckListe.length})</summary><button type="button" class="linkbtn rlink">Alle ansehen</button></details>` : ''}`, [{t: 'Zruck', alt: 1, f: zurueck}]);
+  const c = $('card'), box = c.querySelector('.fbseite');
+  fbFormular(box, {arten: FB_SEITE, spiel: () => c.querySelector('.fbf-spiel')?.value || 'allgemein'});
+  c.querySelector('.rlink')?.addEventListener('click', () => showRueck(() => showWasNedRecht(zurueck)));
 }
 /* ---------- Rote Linie: die verwehte Hossinger Chronik ---------- */
 // Jedes Dorfspiel bringt eine Seite der Dorfchronik zurück (frei erzählt, mit einem Augenzwinkern). Gezählt wird über die gemerkten Sterne.
@@ -5227,7 +5299,7 @@ function showSuche(zurueck = menu) { sheetWunsch = Date.now();
 }
 
 /* ---------- ✕ oben rechts und Runterziehen zum Schließen in jedem Fenster mit Zurück-Knopf ---------- */
-const ZU_TEXT = /^(Zurück|Zum Startbildschirm|Zur Landkarte|Zur Karte|Schließen|Abbrechen|Erst mal umschauen)/;
+const ZU_TEXT = /^(Zurück|Zruck|Zum Startbildschirm|Zur Landkarte|Zur Karte|Schließen|Abbrechen|Erst mal umschauen)/;
 function zuKnopf() {
   const card = $('card'); if (!card || mode === 'minidone' || mode === 'done' || mode === 'mini' || mode === 'play') return null;
   return [...card.querySelectorAll('.btns .btn')].find(b => ZU_TEXT.test(b.textContent.trim())) || null;
@@ -5350,7 +5422,7 @@ function showApp(zurueck = menu) { sheetWunsch = Date.now();
 function showIdee(zurueck = showMap, vorwahl = '') { sheetWunsch = Date.now(); // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
     ${rueckListe.length ? '<p><button type="button" class="linkbtn rlink">📬 Deine Rückmeldungen ansehen</button></p>' : ''}<p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
-    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitznamen mitteilen</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
+    <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitznamen mitteilen</button></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ts" id="idts"></div><textarea id="idtext" maxlength="4000" style="min-height:150px" placeholder="Erzähl mal …"></textarea>
     ${SHOT_HTML}
     <input id="idname" maxlength="40" placeholder="Dein Name (freiwillig)" style="width:100%;margin-top:8px;border-radius:10px;border:2px solid #c9b48a;padding:8px;font:500 15px Nunito,sans-serif;background:#fffaf0;color:var(--ink)">
