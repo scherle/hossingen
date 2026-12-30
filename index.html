@@ -433,6 +433,13 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .hk-zahl{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d2332f;color:#fff;font:900 13px/24px Nunito,sans-serif;text-align:center}
 .eknopf .eneis{background:var(--green);color:#fff;border-color:var(--green)}
 .jr-gs{display:block;margin:12px auto 0;background:#fff6e2;color:#2c2418;border:0;border-radius:16px;padding:12px 20px;font:800 17px Nunito,sans-serif;box-shadow:0 4px 0 #a8801c}.jr-gs:disabled{opacity:.9}
+.ort-blatt{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.ort-k{width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;background:#fffaf0;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));font-family:Nunito,sans-serif;color:#2c2418}
+.ort-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}.ort-kopf b{font-size:18px;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ort-zu{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #2c2418;background:#fff;font:900 16px Nunito,sans-serif}
+.ort-such{border:2px solid #c9b48a;border-radius:14px;padding:10px 12px;font:700 16px Nunito,sans-serif;background:#fff}
+.ort-l{display:flex;flex-direction:column;gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch}.ort-l button{text-align:left;border:1.5px solid #e3d3a8;background:#fff;border-radius:12px;padding:10px 12px;font:800 15px Nunito,sans-serif;color:#2c2418}
+.ort-leer,.ort-t{margin:0;font-size:14px;color:#6a5a40;text-align:center}.ort-map{width:100%;border-radius:14px;border:2px solid #2c2418;display:block}.ort-osm{margin:-6px 0 0;text-align:right;font-size:9px;opacity:.55}
 </style>
 </head>
 <body>
@@ -5677,6 +5684,25 @@ function showWechsel(zurueck = menu) {
 /* ---------- 📸 Gschichtn: js/lag.js, js/storyedit.js, js/foto.js, js/frag.js und js/zieh.js kommen 1:1 aus Loidl Park.
    Hier nur die Anschlüsse an Hossingen: Name, Toast, „bin auf der Startseite“, Melden, Hinweis vor der ersten Gschicht. Server: gschichtn.js ---------- */
 window.hsIch = () => playerName;
+// Sticker „Leit“ im Gschichtn-Editor: zuletzt aktive Hossinger zuerst (Gschichtn, Dorfgschwätz, Feed, Bestenlisten), mit Profilbild, ohne dich selbst
+window.hsLeitAktiv = () => { const l = []; const dazu = (n, g) => { n = String(n || '').trim(); if (!n || n === '?' || (playerName && pfGleich(n, playerName)) || l.some(x => pfGleich(x.n, n))) return; l.push({n, u: pbUrl(n, g)}); };
+  try { ((window.Lag && Lag._daten().lag) || []).slice().sort((a, b) => b.zeit - a.zeit).forEach(x => dazu(x.name)); (dgDaten?.ereignisse || []).forEach(e => dazu(e.name));
+    Object.values(uebDaten?.spiele || {}).forEach(u => u.top.forEach(t => dazu(t.name, t.g))); } catch (e) {} return l.slice(0, 15); };
+/* 📍 Standort-Sticker mit Hossinger Orten (wie Loidl Park, aber ohne GPS und ohne fremde Karten): Ort.waehl(cb) und Ort.karte(d) mit Ausschnitt der Dorfkarte. lat/lon sind hier Koordinaten der Dorfkarte. */
+const ORTE = [['Dorfplatz', 372, 405], ['Gasthaus Adler', 357, 330], ['Dorfbrunnen', 352, 367], ['Dorfkirche', 305, 393], ['Rathaus', 323, 421], ['Krone', 290, 434], ['Lammbräu', 297, 296], ['Heimatmuseum', 320, 373], ['Gemeindehaus', 291, 407], ['Festplatz', 330, 484], ['Sporthalle', 327, 527], ['Neubaugebiet', 417, 505],
+  ['Greut', 129, 434], ['Bol', 244, 372], ['Skischanze', 157, 475], ['Scheibenbühl', 431, 433], ['Oberbuch', 595, 387], ['Heimberg', 297, 151], ['Gräbelesberg', 292, 79], ['Brunnental', 410, 98], ['Hossinger Leiter', 482, 316], ['Kübelhansfelsen', 376, 190], ['Brial', 418, 296],
+  ['Burgsteige', 295, 542], ['Schlössle', 326, 592], ['Dobelweiher', 257, 582], ['Oberer Berg', 571, 219], ['Lautlingen', 560, 120], ['Meßstetten', 635, 504]];
+window.Ort = {
+  waehl(cb, opt = {}) { const el = document.createElement('div'); el.className = 'ort-blatt';
+    el.innerHTML = `<div class="ort-k"><div class="ort-kopf"><b>📍 Wo bisch?</b><button type="button" class="ort-zu" aria-label="Zua">✕</button></div><input type="search" class="ort-such" placeholder="Such, z. B. Adler, Greut, Brunnental" enterkeyhint="search"><div class="ort-l"></div></div>`;
+    const l = el.querySelector('.ort-l'), q = el.querySelector('.ort-such'), zu = () => el.remove();
+    const mal = () => { const t = q.value.trim().toLocaleLowerCase('de-DE'); l.innerHTML = ORTE.filter(o => !t || o[0].toLocaleLowerCase('de-DE').includes(t)).map(o => `<button type="button" data-o="${esc(o[0])}">📍 ${esc(o[0])}</button>`).join('') || '<p class="ort-leer">Den Ort kenn i ned.</p>'; };
+    q.oninput = mal; mal(); document.body.append(el);
+    el.onclick = e => { if (e.target === el || e.target.closest('.ort-zu')) { zu(); opt.zu?.(); return; } const b = e.target.closest('[data-o]'); if (!b) return; const o = ORTE.find(x => x[0] === b.dataset.o); zu(); if (o) cb({name: o[0], lat: o[2], lon: o[1]}); }; },
+  karte(d) { const x = +d.lon, y = +d.lat, ok = isFinite(x) && isFinite(y) && (x || y), el = document.createElement('div'); el.className = 'ort-blatt';
+    el.innerHTML = `<div class="ort-k"><div class="ort-kopf"><b>📍 ${esc(d.name || '')}</b><button type="button" class="ort-zu" aria-label="Zua">✕</button></div>${ok ? `<svg class="ort-map" viewBox="${x - 100} ${y - 70} 200 140" xmlns="http://www.w3.org/2000/svg" style="background:#efe2bd">${MAPBG}<g transform="translate(${x} ${y})"><circle r="9" fill="#e2483d" stroke="#fff" stroke-width="2.5"/><circle r="3" fill="#fff"/></g></svg><p class="ort-osm">© OpenStreetMap</p>` : ''}<p class="ort-t">In Hossingen und drumrum</p></div>`;
+    document.body.append(el); el.onclick = e => { if (e.target === el || e.target.closest('.ort-zu')) el.remove(); }; }
+};
 window.hsLeute = () => { const s = new Set(); try { Object.values(uebDaten?.spiele || {}).forEach(u => u.top.forEach(t => t.name && s.add(t.name))); (dgDaten?.ereignisse || []).forEach(e => e.name && s.add(e.name)); ((window.Lag && Lag._daten().lag) || []).forEach(g => g.name && s.add(g.name)); } catch (e) {} return [...s].filter(n => n !== '?').sort((a, b) => a.localeCompare(b, 'de')); };
 // Gräusch für Gschichtn und Antworten (js/storyedit.js, js/antwort.js): [Datei in bild/sfx, Emoji, Name]
 window.Soundboard = {test: {leute: () => [], tiere: () => [['muh', '🐄', 'Muh'], ['maeh', '🐑', 'Mäh'], ['wiehern', '🐴', 'Wiehern'], ['bellen', '🐕', 'Wau'], ['quieken', '🐖', 'Quiek'], ['kirchenglocke', '🔔', 'Kirchaglock'], ['glocke', '🛎️', 'Glöckle'], ['jubel', '🙌', 'Jubel'], ['lachen', '😂', 'Lacha'], ['kichern', '🤭', 'Kichra'], ['aww', '🥹', 'Ooh'], ['autsch', '🤕', 'Autsch'], ['pfiff', '😗', 'Pfiff'], ['feuerwerk_gross', '🎆', 'Feuerwerk'], ['trinken', '🍺', 'Prost'], ['zauber', '✨', 'Zauber'], ['platsch', '💦', 'Platsch'], ['kutsche', '🐎', 'Kutsch'], ['bagger', '🚜', 'Bagger'], ['axt', '🪓', 'Axt']]}};
@@ -10866,6 +10892,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=4"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=5"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=3"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script>
 </body>
 </html>

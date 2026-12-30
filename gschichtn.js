@@ -4,7 +4,7 @@
 // - eigene Tabellen (foto, foto_reakt, foto_komm), weil Hossingen schon eine Tabelle reaktion fürs Feed hat
 // - Markieren (mit, freie Namen; Bescheid an die Handys, deren letzter Name so heißt), Ton (Gräusch aus bild/sfx, Stimmungen,
 //   eigene Aufnahmen in Tabelle ton), Sticker zum Antippen (Sprachnachricht, Schieberegler, Countdown mit Erinnerung),
-//   „Zu meiner Gschicht dazu“ (vo), Antworten mit Gräusch oder Sprachnachricht. Kein Video, kein GIF, kein Standort.
+//   „Zu meiner Gschicht dazu“ (vo), Antworten mit Gräusch oder Sprachnachricht. Kein Video, kein GIF; Standort nur als Hossinger Ort aus der Liste im Spiel.
 // - Melden an den Betreiber (Mail), Betreiber löscht auf der Admin-Seite (gschichtAdmin, aus zaehler.js)
 // Zeiten in Sekunden wie in Loidl Park. Eine Gschicht ist 7 Tage sichtbar.
 //
@@ -61,7 +61,7 @@ const TON_DATEI = /^(musik\/[a-z]{2,20}|sfx\/[a-z0-9_]{2,40})$/, MIME = /^audio\
 const tonVon = async (db, id, dev) => { id = Math.trunc(+id) || 0; if (!id) return 0; const r = await db.prepare('SELECT id, geraet FROM ton WHERE id = ?').bind(id).first(); return r && r.geraet === dev ? r.id : 0; };
 const anhSauber = a => (a = String(a || ''), TON_DATEI.test(a) ? a : '');
 const mitLesn = x => { if (!x.bearb) delete x.bearb; for (const k of ['mit', 'stick']) { if (x[k]) { try { x[k] = JSON.parse(x[k]); } catch (e) { x[k] = null; } } if (!x[k]) delete x[k]; } if (!x.ton) delete x.ton; if (!x.vo) delete x.vo; return x; };
-async function stickLesn(db, l, dev, jetzt) { // Sticker zum Antippen wie Loidl Park (ohne Standort und GIF)
+async function stickLesn(db, l, dev, jetzt) { // Sticker zum Antippen wie Loidl Park (Standort nur mit Hossinger Orten, ohne GIF)
   if (!Array.isArray(l)) return null; const aus = [];
   for (const d of l.slice(0, 8)) {
     if (!d || typeof d !== 'object') continue;
@@ -69,6 +69,7 @@ async function stickLesn(db, l, dev, jetzt) { // Sticker zum Antippen wie Loidl 
     if (d.st) o.st = Math.trunc(ZAHL(d.st, 0, 5, 0));
     if (o.k === 'sprach') { o.ton = await tonVon(db, d.ton, dev); o.d = Math.round(ZAHL(d.d, 0, 30, 0)); if (!o.ton) continue; }
     else if (o.k === 'regler') { o.frage = sauber(d.frage, 50); o.emo = sauber(d.emo, 8) || '😍'; }
+    else if (o.k === 'ort') { o.name = sauber(d.name, 40); if (!o.name) continue; const la = +d.lat, lo = +d.lon; if (isFinite(la) && isFinite(lo)) { o.lat = Math.round(la * 1e4) / 1e4; o.lon = Math.round(lo * 1e4) / 1e4; } }   // 📍 Hossinger Ort (Koordinaten der Dorfkarte)
     else if (o.k === 'count') { o.titel = sauber(d.titel, 30) || 'Countdown'; o.ziel = Math.trunc(+d.ziel || 0); if (o.ziel < (jetzt - 86400) * 1000 || o.ziel > (jetzt + 400 * 86400) * 1000) continue; }
     else continue;
     aus.push(o);

@@ -8,8 +8,12 @@ var StoryEdit = (function () {
   var VERL = [['#ff9a3c', '#ff3c6e'], ['#3cc4ff', '#6a3cff'], ['#7ed957', '#159e7a'], ['#ffd23c', '#ff7a00'], ['#3a2a1c', '#8a5a34'], ['#ff7eb6', '#7e5cff']];
   var TF = ['#ffffff', '#2b1d12', '#ffd23c', '#ff3c6e', '#3cc4ff', '#7ed957', '#ff9a3c'];
   var KOEPFE = [];   // Hossingen: keine gemalten Köpfe (Loidl: Familie), Reihe „Leit“ fällt weg
-  var EMOJI = ['❤️', '😂', '🔥', '🎉', '👏', '😍', '🥳', '😴', '🍺', '🥨', '🍰', '☕', '🎄', '☀️', '❄️', '🌧️', '🐶', '🐔', '🐱', '🐟', '🚜', '⭐', '👑', '🏆', '💪', '🙈'];
-  var SPRUCH = ['Griaß di!', 'Prost!', 'I ben do!', 'Ade!', 'Sauber!', 'Mahlzeit!', 'Guat Nacht!', 'Hossingen'];
+  var EMOJI = ['❤️', '😂', '🔥', '🎉', '👏', '😍', '🥳', '😴', '🍺', '🥨', '🎆', '🍰', '☕', '🎄', '☀️', '❄️', '🌧️', '🐶', '🐔', '🐱', '🐟', '🚜', '⭐', '👑', '🏆', '💪', '🙈'];
+  var SPRUCH = ['Grüß Gott!', 'Prost!', 'I bin do!', 'Ade!', 'Sauber!', 'Mahlzeit!', 'Guat Nacht!', 'Hossingen', 'Heilandsack!'];
+  // Hossingen „Leit“: keine gemalten Köpfe, sondern die Profilbilder (sonst Buchstabe) der zuletzt aktiven Hossinger aus index.html (hsLeitAktiv)
+  function leit() { try { return window.hsLeitAktiv ? hsLeitAktiv() : []; } catch (e) { return []; } }
+  function pimg(u) { if (!bilder[u]) { bilder[u] = new Image(); bilder[u].src = u; } return bilder[u]; }
+  function pbBuch(n) { return esc(String(n || '?').trim().slice(0, 1).toUpperCase()); }
   // Markiern (Steffen, 29.12.2026): „@Kaddl“-Sticker, de Gschicht taucht dann aa in Kaddls Kreis auf und sie kriagt Bescheid
   // Hossingen: Markieren mit den Namen, die im Dorf grad vorkommen (Bestenlisten, Feed, Gschichtn), dazu Name eintippen
   function marks() { try { return window.hsLeute ? hsLeute() : []; } catch (e) { return []; } }
@@ -184,6 +188,8 @@ var StoryEdit = (function () {
     }
     if (d.typ === 'emo') return '<span class="se-emo" style="font-size:' + (F_EMO * fw) + 'px">' + d.t + '</span>';
     if (d.typ === 'kopf') return '<img class="se-kopf" src="img/kopf/' + d.t + '.png" alt="" style="width:' + (F_KOPF * fw) + 'px;height:' + (F_KOPF * fw) + 'px">';
+    if (d.typ === 'pb') return d.u ? '<img class="se-kopf" src="' + esc(d.u) + '" alt="" style="width:' + (F_KOPF * fw) + 'px;height:' + (F_KOPF * fw) + 'px">'
+      : '<span class="se-kopf se-kopfb" style="width:' + (F_KOPF * fw) + 'px;height:' + (F_KOPF * fw) + 'px;font-size:' + (F_KOPF * fw * .5) + 'px">' + pbBuch(d.t) + '</span>';
     var cs = chipStil(d);
     return '<span class="se-chip" style="font-size:' + (F_CHIP * fw) + 'px;background:' + (cs[0] || 'transparent') + ';color:' + cs[1] + ';border-color:' + (cs[2] || 'transparent') + (cs[0] ? '' : ';text-shadow:0 1px 5px rgba(0,0,0,.7)') + '">' + esc(d.t) + '</span>';
   }
@@ -297,6 +303,7 @@ var StoryEdit = (function () {
   }
   function stickPanel() {
     var h = '<div class="se-pkopf"><b>Sticker</b><button type="button" class="se-fertig" data-a="pzua">Zu</button></div><div class="se-sgrid">' +
+      (function () { var l = leit(); return l.length ? '<p>Leit</p><div class="se-sreihe se-sleit">' + l.map(function (x) { return '<button type="button" data-a="st" data-typ="pb" data-t="' + esc(x.n) + '" data-u="' + esc(x.u || '') + '" aria-label="' + esc(x.n) + '">' + (x.u ? '<img src="' + esc(x.u) + '" alt="">' : '<span class="se-pbb">' + pbBuch(x.n) + '</span>') + '<small>' + esc(x.n) + '</small></button>'; }).join('') + '</div>' : ''; })() +
       (KOEPFE.length ? '<p>Leut</p><div class="se-sreihe">' : '<div hidden>') + KOEPFE.map(function (k) { return '<button type="button" data-a="st" data-typ="kopf" data-t="' + k + '"><img src="img/kopf/' + k + '.png" alt="' + k + '"></button>'; }).join('') + '</div>' +
       '<p>Sprüch</p><div class="se-sreihe se-schips"><button type="button" data-a="st" data-typ="chip" data-t="zeit">🕑 ' + uhr() + '</button>' +
       SPRUCH.map(function (s) { return '<button type="button" data-a="st" data-typ="chip" data-t="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
@@ -328,9 +335,10 @@ var StoryEdit = (function () {
     male(); daumen(); tap();
   }
   function uhr() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function stickNeu(typ, t) {
+  function stickNeu(typ, t, u) {
     var p = seite(), n = p.deko.length;
     if (typ === 'kopf') kimg(t);
+    if (typ === 'pb') { if (u) pimg(u); p.deko.push({ typ: 'pb', t: t, u: u || '', mk: t, x: .5 + ((n % 3) - 1) * .12, y: .35 + (n % 4) * .08, s: 1, r: 0 }); panelZua(); male(); daumen(); tap(); return; }   // Kopf als Sticker und Person markiert
     p.deko.push({ typ: typ, t: t === 'zeit' ? '🕑 ' + uhr() : t, x: .5 + ((n % 3) - 1) * .12, y: .35 + (n % 4) * .08, s: 1, r: typ === 'chip' ? -.07 : 0 });
     panelZua(); male(); daumen(); tap();
   }
@@ -396,7 +404,7 @@ var StoryEdit = (function () {
     if (a === 'tf') { pn._d.f = +b.getAttribute('data-k'); stilTa(); pn.querySelector('.se-ta').focus(); return; }
     if (a === 'box') { if (pn._d) { pn._d.box = pn._d.box ? 0 : 1; stilTa(); pn.querySelector('.se-ta').focus(); } else if (pn._u) { seite().umf = null; panelZua(); male(); daumen(); } return; }
     if (a === 'uweg' || a === 'uohne') { seite().umf = null; panelZua(); male(); daumen(); return; }
-    if (a === 'st') { stickNeu(b.getAttribute('data-typ'), b.getAttribute('data-t')); return; }
+    if (a === 'st') { stickNeu(b.getAttribute('data-typ'), b.getAttribute('data-t'), b.getAttribute('data-u')); return; }
     if (a === 'uplus') { uLesen(); if (pn._u.opt.length < 4) pn._u.opt.push(''); uOpt(); var ins = pn.querySelectorAll('.se-uopt input'); ins[ins.length - 1].focus(); return; }
     if (a === 'uminus') { uLesen(); pn._u.opt.splice(+b.getAttribute('data-k'), 1); uOpt(); return; }
     if (a === 'ufertig') { umfFertig(); return; }
@@ -431,6 +439,12 @@ var StoryEdit = (function () {
       });
     } else if (d.typ === 'emo') {
       x.font = (F_EMO * fw) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText(d.t, 0, 0);
+    } else if (d.typ === 'pb') {
+      var rp = F_KOPF * fw / 2, ip = d.u ? pimg(d.u) : null;
+      x.save(); x.beginPath(); x.arc(0, 0, rp, 0, Math.PI * 2); x.fillStyle = '#fff0c8'; x.fill(); x.clip();
+      if (ip && ip.complete && ip.naturalWidth) x.drawImage(ip, -rp, -rp, rp * 2, rp * 2);
+      else { x.fillStyle = '#2f6b3a'; x.font = '900 ' + (rp * 1.05) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(d.t || '?').trim().slice(0, 1).toUpperCase(), 0, rp * .06); }
+      x.restore(); x.beginPath(); x.arc(0, 0, rp, 0, Math.PI * 2); x.lineWidth = rp * .1; x.strokeStyle = '#fff'; x.stroke();
     } else if (d.typ === 'kopf') {
       var r = F_KOPF * fw / 2, im = kimg(d.t);
       x.save(); x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = '#fff0c8'; x.fill(); x.clip();
@@ -641,7 +655,7 @@ var StoryEdit = (function () {
     var fertig = false, wh = setTimeout(function () { if (!fertig) { k.disabled = false; st.textContent = 'Hot z\'lang dauert. Tipp nomol auf Teila.'; } }, mitVid ? 300000 : 90000);
     seitn.forEach(function (p) { p.ueber = null; });
     var aus = [], text = $('.se-cap').value.trim();
-    var wart = [].concat.apply([], seitn.map(function (p) { return p.deko.filter(function (d) { return d.typ === 'kopf'; }).map(function (d) { var im = kimg(d.t); return im.complete ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); }); })).filter(Boolean);
+    var wart = [].concat.apply([], seitn.map(function (p) { return p.deko.filter(function (d) { return d.typ === 'kopf' || (d.typ === 'pb' && d.u); }).map(function (d) { var im = d.typ === 'pb' ? pimg(d.u) : kimg(d.t); return im.complete ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); }); })).filter(Boolean);
     var schrift = document.fonts && document.fonts.load ? document.fonts.load('900 20px Nunito') : Promise.resolve();
     Promise.all(wart.concat([schrift])).then(function () {
       (function nxt(i) {
