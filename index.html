@@ -432,6 +432,7 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .hk-neis{background:linear-gradient(135deg,#fff8dc,#ffe9a8);border-color:#8a5a00;box-shadow:0 3px 0 #8a5a00}.hk-neis .hk-t b{color:#5a3a00}
 .hk-zahl{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d2332f;color:#fff;font:900 13px/24px Nunito,sans-serif;text-align:center}
 .eknopf .eneis{background:var(--green);color:#fff;border-color:var(--green)}
+.jr-gs{display:block;margin:12px auto 0;background:#fff6e2;color:#2c2418;border:0;border-radius:16px;padding:12px 20px;font:800 17px Nunito,sans-serif;box-shadow:0 4px 0 #a8801c}.jr-gs:disabled{opacity:.9}
 </style>
 </head>
 <body>
@@ -5523,7 +5524,7 @@ function jahrFolien() {
   }
   const top = (f.top3 || []).map((x, j) => `<li>${['🥇', '🥈', '🥉'][j]} <b>${esc(x[0])}</b><span>${x[1]} ⭐</span></li>`).join('');
   l.push({bg: 8, e: '🏘️', g: 'Hossingen 2026', k: `${zahl(f.runden)} Runden von ${f.leute} Leut.${f.topSpiel ? ` Am meisten gspielt: ${spielIcon(f.topSpiel[0])} ${esc(spielName(f.topSpiel[0]))}.` : ''}${f.fleissig ? ` Am fleißigsten: ${esc(f.fleissig[0])} mit ${f.fleissig[1]} Runden.` : ''}`, h: top ? `<ol class="jr-top">${top}</ol>` : ''});
-  l.push({bg: 1, e: '🎉', g: 'A guats Neus!', k: 'Danke fürs Mitspielen. Auf a saumäßig guats 2027 in Hossingen!', h: me ? '<button type="button" class="jr-teil">📸 Mein Jahr als Bild teilen</button>' : ''});
+  l.push({bg: 1, e: '🎉', g: 'A guats Neus!', k: 'Danke fürs Mitspielen. Auf a saumäßig guats 2027 in Hossingen!', h: me ? '<button type="button" class="jr-teil">📸 Mein Jahr als Bild teilen</button>' + (apiOk() && window.Foto ? '<button type="button" class="jr-gs">📸 Als Gschicht teila</button>' : '') : ''});
   return l;
 }
 function jahrMal() {
@@ -5539,7 +5540,7 @@ async function showJahr() {
   initAudio(); const d = await api(`jahr?geraet=${geraetId()}`); if (!d) { pop('Grad ned erreichbar. Glei nomal probiera!'); return; }
   jahrD = d; jahrF = jahrFolien(); jahrI = 0;
   if (!jahrEl) { jahrEl = document.createElement('div'); jahrEl.hidden = true; jahrEl.innerHTML = '<div class="jr-balken"></div><button type="button" class="jr-zu" aria-label="Schließen">✕</button><div class="jr-inhalt"></div>'; document.body.append(jahrEl);
-    jahrEl.addEventListener('click', e => { if (e.target.closest('.jr-zu')) return jahrZu(); const t = e.target.closest('.jr-teil'); if (t) return jahrTeilen(t); jahrGeh(e.clientX < innerWidth * .33 ? -1 : 1); });
+    jahrEl.addEventListener('click', e => { if (e.target.closest('.jr-zu')) return jahrZu(); const gs = e.target.closest('.jr-gs'); if (gs) return jahrGschicht(gs); const t = e.target.closest('.jr-teil'); if (t) return jahrTeilen(t); jahrGeh(e.clientX < innerWidth * .33 ? -1 : 1); });
     let y0 = null; jahrEl.addEventListener('touchstart', e => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, {passive: true});
     jahrEl.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) jahrZu(); y0 = null; }); }
   jahrEl.hidden = false; jahrMal();
@@ -5557,6 +5558,14 @@ function jahrBild() {
     txt('A guats Neus! 🎉', H - 200, 84, '#f2c14e'); txt('hossingen.com', H - 100, 52, '#fff6e2');
     c.toBlob(b => res(b), 'image/jpeg', .9); });
 }
+// 📸 Jahresbild als eigene Gschicht (gleicher Foto-Upload wie im Gschichtn-Editor), danach Leiste neu laden
+async function jahrGschicht(btn) { clearTimeout(jahrT); if (btn.disabled) return; if (!playerName) return pop('Erst an Nama eingeba, dann kannsch teila');
+  const ok = window.Frag ? await Frag.ja('Dei Jahr als Gschicht teila?', {klein: 'Alle im Dorf sehet des Bild in deiner Gschicht.', ja: 'Teila', na: 'Lieber ned'}) : true; if (!ok) return;
+  btn.disabled = true; btn.textContent = 'Lädt hoch …';
+  try { const b = await jahrBild(), bild = await Foto.klein(new File([b], 'hossingen-2026.jpg', {type: 'image/jpeg'})), r = await Foto.schick('lag', bild, {text: 'Mein Jahr 2026 🎆'});
+    if (!r || !r.ok) throw new Error(r && r.error || 'Hot ned klappt.');
+    btn.textContent = '✅ Isch in deiner Gschicht!'; hstatsPlus(x => { x.geteilt++; }); if (window.Lag) Lag.laden().then(() => Lag.leiste()).catch(() => {}); }
+  catch (e) { btn.disabled = false; btn.textContent = '📸 Als Gschicht teila'; pop(e.message || 'Hot ned klappt. Bisch online?'); } }
 async function jahrTeilen(btn) {
   clearTimeout(jahrT); btn.disabled = true; btn.textContent = 'Moment …';
   const b = await jahrBild(), f = new File([b], 'hossingen-2026.jpg', {type: 'image/jpeg'}), text = 'Mein Jahr 2026 in Hossingen 🎆 Und deins? 👉 https://hossingen.com/?jahr=1';
