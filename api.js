@@ -16,7 +16,7 @@ import {gschicht} from './gschichtn.js';
 const SPIELE_FB = ['allgemein'];
 let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
 // Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
-const WOCHE = ['7m', 'maibaum', 'kegeln', 'stock', 'drachen', 'krone', 'schanze', 'feuer', 'kirche', 'bauernhof', 'grenz', 'sack', 'brunnen', 'hammel', 'kutsche', 'schuh', 'burtel', 'weckle', 'reiter', 'maus', 'rat', 'ski', 'loben', 'lamm', 'kisten', 'fass', 'hockete', 'goela', 'kelten', 'hexe', 'grombira', 'bagger', 'feuerwehr', 'gaertnerei', 'laterne', 'holz', 'schlitten', 'neubau', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'voelkerball', 'pommes', 'party', 'schaefer'];
+const WOCHE = ['7m', 'maibaum', 'kegeln', 'stock', 'drachen', 'krone', 'schanze', 'feuer', 'kirche', 'bauernhof', 'grenz', 'sack', 'brunnen', 'hammel', 'kutsche', 'schuh', 'burtel', 'weckle', 'reiter', 'maus', 'rat', 'ski', 'loben', 'lamm', 'kisten', 'fass', 'hockete', 'goela', 'kelten', 'hexe', 'grombira', 'bagger', 'feuerwehr', 'gaertnerei', 'laterne', 'holz', 'schlitten', 'neubau', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'voelkerball', 'pommes', 'party', 'schaefer', 'silvester'];
 const WOCHE0 = Date.UTC(2026, 11, 27, 23), WOCHE_MS = 7 * 864e5;
 const wocheNr = t => Math.floor((t - WOCHE0) / WOCHE_MS);
 async function wocheRang(db, nr) {
@@ -79,7 +79,7 @@ async function jahrPushPruefen(db, env, ctx) {
 }
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges'};
 const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
-const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben'];
+const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben', 'silvester'];
 const MAX_PUNKTE = 100000;
 const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'spitz', 'sonst'];
 // Grober Filter für Namen; trifft Teilwörter, Groß-/Kleinschreibung egal
