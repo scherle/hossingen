@@ -2333,12 +2333,13 @@ if (prStufe) prSetzen(prStufe);
     else if (fps > 57 && prStufe > 0 && ++gut >= 4) { prSetzen(prStufe - 1); gut = 0; } // lange flüssig: wieder feiner
   })(performance.now()); })();
 
-let last = performance.now(), menuT = 0;
+let last = performance.now(), menuT = 0; const ovEl = document.getElementById('ov');
 function loop(now) {
   requestAnimationFrame(loop); atmoTick();
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mini.on) { document.body.classList.toggle('grusel', mode === 'mini' && mini.id === 'party' && gup.teil === 2); if (mode === 'mini') mini.upd(dt); else mini.upd(0); if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.opacity = 0; } kulisseCheck(); feinschliff(mini.sc); detailTick(mini.sc, dt); tagsImBild(mini.sc, mini.cam); tiltMeter(); renderer.render(mini.sc, mini.cam); return; }
   if (!$('tiltm').hidden) $('tiltm').hidden = true;
+  if (mode === 'menu' && ovEl.classList.contains('ovstart') && !ovEl.classList.contains('hide')) return; // Startseite und Karte decken alles zu: 3D-Dorf nicht zeichnen, spart Akku
   if (mode === 'play') { update(dt); frameCam(dt); }
   else if (mode === 'menu') { // ruhiger Kameraflug
     menuT += dt * .05;
