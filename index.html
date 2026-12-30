@@ -281,7 +281,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .mn-z{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:0;border-top:1.5px solid #eadfca;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left;font:800 15.5px Nunito,sans-serif;cursor:pointer;min-height:0}
 .mn-gr>.mn-z:first-child{border-top:0}.mn-z:active{background:#fdf3dc}.mn-ic{flex:none;width:26px;text-align:center;font-size:18px}.mn-t{flex:1;min-width:0}
 .mn-t small{display:block;font-weight:700;font-size:12.5px;color:#8a6a4a;margin-top:1px}.mn-go{color:#8a6a4a;font-weight:900;font-size:20px}
-.mn-sw{flex:none;width:46px;height:28px;border-radius:14px;background:#cfc3ae;position:relative;transition:background .15s}.mn-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.mn-sw.an{background:#3c8a46}.mn-sw.an i{left:21px}
+.mn-sw{flex:none;width:46px;height:28px;border-radius:14px;background:#cfc3ae;position:relative;transition:background .15s}button.mn-sw{border:0;padding:0;margin:0;min-height:0;box-shadow:none;cursor:pointer;-webkit-appearance:none;appearance:none}.mn-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.mn-sw.an{background:#3c8a46}.mn-sw.an i{left:21px}
 .mn-pill{flex:none;margin:0 0 0 auto;padding:5px 12px;border:2px solid #3c8a46;border-radius:14px;background:#fff;box-shadow:none;color:#2f6b3a;font:800 13.5px/1.2 Nunito,sans-serif;white-space:nowrap;min-height:0;cursor:pointer}
 .btns .mn-zruck{display:block;width:100%;margin:6px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:13px;box-shadow:0 4px 0 #b8860b;cursor:pointer}
 img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.lg-pb{object-fit:cover;border-radius:50%}
@@ -1037,7 +1037,15 @@ function tone(f, d = .12, type = 'square', f2 = null, vol = .08) {
     o.connect(g).connect(out()); o.start(t); o.stop(t + d + .02);
   } catch (e) {}
 }
-function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); setupAudio(); } catch (e) {} }
+// iPhone: Audio-Sitzung 'playback', dann klingen Spiel, Musik, Stimmen und Gschichtn auch mit Lautlos-Schalter (wie in Loidl Park).
+// Solang s Mikro offen isch 'play-and-record', sonst verweigert iOS die Aufnahme. Ton aus in de Einstellunga: 'auto' (Lautlos-Schalter gilt).
+let mikOffen = false;
+function tonSitzung() { try { const s = navigator.audioSession; if (!s) return; const w = mikOffen ? 'play-and-record' : soundOn ? 'playback' : 'auto'; if (s.type !== w) s.type = w; } catch (e) {} }
+window.Sfx = Object.assign(window.Sfx || {}, {mik(an) { mikOffen = !!an; tonSitzung(); }, sitzung: tonSitzung}); // tonauf.js, stimme.js: vor getUserMedia Sfx.mik(true), danach Sfx.mik(false)
+window.hsMusikEi = () => { initAudio(); setMusik(true); };
+function initAudio() { tonSitzung(); try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.state !== 'closed') ac.resume?.().catch?.(() => {}); setupAudio(); } catch (e) {} }
+// bei jedem Tipp: Sitzung richten und einen hängenden („interrupted“) Kontext wecken
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { tonSitzung(); if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume?.().catch?.(() => {}); }, {capture: true, passive: true}));
 /* ---------- Geräusche: echte Soundeffekte (KI-erzeugt, bild/sfx) und Hintergrund-Atmosphäre je Spiel ---------- */
 const SFXB = {}, SFXL = {}, SFXT = {};
 function sfxLade(n) { if (!ac || SFXB[n] || SFXL[n]) return; SFXL[n] = fetch('bild/sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { SFXB[n] = buf; }).catch(() => { SFXL[n] = null; }); }
@@ -1072,6 +1080,11 @@ function atmoTick() {
 /* ---------- Musik & Klang ---------- */
 let master = null, musicG = null, hallG = null, waterG = null, rainG = null, noiseBuf = null, musicT = 0, beat = 0, soundOn = true;
 try { soundOn = localStorage.getItem('hossingen-sound') !== '0'; } catch (e) {}
+// 🎺 Musik getrennt vom Ton, aber gekoppelt wie in Loidl Park: Ton aus → alles still (Musik zeigt aus), Musik ei → Ton ei
+let musikOn = true; try { musikOn = localStorage.getItem('hossingen-musik') !== '0'; } catch (e) {}
+const musikPegel = w => musikOn ? (w === 'still' ? .12 : .55) : 0;
+window.HsTon = {get an() { return soundOn; }, get musik() { return soundOn && musikOn; }, // still(an): Hintergrundmusik aus, solang das Soundboard offen ist
+  still(an) { if (musicG && ac) musicG.gain.setTargetAtTime(an || !musikOn ? 0 : musikPegel(stueck || welchesStueck()), ac.currentTime, .2); }};
 const out = () => master || ac.destination;
 // eigener Ländler im Dreivierteltakt: [Ton, Schläge]
 const MEL = [[71,1],[74,1],[74,1],[72,1],[71,1],[69,1],[67,1],[71,1],[74,1],[79,3],[76,1],[74,1],[72,1],[71,1],[69,1],[67,1],[69,1],[71,1],[69,1],[74,3],
@@ -1121,8 +1134,9 @@ function welchesStueck() {
 }
 function schedule() {
   if (!ac || !master || ac.state !== 'running') return;
+  if (!musikOn) { stueck = ''; musicT = 0; return; } // Musik aus: nix planen
   if (musicT < ac.currentTime) musicT = ac.currentTime + .05;
-  const w = welchesStueck(); if (w !== stueck) { stueck = w; schritt = 0; musicG.gain.setTargetAtTime(w === 'still' ? .12 : .55, ac.currentTime, .4); }
+  const w = welchesStueck(); if (w !== stueck) { stueck = w; schritt = 0; musicG.gain.setTargetAtTime(musikPegel(w), ac.currentTime, .4); }
   while (musicT < ac.currentTime + .35) {
     if (stueck === 'laendler') { // Dreivierteltakt mit Tuba, Akkordeon-Nachschlag und Akkordeon-Melodie
       const lv = LEVELS[st.level], spb = 60 / lv.bpm, low = st.level === 2 ? -12 : 0, b = schritt % 48, ch = CHORDS[Math.floor(b / 3)];
@@ -1153,7 +1167,7 @@ function schedule() {
 function setupAudio() {
   if (!ac || master) return;
   master = ac.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(ac.destination);
-  musicG = ac.createGain(); musicG.gain.value = .55; musicG.connect(master);
+  musicG = ac.createGain(); musicG.gain.value = musikOn ? .55 : 0; musicG.connect(master);
   { // Hall: künstliche Raumantwort aus abklingendem Rauschen
     const len = ac.sampleRate * 2.4, ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
@@ -1177,9 +1191,17 @@ function ambience() {
   waterG.gain.setTargetAtTime(play ? .05 + .32 * Math.max(0, 1 - d / 22) : 0, ac.currentTime, .3);
   rainG.gain.setTargetAtTime(play && lv.storm ? .045 : 0, ac.currentTime, .5);
 }
+function setMusik(on) { // 🎺 nur die Musik (Hintergrund und Gschichtn-Musik); Musik ei schaltet auch den Ton ei
+  musikOn = on; try { localStorage.setItem('hossingen-musik', on ? '1' : '0'); } catch (e) {}
+  if (on && !soundOn) setSound(true);
+  if (musicG && ac) musicG.gain.setTargetAtTime(on ? musikPegel(stueck || welchesStueck()) : 0, ac.currentTime, .15);
+  dispatchEvent(new Event('hs-musik'));
+}
 function setSound(on) {
   soundOn = on; try { localStorage.setItem('hossingen-sound', on ? '1' : '0'); } catch (e) {}
+  tonSitzung(); try { dispatchEvent(new Event('hs-musik')); } catch (e) {}
   if (master) master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .05);
+  document.querySelectorAll('.kl-snd').forEach(b => { b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.snd').forEach(b => { b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); if (b.dataset.long) b.textContent = on ? '♪ Musik und Ton: an' : '♪ Musik und Ton: aus'; });
 }
 
@@ -1294,7 +1316,7 @@ function menu(ziel) { pbLaden();
     return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: () => menu()}]); }
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true;
   const cont = st.level > 0, desk = !matchMedia('(pointer:coarse)').matches, soon = GAMES.filter(g => !g.ready), z = sozZahl(), gl = z.feed + z.news;
-  overlay(`<div class="obn-gruen"><div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte"><span id="offlTop" hidden></span></span>
+  overlay(`<div class="obn-gruen"><div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Soundboard, Ton und Musik" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte"><span id="offlTop" hidden></span></span>
       ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Für di: wer auf di reagiert hot">🔔<i class="kbadge" id="kbGlocke" ${glN() ? '' : 'hidden'}>${glN() > 9 ? '9+' : glN()}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? pbKopf(playerName) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
     ${apiOk() ? '<div id="lagSlot"></div>' : ''}<div class="onlzeile">${onlineChip()}${apiOk() ? '<button type="button" class="rausf">⚔️ Wen rausfordern</button>' : ''}</div></div>
     <div class="home"><h1 class="sr">Es war einmal in Hossingen</h1>
@@ -1320,7 +1342,7 @@ function menu(ziel) { pbLaden();
     KACHELN(menu));
   const card = $('card'), q = s => card.querySelector(s); card.classList.add('startseite'); $('ov').classList.add('ovstart'); if (card.contains(document.activeElement)) document.activeElement.blur();
   const hs = () => { if (!nameDa()) return; cont ? startLevel() : anleitungKarte(); };
-  q('.kl-snd').onclick = () => { initAudio(); setSound(!soundOn); q('.kl-snd').textContent = soundOn ? '🔊' : '🔇'; q('.kl-snd').setAttribute('aria-pressed', soundOn); };
+  q('.kl-snd').onclick = () => { initAudio(); if (window.Soundboard) Soundboard.oeffnen(menu); else { setSound(!soundOn); q('.kl-snd').textContent = soundOn ? '🔊' : '🔇'; q('.kl-snd').setAttribute('aria-pressed', soundOn); } }; // 🔊 öffnet das Soundboard (wie in Loidl)
   if (q('.kl-glocke')) q('.kl-glocke').onclick = () => { nameDa(true); showFuerDi(); };
   q('.kl-ich').onclick = () => { nameDa(true); showMehr(); };
   if (q('.kl-nedu')) q('.kl-nedu').onclick = () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); };
@@ -1465,11 +1487,13 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
   const z = (k, ic, t, sub, rechts = '<span class="mn-go">›</span>') => `<button type="button" class="mn-z" data-k="${k}"><span class="mn-ic">${ic}</span><span class="mn-t">${t}${sub ? `<small>${sub}</small>` : ''}</span>${rechts}</button>`;
   const sw = an => `<span class="mn-sw${an ? ' an' : ''}"><i></i></span>`, pushT = () => pushAktiv() ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : !pushGeht() ? (iosOhneApp() ? 'Goht am iPhone nur als App vom Home-Bildschirm' : 'Goht in dem Browser ned') : 'Isch aus';
   overlay(`<div class="mn-wrap"><div class="mn-kopf"><button type="button" class="mn-av" data-k="av" aria-label="Profilbild">${pbKopf(playerName || '?')}</button><span><b>${esc(playerName || 'Unbekannt')}</b><button type="button" class="mn-link" data-k="nam">Ned du? Nama ändern</button></span></div>
-    ${playerName ? `<div class="mn-gr">${z('profil', '👤', 'Mein Profil', 'Gschichtn, Rekorde, Abzeichen')}</div>` : ''}
-    ${playerName && apiOk() ? `<div class="mn-gr" style="margin-top:8px">${z('pb', '📷', 'Profilbild', pbUrl(playerName) ? 'Ändern oder entferna' : 'Rundes Bild statt Buchstabe')}</div>` : ''}
+    ${playerName ? `<div class="mn-gr">${z('profil', '👤', 'Mein Profil', 'Gschichtn, Rekorde, Abzeichen')}${apiOk() ? z('pb', '📷', 'Profilbild', pbUrl(playerName) ? 'Ändern oder entferna' : 'Rundes Bild statt Buchstabe') : ''}</div>` : ''}
     <h3>⚙️ Einstellungen</h3><div class="mn-gr">
-      <div class="mn-z" data-k="ton" role="switch" aria-checked="${soundOn}"><span class="mn-ic">🔊</span><span class="mn-t">Musik, Ton und Gräusch<small>${soundOn ? 'An' : 'Aus'}</small></span><button type="button" class="mn-pill" data-k="tontest">Testa</button>${sw(soundOn)}</div>
-      ${apiOk() ? `<div class="mn-z" data-k="push" role="switch" aria-checked="${pushAktiv()}"><span class="mn-ic">🔔</span><span class="mn-t">Nachrichta aufs Handy<small id="mnPushT">${pushT()}</small></span>${pushGeht() ? sw(pushAktiv()) : ''}</div>` : ''}
+      <div class="mn-z" data-k="ton" role="switch" aria-checked="${soundOn}"><span class="mn-ic">🔊</span><span class="mn-t">Ton und Gräusch<small id="mnTonT">${soundOn ? '' : 'Isch aus'}</small></span><button type="button" class="mn-pill" data-k="tontest">Testa</button>${sw(soundOn)}</div>
+      ${z('musi', '🎺', 'Musik', soundOn ? '' : 'Erst da Ton eischalta', sw(soundOn && musikOn)).replace('<button type="button" class="mn-z"', `<button type="button" class="mn-z" role="switch" aria-checked="${soundOn && musikOn}"`)}
+      <div class="mn-z" data-k="kipp" role="switch" aria-checked="${kippAn}"><span class="mn-ic">📱</span><span class="mn-t">Mit Kippa steuern<small id="mnKippT">${kippAn ? 'Dr Finger goht ällaweil au' : 'Isch aus, nur no dr Finger'}</small></span><button type="button" class="mn-pill" data-k="kipptest">Testa</button>${sw(kippAn)}</div>
+      ${apiOk() ? `<div class="mn-z" id="mnMik"><span class="mn-ic">🎙️</span><span class="mn-t">Mikrofon<small>Schau grad …</small></span><button type="button" class="mn-pill" data-k="miktest">Testa</button><button type="button" class="mn-sw" data-k="mik" role="switch" aria-label="Mikrofon"><i></i></button></div>` : ''}
+      ${apiOk() ? `<div class="mn-z" data-k="push" role="switch" aria-checked="${pushAktiv()}"><span class="mn-ic">🔔</span><span class="mn-t">Nachrichta aufs Handy<small id="mnPushT">${pushT()}</small></span><button type="button" class="mn-pill" data-k="pushtest"${pushAktiv() ? '' : ' hidden'}>Testa</button>${pushGeht() ? sw(pushAktiv()) : ''}</div>` : ''}
     </div>
     <h3>🎨 Gestalt’s Spiel mit</h3><div class="mn-gr">
       ${z('wnr', '💬', 'Was isch ned recht?', 'Fehler, Ruckeln oder Wunsch an Steffen')}
@@ -1485,10 +1509,23 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
     </div>
     <h3>Mehr</h3><div class="mn-gr">${z('intro', '🎬', 'Intro nomol aschaua')}${z('impr', '§', 'Impressum und Datenschutz')}</div>
     </div>`, [{t: 'Zruck', cls: 'mn-zruck', f: menu}]);
-  const c = $('card').querySelector('.mn-wrap');
-  c.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b || !c.contains(b)) return; const k = b.dataset.k; initAudio();
-    if (k === 'tontest') { e.stopPropagation(); if (!soundOn) setSound(true); tone(660, .12, 'triangle', 990, .06); setTimeout(() => tone(880, .12, 'triangle', 1320, .06), 140); return mnStand(); }
+  const c = $('card').querySelector('.mn-wrap'); mnMik();
+  c.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b || !c.contains(b)) return; const k = b.dataset.k; if (k !== 'miktest' && k !== 'mik') initAudio();
+    if (k === 'tontest') { e.stopPropagation(); if (!soundOn) setSound(true); tone(660, .12, 'triangle', 990, .06); setTimeout(() => tone(880, .12, 'triangle', 1320, .06), 140); mnStand(); const t = $('mnTonT'); if (t) t.textContent = '🎺 Hörsch ebbes? Wenn ned: Lautstärke am Handy nauf.'; return; }
     if (k === 'ton') { setSound(!soundOn); return mnStand(); }
+    if (k === 'musi') { setMusik(!(soundOn && musikOn)); return mnStand(); } // Musik ei schaltet den Ton mit ei
+    if (k === 'kipp') { kippAn = !kippAn; try { localStorage.setItem('hossingen-kipp', kippAn ? '1' : '0'); } catch (er) {} mnStand();
+      if (kippAn) askTilt(true).then(ok => { const t = $('mnKippT'); if (!ok && t && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) t.textContent = '⚠️ Ned erlaubt. S Spiel ganz zumacha und nei aufmacha, dann nomol.'; });
+      return; }
+    if (k === 'kipptest') { e.stopPropagation(); return mnKippTest(); }
+    if (k === 'mik') { e.stopPropagation(); let aus = false; try { aus = localStorage.getItem('hossingen-mik-aus') === '1'; localStorage.setItem('hossingen-mik-aus', aus ? '0' : '1'); } catch (er) {}
+      if (aus) return mnMikTest(); window.Stimme?.mikAus?.(); return mnMik(); }
+    if (k === 'miktest') { e.stopPropagation(); return mnMikTest(); }
+    if (k === 'pushtest') { e.stopPropagation(); const t = $('mnPushT'); t.textContent = 'Schick an Test …';
+      try { const r = await navigator.serviceWorker.ready, sb = await r.pushManager.getSubscription(); if (!sb) { t.textContent = 'Isch no ned eigschalta.'; return; }
+        const d = await api('push/test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({endpoint: sb.endpoint})});
+        t.textContent = d?.ok ? '✓ Gschickt! Glei kommt „Test vo Hossingen“. Kommt nix: iPhone-Einstellunga → Mitteilunga → Hossingen.' : d?.grund === 'z schnell' ? 'Wart kurz, dann nomol.' : d?.grund ? 'S Abo isch weg. Aus- und wieder eischalta.' : 'Hot ned klappt. Später nomol.';
+      } catch (er) { t.textContent = 'Hot ned klappt. Später nomol.'; } return; }
     if (k === 'push') { if (!pushGeht()) return; const t = $('mnPushT');
       if (pushAktiv()) { try { localStorage.setItem('hossingen-push', '0'); const r = await navigator.serviceWorker.ready; const s = await r.pushManager.getSubscription(); await s?.unsubscribe(); } catch (er) {} }
       else { if (t) t.textContent = 'Schalt ei …'; const ok = await pushEinschalten(); if (ok !== true && t) { t.textContent = ok === 'nein' ? 'Im Browser blockiert: in de Einstellunga erlauba' : 'Hot ned klappt'; return; } }
@@ -1499,8 +1536,68 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
     if (ziel) ziel(); };
 }
 function mnStand() { const c = $('card')?.querySelector('.mn-wrap'); if (!c) return; // Schalter an Ort und Stell umlegen, ohne neu aufzubauen
-  const t = c.querySelector('[data-k="ton"]'); if (t) { t.setAttribute('aria-checked', soundOn); t.querySelector('.mn-sw')?.classList.toggle('an', soundOn); t.querySelector('small').textContent = soundOn ? 'An' : 'Aus'; }
-  const p = c.querySelector('[data-k="push"]'); if (p) { const a = pushAktiv(); p.setAttribute('aria-checked', a); p.querySelector('.mn-sw')?.classList.toggle('an', a); $('mnPushT').textContent = a ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : 'Isch aus'; } }
+  const t = c.querySelector('[data-k="ton"]'); if (t) { t.setAttribute('aria-checked', soundOn); t.querySelector('.mn-sw')?.classList.toggle('an', soundOn); const sm = t.querySelector('small'); if (!soundOn) sm.textContent = 'Isch aus'; else if (sm.textContent === 'Isch aus') sm.textContent = ''; }
+  const m = c.querySelector('[data-k="musi"]'); if (m) { const a = soundOn && musikOn; m.setAttribute('aria-checked', a); m.querySelector('.mn-sw')?.classList.toggle('an', a); const mt = m.querySelector('.mn-t'), sm = mt.querySelector('small');
+    if (soundOn && sm) sm.remove(); else if (!soundOn && !sm) mt.insertAdjacentHTML('beforeend', '<small>Erst da Ton eischalta</small>'); }
+  const kp = c.querySelector('[data-k="kipp"]'); if (kp) { kp.setAttribute('aria-checked', kippAn); kp.querySelector('.mn-sw')?.classList.toggle('an', kippAn); if (!mnKippUhr) $('mnKippT').textContent = kippAn ? 'Dr Finger goht ällaweil au' : 'Isch aus, nur no dr Finger'; }
+  const p = c.querySelector('[data-k="push"]'); if (p) { const a = pushAktiv(); p.setAttribute('aria-checked', a); p.querySelector('.mn-sw')?.classList.toggle('an', a); $('mnPushT').textContent = a ? 'Kriegsch a Nachricht, wenn wer auf di reagiert' : 'Isch aus'; const pt = p.querySelector('[data-k="pushtest"]'); if (pt) pt.hidden = !a; } }
+// 📱 Kippa testa wie in Loidl Park: 6 s lang die Neigung live azeiga
+let mnKippUhr = 0;
+function mnKippTest() {
+  const t = $('mnKippT'); if (!t) return; t.textContent = 'Frog s Handy …';
+  askTilt(true).then(ok => {
+    if (!ok && !oriLive() && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const el = $('mnKippT'); if (el) el.textContent = '⚠️ Ned erlaubt. S Spiel ganz zumacha und nei aufmacha, dann nomol.'; return; }
+    clearInterval(mnKippUhr); const t0 = performance.now(); let n0 = null, gsea = false;
+    mnKippUhr = setInterval(() => { const el = $('mnKippT');
+      if (!el || performance.now() - t0 > 6000) { clearInterval(mnKippUhr); mnKippUhr = 0; if (el) el.textContent = gsea ? '✓ Kippa goht.' + (kippAn ? '' : ' Dr Schalter isch aber aus.') : '⚠️ Vom Sensor kommt nix. Einstellunga → Apps → Safari → „Bewegung und Ausrichtung“ erlauba.'; return; }
+      if (!oriLive()) { el.textContent = 'Wart auf da Sensor …'; return; }
+      gsea = true; if (!n0) n0 = {b: ori.b, g: ori.g};
+      const q = Math.round(ori.g - n0.g), v = Math.round(n0.b - ori.b);
+      el.textContent = `↔ ${Math.abs(q)}° ${q < 0 ? 'links' : 'rechts'}  ·  ↕ ${Math.abs(v)}° ${v < 0 ? 'zruck' : 'vor'}`; }, 120);
+  });
+}
+// 🎙️ Mikrofon wie in Loidl Park. Aus = s Spiel greift nia aufs Mikro (Deine Sätze, Sprachnachricht in de Gschichtn)
+const MIK_GSPERRT = 'Am iPhone gsperrt: Einstellunga → Apps → Safari → Mikrofon → „Fraga“ oder „Erlauba“, dann Testa.';
+const mikAus = () => { try { return localStorage.getItem('hossingen-mik-aus') === '1'; } catch (e) { return false; } };
+function mnMikZeile(txt, an) { const el = $('mnMik'); if (!el) return; el.querySelector('small').textContent = txt; const s = el.querySelector('.mn-sw'); s.classList.toggle('an', !!an); s.setAttribute('aria-checked', String(!!an)); }
+function mnMik() {
+  if (!$('mnMik')) return;
+  if (!navigator.mediaDevices?.getUserMedia) return mnMikZeile('Des Handy ko do ned aufnehma.', false);
+  if (mikAus()) return mnMikZeile('Isch aus. S Spiel nimmt nix auf.', false);
+  mnMikZeile('Isch ei. S Handy frogt beim erschta Aufnehma.', true);
+  try { navigator.permissions?.query({name: 'microphone'}).then(p => { if (mikAus()) return; if (p.state === 'denied') mnMikZeile(MIK_GSPERRT, false); else if (p.state === 'granted') mnMikZeile('Isch ei und erlaubt.', true); }).catch(() => {}); } catch (e) {}
+}
+function mnMikTest() {
+  if (!navigator.mediaDevices?.getUserMedia) return mnMik();
+  window.Stimme?.mikAus?.(); // a offes Mikro vo de Sätz freigeba
+  Sfx.mik(true);
+  const erst = navigator.mediaDevices.getUserMedia({audio: true}); // ganz zerscht im Tipp, sonst frogt s iPhone ned
+  const C = window.AudioContext || window.webkitAudioContext; let c = null; try { c = C ? new C() : null; c?.resume?.(); } catch (e) { c = null; }
+  const hoer = new Audio(); try { hoer.play().catch(() => {}); } catch (e) {}
+  mnMikZeile('🎙️ Sag amol laut „Grüß Gott“ …', true);
+  erst.catch(e => { if (!e || e.name !== 'InvalidStateError' || !navigator.audioSession) throw e; try { navigator.audioSession.type = 'auto'; } catch (er) {} return new Promise(ok => setTimeout(ok, 300)).then(() => navigator.mediaDevices.getUserMedia({audio: true})); })
+  .then(stream => {
+    let spitz = 0, an = null, buf = null, mr = null; const teile = [];
+    try { mr = new MediaRecorder(stream); mr.ondataavailable = e => { if (e.data?.size) teile.push(e.data); }; mr.start(); } catch (e) { mr = null; }
+    try { const src = c.createMediaStreamSource(stream); an = c.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize); src.connect(an); } catch (e) { an = null; }
+    const t0 = Date.now();
+    (function mess() {
+      if (an) { an.getFloatTimeDomainData(buf); for (let i = 0; i < buf.length; i++) spitz = Math.max(spitz, Math.abs(buf[i])); }
+      if (Date.now() - t0 < 2500) { mnMikZeile('🎙️ Sag amol laut „Grüß Gott“ … ' + Math.ceil((2500 - (Date.now() - t0)) / 1000), true); setTimeout(mess, 60); return; }
+      const ende = () => {
+        stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); try { c?.close?.(); } catch (e) {} Sfx.mik(false);
+        if (an && spitz <= .03) return mnMikZeile('⚠️ Kommt nix a. Telefoniersch grad oder hot a andere App s Mikro? Sonst s Spiel ganz zumacha und nei aufmacha.', true);
+        if (!teile.length) return mnMikZeile(mr ? '⚠️ S Mikro hört di, aber s Aufnehma liefert nix. S Spiel ganz zumacha und nei aufmacha.' : '✓ Mikro goht.', true);
+        mnMikZeile('▶ Hörsch di? So klingt’s.', true);
+        try { hoer.src = URL.createObjectURL(new Blob(teile, {type: mr.mimeType || 'audio/mp4'})); hoer.onended = () => mnMikZeile('✓ Mikro goht! (Nix ghört? Lautstärke nauf.)', true);
+          hoer.play()?.catch?.(() => mnMikZeile('✓ Aufnehma goht (s Vorspiela hot s Handy blockiert).', true)); } catch (e) { mnMikZeile('✓ Aufnehma goht.', true); }
+      };
+      if (mr && mr.state !== 'inactive') { mr.onstop = ende; try { mr.stop(); } catch (e) { ende(); } } else ende();
+    })();
+  }).catch(e => { try { c?.close?.(); } catch (er) {} Sfx.mik(false);
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) mnMikZeile(MIK_GSPERRT, !mikAus());
+    else mnMikZeile('Mikrofon goht grad ned (' + String((e && (e.name + ': ' + (e.message || ''))) || '?').slice(0, 80) + '). S Spiel ganz zumacha und nei aufmacha.', !mikAus()); });
+}
 // Kurze Anleitung vor dem allerersten Spiel; danach helfen Tipps im Spiel, wenn es passiert
 const tipp = {};
 function anleitungGesehen() { try { return !!localStorage.getItem('hossingen-anleitung'); } catch (e) { return true; } }
@@ -2922,24 +3019,28 @@ function kroneLosen() { const pool = [...new Set(HOSS.vor.concat(HOSS.spitz))].f
 const FAKE_CALLS = ['Hau … hau mir no a Brezel her!', 'Hau … Hauptsach, ’s schmeckt!', 'Hau ruck, der Stammtisch isch voll!', 'Hau … hau mir bloß ab mit dem Glump vo Lautlinga!', 'Hauschnaps, Leit, Hauschnaps!', 'Hau … hau ned so auf de Tisch!'];
 let mk = null; const gk = {};
 // Handy-Neigung: nach vorn oder hinten kippen hebt das Gläsle, seitlich kippen hält es gerade
-let ori = null, tiltOK = false;
+let ori = null, tiltOK = false, kippAn = true; // kippAn: Einstellung „📱 Mit Kippen steuern“ (aus = nur Finger, in allen Neigungsspielen)
+try { kippAn = localStorage.getItem('hossingen-kipp') !== '0'; } catch (e) {}
 addEventListener('deviceorientation', e => { if (e.beta !== null && e.beta !== undefined) ori = {b: e.beta, g: e.gamma, t: performance.now()}; });
-function askTilt() {
-  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => { tiltOK = r === 'granted'; }).catch(() => {}); else tiltOK = true; } catch (e) {}
+function askTilt(trotzdem) { // iOS fragt nur im Tipp; mit Schalter „📱 Mit Kippen steuern“ aus wird gar nicht gefragt
+  if (!kippAn && !trotzdem) return Promise.resolve(false);
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) return DeviceOrientationEvent.requestPermission().then(r => (tiltOK = r === 'granted')).catch(() => false); tiltOK = true; } catch (e) {}
+  return Promise.resolve(tiltOK);
 }
 // Kommen keine Neigungsdaten an, fragt jeder Tipp in einem Neigungsspiel die Erlaubnis noch mal an (iOS braucht dafür einen Tipp)
-let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
+let tiltAsk = 0; addEventListener('pointerdown', () => { if (mode === 'mini' && kippAn && !tiltLive() && TILT_IDS.includes(mini.id) && performance.now() - tiltAsk > 2500) { tiltAsk = performance.now(); askTilt(); } }, true);
 const TILT_IDS = ['schlitten', 'neubau', 'bagger', 'ski', 'schanze', 'krone', 'burtel', 'feuer', 'reiter', 'maibaum', 'kutsche', 'drachen', 'fass', 'maikaefer', 'tauchen'];
 // Wasserwaage: zeigt bei Neigungsspielen, wie das Handy gerade gegenüber der Start-Haltung (Mitte) gehalten wird
 function tiltMeter() {
   const st = {schlitten: typeof gsl !== 'undefined' ? gsl : null, neubau: typeof gnb !== 'undefined' ? gnb : null, ski: gs, schanze: gj, krone: gk, burtel: gb, feuer: gf, reiter: gre, maibaum: gmb, kutsche: gku, drachen: gdr, fass: gfa, maikaefer: gmk, tauchen: typeof gta !== 'undefined' ? gta : null}[mini.id], el = $('tiltm');
-  const an = mode === 'mini' && st && performance.now() - (st._sT || -1e9) < 400; if (el.hidden !== !an) el.hidden = !an; if (!an) return;
+  const an = kippAn && mode === 'mini' && st && performance.now() - (st._sT || -1e9) < 400; if (el.hidden !== !an) el.hidden = !an; if (!an) return;
   const live = !!(st.ori0 && tiltLive()), sp = el.querySelector('span'), txt = live ? 'Mitte = Start' : 'Neigung aus: antippen';
   if (sp.textContent !== txt) sp.textContent = txt; el.style.opacity = live ? 1 : .6; if (!live) { el.querySelector('b').style.transform = ''; return; }
   const dx = Math.max(-1, Math.min(1, (ori.g - st.ori0.g) / 22)), dy = Math.max(-1, Math.min(1, (ori.b - st.ori0.b) / 22));
   el.querySelector('b').style.transform = `translate(${dx * 27}px,${dy * 27}px)`;
 }
-const tiltLive = () => ori && performance.now() - ori.t < 600; // kommen Neigungsdaten an, ist sie erlaubt
+const oriLive = () => ori && performance.now() - ori.t < 600; // kommen Neigungsdaten an, ist sie erlaubt
+const tiltLive = () => kippAn && oriLive(); // zentral: alle Neigungsspiele fragen hier, Schalter aus = nur Finger
 function buildKrone() {
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a1d14);
   const cam = new THREE.PerspectiveCamera(55, 1, .05, 60);
@@ -10682,6 +10783,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=2"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=4"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script>
 </body>
 </html>

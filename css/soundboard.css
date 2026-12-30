@@ -1,0 +1,31 @@
+/* 🔊 Soundboard (js/soundboard.js), Stil aus Loidl Park übernommen */
+.sb-wrap{text-align:left}
+.sb-wrap h2{text-align:center;margin:0 0 10px}
+.sb-schalter{margin:0 0 12px}
+.sb-schalter .mn-z:first-child{border-top:0}
+.sb-filter{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.sb-filter::-webkit-scrollbar{display:none}
+.sb-f{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:0;white-space:nowrap;font:900 13.5px Nunito,sans-serif;padding:6px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);box-shadow:none;margin:0}
+.sb-f.an{background:#1f4a32;color:#fff}
+.sb-wer{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font:900 16px/1.2 Nunito,sans-serif}
+.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sb-grid1{grid-template-columns:1fr}
+@media (min-width:600px){.sb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sb-grid1{grid-template-columns:1fr}}
+.sb-knopf{display:flex;align-items:center;gap:6px;min-height:52px;margin:0;padding:7px 9px;text-align:left;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);color:var(--ink);font:900 14.5px/1.2 Nunito,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sb-knopf:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.sb-ic{flex:none;font-size:18px}
+.sb-t{min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.sb-tier{background:#fbf6e8}
+.sb-lang{font-weight:800;font-size:14px}
+.sb-knopf.sb-spielt{background:#ffd54a;animation:sbpuls .9s ease-in-out infinite}
+.sb-knopf.sb-spielt .sb-ic{visibility:hidden;position:relative}
+.sb-knopf.sb-spielt .sb-ic::after{content:'⏹️';visibility:visible;position:absolute;left:0;top:0}
+@keyframes sbpuls{50%{box-shadow:0 3px 0 var(--ink),0 0 0 5px rgba(255,213,74,.45)}}
+.sb-leer{margin:8px 0;font:700 14px Nunito,sans-serif;color:#7a5a3a}
+.sb-aufn{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:0;margin:16px 0 4px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(160deg,#fff,#ffd6d0);box-shadow:0 3px 0 var(--ink);text-align:left;color:var(--ink);font:inherit}
+.sb-aufn .sb-t{flex:1;display:flex;flex-direction:column}
+.sb-aufn .sb-t small{font-weight:700;opacity:.8}
+.sb-go{flex:none;font-size:22px;font-weight:900;color:#8a6a4a}
+.sb-knopf.sb-blitz{animation:sbBlitz .9s ease-out}
+@keyframes sbBlitz{0%{background:#ffe27a;transform:scale(1.04)}100%{transform:none}}
+@media (max-width:380px){.sb-knopf{font-size:13.5px;min-height:48px;padding:6px 7px}}

@@ -362,7 +362,7 @@ var Lag = (function () {
   function zua() {
     if (!voll) return;
     if (rkQ && rkQ.art === 'lag') rkZua();
-    if (window.TonAuf) TonAuf.stopp(); musiAus(); tonIs = '';
+    if (window.TonAuf) TonAuf.stopp(); musiAus(); tonIs = ''; musHinweis(false);
     vidStopp();
     voll.hidden = true; voll.style.transform = voll.style.transition = voll.style.borderRadius = ''; document.body.classList.remove('lg-offen'); farbe(false); cancelAnimationFrame(raf); leiste();
     var m = $('map'); if (window.Sfx && Sfx.musik && m && m.classList.contains('active')) Sfx.musik(true);
@@ -632,14 +632,35 @@ var Lag = (function () {
   }
   var musEl = null;
   function musiEl() { if (!musEl) { musEl = new Audio(); musEl.loop = true; musEl.preload = 'auto'; musEl.setAttribute('playsinline', ''); } return musEl; }
-  function musiFrei() { var a = musiEl(); if (a._frei) return; a._frei = 1; try { a.muted = true; var p = a.play(); if (p && p.catch) p.catch(function () { a._frei = 0; }); a.pause(); a.muted = false; } catch (e) { a._frei = 0; } }
+  // Im Tipp freischalta (iPhone): a stille WAV wirklich abspiela und erst danach anhalta. Früher play() ohne Quelle und glei pause(), des verwirft iOS.
+  function musiFrei() {
+    var a = musiEl(); if (a._frei || a.getAttribute('src')) return; a._frei = 1;
+    try {
+      a.src = window.TonAuf && TonAuf.stille ? TonAuf.stille() : ''; a.muted = true;
+      var p = a.play();
+      var fertig = function () { if (a.getAttribute('src') === (TonAuf.stille && TonAuf.stille())) { try { a.pause(); } catch (e) {} } a.muted = false; };
+      if (p && p.then) p.then(fertig, function () { a._frei = 0; a.muted = false; }); else fertig();
+    } catch (e) { a._frei = 0; a.muted = false; }
+  }
   function musiSpui(t, vol) {
+    if (window.HsTon && !HsTon.musik) { musiAus(); return; }   // Einstellung „🎺 Musik“ (oder da Ton) isch aus
     var a = musiEl(), u = window.TonAuf ? TonAuf.url(t) : ''; if (!u) return;
-    a.volume = vol;
+    try { if (window.Sfx && Sfx.sitzung) Sfx.sitzung(); } catch (e) {}   // iPhone: trotz Lautlos-Schalter
+    a._frei = 1; a.muted = false; a.volume = vol;
     if (a.getAttribute('src') !== u) { a.src = u; try { a.currentTime = 0; } catch (e) {} }
     var p = a.play(); if (p && p.catch) p.catch(function () {});
   }
   function musiAus() { if (musEl) try { musEl.pause(); } catch (e) {} }
+  // Musik in de Einstellunga aus, aber 🔊 tippt: Hinweis mit „Ischalta“ statt stumm bleiba
+  function hatMusi(x) { return /(^|\|)(musik\/|blasmusik($|\|))/.test(String(x && x.ton || '')); }
+  var musHT = 0;
+  function musHinweis(an) {
+    if (!voll) return; var h = voll.querySelector('.lg-mushw');
+    if (!an) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement('div'); h.className = 'lg-mushw'; h.innerHTML = '<span>🎺 Musik isch in de Einstellunga aus</span><button type="button" class="lg-musei">Ischalta</button>'; voll.appendChild(h); }
+    clearTimeout(musHT); musHT = setTimeout(function () { musHinweis(false); }, 6000);
+  }
+  addEventListener('hs-musik', function () { if (window.HsTon && !HsTon.musik) musiAus(); });
   function tonKnopf(id) { return '<button type="button" class="lg-tonk" data-tonk="' + id + '">▶ 🎙️ Sprachnachricht</button>'; }
   function kommSpui(b) {
     if (!window.TonAuf) return;
@@ -809,6 +830,8 @@ var Lag = (function () {
     // Steffen, 29.12.2026: „Antwort auf dei Gschicht“ antippn = zur Original-Gschicht
     var auf = t.closest('[data-auf]');
     if (auf && +auf.getAttribute('data-auf')) { tap(); zeig(+auf.getAttribute('data-auf'), true); return; }
+    if (t.closest('.lg-musei')) { if (window.hsMusikEi) hsMusikEi(); musHinweis(false); tonIs = ''; if (folge[pos]) tonStart(folge[pos]); return; }
+    if (t.closest('.lg-ton') && folge[pos] && hatMusi(folge[pos]) && window.HsTon && !HsTon.musik) { tap(); tonAn(true); tonIs = ''; tonStart(folge[pos]); tonKnopfObn(folge[pos]); musHinweis(true); return; }
     if (t.closest('.lg-ton')) { tap(); tonAn(!tonAn()); var x0 = folge[pos], vv = vidEl(); if (vv) vv.muted = !tonAn(); if (tonAn() && x0) { tonIs = ''; tonStart(x0); } else if (window.TonAuf) { TonAuf.stopp(); musiAus(); tonIs = ''; } tonKnopfObn(x0); return; }
     var tk = t.closest('[data-tonk]');
     if (tk) { kommSpui(tk); return; }

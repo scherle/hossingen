@@ -197,7 +197,7 @@ var Stimme = (function () {
   var warm = null, VORLAUF = 1.0;
   function warmAn(stream) {
     if (warm && warm.stream === stream) return;
-    warmAus();
+    warmAus(true);
     warm = { stream: stream, ring: null, pos: 0, voll: false };
     var c = rctx(); if (!c || !c.createScriptProcessor) return;
     try {
@@ -212,11 +212,14 @@ var Stimme = (function () {
       warm.knoten = [src, sp, stumm, an];
     } catch (x) { warm.ring = null; }
   }
-  function warmAus() {
+  function sfxMik(an) { try { if (window.Sfx && Sfx.mik) Sfx.mik(an); } catch (x) {} }
+  function mikGsperrt() { try { return localStorage.getItem('hossingen-mik-aus') === '1'; } catch (x) { return false; } }
+  function warmAus(bleibt) {
     if (!warm) return;
     (warm.knoten || []).forEach(function (n) { try { n.disconnect(); } catch (x) {} });
     if (warm.stream) warm.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (x) {} });
     warm = null;
+    if (!bleibt) sfxMik(false);
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden && !rec) warmAus(); });
   function vorlauf() {
@@ -241,12 +244,14 @@ var Stimme = (function () {
     if (rec) stopp(true);
     hoerStopp();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast('Des Handy ko do leider ned aufnehma.'); return; }
+    if (mikGsperrt()) { toast('🎙️ S Mikrofon isch aus. Eischalta: dei Kopf oba rechts → Mikrofon.'); return; }
     var r = rec = { k: k, bereit: false, teile: [], vor: vorlauf() };
     zeile(k); ducken(true);
     var offen = !!(warm && warm.stream && warm.stream.active);
+    if (!offen) sfxMik(true);   // iPhone: Audio-Sitzung auf play-and-record, sonst InvalidStateError
     var holn = offen ? Promise.resolve(warm.stream) : navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     holn.then(function (stream) {
-      if (rec !== r) { if (!warm || warm.stream !== stream) stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      if (rec !== r) { if (!warm || warm.stream !== stream) { stream.getTracks().forEach(function (t) { t.stop(); }); if (!warm) sfxMik(false); } return; }
       warmAn(stream);
       var mime = mimeWahl(), mr;
       try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 96000 } : undefined); } catch (x) { mr = new MediaRecorder(stream); }
@@ -262,6 +267,7 @@ var Stimme = (function () {
       }, 200);
     }).catch(function (x) {
       if (rec === r) rec = null;
+      if (!warm) sfxMik(false);
       ducken(false); zeile(k);
       toast(x && (x.name === 'NotAllowedError' || x.name === 'SecurityError') ? 'Ohne Mikrofon goht’s ned. Erlaub’s in de Einstellunga vom Browser.' : 'Mikrofon goht grad ned.');
     });
@@ -393,6 +399,6 @@ var Stimme = (function () {
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  return { oeffnen: oeffnen, sprecher: sprecher, moment: moment, sfx: sfxHaken, rekord: rekord, tobi: tobi, kurz: kurz, holFrei: holFrei,
+  return { liste: function () { return frei.slice(); }, tonUrl: tonUrl, textVon: textVon, mikAus: function () { if (rec) stopp(true); warmAus(); }, oeffnen: oeffnen, sprecher: sprecher, moment: moment, sfx: sfxHaken, rekord: rekord, tobi: tobi, kurz: kurz, holFrei: holFrei,
     test: { verarbeiten: verarbeiten, wavBaun: wavBaun, get frei() { return frei; }, set frei(v) { frei = v; }, get meine() { return meine; } } };
 })();

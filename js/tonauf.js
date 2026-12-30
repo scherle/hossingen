@@ -16,7 +16,7 @@ var TonAuf = (function () {
     return '';
   }
   function kann() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
-  function mikAus() { return false; }
+  function mikAus() { try { return localStorage.getItem('hossingen-mik-aus') === '1'; } catch (e) { return false; } }
   function sfxMik(an) { try { if (window.Sfx && Sfx.mik) Sfx.mik(an); } catch (e) {} }
 
   function start(opt) {
@@ -103,6 +103,6 @@ var TonAuf = (function () {
     return a;
   }
   function stopp() { if (!au) return; var c = ende; ende = null; jetzt = ''; try { au.pause(); } catch (e) {} if (c) c(true); }
-  return { start: start, hoch: hoch, kann: kann, spui: spui, stopp: stopp, frei: frei, url: url,
+  return { start: start, hoch: hoch, kann: kann, spui: spui, stopp: stopp, frei: frei, url: url, stille: stilleUrl,
     spielt: function () { return jetzt; }, el: function () { return el(); }, MAX: MAX };
 })();

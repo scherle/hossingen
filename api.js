@@ -9,6 +9,7 @@
 // GET  /api/push/key                öffentlicher VAPID-Schlüssel
 // POST /api/push/abo                {geraet, pid, sub}   Push-Abo speichern (sub: PushSubscription als JSON)
 // POST /api/push/weg                {endpoint}
+// POST /api/push/test               {endpoint}   Test-Nachricht an genau dieses Handy (Menü „Testa“)
 // POST /api/einladen               {geraet, name, spiel, titel}   alle zum Mitspielen einladen (30 Min je Name+Spiel, höchstens 4 im Dorf)
 // POST /api/push/duell              {pid, name, titel, punkte, ziel}   Herausforderer benachrichtigen: im Duell geschlagen
 
@@ -204,6 +205,18 @@ export async function bestenliste(request, env, ctx) {
       await db.prepare('INSERT INTO push_abo (endpoint, geraet, pid, p256dh, auth, zeit) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET geraet = excluded.geraet, pid = excluded.pid, p256dh = excluded.p256dh, auth = excluded.auth, zeit = excluded.zeit')
         .bind(ep, d.geraet, d.pid, k.p256dh, k.auth, Date.now()).run();
       return antwort({ok: true});
+    }
+    if (request.method === 'POST' && weg === '/api/push/test') { // „Testa“ im Menü: eine Nachricht an genau dieses Handy, höchstens alle 30 s
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      if (typeof d.endpoint !== 'string' || d.endpoint.length > 800) return antwort({fehler: 'Ungültig'}, 400);
+      const a = await db.prepare('SELECT endpoint, p256dh, auth FROM push_abo WHERE endpoint = ?').bind(d.endpoint).first(); if (!a) return antwort({grund: 'koa Abo'});
+      await db.prepare('CREATE TABLE IF NOT EXISTS push_einmal (id TEXT PRIMARY KEY, zeit INTEGER NOT NULL)').run();
+      const jetzt = Date.now(), id = 'test|' + d.endpoint.slice(-60), alt = await db.prepare('SELECT zeit FROM push_einmal WHERE id = ?').bind(id).first('zeit');
+      if (alt && jetzt - alt < 30000) return antwort({grund: 'z schnell'});
+      await db.prepare('INSERT INTO push_einmal (id, zeit) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET zeit = excluded.zeit').bind(id, jetzt).run();
+      const st = await pushSenden(a, {titel: '🔔 Test vo Hossingen', text: 'Wenn du des liesch, klappt’s mit de Nachrichta.', url: '/', tag: 'test'}, env).catch(() => 0);
+      if (st === 404 || st === 410) { await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); return antwort({grund: 'abglaffa'}); }
+      return antwort({ok: st >= 200 && st < 300, st});
     }
     if (request.method === 'POST' && weg === '/api/push/weg') {
       let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
