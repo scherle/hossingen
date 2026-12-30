@@ -1,5 +1,6 @@
 // Für Cloudflare Workers: /api/* geht an die Bestenliste, alles andere sind die Dateien des Spiels.
 import {bestenliste} from './api.js';
+import {silvesterPush} from './neujahr.js';
 // Videos mit Range-Anfragen ausliefern (Safari auf iPhone spielt Videos sonst nicht ab)
 async function mitRange(request, env) {
   const r = await env.ASSETS.fetch(new Request(request.url, {method: 'GET'})); if (!r.ok) return r;
@@ -19,4 +20,6 @@ export default {
     if (url.pathname.endsWith('.mp4')) return mitRange(request, env);
     return env.ASSETS.fetch(request);
   },
+  // Cron (wrangler.jsonc): 31.12. 22:55 UTC = 23:55 deutscher Zeit, Push „In 5 Minuta knallt’s“
+  async scheduled(event, env, ctx) { await silvesterPush(env, ctx).catch(() => {}); },
 };

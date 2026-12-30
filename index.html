@@ -1427,7 +1427,7 @@ function menu(ziel) { pbLaden();
         <div class="namezeile"><input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus"><button type="button" class="btn nameok">Los</button></div>
         <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p><p class="small" style="margin:6px 0 0"><button type="button" class="linkbtn kl-wechsel">📱 Schon auf einem anderen Handy gspielt?</button></p>' : ''}</div>`}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 ${ORDER.length} Dorfspiele warten. Sie gehen auf, sobald du die Hossinger Leiter einmal bis zum Adler geschafft hast.</p>`}
-    <div id="neisSlot"></div><!--btns-->
+    <div id="silvSlot">${window.Silv && Silv.aktiv() ? Silv.html() : ''}</div><div id="neisSlot"></div><!--btns-->
     ${apiOk() ? `<div id="fdVorschau">${feedVorschau()}</div>` : ''}
     <div id="tippSlot"></div>${apiOk() ? `<div id="wocheSlot">${wocheHtml()}</div>` : ''}
     ${jahrZeit() && apiOk() ? '<button type="button" class="hk hk-jahr jahrk"><span class="hk-ic">🎆</span><span class="hk-t"><b>Dein Jahr 2026</b><small>Runden, Lieblingsspiel, Rekorde …</small></span><span class="hk-go">▶</span></button>' : ''}
@@ -1528,7 +1528,7 @@ function spKopf() { const z = spZahlen(), o = spOffen();
 function spKopfNeu() { const k = document.querySelector('#card .spkopf'); if (!k) return; const o = k.querySelector('.spauf').getAttribute('aria-expanded'); const t = document.createElement('div'); t.innerHTML = spKopf(); const n = t.firstElementChild; k.querySelector('.spauf small').textContent = n.querySelector('small').textContent;
   const p = k.querySelector('.wegpill'), pn = n.querySelector('.wegpill'); if (p && pn) p.textContent = pn.textContent; else if (p) p.remove(); else if (pn) { k.appendChild(pn); pn.onclick = () => { $('spBox').hidden = false; k.querySelector('.spauf').setAttribute('aria-expanded', true); document.querySelector('#card .sfilter [data-f="thronweg"]')?.click(); }; } k.querySelector('.spauf').setAttribute('aria-expanded', o); }
 /* Feed-Vorschau unter den Kacheln: die letzten 2 Einträge aus „Wos isch passiert“, antippen öffnet den Feed */
-function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
+function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
     ...(f.news || []).slice(0, 2).map(n => ({i: '📣', t: n.titel, z: n.zeit}))].sort((a, b) => b.z - a.z).slice(0, 2);
   try { localStorage.setItem('hossingen-feedvor', JSON.stringify(l)); } catch (e) {} }
 function feedVorschau() { let l = []; try { l = JSON.parse(localStorage.getItem('hossingen-feedvor')) || []; } catch (e) {}
@@ -5455,7 +5455,7 @@ let sozDaten = null;
 function sozEintragText(e) {
   const t = `„${esc(e.titel || spielName(e.spiel))}“`, w = e.spiel !== 'gesamt' && e.wert !== '' ? ` <span class="wert">${esc(wertTxt(e.spiel, e.wert))}</span>` : '';
   return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hot den erschta Rekord bei ${t} aufgstellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hot <b>${esc(e.ueber)}</b> bei ${t} überholt und isch jetzt Erschter.${w}`
-    : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> isch neuer <b>Bester Hossinger</b> und hot <b>${esc(e.ueber)}</b> abglöst.` : `<b>${esc(e.name)}</b> hot bei ${t} zum erschta Mol ⭐⭐⭐ gholt.${w}`;
+    : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> isch neuer <b>Bester Hossinger</b> und hot <b>${esc(e.ueber)}</b> abglöst.` : e.art === 'neujahr' ? `🎉 <b>${esc(e.name)}</b> isch dr Erschte im Johr 2027! (bei ${t})` : `<b>${esc(e.name)}</b> hot bei ${t} zum erschta Mol ⭐⭐⭐ gholt.${w}`;
 }
 // Schlüssel für Reaktionen/Sprüch/Kommentare (wie social.js): Ereignis id > 0, Neuigkeit aus D1 -id, neis.json-Eintrag -(1e9 + FNV-Hash der id)
 function neisKey(id) { let h = 0x811c9dc5; const t = String(id); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return -(1e9 + h); }
@@ -5468,7 +5468,7 @@ function sozRx(key, mein) { const d = sozDaten || {}, ich = sozIch(), rs = (d.re
       <div class="epop" hidden><div class="epop-e">${SOZ_REAKT.map(knopf).join('')}</div><div class="ewahl">${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }
 function sozListe(markId) { const d = sozDaten; return d.ereignisse.length ? d.ereignisse.map(e => sozEv(e, markId)).join('') : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>'; }
 function sozEv(e, markId) { const ich = sozIch(), s = soz(), mein = e.geraet === ich;
-  return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
+  return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
       <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
       ${sozRx(e.id, mein)}</div>`;
 }
@@ -10509,7 +10509,7 @@ function showProfil(name, zurueck = menu) {
     x += ab('🏆 Beste Runden', bl.map(id => { const b = best[id], p = platz(id); return zeile(id, `${'★'.repeat(b.st || 0)}${'☆'.repeat(3 - (b.st || 0))}${b.p != null ? ' · ' + esc(wertTxt(id, b.p)) : ''}${b.n ? ` · ${b.n}× gspielt` : ''}`, p < 3 ? med[p] : ''); }).join(''), 'pfBest');
     if (meins) { const habe = abzHabe(); x += ab(`🏅 Abzeichen <small>${habe.length} von ${ABZ.length}</small>`, `<div class="pf-abz">${ABZ.filter(a => habe.includes(a[0])).map(a => `<span class="pf-a hab" title="${esc(a[3])}"><i>${a[1]}</i><b>${esc(a[2])}</b></span>`).join('') || '<p class="small">No koine. Spiel a paar Runden!</p>'}</div>`); }
     else if (da && ids.length) { const gold = ids.filter(id => best[id].st >= 3).length; x += ab('🏅 Abzeichen', `<p class="small">${gold}× drei Sterne, ${ids.length} Spiele ausprobiert. Die ganzen Abzeichen sieht ma bloß am eigenen Handy.</p>`); }
-    x += ab('🗣️ Zletzt im Dorfgschwätz', ev.map(e => `<button type="button" class="pf-zl" data-pf="feed" data-v="${e.id}"><span class="pf-ic">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑'}[e.art] || '⭐'}</span><span class="pf-tx"><small>${sozEintragText(e)} · ${esc(sozWann(e.zeit))}</small></span><span class="pf-go">›</span></button>`).join(''));
+    x += ab('🗣️ Zletzt im Dorfgschwätz', ev.map(e => `<button type="button" class="pf-zl" data-pf="feed" data-v="${e.id}"><span class="pf-ic">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', neujahr: '🎆'}[e.art] || '⭐'}</span><span class="pf-tx"><small>${sozEintragText(e)} · ${esc(sozWann(e.zeit))}</small></span><span class="pf-go">›</span></button>`).join(''));
     if (!st.length && !hl.length && !ids.length && da) x += `<p class="pf-leer">Vo ${esc(name)} gibt’s grad no nix zum Aschaua.</p>`;
     return x;
   };
@@ -10539,7 +10539,7 @@ window.Chronik = {
     .concat(neisL.map(m => { const z = Date.parse(m.zeit) || 0; return {id: z, at: z, name: 'Hossingen', game: m.spiel && (m.spiel === 'main' || INTRO[m.spiel]) ? m.spiel : null, n: {id: 'neis:' + m.id, titel: m.titel, text: m.text}}; })); },
   zeit: at => new Date(at),
   art(r) { if (r.n) return {wichtig: true, e: '📣', t: `<b>${esc(r.n.titel)}</b>${r.n.text ? `<br><span class="pn-klein">${esc(r.n.text).replace(/\n/g, '<br>')}</span>` : ''}`};
-    const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },
+    const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt', 'neujahr'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', neujahr: '🎆'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },
   feed(id) { const r = Chronik.daten().find(x => x.id === id); if (r && r.n) showFeed(null, 'neu', r.n.id); else showFeed(r && r.e ? r.e.id : null); },
   oeffneSpiel: id => spielOeffnen(id),
   // Reaktionen, Sprüche und Kommentare der Dorf-News-Karten laufen über denselben Eintrag wie im Feed „Wos isch los“ (social.js)
@@ -10943,11 +10943,13 @@ function start(d) {
   resetLevel(); hero.g.position.set(0, 0, 4); frameCam(0, true);
   $('load').remove(); menu(); vorspann(); requestAnimationFrame(loop); snap();
 }
+// 🎆 für js/silvester.js (Silvester live)
+window.HS = {get name() { return playerName; }, get ton() { return soundOn; }, apiOk, geraetId, sfx, sfxLade, initAudio, pop, pbKopf, spielName, spiel: id => { if (!nameDa()) return; if (INTRO[id]) INTRO[id](); }};
 setInterval(snap, 3000);
 const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=5"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=3"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=5"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=3"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script><script src="js/silvester.js?v=1"></script>
 </body>
 </html>

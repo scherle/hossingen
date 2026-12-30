@@ -4,6 +4,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {"directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/intro.mp4"]},
+  // 31.12. 22:55 UTC = 23:55 deutscher Zeit: Silvester-Push (neujahr.js, sendet nur 2026 einmal)
+  "triggers": {"crons": ["55 22 31 12 *"]},
   "d1_databases": [{"binding": "DB", "database_name": "hossingen"}],
   // Push: VAPID_PUBLIC hier, der private Schlüssel VAPID_PRIVATE liegt nur als Secret bei Cloudflare.
   // Feedback-Mails über Strato; das Passwort SMTP_PASS liegt nur als Secret bei Cloudflare

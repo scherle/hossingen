@@ -11,6 +11,7 @@
 // POST /api/push/weg                {endpoint}
 // POST /api/push/test               {endpoint}   Test-Nachricht an genau dieses Handy (Menü „Testa“)
 // POST /api/einladen               {geraet, name, spiel, titel}   alle zum Mitspielen einladen (30 Min je Name+Spiel, höchstens 4 im Dorf)
+// GET  /api/silvester              Server-Uhr und „Erschter im neia Johr“ (neujahr.js)
 // POST /api/push/duell              {pid, name, titel, punkte, ziel}   Herausforderer benachrichtigen: im Duell geschlagen
 
 import {mailSenden} from './mail.js';
@@ -20,6 +21,7 @@ import {social, ereignisse} from './social.js';
 import {gschicht, erinnerPush} from './gschichtn.js';
 import {profilbild} from './profilbild.js';
 import {stimme} from './stimme.js';
+import {silvesterApi, neujahrRunde, silvesterPush} from './neujahr.js';
 const SPIELE_FB = ['allgemein'];
 const profilMerk = new Map(); let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
 // Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
@@ -146,7 +148,7 @@ export async function bestenliste(request, env, ctx) {
   try {
     await tabellen(db);
     if (weg === '/api/ping' || weg === '/api/online' || weg.startsWith('/api/admin/')) { const r = await zaehler(request, env, weg, ctx); if (r) return r; }
-    if (weg === '/api/neu') { await jahrPushPruefen(db, env, ctx).catch(() => {}); await wochePushPruefen(db, env, ctx).catch(() => {}); await erinnerPush(env, ctx, pushAn).catch(() => {}); }
+    if (weg === '/api/neu') { await silvesterPush(env, ctx).catch(() => {}); await jahrPushPruefen(db, env, ctx).catch(() => {}); await wochePushPruefen(db, env, ctx).catch(() => {}); await erinnerPush(env, ctx, pushAn).catch(() => {}); }
     if (weg === '/api/foto' || weg === '/api/reaktion' || weg === '/api/kommentar' || weg === '/api/giphy' || weg === '/api/ton') { const r = await gschicht(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (weg === '/api/stimmen' || weg === '/api/stimme' || weg === '/api/stimme/ton' || weg === '/api/sprecher') { const r = await stimme(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber}); if (r) return r; }
     if (weg === '/api/profilbild' || weg === '/api/profilbilder') { const r = await profilbild(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber}); if (r) return r; }
@@ -283,6 +285,7 @@ export async function bestenliste(request, env, ctx) {
         if (nachher[0] && nachher[0].geraet === d.geraet && (!vorher[0] || vorher[0].geraet !== d.geraet)) ev.push({...basis, art: vorher[0] ? 'ueberholt' : 'rekord', ueber: vorher[0]?.name, ueber_geraet: vorher[0]?.geraet});
         if (nachher[1] && nachher[1].geraet === d.geraet && vorher[1] && vorher[1].geraet !== d.geraet) ev.push({...basis, spiel: 'gesamt', titel: 'Bester Hossinger', art: 'gesamt', ueber: vorher[1].name, ueber_geraet: vorher[1].geraet});
         if (sterne === 3 && !(meinBest >= 3) && !ev.some(e => e.spiel === d.spiel)) ev.push({...basis, art: 'drei'});
+        ev.push(...await neujahrRunde(db, {spiel: d.spiel, titel, name, geraet: d.geraet}).catch(() => []));
         await ereignisse(db, ev).catch(() => {});
         for (let i = 0; i < 2; i++) { const a = vorher[i], b = nachher[i]; if (!a || !b || a.geraet === b.geraet || b.geraet !== d.geraet) continue;
           await pushAn(db, env, 'geraet', a.geraet, i === 0 ? {titel: '🏆 Platz 1 ist weg!', text: `${name} hat dich bei „${titel}“ vom 1. Platz verdrängt. Holst du ihn dir zurück?`, url: '/', tag: 'platz-' + d.spiel}
@@ -315,6 +318,7 @@ export async function bestenliste(request, env, ctx) {
       const nm = await db.prepare('SELECT name FROM punkte WHERE geraet = ? ORDER BY id DESC LIMIT 1').bind(r.geraet).first('name');
       return antwort({geraet: r.geraet, name: nm || ''});
     }
+    if (request.method === 'GET' && weg === '/api/silvester') return silvesterApi(db, antwort);
     if (request.method === 'GET' && weg === '/api/woche') { await wochePushPruefen(db, env, ctx).catch(() => {}); return antwort(await wocheDaten(db)); }
     if (request.method === 'GET' && weg === '/api/profil') { // Profilseite: Bestwerte je Spiel aller Handys, deren letzter Name so heißt (gemerkt 60 s je Name)
       const name = nameSauber(url.searchParams.get('name')); if (!name) return antwort({spiele: {}});
