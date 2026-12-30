@@ -236,7 +236,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 @media (min-width:900px) and (min-height:520px){.startseite .home,.startseite .obn-gruen{width:min(1100px,100%)}}
 .artk{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 6px;padding:6px 4px;background:none;border:0;border-bottom:1.5px solid #d9c48e;font:800 17px Nunito,sans-serif;color:var(--green);text-align:left;cursor:pointer}
 .artk small{margin-left:auto;font-size:13px;color:#8a7a55}.artk-dr{width:16px;text-align:center}
-.gk.hk{display:block;border:2.5px solid var(--red);background:#fff4e8;padding:0;margin:4px 0 10px}.hk-los{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 12px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gk.hk{display:block;border:2.5px solid var(--red);background:#fff4e8;padding:0;margin:4px 0 4px}.gk.hk .hk-los{margin:0}.hk-los{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 12px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hk .gk-tx b{color:var(--red);font-size:17px}.hk .hsneu{display:block;margin:-4px 12px 10px auto;font-size:13px}
 .sarten{margin-top:6px}
 /* Startseite, Aufbau wie Loidl Park (Screenshots Steffen 30.12.2026), Hossinger Farben und Schriften */
@@ -285,7 +285,7 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .mn-pill{flex:none;margin:0 0 0 auto;padding:5px 12px;border:2px solid #3c8a46;border-radius:14px;background:#fff;box-shadow:none;color:#2f6b3a;font:800 13.5px/1.2 Nunito,sans-serif;white-space:nowrap;min-height:0;cursor:pointer}
 .btns .mn-zruck{display:block;width:100%;margin:6px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:13px;box-shadow:0 4px 0 #b8860b;cursor:pointer}
 img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.lg-pb{object-fit:cover;border-radius:50%}
-.pf-kopf{position:relative}.pf-pbk{position:absolute;left:calc(50% + 26px);top:72px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#2f8a3e;font-size:16px;box-shadow:0 2px 4px #0004;cursor:pointer}
+.pf-kopf{position:relative}.pf-kopf .pf-ring{position:relative;left:calc(50% - 52px);margin:0}.pf-pbk{position:absolute;left:calc(50% + 26px);top:72px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#2f8a3e;font-size:16px;box-shadow:0 2px 4px #0004;cursor:pointer}
 .pbe{text-align:center}.pbe-rund{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:4px auto 10px;border-radius:50%;overflow:hidden;border:4px solid var(--ink);background:#2f8a3e;touch-action:none}
 .pbe-rund canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.pbe-leer{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 90px/1 Nunito,sans-serif;background:#2f8a3e}.pbe-leer img{width:100%;height:100%;object-fit:cover}
 .pbe-zoom{width:80%;margin:0 auto 4px;display:block}.pbe-regel{font-size:14px;background:#fff4d6;border:2px solid #e3c56a;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
@@ -1207,6 +1207,9 @@ function merkSterne(html) {
    Solange es offen ist, heißt das Blatt "card", damit alle Fenster-Funktionen unverändert hineinschreiben */
 var sheetWunsch = 0, sheetOffen = false; // sheetWunsch: Zeitpunkt, zu dem eine Blatt-Funktion aufgerufen wurde
 function sheetAuf() { const m = $('card'), sh = $('sheet'); m.id = 'cardMenu'; sh.id = 'card'; sh.hidden = $('sheetBg').hidden = false; sh.style.transform = ''; sh.classList.remove('rein'); void sh.offsetWidth; sh.classList.add('rein'); sheetOffen = true; }
+// Startseite nach dem Schließen eines Blatts wieder an dieselbe Stelle: Nachladende Teile machen die Seite erst kürzer, deshalb ein paar Mal nachstellen, bis man selbst scrollt
+let rollZiel = 0, rollT = 0; function rollNach(y) { rollZiel = y; rollT = Date.now(); [80, 250, 600, 1200, 2000].forEach(ms => setTimeout(() => { const c = $('card'); if (rollZiel && Date.now() - rollT < 2500 && c.querySelector('#spListe') && Math.abs(c.scrollTop - rollZiel) > 4) c.scrollTop = rollZiel; }, ms)); }
+['touchstart', 'wheel'].forEach(t => addEventListener(t, () => { rollZiel = 0; }, {passive: true, capture: true}));
 function sheetZu() { const sh = $('card'), m = $('cardMenu'); if (!m) { sheetOffen = false; return; } sh.id = 'sheet'; m.id = 'card'; sh.hidden = $('sheetBg').hidden = true; sh.innerHTML = ''; sh.style.transform = ''; sheetOffen = false; }
 function overlay(html, buttons) {
   if (vlAudio) vorlesenStop();
@@ -1220,7 +1223,7 @@ function overlay(html, buttons) {
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   setTimeout(() => { try { zuEinbauen(); } catch (e) {} }, 0);
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
-  $('ov').classList.remove('hide'); $('card').scrollTop = rollen !== null && warStart && html.includes('id="spListe"') ? rollen : 0; showPlayUI(false);
+  $('ov').classList.remove('hide'); $('card').scrollTop = rollen !== null && warStart && html.includes('id="spListe"') ? rollen : 0; if (rollen && warStart && html.includes('id="spListe"')) rollNach(rollen); showPlayUI(false);
   $('card').querySelector('.btn')?.focus({preventScroll: true});
   setTimeout(() => { const id = mode === 'minidone' && mini.id ? mini.id : mode === 'done' ? 'main' : null; if (!id || !$('card').querySelector('.stars')) return; if (id !== 'main') feedbackBox(id); nachSpiel(id); }, 0); // nach jedem Spiel: Feedback, Chronik, Abzeichen, Teilen
 }
@@ -1309,7 +1312,7 @@ function menu(ziel) { pbLaden();
       <div class="sortwahl" hidden>${SP_SORT.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === spSort}">${t}</button>`).join('')}</div><div id="spListe"></div></div>
     ${soon.length ? `<details class="unten"><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <div class="aktionen">${AKTIONEN().map((x, i) => `<button type="button" class="akt" data-akt="${i}"><span class="akt-ic">${x[0]}</span><span class="akt-tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="akt-pf">›</span></button>`).join('')}</div>
-    <div class="aktionen unten-akt"><button type="button" class="akt" data-text="story"><span class="akt-ic">📜</span><span class="akt-tx"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="akt-pf">›</span></button><button type="button" class="akt" data-text="wb"><span class="akt-ic">🗣️</span><span class="akt-tx"><b>Schwäbisch für Neigschmeckte</b><small>Die wichtigsten Wörter erklärt</small></span><span class="akt-pf">›</span></button></div>
+    <div class="aktionen unten-akt"><button type="button" class="akt" data-text="story"><span class="akt-ic">📜</span><span class="akt-tx"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="akt-pf">›</span></button></div>
     <div class="unten"><p class="small" style="opacity:.7">Rote Spur auf der Karte: dein Weg von Lautlingen übers Wasserfall-Leiterle zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p></div>
     </div>`,
     KACHELN(menu));
@@ -2216,6 +2219,7 @@ async function offlineLaden() {
       for (let v = 0; v < 3; v++) { try { const a = await fetch(p, {cache: 'reload'}); if (a.ok) { await c.put('/' + p, a); meta[p] = dateien[p]; break; } } catch (e) {} await new Promise(ok => setTimeout(ok, 800 * (v + 1))); }
       offline.fertig++; if (++seitMeta >= 15) { seitMeta = 0; await sichern(); } offlineAnzeige(); } };
     await Promise.all([1, 2, 3, 4, 5].map(arbeiter)); await sichern();
+    if (!offline.erstGeprueft && offen.some(p => /^(js|css)\//.test(p) || p === 'three.min.js')) neuBereit = true; offline.erstGeprueft = true; // Skripte waren noch alt im Speicher: einmal neu starten, sobald kein Spiel läuft
     offline.an = false; offline.ok = Object.keys(dateien).every(p => meta[p] === dateien[p]); offlineAnzeige();
   } catch (e) { console.warn('offline', e); }
 }
@@ -10672,6 +10676,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=3"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=1"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=2"></script><script src="js/lag.js?v=6"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=2"></script>
 </body>
 </html>

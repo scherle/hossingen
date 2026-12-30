@@ -132,13 +132,16 @@ var Stimme = (function () {
     if (einverstanden()) return '';
     return '<label class="stm-ok"><input type="checkbox" id="stmOk"><span>Dei Stimm kommt nach Prüfung ins Spiel und isch dann für alle hörbar. Du kannsch sie jederzeit wieder lösche.</span></label>';
   }
+  var grpOffen = {};
+  document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.classList && d.classList.contains('stm-grp')) grpOffen[d.getAttribute('data-gi')] = d.open; }, true);
   function zeig() {
     var box = $('stmBox'); if (!box || !ctx) return;
     var h = hinweis();
     if (ctx.art === 'sprecher') {
       h += '<ul class="stm-liste">' + ctx.saetze.map(function (s) { return item(s.k, s.t); }).join('') + '</ul>';
     } else {
-      gruppen().forEach(function (g) { h += '<h3 class="stm-h3">' + e(g.g) + '</h3><ul class="stm-liste">' + g.l.map(function (x) { return item(x[0], x[1]); }).join('') + '</ul>'; });
+      gruppen().forEach(function (g, i) { var fertig = g.l.filter(function (x) { return stand(x[0]).status; }).length;   // Gruppen zum Aufklappen (Steffen, 30.12.2026)
+        h += '<details class="stm-grp" data-gi="' + i + '"' + (grpOffen[i] ? ' open' : '') + '><summary class="stm-h3"><span>' + e(g.g) + '</span><small>' + fertig + '/' + g.l.length + '</small></summary><ul class="stm-liste">' + g.l.map(function (x) { return item(x[0], x[1]); }).join('') + '</ul></details>'; });
     }
     box.innerHTML = h;
     var c = $('stmOk'); if (c) c.addEventListener('change', function () { if (c.checked) { lsSet(K_OK, '1'); zeig(); } });
