@@ -83,7 +83,8 @@ $('btnLogout').onclick = async () => { await post('abmelden'); start(); };
 
 // ---------- Diagramme: einfache Balken, eine Farbe, Tooltip beim Zeigen ----------
 const tip = $('tip');
-function tipAn(el) { el.addEventListener('pointermove', e => { tip.style.display = 'block'; tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }); el.addEventListener('pointerleave', () => tip.style.display = 'none'); }
+function tipAn(el) { el.addEventListener('pointermove', e => { tip.style.display = 'block'; tip.innerHTML = el.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }); el.addEventListener('pointerleave', () => tip.style.display = 'none'); el.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { clearTimeout(tipT); tipT = setTimeout(() => tip.style.display = 'none', 1500); } }); el.addEventListener('pointercancel', () => tip.style.display = 'none'); }
+let tipT = 0; addEventListener('scroll', () => { tip.style.display = 'none'; }, {passive: true}); // am Handy kommt kein pointerleave: beim Scrollen und kurz nach dem Antippen wieder weg
 function saeulen(box, daten) { // daten: [{x: 'TT.MM.', y: n, tip}]
   const W = Math.max(320, box.clientWidth), H = 200, l = 34, b = 24, t = 10, max = Math.max(1, ...daten.map(d => d.y)), step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.max(2, Math.ceil(max / step) * step);
   const bw = (W - l) / daten.length, y = v => t + (H - t - b) * (1 - v / top);
