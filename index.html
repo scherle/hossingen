@@ -429,6 +429,9 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .ereakt:empty{display:none}.epop::before{content:'';position:absolute;top:-7px;left:var(--px,70%);width:12px;height:12px;background:#fff;border-left:1.5px solid #e3d3a8;border-top:1.5px solid #e3d3a8;transform:rotate(45deg)}
 .epop-e{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.epop-e button{border:1.5px solid #e3d3a8;background:#fffdf6;border-radius:14px;padding:4px 2px;font:700 18px Nunito,sans-serif;min-height:40px}.epop-e button b{font-size:12px}.epop-e button.an{background:#f2c14e;border-color:#d4a32a}
 .epop .ewahl{margin-top:8px;gap:5px}.epop .ewahl button{font-size:13px;padding:4px 9px;min-height:30px}
+.hk-neis{background:linear-gradient(135deg,#fff8dc,#ffe9a8);border-color:#8a5a00;box-shadow:0 3px 0 #8a5a00}.hk-neis .hk-t b{color:#5a3a00}
+.hk-zahl{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d2332f;color:#fff;font:900 13px/24px Nunito,sans-serif;text-align:center}
+.eknopf .eneis{background:var(--green);color:#fff;border-color:var(--green)}
 </style>
 </head>
 <body>
@@ -1339,6 +1342,30 @@ async function vorlesen(spans) { vorlesenStop(); const lauf = vlLauf, b = docume
 addEventListener('click', e => { const b = e.target.closest('.vorlesen'); if (b) { if (vlAudio) vorlesenStop(); else vorlesen([...b.parentNode.querySelectorAll('.vl')]); return; }
   const sp = e.target.closest('.vl'); if (sp) vorlesen([sp]); else if (vlAudio && !e.target.closest('details')) vorlesenStop(); });
 function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.totalSpawned = 0; }
+/* ---------- 📣 Neis im Dorf (neis.json wie in Loidl Park): im Feed unter „Neues“, im Dorfgschwätz-Kreis und als Hinweis auf der Startseite; gelesen/ungelesen pro Handy, keine Push ---------- */
+let neisL = []; try { neisL = JSON.parse(localStorage.getItem('hossingen-neis')) || []; } catch (e) {}
+let neisT = 0;
+const NEIS_AKT = {einstellungen: () => showMehr(), soundboard: () => { initAudio(); window.Soundboard ? Soundboard.oeffnen(menu) : showMehr(); }, bestenliste: () => showBestenliste(),
+  saetze: () => { if (nameDa()) window.Stimme ? Stimme.oeffnen(menu) : pop('Kurz warta, des lädt no'); }, profilbild: () => { if (nameDa()) showProfilbild(menu); },
+  gschichtn: () => { if (!nameDa()) return; if (sheetOffen) sheetZu(); menu(); setTimeout(() => window.Lag?.neu(), 300); }, woche: () => { if (wocheD?.spiel) spielOeffnen(wocheD.spiel); else menu(); },
+  wechsel: () => showWechsel(), jahr: () => showJahr(), zufall: () => zufallsSpiel(), tipp: () => { const t = tippWahl(); spielOeffnen(t ? t.id : 'main'); }};
+const neisEmo = t => { const m = String(t || '').match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u); return m ? [m[1], t.slice(m[0].length)] : ['📣', String(t || '')]; };
+function neisUngelesen() { let g = ''; try { g = localStorage.getItem('hossingen-neis-gsehn') || ''; } catch (e) {} let n = 0; for (const m of neisL) { if (m.id === g) break; n++; } return n; }
+function neisGsehn() { if (neisL.length) try { localStorage.setItem('hossingen-neis-gsehn', neisL[0].id); } catch (e) {} }
+async function neisLaden(sofort) { if (!sofort && Date.now() - neisT < 5 * 6e4) return; neisT = Date.now();
+  try { const r = await fetch('/neis.json?frisch=' + Math.floor(Date.now() / 6e4), {cache: 'no-store'}); if (!r.ok) return; const d = await r.json();
+    neisL = (d.neis || []).filter(m => m && m.id && m.titel).sort((a, b) => Date.parse(b.zeit) - Date.parse(a.zeit)); localStorage.setItem('hossingen-neis', JSON.stringify(neisL));
+    // neu installiert: alte Neis nicht alle als ungelesen zählen, nur die neueste bleibt neu (wie Loidl Park)
+    if (localStorage.getItem('hossingen-neis-gsehn') === null && neisL.length > 1) localStorage.setItem('hossingen-neis-gsehn', neisL[1].id);
+  } catch (e) { return; }
+  if (mode === 'menu') { neisZeigen(); sozBadges(); if ($('fdVorschau')) $('fdVorschau').innerHTML = feedVorschau(); if (window.Lag) Lag.leiste(); } }
+function neisZeigen() { const box = $('neisSlot'); if (!box) return; const n = neisUngelesen(); if (!n) { box.innerHTML = ''; return; } const [e, t] = neisEmo(neisL[0].titel);
+  box.innerHTML = `<button type="button" class="hk hk-neis"><span class="hk-ic">${e}</span><span class="hk-t"><b>Neu im Dorf</b><small>${esc(t)}${n > 1 ? ` und ${n - 1} mehr` : ''}</small></span><span class="hk-zahl">${n > 9 ? '9+' : n}</span></button>`;
+  box.firstChild.onclick = () => { initAudio(); showFeed(null, 'neu', 'neis:' + neisL[0].id); }; }
+function neisKarten(newsMark) { const neu = new Set(neisL.slice(0, neisUngelesen()).map(m => m.id));
+  return neisL.map(m => { const z = Date.parse(m.zeit) || 0, [e, t] = neisEmo(m.titel), id = 'neis:' + m.id;
+    const knopf = m.aktion && NEIS_AKT[m.aktion] ? `<button class="eneis" data-aktion="${esc(m.aktion)}">${esc(m.knopf || 'Ausprobiera')}</button>` : m.spiel && (m.spiel === 'main' || INTRO[m.spiel]) ? `<button class="espiel" data-spiel="${esc(m.spiel)}">▶ Spielen</button>` : '';
+    return {z, html: `<div class="ereig fdneu${neu.has(m.id) ? ' neu' : ''}${id === newsMark ? ' blink' : ''}" data-typ="neu" data-neis="${esc(m.id)}"><div class="ekopf"><span class="eicon">${e}</span><p><b>${esc(t)}</b>${m.text ? `<span class="fdneu-t">${esc(m.text)}</span>` : ''}</p><span class="ezeit">${fdUhr(z)}</span></div>${knopf ? `<div class="eknopf">${knopf}</div>` : ''}</div>`}; }); }
 // Startseite (Aufbau wie Loidl Park): Kopfleiste, Name nur beim ersten Mal, Kacheln, Tipp, Hauptspiel, Landkarte, alle Spiele mit Filtern
 let uebDaten = null; try { uebDaten = JSON.parse(localStorage.getItem('hossingen-ueb')); } catch (e) {}
 let feedKurz = null; try { feedKurz = JSON.parse(localStorage.getItem('hossingen-feedkurz')); } catch (e) {}
@@ -1359,7 +1386,7 @@ function menu(ziel) { pbLaden();
         <div class="namezeile"><input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus"><button type="button" class="btn nameok">Los</button></div>
         <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p><p class="small" style="margin:6px 0 0"><button type="button" class="linkbtn kl-wechsel">📱 Schon auf einem anderen Handy gspielt?</button></p>' : ''}</div>`}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 ${ORDER.length} Dorfspiele warten. Sie gehen auf, sobald du die Hossinger Leiter einmal bis zum Adler geschafft hast.</p>`}
-    <!--btns-->
+    <div id="neisSlot"></div><!--btns-->
     ${apiOk() ? `<div id="fdVorschau">${feedVorschau()}</div>` : ''}
     <div id="tippSlot"></div>${apiOk() ? `<div id="wocheSlot">${wocheHtml()}</div>` : ''}
     ${jahrZeit() && apiOk() ? '<button type="button" class="hk hk-jahr jahrk"><span class="hk-ic">🎆</span><span class="hk-t"><b>Dein Jahr 2026</b><small>Runden, Lieblingsspiel, Rekorde …</small></span><span class="hk-go">▶</span></button>' : ''}
@@ -1410,7 +1437,7 @@ function menu(ziel) { pbLaden();
     else if (g.ready) { tone(660, .08, 'triangle'); spielOeffnen(id); }
     else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
   });
-  spListe(); tippZeigen(); wocheZeigen(); offlineAnzeige(); if (window.Lag) Lag.leiste(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
+  spListe(); tippZeigen(); wocheZeigen(); neisZeigen(); neisLaden(); offlineAnzeige(); if (window.Lag) Lag.leiste(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
   if (apiOk()) {
     wocheLaden(); if (window.Lag) Lag.laden();
     Promise.all([api('uebersicht'), api('feed')]).then(([u, f]) => { if (u) { uebDaten = u; try { localStorage.setItem('hossingen-ueb', JSON.stringify(u)); } catch (e) {} }
@@ -1460,7 +1487,8 @@ function spKopfNeu() { const k = document.querySelector('#card .spkopf'); if (!k
 function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
     ...(f.news || []).slice(0, 2).map(n => ({i: '📣', t: n.titel, z: n.zeit}))].sort((a, b) => b.z - a.z).slice(0, 2);
   try { localStorage.setItem('hossingen-feedvor', JSON.stringify(l)); } catch (e) {} }
-function feedVorschau() { let l = []; try { l = JSON.parse(localStorage.getItem('hossingen-feedvor')) || []; } catch (e) {} if (!l.length) return '';
+function feedVorschau() { let l = []; try { l = JSON.parse(localStorage.getItem('hossingen-feedvor')) || []; } catch (e) {}
+  l = l.concat(neisL.slice(0, 2).map(m => { const [e, t] = neisEmo(m.titel); return {i: e, t: 'Neu: ' + t, z: Date.parse(m.zeit) || 0}; })).sort((a, b) => b.z - a.z).slice(0, 2); if (!l.length) return '';
   const uhr = z => { const d = new Date(z), h = new Date(); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : d.toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); };
   return `<button type="button" class="fdv" aria-label="Wos isch los öffnen">${l.map(x => `<span class="fdv-z"><span class="fdv-i">${x.i}</span><span class="fdv-t">${esc(x.t)}</span><span class="fdv-u">${uhr(x.z)}</span></span>`).join('')}</button>`; }
 /* ⚔️ Wen rausfordern: Spiel aussuchen, dann geht der Duell-Link mit deinem Bestwert raus (teilen() wie nach dem Spiel) */
@@ -5312,7 +5340,7 @@ const SOZ_SPR_ALLE = SOZ_SPRUECHE.concat(['Des kann i au!', 'Glück ghet!', 'Rev
 function soz() { try { return Object.assign({st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null, fdN: 0, fdT: 0}, JSON.parse(localStorage.getItem('hossingen-soz')) || {}); } catch (e) { return {st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}; } }
 function sozSetz(f) { const s = soz(); f(s); try { localStorage.setItem('hossingen-soz', JSON.stringify(s)); } catch (e) {} return s; }
 const sozIch = () => geraetId().slice(-8);
-const sozZahl = () => { const s = soz(); return {feed: s.ids.filter(i => i > s.erG).length, news: s.newsIds.filter(i => i > s.newsG).length}; };
+const sozZahl = () => { const s = soz(); return {feed: s.ids.filter(i => i > s.erG).length, news: s.newsIds.filter(i => i > s.newsG).length + neisUngelesen()}; };
 function sozBadges() { const z = sozZahl(); [['kbFeed', z.feed + z.news], ['kbGlocke', (soz().fdN || 0) + rueckNeu().length]].forEach(([id, n]) => { const e = $(id); if (e) { e.textContent = n > 9 ? '9+' : n; e.hidden = !n; } }); }
 let sozLaeuft = false;
 async function sozPruefen() {
@@ -5402,7 +5430,7 @@ function fdListe(markId, newsMark) {
   const d = sozDaten, s = soz(), l = [];
   (d.ereignisse || []).forEach(e => l.push({z: e.zeit, html: sozEv(e, markId)}));
   (d.news || []).forEach(n => l.push({z: n.zeit, html: `<div class="ereig fdneu${n.id > s.newsG ? ' neu' : ''}${n.id === newsMark ? ' blink' : ''}" data-typ="neu" data-n="${n.id}"><div class="ekopf"><span class="eicon">📣</span><p><b>${esc(n.titel)}</b>${n.text ? `<span class="fdneu-t">${esc(n.text).replace(/\n/g, '<br>')}</span>` : ''}</p><span class="ezeit">${fdUhr(n.zeit)}</span></div>${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<div class="eknopf"><button class="espiel" data-spiel="${n.spiel}">▶ Spielen</button></div>` : ''}</div>`}));
-  l.push(...fdGschichtn());
+  l.push(...fdGschichtn(), ...neisKarten(newsMark));
   if (!l.length) return '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>';
   l.sort((a, b) => b.z - a.z); let tag = '', h = '';
   l.forEach(x => { const t = fdTag(x.z); if (t !== tag) { tag = t; h += `<h3 class="fdtag">${t}</h3>`; } h += x.html; });
@@ -5418,14 +5446,14 @@ async function showFeed(markId, filter = 'alle', newsMark) { sheetWunsch = Date.
   sozDaten = d; let fil = FD_FILTER.some(x => x[0] === filter) ? filter : 'alle';
   const zeichnen = () => { const box = $('sozliste'); if (box) { box.innerHTML = fdListe(markId, newsMark); fdFiltern(fil); } };
   overlay(`${kopf}<div class="sfilter fdfilter" role="group" aria-label="Filtern">${FD_FILTER.map(([k, t]) => `<button type="button" data-ff="${k}" aria-pressed="${k === fil}">${t}</button>`).join('')}</div><div id="sozliste">${fdListe(markId, newsMark)}</div><!--btns-->`, [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  fdFiltern(fil);
+  fdFiltern(fil); neisGsehn(); neisZeigen();
   sozSetz(x => { x.erG = Math.max(x.erG, d.ereignisse[0]?.id || 0); x.newsG = Math.max(x.newsG, d.news?.[0]?.id || 0); x.newsK = Math.max(x.newsK, d.news?.[0]?.id || 0); }); sozBadges();
   $('card').querySelector('.fdfilter').onclick = e => { const b = e.target.closest('[data-ff]'); if (!b) return; fil = b.dataset.ff; $('card').querySelectorAll('[data-ff]').forEach(x => x.setAttribute('aria-pressed', x === b)); fdFiltern(fil); };
   if (markId || newsMark) setTimeout(() => $('card').querySelector('.ereig.blink')?.scrollIntoView({block: 'center', behavior: 'smooth'}), 200);
   const senden = async (pfad, body) => { if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
     const r = await api(pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})});
     if (!r) { pop('Hat ned klappt. Später nomol probiera.'); return; } const n = await api('feed'); if (n) { sozDaten = n; zeichnen(); } };
-  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.closest('.epop')) $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); if (!b || b.disabled) return; if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
+  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.closest('.epop')) $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); if (!b || b.disabled) return; if (b.dataset.aktion) { initAudio(); NEIS_AKT[b.dataset.aktion]?.(); return; } if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
     if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r]; tone(a, .09, 'triangle', z, .06); b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
     else if (b.classList.contains('emehr')) { const w = ei.querySelector('.epop'), auf = w.hidden; $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); $('sozliste').querySelectorAll('.emehr').forEach(x => x.setAttribute('aria-expanded', 'false')); w.hidden = !auf; b.setAttribute('aria-expanded', auf); if (auf) { b.closest('.ereakt').after(w); w.style.setProperty('--px', Math.max(14, b.getBoundingClientRect().left + b.offsetWidth / 2 - w.getBoundingClientRect().left - 6) + 'px'); } if (auf) w.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
     else if (b.dataset.nr !== undefined) { tone(740, .08, 'triangle', 990, .05); senden('spruch', {ereignis: id, nr: +b.dataset.nr}); }
@@ -10426,7 +10454,8 @@ window.ParkMap = {get SPOTS() { return GAMES.filter(g => g.ready).map(g => ({id:
 window.Woche = {vorher: () => { const d = wocheD; if (!d || !d.vorher || !d.vorher.name) return null; return {id: d.ab, name: d.vorher.name, game: d.vorher.spiel, points: wertTxt(d.vorher.spiel, d.vorher.p), bis: d.ab}; }};
 window.Chronik = {
   daten() { const d = dgDaten || {}; return (d.ereignisse || []).map(e => ({id: e.zeit, at: e.zeit, name: e.name, game: e.spiel === 'gesamt' ? null : e.spiel, points: e.wert, e}))
-    .concat((d.news || []).map(n => ({id: n.zeit, at: n.zeit, name: 'Hossingen', game: n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? n.spiel : null, n}))); },
+    .concat((d.news || []).map(n => ({id: n.zeit, at: n.zeit, name: 'Hossingen', game: n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? n.spiel : null, n})))
+    .concat(neisL.map(m => { const z = Date.parse(m.zeit) || 0; return {id: z, at: z, name: 'Hossingen', game: m.spiel && (m.spiel === 'main' || INTRO[m.spiel]) ? m.spiel : null, n: {id: 'neis:' + m.id, titel: m.titel, text: m.text}}; })); },
   zeit: at => new Date(at),
   art(r) { if (r.n) return {wichtig: true, e: '📣', t: `<b>${esc(r.n.titel)}</b>${r.n.text ? `<br><span class="pn-klein">${esc(r.n.text).replace(/\n/g, '<br>')}</span>` : ''}`};
     const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },

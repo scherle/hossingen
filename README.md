@@ -4,6 +4,12 @@ Ein 3D-Jump-and-Run fürs Handy: Marcilus, genannt der Kübele Hannes, steigt vo
 
 Spielen: https://hossingen.com (die alte Adresse scherle.github.io/hossingen leitet dorthin um)
 
+## Neuigkeiten für Spieler (neis.json)
+
+**Regel:** Zu jeder für Spieler sichtbaren Neuerung gehört ein Eintrag in `neis.json`, und zwar im selben Commit wie die Neuerung.
+
+Ein Eintrag hat `id` (eindeutig, z. B. `2026-12-30-zufall`), `zeit` (ISO-Zeit), `titel` (mit Emoji vorne), `text` (kurz, auf Schwäbisch) und optional `spiel` (Spiel-ID, ergibt „▶ Spielen“) oder `aktion` mit `knopf` (Beschriftung, Standard „Ausprobiera“). Aktionen stehen in `NEIS_AKT` in index.html: einstellungen, soundboard, bestenliste, saetze, profilbild, gschichtn, woche, wechsel, jahr, zufall, tipp. Neueste zuerst. Die Einträge erscheinen im Feed unter „Neues“, im Dorfgschwätz-Kreis, in der Feed-Vorschau und als Hinweis „Neu im Dorf“ auf der Startseite, gelesen/ungelesen pro Handy. Es geht keine Push raus.
+
 ## Landkarte und Spiele im Dorf
 
 Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause oder nach dem Ziel) geht es zu den Spielen in Hossingen. Spielbar:
