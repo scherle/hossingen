@@ -1469,7 +1469,7 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
     <h3>🎨 Gestalt’s Spiel mit</h3><div class="mn-gr">
       ${z('wnr', '💬', 'Was isch ned recht?', 'Fehler, Ruckeln oder Wunsch an Steffen')}
       ${z('idee', '💡', 'Idee, Sage oder Spitzname', 'Erzähl’s, dann kommt’s vielleicht ins Spiel')}
-      ${apiOk() && window.Stimme ? z('stimme', '🎙️', 'Deine Sätze', esc(Stimme.kurz())) : ''}
+      ${apiOk() ? z('stimme', '🎙️', 'Deine Sätze', window.Stimme ? esc(Stimme.kurz()) : 'Dei Stimm fürs Spiel aufnehma') : ''}
       ${apiOk() ? z('rueck', '📬', 'Deine Rückmeldungen', rueckNeu().length ? `${rueckNeu().length} neue Antwort${rueckNeu().length === 1 ? '' : 'a'}` : 'Was Steffen dazu gsagt hot') : ''}
     </div>
     <h3>📱 Dei Handy und Freunde</h3><div class="mn-gr">
@@ -1489,7 +1489,7 @@ function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park:
       else { if (t) t.textContent = 'Schalt ei …'; const ok = await pushEinschalten(); if (ok !== true && t) { t.textContent = ok === 'nein' ? 'Im Browser blockiert: in de Einstellunga erlauba' : 'Hot ned klappt'; return; } }
       return mnStand(); }
     const ziel = {profil: () => showProfil(playerName, showMehr), av: () => playerName ? showProfilbild(showMehr) : null, pb: () => showProfilbild(showMehr), nam: () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (er) {} menu(); setTimeout(() => $('pname')?.focus(), 100); },
-      wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), stimme: () => Stimme.oeffnen(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
+      wnr: () => showWasNedRecht(showMehr), idee: () => showIdee(showMehr), stimme: () => window.Stimme?.oeffnen(showMehr), rueck: () => showRueck(showMehr), jahr: showJahr, einladen: () => showEmpfehlen(showMehr), wechsel: () => showWechsel(showMehr), app: () => showApp(showMehr),
       intro: () => { menu(); vorspann(true); }, impr: () => showImpressum(showMehr), zruck: menu}[k];
     if (ziel) ziel(); };
 }
@@ -2352,7 +2352,7 @@ const KACHELN = zur => { const nimm = () => nameDa(true), z = sozZahl(); // vier
     {t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
     {t: `<b>📜</b>Chronik<small>${seiten()}/${ORDER.length}</small>`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen<small>${abzHabe().length}/${ABZ.length}</small>`, cls: 'kachel', f: () => showAbzeichen(zur)}];
   if (k.length === 2) k.forEach(b => b.cls += ' k2'); return k; };
-const AKTIONEN = () => [...(apiOk() && window.Stimme ? [['🎙️', 'Deine Sätze', esc(Stimme.kurz()), () => { nameDa(true); Stimme.oeffnen(menu); }]] : []), ['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
+const AKTIONEN = () => [...(apiOk() ? [['🎙️', 'Deine Sätze', window.Stimme ? esc(Stimme.kurz()) : 'Dei Stimm fürs Spiel aufnehma', () => { nameDa(true); window.Stimme?.oeffnen(menu); }]] : []), ['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
   ['💡', 'Idee, Sage oder Spitzname', 'Erzähl’s uns, vielleicht kommt’s ins Spiel', () => { nameDa(true); showIdee(menu); }],
   ['💬', 'Wos isch ned recht?', 'Idee, Fehler oder Wunsch schicken', () => { nameDa(true); showWasNedRecht(menu); }]];
 
