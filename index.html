@@ -433,7 +433,7 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .hk-zahl{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d2332f;color:#fff;font:900 13px/24px Nunito,sans-serif;text-align:center}
 /* Startseite unten (30.12.2026): Geschichte als Pergament-Karte, darunter „Am Spiel mithelfa“ als 2-spaltiges Raster kleiner, farbiger Kacheln */
 .gs-karte{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;padding:8px 12px;border:2.5px solid #7a4e1c;border-radius:16px;background:linear-gradient(160deg,#fdf3d6,#ecd29a);box-shadow:0 3px 0 #7a4e1c;text-align:left;font-family:Nunito,sans-serif;color:#3a2410;cursor:pointer}
-.gs-karte:active,.mk:active{transform:translateY(2px)}.gs-karte .hk-go{color:#7a4e1c}
+.gs-karte.gs-mitte{margin:2px 0 14px}.gs-karte:active,.mk:active{transform:translateY(2px)}.gs-karte .hk-go{color:#7a4e1c}
 .gs-ic{flex:none;width:42px;height:42px;border-radius:50%;background:#fff8e6;display:grid;place-items:center;font-size:23px;line-height:1}
 .gs-t{flex:1;min-width:0;display:flex;flex-direction:column}.gs-t b{font:400 22px/1.15 'Grenze Gotisch',Georgia,serif;color:#5a2e0e}.gs-t small{margin-top:2px;font:700 12.5px/1.25 Nunito,sans-serif;color:#6a4a20}
 .mit-h{margin:14px 4px 2px!important;font:400 24px/1.1 'Grenze Gotisch',Georgia,serif;color:var(--green);text-align:left}
@@ -1431,12 +1431,12 @@ function menu(ziel) { pbLaden();
     ${jahrZeit() && apiOk() ? '<button type="button" class="hk hk-jahr jahrk"><span class="hk-ic">🎆</span><span class="hk-t"><b>Dein Jahr 2026</b><small>Runden, Lieblingsspiel, Rekorde …</small></span><span class="hk-go">▶</span></button>' : ''}
     ${dorfFrei() ? '<button type="button" class="hk hk-zuf" id="zufallK"><span class="hk-ic">🎲</span><span class="hk-t"><b>Zufallsspiel</b><small>Lass di überrascha</small></span><span class="hk-go">›</span></button>' : ''}
     <div class="kartebox" id="abKarte">${mapSvg()}</div><p class="small" id="mapinfo" aria-live="polite"></p>
+    <button type="button" class="gs-karte gs-mitte" data-text="story"><span class="gs-ic">📜</span><span class="gs-t"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="hk-go">›</span></button>
     <button type="button" class="suchknopf"><span>🔍</span> Such: Spiel, Name, Spruch …</button>
     ${spKopf()}
     <div id="spBox" ${spOffen() ? '' : 'hidden'}><div class="sfilter" role="group" aria-label="Spiele filtern"><button type="button" class="sortk" aria-label="Sortieren" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${SP_FILTER.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === spFilter}">${t}</button>`).join('')}</div>
       <div class="sortwahl" hidden>${SP_SORT.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === spSort}">${t}</button>`).join('')}</div><div id="spListe"></div></div>
     ${soon.length ? `<details class="unten"><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
-    <button type="button" class="gs-karte" data-text="story"><span class="gs-ic">📜</span><span class="gs-t"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="hk-go">›</span></button>
     <h2 class="mit-h">🎨 Am Spiel mithelfa</h2>
     <div class="mit-grid">${AKTIONEN().map((x, i) => `<button type="button" class="mk ${x[4]}" data-akt="${i}"><span class="mk-ic">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
     </div>`,
