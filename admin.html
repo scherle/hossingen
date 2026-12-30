@@ -126,8 +126,8 @@ async function newsLaden() { if (!newsGeladen) { newsGeladen = true; $('nSpiel')
 let gsAdminT = 0;
 async function gsAdminLaden() { if (Date.now() - gsAdminT < 20000) return; gsAdminT = Date.now(); const d = await get('gschichtn'); const l = (d && Array.isArray(d.liste)) ? d.liste : [];
   $('gsZahl').textContent = l.length ? `${l.length} laufend${l.filter(x => x.gemeldet).length ? ', ' + l.filter(x => x.gemeldet).length + ' gemeldet' : ''}` : '';
-  $('gsListe').innerHTML = l.length ? l.map(x => `<div class="gsa${x.gemeldet ? ' gem' : ''}"><a href="/api/gschicht?bild=${x.id}" target="_blank" rel="noopener"><img loading="lazy" src="/api/gschicht?bild=${x.id}&klein=1" alt=""></a>
-    <b>${esc(x.name)}</b><span class="mut">${new Date(x.zeit).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} · 👁 ${x.gsehn} · 💬 ${x.reakt}</span>${x.frage ? `<span class="mut">🗳️ ${esc(x.frage)}</span>` : ''}
+  $('gsListe').innerHTML = l.length ? l.map(x => `<div class="gsa${x.gemeldet ? ' gem' : ''}"><a href="/api/foto?bild=${x.id}" target="_blank" rel="noopener"><img loading="lazy" src="/api/foto?bild=${x.id}&klein=1" alt=""></a>
+    <b>${esc(x.name)}</b><span class="mut">${new Date(x.zeit).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} · 👁 ${x.gsehn} · 💬 ${x.reakt}</span>${x.hl ? '<span class="mut">⭐ Highlight</span>' : ''}${x.text ? `<span class="mut">${esc(x.text)}</span>` : ''}${x.frage ? `<span class="mut">🗳️ ${esc(x.frage)}</span>` : ''}
     ${x.gemeldet ? `<span class="err">⚠️ ${x.gemeldet}× gemeldet${x.grund ? ': ' + esc(x.grund) : ''}</span>` : ''}<button class="alt" data-gsweg="${x.id}">🗑️ Löschen</button></div>`).join('') : '<p class="mut">Grad keine Gschichtn.</p>'; }
 $('gsListe').addEventListener('click', async e => { const b = e.target.closest('[data-gsweg]'); if (!b || !confirm('Diese Gschicht für alle löschen?')) return; b.disabled = true; await post('gschicht_weg', {id: +b.dataset.gsweg}); gsAdminT = 0; gsAdminLaden(); });
 function zeigNews() {

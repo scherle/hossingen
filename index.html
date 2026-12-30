@@ -220,44 +220,78 @@ body.desk #hint{display:none}.btn.extra{background:#2f6fa3;box-shadow:0 5px 0 #1
 .sheet::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c9b48a}
 #sheetBg{position:fixed;inset:0;background:#0009;z-index:2;animation:bgRein .25s}@keyframes bgRein{from{opacity:0}}
 .wccode{font:800 38px/1.1 Nunito,sans-serif;letter-spacing:.14em;text-align:center;background:#fff;border:2px dashed #c9a227;border-radius:16px;padding:14px;margin:12px 0 6px;user-select:all;-webkit-user-select:all}
+/* Startseite wie Loidl Park: oben auf dem grünen Grund Kopfleiste (🔊 · Offline · 🔔 · Avatar), Gschichtn-Leiste und „gerade online“, darunter die helle Box .home */
+#ov.ovstart{padding:0;background:linear-gradient(#1f4a32,#2f6b3a 340px,#2f6b3a)}
+#ov.ovstart>.card.startseite{width:100%;max-width:none;height:100%;max-height:100%;background:none;box-shadow:none;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+.startseite .obn-gruen{width:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px;color:#fff}
+.startseite .kopfl{margin:0}.startseite .klb{background:#ffffff22;border-color:#ffffff66;color:#fff}
+.startseite #offlTop{color:#e8f5e0;background:none;padding:0;font-size:12px;opacity:.9}
+.startseite #lagSlot:empty{display:none}.startseite #lagSlot{margin:2px -8px 0}
+#lagSlot .lg-leiste{margin:0;padding:0 8px;background:none;border:0;box-shadow:none;border-radius:0}
+#lagSlot .lg-n{color:#fff}#lagSlot .lg-gsehn .lg-ring{background:#5a5a5a}#lagSlot .lg-leer-t{color:#e8f5e0}
+.startseite .onlzeile{text-align:center;min-height:0}.startseite .onlzeile .onl{margin:0;background:none;color:#fff;font-size:14px;padding:0}
+.startseite .home{width:min(560px,100%);margin:10px auto 0;background:var(--paper);border-radius:22px;padding:18px 16px 18px;box-shadow:0 0 0 4px #e8d49e,0 12px 30px #0006}
+.startseite .home>.hallo:first-of-type,.startseite .home>.namebox:first-of-type{margin-top:0}
+@media (min-width:900px) and (min-height:520px){.startseite .home,.startseite .obn-gruen{width:min(1100px,100%)}}
+.artk{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 6px;padding:6px 4px;background:none;border:0;border-bottom:1.5px solid #d9c48e;font:800 17px Nunito,sans-serif;color:var(--green);text-align:left;cursor:pointer}
+.artk small{margin-left:auto;font-size:13px;color:#8a7a55}.artk-dr{width:16px;text-align:center}
+.gk.hk{display:block;border:2.5px solid var(--red);background:#fff4e8;padding:0;margin:4px 0 10px}.hk-los{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 12px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.hk .gk-tx b{color:var(--red);font-size:17px}.hk .hsneu{display:block;margin:-4px 12px 10px auto;font-size:13px}
+.sarten{margin-top:6px}
+/* Startseite, Aufbau wie Loidl Park (Screenshots Steffen 30.12.2026), Hossinger Farben und Schriften */
+.startseite .onlzeile{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:2px 0 0}
+.startseite .onlzeile .onl{font-weight:800;font-size:15px}.startseite .onlzeile .onl b{font-weight:900}
+.rausf{flex:none;border:0;border-radius:99px;background:#fff;color:#2c2418;font:800 15px Nunito,sans-serif;padding:9px 16px;box-shadow:0 2px 0 #0003;cursor:pointer}
+.startseite .home{display:flex;flex-direction:column;gap:12px}.startseite .home>*{margin-top:0;margin-bottom:0}
+.startseite .home .btns{margin:0}
+.startseite .card .btn.kachel,.startseite .btn.kachel{min-height:96px;border-radius:18px;border:2px solid #2c2418;background:#fff;box-shadow:0 3px 0 #2c2418;font:800 13px/1.15 Nunito,sans-serif;color:#2c2418;gap:4px;padding:8px 2px}
+.startseite .btn.kachel b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff1c9;font-size:24px;font-weight:400}.startseite .btn.kachel small{font-size:13px;color:#6a5a40;font-weight:800}
+.card .btn.kachel.k2{grid-column:span 6}.btn.kachel .kbadge{top:4px;right:6px}
+.fdv{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;border:2px solid #2c2418;border-radius:18px;background:#fffdf6;box-shadow:0 3px 0 #2c2418;cursor:pointer;text-align:left;font-family:Nunito,sans-serif;color:#2c2418}
+.fdv-z{display:flex;align-items:center;gap:8px;min-width:0}.fdv-i{flex:none;width:22px;text-align:center}.fdv-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:14.5px}.fdv-u{flex:none;font-size:13px;font-weight:700;color:#8a7a55}
+#fdVorschau:empty,#wocheSlot:empty{display:none}
+.startseite .naechst{margin:0;border:2px solid #2c2418;box-shadow:0 3px 0 #2c2418}.startseite .naechst.tipp{background:linear-gradient(135deg,#e6f6dc,#c9ebb6)}.startseite .naechst .nicon{width:52px;height:52px;border-radius:50%;background:#fff5dc;display:grid;place-items:center;font-size:28px;flex:none}
+.startseite .naechst.tipp small{color:#2f6b3a}.startseite .naechst.tipp em{color:#5a4a20}.startseite .naechst .nlos{font-size:30px;font-weight:900;background:none;box-shadow:none;border:0;width:auto;height:auto;color:#2c2418}.startseite .naechst.jahrk .nlos{color:#ffd23c}
+.startseite .woche{margin:0;border:2px solid #2c2418;box-shadow:0 3px 0 #2c2418;gap:8px;padding:12px 14px}
+.wo-kopf{display:flex;align-items:center;gap:8px}.wo-kopf b{flex:1;font-size:18px}.wo-rest{flex:none;background:#fff7de;border-radius:99px;padding:3px 10px;font-weight:800;font-size:13.5px;color:#7a5a10}
+.wo-spiel{display:flex;align-items:center;gap:10px}.wo-ic{font-size:30px;flex:none}.wo-spiel b{flex:1;min-width:0;font-size:18px}.wo-los{flex:none;background:var(--green);color:#fff;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:0 2px 0 #173a10}
+.wo-top{display:flex;flex-direction:column;gap:4px}.wo-z{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:12px;font-weight:800}.wo-z.ich{background:#fffdf3}.wo-m{width:22px;text-align:center;flex:none}
+.wo-av{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #2c2418;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--green)}.wo-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.wo-w{flex:none;font-size:16px}
+.wo-leer,.wo-ich,.wo-vor{font-size:14px;font-weight:700;color:#6a5a30}
+.startseite .naechst.jahrk{margin:0}
+.kartebox .mapwrap{margin:0}.startseite #mapinfo:empty{display:none}
+.startseite .suchknopf{margin:0;display:flex;align-items:center;gap:10px;min-height:58px;padding:12px 18px;border:2px solid #2c2418;border-radius:99px;background:#fffdf6;box-shadow:0 3px 0 #2c2418;font:700 17px Nunito,sans-serif;color:#7a6a50}.suchknopf span{font-size:20px}
+.spkopf{display:flex;align-items:center;gap:10px;margin-top:6px!important}.spauf{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left;color:#2c2418}
+.spdr{flex:none;align-self:center;color:#7a5a30;transition:transform .15s}.spauf[aria-expanded="false"] .spdr{transform:rotate(-90deg)}.spt{font:400 clamp(24px,7vw,30px)/1.1 'Grenze Gotisch',Georgia,serif;color:var(--green)}.spauf small{font:800 14px Nunito,sans-serif;color:#7a6a50;white-space:nowrap}
+.wegpill{flex:none;border:0;border-radius:99px;background:var(--red);color:#fff;font:800 15px Nunito,sans-serif;padding:6px 12px;cursor:pointer}
+#spBox{display:flex;flex-direction:column;gap:6px}#spBox[hidden]{display:none}
+.sortk{display:grid!important;place-items:center;width:42px;padding:0!important}.sortk.an{background:#ffe9a8!important}
+.sortwahl{display:flex;flex-wrap:wrap;gap:6px}.sortwahl[hidden]{display:none}.sortwahl button{border:1.5px solid #d9c48e;background:#fff;border-radius:99px;padding:6px 12px;font:700 14px Nunito,sans-serif;color:#2c2418}.sortwahl button[aria-pressed="true"]{background:#ffd23c;border-color:#2c2418}
+.artk{border:2px solid #2c2418!important;border-radius:16px;background:linear-gradient(#fff8e6,#fbe9bf)!important;box-shadow:0 3px 0 #2c2418;padding:12px 14px!important;margin:6px 0 4px!important;font:800 17px Nunito,sans-serif;color:#2c2418!important}
+.artk small{margin-left:auto;order:2;min-width:30px;height:30px;border-radius:99px;background:#2c2418;color:#fff!important;display:grid;place-items:center;font-size:14px!important;padding:0 8px}.artk .artk-dr{order:3;width:auto;font-size:14px}
+.aktionen{display:flex;flex-direction:column;gap:10px;margin-top:8px!important}
+.akt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid #8a6414;border-radius:18px;background:linear-gradient(135deg,#fff6c8,#ffe27a);box-shadow:0 4px 0 #8a6414;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
+.akt-ic{flex:none;width:50px;height:50px;border-radius:50%;background:#fffbea;display:grid;place-items:center;font-size:26px}.akt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.akt-tx b{position:relative;font-size:17px}.akt-tx small{font-size:14px;font-weight:700;color:#6a5020}.akt-pf{flex:none;font-size:30px;font-weight:900;color:#2c2418}
+.akt .kbadge{position:static;display:inline-grid;margin-left:6px;vertical-align:middle}
+.home .unten{font-size:14px}.home .unten details summary{font-size:15px;min-height:38px}.home details.unten{font-size:14px}
+.rfliste{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+/* 📣 Wos isch los und 🔔 Für di */
+.ereig{position:relative}.ekopf p{flex:1;min-width:0}.ezeit{flex:none;font-size:13px;font-weight:700;color:#8a7a55;margin-left:4px}
+.ereig.gold{background:#fff3c4;border:2px solid #d9a92a}.ereig.gold.neu{box-shadow:inset 4px 0 0 #d2332f}
+.startseite .btn:focus:not(:focus-visible){outline:none}.ereig .eknopf{justify-content:flex-end}.fdtag{font:400 20px 'Grenze Gotisch',Georgia,serif;color:var(--green);margin:14px 0 4px}.fdtag[hidden],.ereig[hidden]{display:none}
+.fdneu-t{display:block;margin-top:3px;font-weight:500;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.fd-av{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #2c2418;background:#fff;display:grid;place-items:center;font:900 18px Nunito,sans-serif;color:var(--green)}
+.fdgs-l{display:flex;gap:6px;margin-top:8px;overflow-x:auto}.fdgs-b{flex:none;width:58px;height:86px;border-radius:10px;overflow:hidden;border:2px solid #2c2418;padding:0;background:#ddd;cursor:pointer}.fdgs-b img{width:100%;height:100%;object-fit:cover;display:block}
+.fdi{display:flex;align-items:flex-start;gap:12px;width:100%;margin:0 0 10px;padding:12px 14px;border:2px solid #e3d3a8;border-radius:18px;background:#fffaf0;text-align:left;font:600 15px/1.35 Nunito,sans-serif;color:#2c2418;cursor:pointer}
+.fdi.neu{border-color:#d9a92a;background:#fff8e0}.fdi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.fdi-t>small{font-size:13px;color:#8a7a55;font-weight:700}.fdi-h{font-size:13px;color:#8a7a55;font-weight:700}
+/* Runterziehen = aktualisieren (js/zieh.js aus Loidl Park) */
+.zieh{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);z-index:30;width:40px;height:40px;margin-top:-10px;border-radius:50%;background:#fff;color:#2f6b3a;box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font:900 22px/1 system-ui;opacity:0;pointer-events:none;transform:translate3d(-50%,0,0);transition:opacity .15s}
+.zieh.voll{background:#2f6b3a;color:#fff}.zieh span{display:block;width:22px;height:22px;will-change:transform}.zieh span svg{display:block}.zieh.laed span{animation:ziehDreh .7s linear infinite}@keyframes ziehDreh{to{transform:rotate(360deg)}}
+/* Gschichtn-Editor: Markieren, Ton und Video gibt's in Hossingen (noch) nicht */
+.se-werkz [data-a="mark"],.se-werkz [data-a="ton"]{display:none}
+.lg-ini{display:flex!important;align-items:center;justify-content:center;background:var(--green)!important;color:#fff;font:800 24px Nunito,sans-serif}
+.gsm-h{font:800 18px Nunito,sans-serif;margin:0 0 6px;text-align:center}.gsm-g{display:block;width:100%;height:44px;margin:8px 0 0;border:2.5px solid #2b1d12;border-radius:14px;background:#fff;font:800 15px Nunito,sans-serif;color:#2b1d12}
 .offlzeile{display:flex;justify-content:center;margin:-4px 0 2px;min-height:0}#offlTop{font:700 11.5px Nunito,sans-serif;color:#2f6b3a;background:#eaf3e2;border-radius:99px;padding:3px 10px}
-.gsl{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;margin:0 -4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gsl::-webkit-scrollbar{display:none}
-.gsk{flex:none;width:70px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;cursor:pointer;font-family:Nunito,sans-serif}
-.gsr{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(#f58529,#dd2a7b,#8134af,#f2c14e,#f58529);display:grid;place-items:center}.gsr.alt{background:#c9b48a}.gsr.leer{background:#e3d3a8}
-.gsr b{width:100%;height:100%;border-radius:50%;background:var(--green);color:#fff;border:3px solid var(--paper);display:grid;place-items:center;font:800 24px Nunito,sans-serif}
-.gsk small{font:700 12px/1.15 Nunito,sans-serif;color:#2c2418;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsplus{position:absolute;right:2px;top:44px;width:24px;height:24px;border-radius:50%;background:#2f7de1;color:#fff;border:2.5px solid var(--paper);font:800 17px/19px Nunito,sans-serif;font-style:normal;text-align:center}
-body.gsoffen{overflow:hidden}
-.gsv,.gse{position:fixed;inset:0;z-index:90;background:#000;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Nunito,sans-serif}
-.gsv-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#111;transition:transform .15s}
-.gsv-bild,.gse canvas{width:100%;height:100%;display:block;object-fit:cover}.gsv-bild{pointer-events:none;-webkit-user-drag:none}
-.gsv-balken{position:absolute;top:calc(28px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2}.gsv-balken i{flex:1;height:3px;border-radius:2px;background:#fff5;overflow:hidden}.gsv-balken b{display:block;height:100%;background:#fff}
-.gsv-kopf{position:absolute;top:calc(40px + env(safe-area-inset-top));left:12px;right:6px;display:flex;align-items:center;gap:8px;z-index:2;text-shadow:0 1px 3px #0009}
-.gsv-av{width:34px;height:34px;border-radius:50%;background:var(--green);border:2px solid #fff;display:grid;place-items:center;font-weight:800;flex:none;text-shadow:none}.gsv-av.klein{width:30px;height:30px;font-size:14px}
-.gsv-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsv-zeit{opacity:.8;font-size:13px;white-space:nowrap;flex:1}
-.gsv-mehr,.gsv-zu{background:none;border:0;color:#fff;font-size:24px;width:42px;height:42px;flex:none;text-shadow:0 1px 3px #0009;cursor:pointer}
-.gsv-fuss{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:2;padding:0 10px}
-.gsv-schnell{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.gsv-schnell button,.gsv-gsehn{background:rgba(0,0,0,.45);border:1.5px solid #fff8;color:#fff;border-radius:99px;font:700 15px Nunito,sans-serif;min-width:44px;height:44px;padding:0 12px;cursor:pointer}.gsv-schnell [data-r]{font-size:22px;padding:0 8px}
-.gsv-blatt{position:absolute;left:0;right:0;bottom:0;max-height:75%;overflow:auto;background:var(--paper);color:#2c2418;border-radius:22px 22px 0 0;padding:26px 18px calc(18px + env(safe-area-inset-bottom));z-index:5;animation:blattRein .25s cubic-bezier(.2,.8,.25,1);touch-action:pan-y}
-.gsv-griff{position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c9b48a}
-.gsv-blatt h3{margin:0 0 8px;font-family:'Grenze Gotisch',serif;color:var(--green);font-size:26px}.gsv-gross{display:flex;justify-content:space-around;margin:0 0 12px}.gsv-gross button{font-size:40px;background:none;border:0;cursor:pointer;width:60px;height:60px}
-.gsv-sprueche{display:flex;flex-wrap:wrap;gap:8px}.gsv-sprueche button,.gsv-grund{border:1.5px solid #d9c48e;background:#fff;border-radius:99px;padding:9px 14px;font:700 15px Nunito,sans-serif;color:#2c2418;cursor:pointer}.gsv-grund{display:block;width:100%;margin:0 0 8px;border-radius:14px;text-align:left}
-.gsv-bzu{display:block;width:100%;margin-top:14px;border:1.5px solid #b7c4a8;background:none;border-radius:14px;padding:12px;font:800 16px Nunito,sans-serif;color:var(--green);cursor:pointer}.gsv-rot{display:block;width:100%;background:#c62828;color:#fff;border:0;border-radius:14px;padding:13px;font:800 16px Nunito,sans-serif;cursor:pointer}
-.gsv-liste{list-style:none;padding:0;margin:0}.gsv-liste li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eadfc2}.gsv-liste li span:last-child{margin-left:auto;font-size:15px;text-align:right}.gsv-liste .gsv-av{color:#fff}
-.gsv-flug{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.gsv-flug span{position:absolute;bottom:90px;font-size:44px;animation:gsFlug 1.5s ease-out forwards}@keyframes gsFlug{to{transform:translateY(-55vh) scale(1.4);opacity:0}}
-.gsv-um{position:absolute;left:0;right:0;top:58%;display:flex;justify-content:center;z-index:2}
-.gs-umfrage{width:78%;background:rgba(255,255,255,.96);color:#2c2418;border-radius:18px;padding:12px;box-shadow:0 6px 20px #0005;display:flex;flex-direction:column;gap:7px;text-align:center}.gs-umfrage b{font-size:17px;line-height:1.25}.gs-umfrage small{color:#6b5a3a;font-weight:700}
-.gsu-o{position:relative;overflow:hidden;border:1.5px solid #d9c48e;background:#fff;border-radius:12px;padding:9px 12px;font:800 15px Nunito,sans-serif;color:#2c2418;display:flex;justify-content:space-between;gap:8px;cursor:pointer}.gsu-o i{position:absolute;left:0;top:0;bottom:0;background:#f2c14e66}.gsu-o.mein i{background:#7fb06988}.gsu-o span,.gsu-o em{position:relative;font-style:normal}.gsu-o:not(.erg){justify-content:center}
-.gse-werkz{position:absolute;top:calc(30px + env(safe-area-inset-top));right:62px;display:flex;gap:6px;z-index:3}.gse-werkz button,.gse-zu,.gse-weg{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer}
-.gse-zu{position:absolute;top:calc(30px + env(safe-area-inset-top));right:10px;z-index:3;font-size:22px}.gse-weg{position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;font-size:20px}
-.gse-teil{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#111;border:0;border-radius:99px;padding:12px 20px;font:800 16px Nunito,sans-serif;cursor:pointer}.gse-teil:disabled{opacity:.6}
-.gse-stand{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);padding:12px 18px;border-radius:14px;font-weight:800;z-index:6}
-.gse-panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:#2c2418;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));z-index:5;max-height:70%;overflow:auto;touch-action:pan-y}
-.gse-panel h3{margin:0 0 8px;font-family:'Grenze Gotisch',serif;color:var(--green);font-size:24px}.gse-panel textarea,.gse-in{width:100%;box-sizing:border-box;border:2px solid #c9b48a;border-radius:14px;padding:10px 12px;font:700 17px Nunito,sans-serif;background:#fff;color:#2c2418;margin:0 0 8px;user-select:text;-webkit-user-select:text}
-.gse-farben{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.gse-farben [data-f]{width:30px;height:30px;border-radius:50%;border:2px solid #0003;cursor:pointer}.gse-farben .an{outline:3px solid var(--green);outline-offset:2px}.gse-stil{margin-left:auto;border:1.5px solid #d9c48e;background:#fff;border-radius:99px;padding:6px 12px;font:800 14px Nunito,sans-serif}
-.gse-ok,.gse-raus{display:block;width:100%;background:var(--green);color:#fff;border:0;border-radius:14px;padding:12px;font:800 16px Nunito,sans-serif;cursor:pointer}.gse-zeile{display:flex;gap:8px}.gse-raus{background:#fff;color:#c62828;border:1.5px solid #e3b3b3}
-.gse-sticker{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 10px}.gse-sticker button{font-size:30px;background:none;border:0;height:48px;cursor:pointer}
-.gsw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.gsw-b{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border:2px solid #d9c48e;border-radius:18px;background:#fff;font:800 15px Nunito,sans-serif;color:#2c2418;cursor:pointer}.gsw-b b{font-size:30px;line-height:1}
 .card-x{float:right;margin:-12px -8px 0 8px;background:none;border:0;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.6;width:40px;height:40px;cursor:pointer;padding:0}.card-x:active{opacity:1}
 .woche{display:flex;flex-direction:column;gap:6px;width:100%;margin:10px 0 6px;padding:12px 14px;border:2px solid #d4a32a;border-radius:18px;background:linear-gradient(#fff6d6,#ffe9a8);box-shadow:0 4px 0 #c9a227;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .wo-kopf small{display:block;font:800 12px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8a6a10}.wo-kopf b{font-size:19px}.wo-top{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:15px}.wo-top i{font-style:normal;color:#6b5a3a;font-weight:600}.wo-top .ich{color:var(--green)}.wo-ich{font-weight:800;font-size:14px;color:var(--green)}.wo-vor{font-size:13px;color:#6b5a3a}
@@ -1138,6 +1172,7 @@ function overlay(html, buttons) {
   const bt = '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${/^(Zurück|Zum Startbildschirm|Zur Landkarte|Zur Karte)/.test(b.t) ? 'nav' : ''} ${b.alt ? 'alt' : ''} ${b.lock ? 'lock' : ''} ${b.cls || ''}" data-i="${i}"${b.lock ? ' aria-label="Gesperrt: ' + b.t.replace(/<[^>]*>/g, '') + '"' : ''}>${b.lock ? `<span>${b.t}</span>` : b.t}</button>`).join('') + '</div>';
   const alsBlatt = (Date.now() - sheetWunsch < 4000 || (sheetOffen && mode === 'menu' && !html.includes('id="spListe"'))) && !$('ov').classList.contains('hide') && mode !== 'mini' && mode !== 'play', warStart = !!$('card').querySelector('#spListe') || !!$('cardMenu')?.querySelector('#spListe');
   sheetWunsch = 0; let rollen = null; if (!alsBlatt && sheetOffen) { rollen = $('cardMenu').scrollTop; sheetZu(); } else if (alsBlatt && !sheetOffen) sheetAuf();
+  if ($('card').classList.contains('startseite')) { $('card').classList.remove('startseite'); $('ov').classList.remove('ovstart'); }
   $('card').innerHTML = html.includes('<!--btns-->') ? html.replace('<!--btns-->', bt) : html + bt;
   setTimeout(() => { try { zuEinbauen(); } catch (e) {} }, 0);
   $('card').querySelectorAll('.btn').forEach(el => el.onclick = () => { initAudio(); tone(660, .08, 'triangle'); buttons[+el.dataset.i].f(); });
@@ -1208,47 +1243,56 @@ function menu(ziel) {
     return overlay(`<h2>📜 Die verwehte Chronik</h2><p>${CHRONIK_INTRO}</p><!--btns-->`, [{t: '🔎 Auf geht’s, Seiten suchen!', f: () => menu()}]); }
   mode = 'menu'; mini.on = false; stick.style.display = 'none'; document.body.classList.remove('abtnL'); document.querySelectorAll('.hbar,#mobar').forEach(e => e.style.display = 'none'); $('fbal').hidden = true; $('mhud').hidden = $('mhint').hidden = $('mrun').hidden = $('kbtn').hidden = $('mpick').hidden = $('abtn').hidden = true;
   const cont = st.level > 0, desk = !matchMedia('(pointer:coarse)').matches, soon = GAMES.filter(g => !g.ready), z = sozZahl(), gl = z.feed + z.news;
-  overlay(`<div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte">${onlineChip()}</span>
-      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Wos isch passiert">🔔<i class="kbadge" id="kbGlocke" ${gl ? '' : 'hidden'}>${gl > 9 ? '9+' : gl}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
-    <div class="offlzeile"><span id="offlTop" hidden></span></div>${apiOk() ? `<div class="gsl" id="gsLeiste">${gsLeisteHtml()}</div>` : ''}
-    <img class="cover" src="cover.jpg?v=7" alt="Es war einmal in Hossingen" width="1280" height="720"><h1 class="sr">Es war einmal in Hossingen</h1>
-    ${playerName ? `<p class="hallo">Servus <b>${esc(playerName)}</b>! <button type="button" class="linkbtn kl-nedu">Ned du?</button></p>`
-      : `<div class="namebox"><p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler und spiel dich durch ${ORDER.length} Dorfspiele.</p><label class="lbl" for="pname">Wie heißt du? (für die Bestenliste)</label>
+  overlay(`<div class="obn-gruen"><div class="kopfl"><button type="button" class="klb kl-snd" aria-label="Musik und Ton" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button><span class="kl-mitte"><span id="offlTop" hidden></span></span>
+      ${apiOk() ? `<button type="button" class="klb kl-glocke" aria-label="Für di: wer auf di reagiert hot">🔔<i class="kbadge" id="kbGlocke" ${glN() ? '' : 'hidden'}>${glN() > 9 ? '9+' : glN()}</i></button>` : ''}<button type="button" class="klb kl-ich" aria-label="Mein Menü">${playerName ? esc(playerName.slice(0, 1).toUpperCase()) : '👤'}<i class="kbadge" id="kbIch" ${rueckNeu().length ? '' : 'hidden'}>${rueckNeu().length}</i></button></div>
+    ${apiOk() ? '<div id="lagSlot"></div>' : ''}<div class="onlzeile">${onlineChip()}${apiOk() ? '<button type="button" class="rausf">⚔️ Wen rausfordern</button>' : ''}</div></div>
+    <div class="home"><h1 class="sr">Es war einmal in Hossingen</h1>
+    ${playerName ? '' : `<div class="namebox"><p class="lead">Hilf Marcilus durchs Brunnental hinauf zum Gasthaus Adler und spiel dich durch ${ORDER.length} Dorfspiele.</p><label class="lbl" for="pname">Wie heißt du? (für die Bestenliste)</label>
         <div class="namezeile"><input id="pname" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="z. B. Marcilus"><button type="button" class="btn nameok">Los</button></div>
         <p class="err" id="perr" hidden>Bitte gib zuerst deinen Namen ein.</p>${apiOk() ? '<p class="small" style="margin:4px 0 0">Erscheint in der Bestenliste für alle, am besten ein Spitzname.</p><p class="small" style="margin:6px 0 0"><button type="button" class="linkbtn kl-wechsel">📱 Schon auf einem anderen Handy gspielt?</button></p>' : ''}</div>`}
     ${dorfFrei() ? '' : `<p class="lockinfo">🔒 ${ORDER.length} Dorfspiele warten. Sie gehen auf, sobald du das Hauptspiel einmal bis zum Adler geschafft hast.</p>`}
     <!--btns-->
-    ${jahrZeit() && apiOk() ? '<button type="button" class="naechst jahrk"><span class="nicon">🎆</span><span class="ntxt"><small>Jahresrückblick</small><b>Dein Jahr 2026</b><em>Runden, Lieblingsspiel, Rekorde …</em></span><span class="nlos">▶</span></button>' : ''}
+    ${apiOk() ? `<div id="fdVorschau">${feedVorschau()}</div>` : ''}
     <div id="tippSlot"></div>${apiOk() ? `<div id="wocheSlot">${wocheHtml()}</div>` : ''}
-    <button type="button" class="btn haupt hsbtn">${cont ? `▶ Hauptspiel: weiter mit Abschnitt ${st.level + 1}` : '▶ Hauptspiel: Lautlingen → Adler'}${sterneTxt('main')}</button>
-    ${cont ? '<button type="button" class="linkbtn hsneu">↺ Hauptspiel von vorn</button>' : ''}
-    <h3 class="abschn" id="abKarte">🗺 Landkarte</h3><p class="small">Tipp auf einen Ort. ${desk ? 'Zoomen mit + und −.' : 'Zoomen mit zwei Fingern.'}</p>${mapSvg()}<p class="small" id="mapinfo" aria-live="polite"></p>
-    <h3 class="abschn" id="abSpiele">🎲 Alle Spiele</h3><button type="button" class="suchknopf">🔍 Suchen: Spiele, Leute, Neuigkeiten …</button><div class="sfilter" role="group" aria-label="Spiele filtern">${SP_FILTER.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === spFilter}">${t}</button>`).join('')}</div><div id="spListe"></div>
-    ${soon.length ? `<details><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
-    <button type="button" class="btn alt werben empfbtn">📣 Freunde einladen: Bild oder Video schicken</button>
-    <details><summary>🏆 ${apiOk() ? 'Top 5: Bester Hossinger (alle Spiele)' : 'Bestenliste auf diesem Handy'}</summary>${apiOk() ? '<div id="menuboard"><p class="small">Lädt …</p></div>' : boardHtml()}</details>
-    <details><summary>So wird gespielt</summary>${HOWTO}</details>
+    ${jahrZeit() && apiOk() ? '<button type="button" class="naechst jahrk"><span class="nicon">🎆</span><span class="ntxt"><small>Jahresrückblick</small><b>Dein Jahr 2026</b><em>Runden, Lieblingsspiel, Rekorde …</em></span><span class="nlos">▶</span></button>' : ''}
+    <div class="kartebox" id="abKarte">${mapSvg()}</div><p class="small" id="mapinfo" aria-live="polite"></p>
+    <button type="button" class="suchknopf"><span>🔍</span> Such: Spiel, Name, Spruch …</button>
+    ${spKopf()}
+    <div id="spBox" ${spOffen() ? '' : 'hidden'}><div class="sfilter" role="group" aria-label="Spiele filtern"><button type="button" class="sortk" aria-label="Sortieren" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${SP_FILTER.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === spFilter}">${t}</button>`).join('')}</div>
+      <div class="sortwahl" hidden>${SP_SORT.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === spSort}">${t}</button>`).join('')}</div><div id="spListe"></div></div>
+    ${soon.length ? `<details class="unten"><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
+    <div class="aktionen">${AKTIONEN().map((x, i) => `<button type="button" class="akt" data-akt="${i}"><span class="akt-ic">${x[0]}</span><span class="akt-tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="akt-pf">›</span></button>`).join('')}</div>
+    <div class="unten"><details><summary>So wird gespielt</summary>${HOWTO}</details>
     <details><summary>Die Geschichte</summary>${STORY}</details>
     <details><summary>Schwäbisch für Neigschmeckte</summary>${WB}</details>
-    <p class="small" style="opacity:.7">Rote Spur auf der Karte: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p>
-    <div class="fuss">${istApp() ? '' : '<button class="linkbtn applink">📲 Als App aufs Handy</button>'}<button class="linkbtn introlink">🎬 Intro nochmal ansehen</button><button class="linkbtn implink">§ Impressum &amp; Datenschutz</button></div>`,
+    <p class="small" style="opacity:.7">Rote Spur auf der Karte: Hauptspiel von Lautlingen über die Hossinger Leiter zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p></div>
+    </div>`,
     KACHELN(menu));
-  const card = $('card'), q = s => card.querySelector(s);
+  const card = $('card'), q = s => card.querySelector(s); card.classList.add('startseite'); $('ov').classList.add('ovstart'); if (card.contains(document.activeElement)) document.activeElement.blur();
   const hs = () => { if (!nameDa()) return; cont || anleitungGesehen() ? startLevel() : anleitungKarte(); };
-  q('.hsbtn').onclick = () => { initAudio(); hs(); };
-  if (q('.hsneu')) q('.hsneu').onclick = () => { if (nameDa()) { newGame(); startLevel(); } };
   q('.kl-snd').onclick = () => { initAudio(); setSound(!soundOn); q('.kl-snd').textContent = soundOn ? '🔊' : '🔇'; q('.kl-snd').setAttribute('aria-pressed', soundOn); };
-  if (q('.kl-glocke')) q('.kl-glocke').onclick = () => { nameDa(true); showFeed(); };
+  if (q('.kl-glocke')) q('.kl-glocke').onclick = () => { nameDa(true); showFuerDi(); };
   q('.kl-ich').onclick = () => { nameDa(true); showMehr(); };
   if (q('.kl-nedu')) q('.kl-nedu').onclick = () => { playerName = ''; try { localStorage.removeItem('hossingen-name'); } catch (e) {} menu(); setTimeout(() => $('pname')?.focus(), 100); };
   const inp = $('pname'); if (inp) { inp.value = ''; const ok = () => { if (nameDa()) menu(); };
     if (q('.kl-wechsel')) q('.kl-wechsel').onclick = () => showWechsel();
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
-  q('.empfbtn').onclick = () => showEmpfehlen(menu); if (q('.jahrk')) q('.jahrk').onclick = showJahr;
-  q('.introlink').onclick = () => vorspann(true); if (q('.applink')) q('.applink').onclick = () => showApp(menu); q('.implink').onclick = () => showImpressum(menu);
-  q('.sfilter').onclick = e => { const b = e.target.closest('button'); if (!b) return; spFilter = b.dataset.f; try { localStorage.setItem('hossingen-spfilter', spFilter); } catch (e) {}
-    q('.sfilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); spListe(); };
-  $('spListe').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; initAudio(); spielOeffnen(b.dataset.id); };
+  if (q('.jahrk')) q('.jahrk').onclick = showJahr;
+  card.querySelectorAll('.akt').forEach(b => b.onclick = () => { initAudio(); AKTIONEN()[+b.dataset.akt][3](); });
+  if (q('.rausf')) q('.rausf').onclick = () => { initAudio(); if (nameDa()) showRausfordern(); };
+  if ($('fdVorschau')) $('fdVorschau').onclick = () => { nameDa(true); showFeed(); };
+  q('.spauf').onclick = () => { const o = !spOffen(); try { localStorage.setItem('hossingen-spiele-offen', o ? '1' : '0'); } catch (e) {} q('.spauf').setAttribute('aria-expanded', o); $('spBox').hidden = !o; };
+  if (q('.wegpill')) q('.wegpill').onclick = () => { try { localStorage.setItem('hossingen-spiele-offen', '1'); } catch (e) {} q('.spauf').setAttribute('aria-expanded', true); $('spBox').hidden = false; q('.sfilter [data-f="thronweg"]')?.click(); q('.sfilter').scrollIntoView({block: 'start', behavior: 'smooth'}); };
+  q('.sortk').onclick = e => { e.stopPropagation(); const w = q('.sortwahl'); w.hidden = !w.hidden; q('.sortk').setAttribute('aria-expanded', !w.hidden); };
+  q('.sortwahl').onclick = e => { const b = e.target.closest('button'); if (!b) return; spSort = b.dataset.s; try { localStorage.setItem('hossingen-spsort', spSort); } catch (e) {}
+    q('.sortwahl').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); q('.sortwahl').hidden = true; q('.sortk').setAttribute('aria-expanded', false); q('.sortk').classList.toggle('an', spSort !== 'nr'); spListe(); };
+  q('.sortk').classList.toggle('an', spSort !== 'nr');
+  q('.sfilter').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; spFilter = b.dataset.f; try { localStorage.setItem('hossingen-spfilter', spFilter); } catch (e) {}
+    q('.sfilter').querySelectorAll('button[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); spListe(); };
+  $('spListe').onclick = e => { if (e.target.closest('.hsneu')) { if (nameDa()) { initAudio(); newGame(); startLevel(); } return; }
+    if (e.target.closest('.hsbtn')) { initAudio(); hs(); return; }
+    const k = e.target.closest('[data-art]'); if (k) { const z = new Set(artZu()), a = k.dataset.art; z.has(a) ? z.delete(a) : z.add(a); try { localStorage.setItem('hossingen-art-zua', JSON.stringify([...z])); } catch (e) {} spListe(); return; }
+    const b = e.target.closest('[data-id]'); if (!b) return; initAudio(); spielOeffnen(b.dataset.id); };
   mapZoom(q('svg.map'));
   card.querySelectorAll('.pin').forEach(el => el.onclick = () => {
     if (mapMoved > 8) return; // war ein Verschieben, kein Tippen
@@ -1258,15 +1302,12 @@ function menu(ziel) {
     else if (g.ready) { tone(660, .08, 'triangle'); spielOeffnen(id); }
     else { tone(330, .08, 'triangle'); $('mapinfo').innerHTML = `${g.icon} <b>${esc(g.name)}</b>: kommt bald.`; }
   });
-  spListe(); tippZeigen(); wocheZeigen(); gsLeisteZeigen(); offlineAnzeige(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
+  spListe(); tippZeigen(); wocheZeigen(); offlineAnzeige(); if (window.Lag) Lag.leiste(); q('.suchknopf').onclick = () => { nameDa(true); showSuche(); };
   if (apiOk()) {
-    api(`gesamt?geraet=${geraetId()}`).then(d => { const box = $('menuboard'); if (!box) return;
-      box.outerHTML = d ? (d.liste.length ? onlineListe(d.liste.slice(0, 5), true) + '<button class="linkbtn alleb">Ganze Bestenliste ansehen</button>' : '<p class="small">Noch keine Einträge. Sei der Erste!</p>') : boardHtml(); });
-    card.addEventListener('click', e => { if (e.target.closest('.alleb')) showBestenliste(); });
-    wocheLaden(); gsLaden();
+    wocheLaden(); if (window.Lag) Lag.laden();
     Promise.all([api('uebersicht'), api('feed')]).then(([u, f]) => { if (u) { uebDaten = u; try { localStorage.setItem('hossingen-ueb', JSON.stringify(u)); } catch (e) {} }
-      if (f && f.ereignisse) { feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
-      if (mode === 'menu' && $('spListe')) { spListe(); tippZeigen(); } });
+      if (f && f.ereignisse) { feedVorMerken(f); feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
+      if (mode === 'menu' && $('spListe')) { spListe(); tippZeigen(); spKopfNeu(); if ($('fdVorschau')) $('fdVorschau').innerHTML = feedVorschau(); } });
   }
   if (ziel === 'karte') setTimeout(() => $('abKarte')?.scrollIntoView({block: 'start'}), 50);
   setTimeout(sozNewsKarte, 600);
@@ -1287,6 +1328,45 @@ function spielInfo(id) {
   const fuehre = !!erster && erster.g === ich, weg = !fuehre && !!feedKurz?.some(x => x[0] === id && x[1] === ich);
   return {id, st: ms, gespielt: ms !== undefined, n: u.n, top: u.top, erster, fuehre, weg};
 }
+/* Spielarten wie in Loidl Park (ARTEN in main.js). Neues Spiel hier eintragen, sonst landet es in „✨ Sonstigs“. */
+const ARTEN = [
+  ['ziel', '🎯 Zielen und Werfen', ['7m', 'kegeln', 'drachen', 'voelkerball', 'raubritter']],
+  ['renna', '🏃 Rennen und Fahren', ['grenz', 'ski', 'schanze', 'sack', 'kutsche', 'fass', 'tauchen', 'schlitten', 'bagger', 'schmuggler', 'reiter']],
+  ['gschick', '⚡ Reaktion und Gschick', ['maus', 'stock', 'burtel', 'kisten', 'brunnen', 'laterne', 'feuerwehr']],
+  ['feiern', '🍻 Feiern und Genießen', ['krone', 'lamm', 'most', 'hockete', 'pommes', 'party', 'weckle']],
+  ['viecher', '🐄 Viecher', ['bauernhof', 'schaefer', 'hammel', 'maikaefer']],
+  ['schaffa', '🔨 Schaffa und Werkeln', ['schuh', 'grombira', 'museum', 'kirche', 'goela', 'gaertnerei', 'neubau', 'holz']],
+  ['raetsel', '🧠 Rätsel und Sagen', ['rat', 'kelten', 'hexe']],
+  ['brauch', '🔥 Dorfleben und Brauchtum', ['feuer', 'maibaum', 'loben']],
+];
+let spArt = 'art'; // immer nach Art gruppiert (wie Loidl Park seit 29.12.2026, die Chip-Leiste dafür ist weg)
+const SP_SORT = [['nr', '🔢 Reihenfolge im Dorf'], ['oft', '🎮 Am meisten gspielt'], ['wenig', '🌱 Am wenigsten gspielt'], ['sterne', '⭐ Wenigste Sterne zuerst'], ['name', '🔤 Nach Name']];
+let spSort = 'nr'; try { spSort = localStorage.getItem('hossingen-spsort') || 'nr'; } catch (e) {} if (!SP_SORT.some(x => x[0] === spSort)) spSort = 'nr';
+function spOffen() { try { return localStorage.getItem('hossingen-spiele-offen') !== '0'; } catch (e) { return true; } }
+function spZahlen() { const l = ORDER.filter(id => GAMES.find(g => g.id === id)?.ready), ms = meister(); return {n: l.length, st: l.reduce((a, id) => a + Math.min(3, ms[id] || 0), 0), weg: l.filter(id => spielInfo(id).weg).length}; }
+function spKopf() { const z = spZahlen(), o = spOffen();
+  return `<div class="spkopf" id="abSpiele"><button type="button" class="spauf" aria-expanded="${o}"><svg class="spdr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 6.5h13a1 1 0 0 1 .8 1.6l-6.5 8.2a1 1 0 0 1-1.6 0L2.7 8.1a1 1 0 0 1 .8-1.6z" fill="currentColor"/></svg><span class="spt">Alle Spiele</span><small>${z.n} (${z.st}/${z.n * 3} ⭐)</small></button>${z.weg ? `<button type="button" class="wegpill" aria-label="${z.weg} Spiele mit Thron weg">⚔️ ${z.weg}</button>` : ''}</div>`; }
+function spKopfNeu() { const k = document.querySelector('#card .spkopf'); if (!k) return; const o = k.querySelector('.spauf').getAttribute('aria-expanded'); const t = document.createElement('div'); t.innerHTML = spKopf(); const n = t.firstElementChild; k.querySelector('.spauf small').textContent = n.querySelector('small').textContent;
+  const p = k.querySelector('.wegpill'), pn = n.querySelector('.wegpill'); if (p && pn) p.textContent = pn.textContent; else if (p) p.remove(); else if (pn) { k.appendChild(pn); pn.onclick = () => { $('spBox').hidden = false; k.querySelector('.spauf').setAttribute('aria-expanded', true); document.querySelector('#card .sfilter [data-f="thronweg"]')?.click(); }; } k.querySelector('.spauf').setAttribute('aria-expanded', o); }
+/* Feed-Vorschau unter den Kacheln: die letzten 2 Einträge aus „Wos isch passiert“, antippen öffnet den Feed */
+function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
+    ...(f.news || []).slice(0, 2).map(n => ({i: '📣', t: n.titel, z: n.zeit}))].sort((a, b) => b.z - a.z).slice(0, 2);
+  try { localStorage.setItem('hossingen-feedvor', JSON.stringify(l)); } catch (e) {} }
+function feedVorschau() { let l = []; try { l = JSON.parse(localStorage.getItem('hossingen-feedvor')) || []; } catch (e) {} if (!l.length) return '';
+  const uhr = z => { const d = new Date(z), h = new Date(); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : d.toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); };
+  return `<button type="button" class="fdv" aria-label="Wos isch los öffnen">${l.map(x => `<span class="fdv-z"><span class="fdv-i">${x.i}</span><span class="fdv-t">${esc(x.t)}</span><span class="fdv-u">${uhr(x.z)}</span></span>`).join('')}</button>`; }
+/* ⚔️ Wen rausfordern: Spiel aussuchen, dann geht der Duell-Link mit deinem Bestwert raus (teilen() wie nach dem Spiel) */
+function eigenBest(id) { let b = []; try { b = JSON.parse(localStorage.getItem('hossingen-' + id)) || []; } catch (e) {} const w = b.map(x => +x.s).filter(x => isFinite(x)); if (!w.length) return null; return WENIGER_BESSER.includes(id) ? Math.min(...w) : Math.max(...w); }
+function showRausfordern() { sheetWunsch = Date.now(); mode = 'menu';
+  const l = ORDER.filter(id => GAMES.find(g => g.id === id)?.ready && eigenBest(id) !== null).map(id => ({id, s: eigenBest(id), st: Math.max(1, Math.min(3, meister()[id] || 1))}));
+  overlay(`<h2>⚔️ Wen rausfordern</h2><p class="small">${l.length ? 'Such dir a Spiel aus. Dein Bestwert geht als Herausforderung raus, per WhatsApp oder wie du magsch.' : 'Spiel zerscht a Dorfspiel, dann kannsch mit deinem Bestwert wen rausfordern.'}</p>
+    <div class="rfliste">${l.map(x => `<button type="button" class="gk" data-rf="${x.id}"><span class="gk-ic">${spielIcon(x.id)}</span><span class="gk-tx"><b>${esc(spielName(x.id))}</b><span class="gk-info"><span>Dein Bestwert: ${esc(wertTxt(x.id, x.s))}</span></span></span><span class="akt-pf">›</span></button>`).join('')}</div><div class="teilen"></div><!--btns-->`, [{t: 'Zurück', alt: 1, f: menu}]);
+  $('card').querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { const x = l.find(y => y.id === b.dataset.rf); initAudio(); teilen(x.id, x.s, x.st); });
+}
+function artZu() { try { return JSON.parse(localStorage.getItem('hossingen-art-zua')) || []; } catch (e) { return []; } }
+function artVon(id) { const a = ARTEN.find(x => x[2].includes(id)); return a ? a[0] : 'sonst'; }
+function hauptKarte() { const cont = st.level > 0, n = meister().main || 0; // Hauptspiel als eigene, hervorgehobene Karte ganz oben in „Alle Spiele“
+  return `<div class="gk hk"><button type="button" class="hk-los hsbtn"><span class="gk-ic">🏰</span><span class="gk-tx"><b>Hauptspiel: Lautlingen → Adler</b><span class="gk-info">${cont ? `<span>▶ weiter mit Abschnitt ${st.level + 1}</span>` : '<span>▶ Los geht’s durchs Brunnental</span>'}<span class="gk-st">${n ? `<i class="an">${'★'.repeat(Math.min(3, n))}</i>${'★'.repeat(3 - Math.min(3, n))}` : ''}</span></span></span></button>${cont ? '<button type="button" class="linkbtn hsneu">↺ von vorn</button>' : ''}</div>`; }
 function spListe() {
   const box = $('spListe'); if (!box) return; const frei = dorfFrei();
   let l = ORDER.filter(id => GAMES.find(g => g.id === id)?.ready).map((id, i) => ({...spielInfo(id), nr: i + 1}));
@@ -1297,12 +1377,20 @@ function spListe() {
   else if (f === 'fast') l = l.filter(x => x.st === 2);
   else if (f === 'schwach') l = l.filter(x => x.gespielt && x.st <= 1).sort((a, b) => a.st - b.st);
   else if (f === 'best') l = l.filter(x => x.gespielt).sort((a, b) => (b.fuehre - a.fuehre) || (b.st - a.st));
+  if (f !== 'schwach' && f !== 'best' && spSort !== 'nr') l.sort(spSort === 'oft' ? (a, b) => b.n - a.n : spSort === 'wenig' ? (a, b) => a.n - b.n : spSort === 'sterne' ? (a, b) => (a.st ?? -1) - (b.st ?? -1) : (a, b) => String(LISTE[a.id]).localeCompare(String(LISTE[b.id]), 'de'));
   const leer = {thronweg: 'Dir hot grad koiner den Thron gnomma. 👍', stehlen: 'Du führsch überall, wo’s scho an Ersten gibt!', neu: 'Du hosch scho alles gspielt. Respekt!', fast: 'Grad koi Spiel mit 2 Sternen.', schwach: 'Koi schwaches Spiel, sauber!', best: 'Noch nix gspielt.'};
-  box.innerHTML = l.length ? l.map(x => { const g = GAMES.find(y => y.id === x.id), st = x.st || 0;
+  if (spArt !== 'art' && spArt !== 'ohne') l = l.filter(x => artVon(x.id) === spArt);
+  const karte = x => { const g = GAMES.find(y => y.id === x.id), st = x.st || 0;
     return `<button type="button" class="gk ${x.fuehre ? 'gold' : ''} ${frei ? '' : 'zu'}" data-id="${x.id}"><span class="gk-nr">${x.nr}</span><span class="gk-ic">${g.icon}</span><span class="gk-tx"><b>${esc(LISTE[x.id])}${x.fuehre ? ' 🏆' : ''}</b>
       <span class="gk-info"><span class="gk-st">${x.gespielt ? `<i class="an">${'★'.repeat(st)}</i>${'★'.repeat(3 - st)}` : '<span class="neu-pill">Neu</span>'}</span>${x.erster ? `<span>👑 ${x.fuehre ? 'Du' : esc(x.erster.name)}</span>` : ''}${x.n ? `<span>🎮 ${x.n}×</span>` : ''}${x.weg ? '<span class="gk-weg">⚔️ Thron weg</span>' : ''}</span></span>
-      ${x.top.length ? `<span class="gk-top">${x.top.map((t, i) => `<span>${['🥇', '🥈', '🥉'][i]} ${esc(t.name.slice(0, 10))}</span>`).join('')}</span>` : ''}${frei ? '' : '<span class="gk-zu">🔒</span>'}</button>`; }).join('')
-    : `<p class="small">${leer[f] || ''}</p>`;
+      ${x.top.length ? `<span class="gk-top">${x.top.map((t, i) => `<span>${['🥇', '🥈', '🥉'][i]} ${esc(t.name.slice(0, 10))}</span>`).join('')}</span>` : ''}${frei ? '' : '<span class="gk-zu">🔒</span>'}</button>`; };
+  let h = hauptKarte();
+  if (!l.length) h += `<p class="small">${leer[f] || 'Do isch grad nix dabei.'}</p>`;
+  else if (spArt !== 'art') h += l.map(karte).join('');
+  else { const zu = artZu();
+    [...ARTEN, ['sonst', '✨ Sonstigs', []]].forEach(([k, t]) => { const g = l.filter(x => artVon(x.id) === k); if (!g.length) return; const offen = f !== 'alle' || !zu.includes(k);
+      h += `<button type="button" class="artk" data-art="${k}" aria-expanded="${offen}"><span class="artk-dr">${offen ? '▾' : '▸'}</span>${t}<small>${g.length}</small></button>${offen ? g.map(karte).join('') : ''}`; }); }
+  box.innerHTML = h;
 }
 // Tipp: ein Spiel mit persönlichem Grund. Bleibt stehen, solange der Grund noch passt
 function tippWahl() {
@@ -1318,7 +1406,7 @@ function tippWahl() {
 }
 function tippZeigen() {
   const box = $('tippSlot'); if (!box) return; const t = tippWahl(); if (!t) { box.innerHTML = ''; return; }
-  box.innerHTML = `<button type="button" class="naechst tipp"><span class="nicon">${spielIcon(t.id)}</span><span class="ntxt"><small>💡 Tipp für di</small><b>${esc(spielName(t.id))}</b><em>${t.txt}</em></span><span class="nlos">▶</span></button>`;
+  box.innerHTML = `<button type="button" class="naechst tipp"><span class="nicon">${spielIcon(t.id)}</span><span class="ntxt"><small>💡 Tipp für di</small><b>${esc(spielName(t.id))}</b><em>${t.txt}</em></span><span class="nlos">›</span></button>`;
   box.firstChild.onclick = () => { initAudio(); spielOeffnen(t.id); };
 }
 function showMehr() { sheetWunsch = Date.now();
@@ -2176,13 +2264,15 @@ function showEmpfehlen(zur = menu) { sheetWunsch = Date.now();
     const alt = card.querySelector('.empfalt'); // ohne Teilen-Menü: WhatsApp-Link und Datei speichern
     alt.innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp-Nachricht</a>${f ? `<a class="btn alt" download="${f.name}" href="${URL.createObjectURL(f)}">${art === 'video' ? '🎬 Video' : '🖼 Bild'} speichern</a>` : ''}<p class="small">Speichere das ${art === 'video' ? 'Video' : 'Bild'} und häng es in WhatsApp an die Nachricht an.</p>`; };
 }
-const KACHELN = zur => { const k = [...(apiOk() ? [{t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
-  {t: `<b>📜</b>Chronik ${seiten()}/${ORDER.length}`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen ${abzHabe().length}/${ABZ.length}`, cls: 'kachel', f: () => showAbzeichen(zur)},
-  {t: '<b>💡</b>Idee / Sage', cls: 'kachel', f: () => { nameDa(true); showIdee(zur); }}];
-  if (apiOk()) { const nimm = () => nameDa(true); const z = sozZahl();
-    k.push({t: `<b>📰</b>Neuigkeiten<i class="kbadge" id="kbNews" ${z.news ? '' : 'hidden'}>${z.news > 9 ? '9+' : z.news}</i>`, cls: 'kachel', f: () => { nimm(); showNews(); }},
-      {t: `<b>🔔</b>Wos isch passiert<i class="kbadge" id="kbFeed" ${z.feed ? '' : 'hidden'}>${z.feed > 9 ? '9+' : z.feed}</i>`, cls: 'kachel', f: () => { nimm(); showFeed(); }}); }
-  if (k.length === 3 || k.length === 6) k.forEach(b => b.cls += ' k3'); return k; };
+const KACHELN = zur => { const nimm = () => nameDa(true), z = sozZahl(); // vier Kacheln in einer Reihe wie in Loidl Park; Neuigkeiten und Idee stehen unten als Aktions-Karten
+  const k = [...(apiOk() ? [{t: `<b>📣</b>Wos isch los<i class="kbadge" id="kbFeed" ${z.feed + z.news ? '' : 'hidden'}>${z.feed + z.news > 9 ? '9+' : z.feed + z.news}</i>`, cls: 'kachel', f: () => { nimm(); showFeed(); }},
+    {t: '<b>🏆</b>Bestenliste', cls: 'kachel', f: () => showBestenliste()}] : []),
+    {t: `<b>📜</b>Chronik<small>${seiten()}/${ORDER.length}</small>`, cls: 'kachel', f: () => showChronik(zur)}, {t: `<b>🏅</b>Abzeichen<small>${abzHabe().length}/${ABZ.length}</small>`, cls: 'kachel', f: () => showAbzeichen(zur)}];
+  if (k.length === 2) k.forEach(b => b.cls += ' k2'); return k; };
+const AKTIONEN = () => [['📣', 'Freunde einladen', 'Bild oder Video schicken', () => showEmpfehlen(menu)],
+  ['💡', 'Idee, Sage oder Spitzname', 'Erzähl’s uns, vielleicht kommt’s ins Spiel', () => { nameDa(true); showIdee(menu); }],
+  ['💬', 'Wos isch ned recht?', 'Idee, Fehler oder Wunsch schicken', () => { nameDa(true); showIdee(menu, 'sonst'); }]];
+
 /* ---------- Minispiel: 7m-Schießen auf dem Greut ---------- */
 const mini = {on: false, id: '', sc: null, cam: null, upd: null};
 const SEVEN = 8; // Würfe pro Serie
@@ -4512,12 +4602,13 @@ async function api(pfad, opt) {
 /* ---------- Besucherzähler und "gerade online" (anonym: nur die zufällige Geräte-Nummer) ---------- */
 let onlineN = null, pingNeu = true, pingUhr = 0;
 function wasLaeuft() { return mode === 'mini' || mode === 'minidone' ? mini.id : mode === 'play' || mode === 'done' ? 'main' : document.querySelector('#card svg.map') ? 'karte' : 'menu'; }
-function onlineChip() { return `<p class="onl" ${onlineN ? '' : 'hidden'}>🟢 <b>${onlineN || 0}</b> ${onlineN === 1 ? 'Hossinger' : 'Hossinger'} gerade online</p>`; }
+function onlineTxt() { return onlineN > 1 ? `🟢 <b>${onlineN}</b> Hossinger gerade online` : '🟢 Grad bloß du do'; }
+function onlineChip() { return `<p class="onl" ${onlineN ? '' : 'hidden'}>${onlineTxt()}</p>`; }
 async function ping(gespielt) {
   if (!apiOk() || document.hidden) return; pingUhr = Date.now();
   try { const r = await fetch('/api/ping', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({geraet: geraetId(), spiel: wasLaeuft(), neu: pingNeu, gespielt: gespielt || undefined}), keepalive: true});
     if (!r.ok) return; pingNeu = false; const d = await r.json(); onlineN = Math.max(1, +d.online || 1);
-    document.querySelectorAll('.onl').forEach(el => { el.hidden = false; el.innerHTML = `🟢 <b>${onlineN}</b> Hossinger gerade online`; });
+    document.querySelectorAll('.onl').forEach(el => { el.hidden = false; el.innerHTML = onlineTxt(); });
   } catch (e) {}
 }
 setTimeout(ping, 1500); setInterval(() => { if (Date.now() - pingUhr > 55000) ping(); }, 15000);
@@ -4842,17 +4933,17 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
 /* ---------- Neuigkeiten, „Wos isch passiert“ (Rekorde, Überholt, 3 Sterne) mit Reaktionen und Sprüchen, Meldungen ---------- */
 const SOZ_REAKT = ['👏', '😂', '🔥', '😮'], SOZ_TON = {'👏': [660, 880], '😂': [520, 780], '🔥': [300, 900], '😮': [700, 420]};
 const SOZ_SPRUECHE = ['Sauber!', 'Respekt, Kerle!', 'Des hol i mir zrück!', 'Revanche, du Seckel!', 'Glück ghet, sonst nix!', 'Heilandsack, wie hosch des gmacht?', 'Do kannsch dir a Scheible abschneida', 'Wart no, i komm!'];
-function soz() { try { return Object.assign({st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}, JSON.parse(localStorage.getItem('hossingen-soz')) || {}); } catch (e) { return {st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}; } }
+function soz() { try { return Object.assign({st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null, fdN: 0, fdT: 0}, JSON.parse(localStorage.getItem('hossingen-soz')) || {}); } catch (e) { return {st: 0, ab: 0, erG: 0, newsG: 0, newsK: 0, ids: [], newsIds: [], news: null}; } }
 function sozSetz(f) { const s = soz(); f(s); try { localStorage.setItem('hossingen-soz', JSON.stringify(s)); } catch (e) {} return s; }
 const sozIch = () => geraetId().slice(-8);
 const sozZahl = () => { const s = soz(); return {feed: s.ids.filter(i => i > s.erG).length, news: s.newsIds.filter(i => i > s.newsG).length}; };
-function sozBadges() { const z = sozZahl(); [['kbFeed', z.feed], ['kbNews', z.news], ['kbGlocke', z.feed + z.news]].forEach(([id, n]) => { const e = $(id); if (e) { e.textContent = n > 9 ? '9+' : n; e.hidden = !n; } }); }
+function sozBadges() { const z = sozZahl(); [['kbFeed', z.feed + z.news], ['kbGlocke', (soz().fdN || 0) + rueckNeu().length]].forEach(([id, n]) => { const e = $(id); if (e) { e.textContent = n > 9 ? '9+' : n; e.hidden = !n; } }); }
 let sozLaeuft = false;
 async function sozPruefen() {
   if (!apiOk() || document.hidden || sozLaeuft) return; sozLaeuft = true;
   try { const s = soz(), d = await api(`neu?st=${s.st}&geraet=${geraetId()}&ab=${s.ab}`); if (!d) return;
     const neuM = (d.meldungen || []).filter(m => m.id > s.ab);
-    sozSetz(x => { x.st = d.st; if (d.ids) { x.ids = d.ids; x.newsIds = d.newsIds; x.news = d.news; if (!x.erG && !x.newsG && !x.newsK) { x.erG = d.ids[0] || 0; x.newsG = x.newsK = (d.newsIds[0] || 0) - 1; } } if (neuM.length) x.ab = Math.max(...neuM.map(m => m.id)); });
+    sozSetz(x => { x.st = d.st; if (d.ids) { x.ids = d.ids; x.newsIds = d.newsIds; x.news = d.news; if (!x.erG && !x.newsG && !x.newsK) { x.erG = d.ids[0] || 0; x.newsG = x.newsK = (d.newsIds[0] || 0) - 1; if (!x.fdT) x.fdT = Date.now(); } } if (neuM.length) { x.ab = Math.max(...neuM.map(m => m.id)); x.fdN = (x.fdN || 0) + neuM.length; } });
     sozBadges(); if (neuM.length) sozMeldung(neuM); sozNewsKarte();
   } finally { sozLaeuft = false; }
 }
@@ -4862,21 +4953,47 @@ function sozMeldung(liste) { // Kärtchen oben: im Menü mit „Anschauen“, im
   const m = liste[0], mehr = liste.length > 1 ? ` <small>(+${liste.length - 1} weitere)</small>` : '';
   k.className = imSpiel ? 'klein' : ''; k.innerHTML = `<span>🔔</span><p>${esc(m.text)}${mehr}</p>${imSpiel ? '' : '<button>Anschauen</button>'}`; k.hidden = false;
   tone(880, .08, 'triangle', 1320, .05); clearTimeout(k._t); k._t = setTimeout(() => { k.hidden = true; }, imSpiel ? 7000 : 12000);
-  k.onclick = () => { k.hidden = true; if (imSpiel) return; if (!m.ereignis && /Gschicht/.test(m.text) && typeof gsMeine === 'function' && gsMeine().length) return gsZeigen('ich'); showFeed(m.ereignis); };
+  k.onclick = () => { k.hidden = true; if (imSpiel) return; showFuerDi(); };
 }
+/* ---------- 🔔 Für di: persönliche Meldungen (Reaktionen, Sprüche, Kommentare, Gschichtn, vom Thron gstoßa, Antworten vom Betreiber) ---------- */
+const glN = () => (soz().fdN || 0) + rueckNeu().length;
+function fdMeldung(t) { // „Name 🔥 zu …“ bzw. „Name: „…““ in Name, Emoji und Rest zerlegen
+  const m = String(t).match(/^(\S+?)(:?)\s([\s\S]*)$/); if (!m) return {name: '', emo: '🔔', rest: String(t), dp: false};
+  const e = m[3].match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u); return {name: m[1], dp: !!m[2], emo: m[2] || m[3].startsWith('„') ? '💬' : e ? e[1] : '🔔', rest: e && !m[2] ? m[3].slice(e[0].length) : m[3]};
+}
+async function showFuerDi() { sheetWunsch = Date.now(); mode = 'menu';
+  const t0 = soz().fdT || 0, kopf = '<h2>🔔 Für di</h2><p class="small">Wer auf di reagiert, wos gschrieben oder di vom Thron gstoßen hot.</p>';
+  const neuR = new Set(rueckNeu().map(f => f.id)); sozSetz(x => { x.fdN = 0; x.fdT = Date.now(); }); rueckGesehen(); sozBadges(); const kb = $('kbIch'); if (kb) kb.hidden = true;
+  overlay(kopf + '<div id="fdliste"><p class="small">Lädt …</p></div><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  const ich = sozIch(), [m, f] = await Promise.all([api(`neu?liste=1&geraet=${geraetId()}`), api('feed')]); if (f) sozDaten = f;
+  const ev = id => (f?.ereignisse || []).find(e => e.id === id), l = [];
+  (m?.meldungen || []).forEach(x => { const p = fdMeldung(x.text), e = x.ereignis > 0 ? ev(x.ereignis) : null;
+    l.push({z: x.zeit, neu: x.zeit > t0, av: p.name, html: `${p.emo} <b>${esc(p.name)}</b>${p.dp ? ':' : ''} ${esc(p.rest)}`, her: x.ereignis > 0 ? (e ? spielName(e.spiel) : 'Wos isch los') : 'Gschichtn', k: x.ereignis < 0 ? 'g:' + -x.ereignis : x.ereignis > 0 ? 'f:' + x.ereignis : ''}); });
+  (f?.ereignisse || []).filter(e => e.ueber_geraet === ich && (e.art === 'ueberholt' || e.art === 'gesamt')).forEach(e => l.push({z: e.zeit, neu: e.zeit > t0, av: e.name,
+    html: e.art === 'gesamt' ? `👑 <b>${esc(e.name)}</b> isch jetzt Bester Hossinger und hot di abglöst` : `⚔️ <b>${esc(e.name)}</b> hot di vom Thron gstoßa${e.wert !== '' ? ` (${esc(wertTxt(e.spiel, e.wert))})` : ''}`, her: e.art === 'gesamt' ? 'Bestenliste' : spielName(e.spiel), k: e.art === 'gesamt' ? 'b' : 's:' + e.spiel}));
+  rueckListe.filter(r => r.antwort || r.erledigt).forEach(r => l.push({z: r.erledigt_zeit || r.zeit, neu: neuR.has(r.id), av: '📬', html: r.antwort ? `📬 <b>Antwort</b> auf dei Rückmeldung: ${esc(r.antwort)}` : `✅ <b>Umgsetzt:</b> ${esc(String(r.text || '').slice(0, 80))}`, her: 'Rückmeldung', k: 'r'}));
+  l.sort((a, b) => b.z - a.z); const box = $('fdliste'); if (!box) return;
+  box.innerHTML = !m && !f ? '<p>Gerade keine Verbindung. Schau später nochmal rein.</p>' : l.length ? l.slice(0, 50).map((x, i) => `<button type="button" class="fdi${x.neu ? ' neu' : ''}" data-i="${i}"><span class="fd-av">${x.av === '📬' ? '📬' : esc(String(x.av || '?').slice(0, 1).toUpperCase())}</span><span class="fdi-t"><span>${x.html} <small class="fdi-h">(${esc(x.her)})</small></span><small>${sozWann(x.z)}</small></span></button>`).join('')
+    : '<p>Noch nix für di. Wenn jemand auf deine Rekorde oder Gschichtn reagiert, steht’s do.</p>';
+  box.onclick = e => { const b = e.target.closest('.fdi'); if (!b) return; const k = l[+b.dataset.i].k; initAudio();
+    if (k.startsWith('g:')) { if (window.Lag) Lag.zeig(+k.slice(2)); } else if (k.startsWith('f:')) showFeed(+k.slice(2)); else if (k.startsWith('s:')) spielOeffnen(k.slice(2)); else if (k === 'b') showBestenliste(); else if (k === 'r') showRueck(showFuerDi); };
+}
+try { const u = new URLSearchParams(location.search); if (u.get('fuerdi')) setTimeout(() => { if (playerName) showFuerDi(); }, 1300); } catch (e) {}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.url; if (!u || mode === 'mini' || mode === 'play') return; try { const q = new URL(u, location.origin).searchParams;
+  if (q.get('fuerdi')) showFuerDi(); else if (q.get('lag') && window.Lag) Lag.zeig(+q.get('lag')); else if (q.get('rueck')) showRueck(); else if (q.get('feed')) showFeed(+q.get('feed')); } catch (x) {} });
 function sozNewsKarte() { // neue Neuigkeit einmal als Karte zeigen, nur im Startmenü
   const s = soz(); if (!s.news || s.news.id <= s.newsK || mode !== 'menu' || !$('pname') || document.activeElement === $('pname')) return;
   sozSetz(x => { x.newsK = s.news.id; }); showNews(s.news.id, true);
 }
 const sozWann = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : m < 2880 ? 'gestern' : new Date(t).toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); };
 const sozSpielen = (id, duellMit) => { if (!playerName) { pop('Erst einen Namen eingeben'); return menu(); } duell = duellMit || null; if (id === 'main') startLevel(); else if (INTRO[id]) INTRO[id](); };
-async function showNews(markId, karte) { sheetWunsch = Date.now();
+async function showNews(markId, karte) { if (!karte) return showFeed(null, 'neu', markId); sheetWunsch = Date.now();
   mode = 'menu'; overlay('<h2>📰 Neuigkeiten</h2><p class="small">Lädt …</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   const d = await api('feed'); const s = soz(), liste = d ? d.news : [];
   if (d) sozSetz(x => { x.newsG = Math.max(x.newsG, liste[0]?.id || 0); x.newsK = Math.max(x.newsK, liste[0]?.id || 0); });
   const zeig = karte ? liste.filter(n => n.id === markId) : liste;
   overlay(`<h2>📰 ${karte ? 'Neu in Hossingen' : 'Neuigkeiten'}</h2>${!d ? '<p>Gerade keine Verbindung. Schau später nochmal rein.</p>' : zeig.length ? zeig.map(n => `<div class="news${n.id > s.newsG && !karte ? ' neu' : ''}${n.id === markId && !karte ? ' blink' : ''}"><small>${sozWann(n.zeit)}</small><h3>${esc(n.titel)}</h3>${n.text ? `<p>${esc(n.text).replace(/\n/g, '<br>')}</p>` : ''}${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<button class="btn klein2" data-spiel="${esc(n.spiel)}">▶ ${esc(spielName(n.spiel))}</button>` : ''}</div>`).join('') : '<p>Noch keine Neuigkeiten.</p>'}<!--btns-->`,
-    karte ? [{t: 'Weiter', f: menu}, {t: 'Alle Neuigkeiten', alt: 1, f: () => showNews()}] : [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+    karte ? [{t: 'Weiter', f: menu}, {t: '📣 Wos isch los', alt: 1, f: () => showFeed(null, 'neu', markId)}] : [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
   $('card').querySelectorAll('[data-spiel]').forEach(b => b.onclick = () => sozSpielen(b.dataset.spiel));
   sozBadges();
 }
@@ -4886,31 +5003,56 @@ function sozEintragText(e) {
   return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hat den ersten Rekord bei ${t} aufgestellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hat <b>${esc(e.ueber)}</b> bei ${t} überholt und ist jetzt Erster.${w}`
     : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> ist neuer <b>Bester Hossinger</b> und hat <b>${esc(e.ueber)}</b> abgelöst.` : `<b>${esc(e.name)}</b> hat bei ${t} zum ersten Mal ⭐⭐⭐ geholt.${w}`;
 }
-function sozListe(markId) {
-  const d = sozDaten, ich = sozIch(), s = soz();
-  return d.ereignisse.length ? d.ereignisse.map(e => { const mein = e.geraet === ich, rs = (d.reaktionen || []).filter(r => r[0] === e.id), sp = (d.sprueche || []).filter(x => x[0] === e.id), meinSp = sp.find(x => x[2] === ich);
-    return `<div class="ereig${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}<small>${sozWann(e.zeit)}</small></p></div>
+function sozListe(markId) { const d = sozDaten; return d.ereignisse.length ? d.ereignisse.map(e => sozEv(e, markId)).join('') : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>'; }
+function sozEv(e, markId) { const d = sozDaten, ich = sozIch(), s = soz(); { const mein = e.geraet === ich, rs = (d.reaktionen || []).filter(r => r[0] === e.id), sp = (d.sprueche || []).filter(x => x[0] === e.id), meinSp = sp.find(x => x[2] === ich);
+    return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
       <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
       <div class="ereakt">${SOZ_REAKT.map(r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; }).join('')}${mein ? '' : `<button class="espruch${meinSp ? ' an' : ''}">💬 Spruch</button>`}</div>
       ${sp.length ? `<div class="esprueche">${sp.map(x => `<p><b>${esc(x[3])}:</b> „${esc(SOZ_SPRUECHE[x[1]] || '')}“</p>`).join('')}</div>` : ''}
-      <div class="ewahl" hidden>${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }).join('')
-    : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>';
+      <div class="ewahl" hidden>${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }
 }
-async function showFeed(markId) { sheetWunsch = Date.now();
-  mode = 'menu'; overlay('<h2>🔔 Wos isch passiert</h2><p class="small">Lädt …</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  const d = await api('feed'); if (!d) return overlay('<h2>🔔 Wos isch passiert</h2><p>Gerade keine Verbindung. Schau später nochmal rein.</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  sozDaten = d; const zeichnen = () => { const box = $('sozliste'); if (box) box.innerHTML = sozListe(markId); };
-  overlay(`<h2>🔔 Wos isch passiert</h2><p class="small">Rekorde, Überholte und 3 Sterne aus dem ganzen Dorf. Gib Applaus oder schick an Spruch.</p><div id="sozliste">${sozListe(markId)}</div><!--btns-->`, [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-  sozSetz(x => { x.erG = Math.max(x.erG, d.ereignisse[0]?.id || 0); }); sozBadges();
-  if (markId) setTimeout(() => $('card').querySelector('.ereig.blink')?.scrollIntoView({block: 'center', behavior: 'smooth'}), 200);
+/* ---------- 📣 Wos isch los: Spiele, Neuigkeiten und Gschichtn in einem Strom (wie „Wos is los“ in Loidl Park) ---------- */
+const FD_FILTER = [['alle', 'Alle'], ['rekord', '🏆 Rekorde'], ['neu', '📣 Neues'], ['gs', '📸 Gschichtn']];
+function fdUhr(t) { return new Date(t).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}); }
+function fdTag(t) { const d = new Date(t), h = new Date(), g = new Date(Date.now() - 864e5); return d.toDateString() === h.toDateString() ? 'Heit' : d.toDateString() === g.toDateString() ? 'Gestern' : d.toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long'}); }
+function fdGschichtn() { // Gschichtn pro Person zusammengefasst, solange weniger als 2 Std. dazwischen liegen
+  const l = (window.Lag && Lag._daten && Lag._daten().lag || []).slice().sort((a, b) => a.zeit - b.zeit), out = [];
+  l.forEach(x => { const g = out.find(o => o.name === x.name && x.zeit - o.bis < 7200); if (g) { g.l.push(x); g.bis = x.zeit; } else out.push({name: x.name, l: [x], bis: x.zeit}); });
+  return out.map(g => ({z: g.bis * 1000, typ: 'gs', html: `<div class="ereig fdgs" data-typ="gs"><div class="ekopf"><span class="eicon fd-av">${esc(String(g.name).slice(0, 1).toUpperCase())}</span><p><b>${esc(g.name)}</b> hot ${g.l.length > 1 ? g.l.length + ' Gschichtn' : 'a Gschicht'} teilt${g.l[0].text ? `: ${esc(g.l[0].text)}` : ''}</p><span class="ezeit">${fdUhr(g.bis * 1000)}</span></div>
+    <div class="fdgs-l">${g.l.slice(0, 6).map(x => `<button type="button" class="fdgs-b" data-lag="${x.id}" aria-label="Gschicht ansehen"><img src="/api/foto?bild=${x.id}&klein=1" alt="" loading="lazy"></button>`).join('')}</div></div>`}));
+}
+function fdListe(markId, newsMark) {
+  const d = sozDaten, s = soz(), l = [];
+  (d.ereignisse || []).forEach(e => l.push({z: e.zeit, html: sozEv(e, markId)}));
+  (d.news || []).forEach(n => l.push({z: n.zeit, html: `<div class="ereig fdneu${n.id > s.newsG ? ' neu' : ''}${n.id === newsMark ? ' blink' : ''}" data-typ="neu" data-n="${n.id}"><div class="ekopf"><span class="eicon">📣</span><p><b>${esc(n.titel)}</b>${n.text ? `<span class="fdneu-t">${esc(n.text).replace(/\n/g, '<br>')}</span>` : ''}</p><span class="ezeit">${fdUhr(n.zeit)}</span></div>${n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? `<div class="eknopf"><button class="espiel" data-spiel="${n.spiel}">▶ Spielen</button></div>` : ''}</div>`}));
+  l.push(...fdGschichtn());
+  if (!l.length) return '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>';
+  l.sort((a, b) => b.z - a.z); let tag = '', h = '';
+  l.forEach(x => { const t = fdTag(x.z); if (t !== tag) { tag = t; h += `<h3 class="fdtag">${t}</h3>`; } h += x.html; });
+  return h;
+}
+function fdFiltern(f) { const box = $('sozliste'); if (!box) return; box.querySelectorAll('.ereig').forEach(e => { e.hidden = !(f === 'alle' || e.dataset.typ === f); });
+  box.querySelectorAll('.fdtag').forEach(t => { let n = t.nextElementSibling, da = false; while (n && !n.classList.contains('fdtag')) { if (!n.hidden) da = true; n = n.nextElementSibling; } t.hidden = !da; });
+  const leer = !box.querySelector('.ereig:not([hidden])'); let p = box.querySelector('.fdleer'); if (leer && !p) { p = document.createElement('p'); p.className = 'small fdleer'; p.textContent = 'Do isch grad nix dabei.'; box.append(p); } else if (!leer && p) p.remove(); }
+async function showFeed(markId, filter = 'alle', newsMark) { sheetWunsch = Date.now();
+  const kopf = '<h2>📣 Wos isch los</h2><p class="small">Spiele, Neuigkeiten und Gschichtn aus’m Dorf</p>';
+  mode = 'menu'; overlay(kopf + '<p class="small">Lädt …</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  const d = await api('feed'); if (!d) return overlay(kopf + '<p>Gerade keine Verbindung. Schau später nochmal rein.</p><!--btns-->', [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  sozDaten = d; let fil = FD_FILTER.some(x => x[0] === filter) ? filter : 'alle';
+  const zeichnen = () => { const box = $('sozliste'); if (box) { box.innerHTML = fdListe(markId, newsMark); fdFiltern(fil); } };
+  overlay(`${kopf}<div class="sfilter fdfilter" role="group" aria-label="Filtern">${FD_FILTER.map(([k, t]) => `<button type="button" data-ff="${k}" aria-pressed="${k === fil}">${t}</button>`).join('')}</div><div id="sozliste">${fdListe(markId, newsMark)}</div><!--btns-->`, [{t: 'Zum Startbildschirm', alt: 1, f: menu}]);
+  fdFiltern(fil);
+  sozSetz(x => { x.erG = Math.max(x.erG, d.ereignisse[0]?.id || 0); x.newsG = Math.max(x.newsG, d.news?.[0]?.id || 0); x.newsK = Math.max(x.newsK, d.news?.[0]?.id || 0); }); sozBadges();
+  $('card').querySelector('.fdfilter').onclick = e => { const b = e.target.closest('[data-ff]'); if (!b) return; fil = b.dataset.ff; $('card').querySelectorAll('[data-ff]').forEach(x => x.setAttribute('aria-pressed', x === b)); fdFiltern(fil); };
+  if (markId || newsMark) setTimeout(() => $('card').querySelector('.ereig.blink')?.scrollIntoView({block: 'center', behavior: 'smooth'}), 200);
   const senden = async (pfad, body) => { if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
     const r = await api(pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})});
     if (!r) { pop('Hat ned klappt. Später nomol probiera.'); return; } const n = await api('feed'); if (n) { sozDaten = n; zeichnen(); } };
-  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
+  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
     if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r]; tone(a, .09, 'triangle', z, .06); b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
     else if (b.classList.contains('espruch')) { const w = ei.querySelector('.ewahl'); w.hidden = !w.hidden; }
     else if (b.dataset.nr !== undefined) { tone(740, .08, 'triangle', 990, .05); senden('spruch', {ereignis: id, nr: +b.dataset.nr}); }
-    else if (b.classList.contains('ezurueck')) sozSpielen(ev.spiel, {g: ev.spiel, p: +ev.wert, n: String(ev.name).slice(0, 16), h: null});
+    else if (b.classList.contains('ezurueck') && ev) sozSpielen(ev.spiel, {g: ev.spiel, p: +ev.wert, n: String(ev.name).slice(0, 16), h: null});
     else if (b.dataset.spiel) sozSpielen(b.dataset.spiel); };
 }
 try { const f = new URLSearchParams(location.search).get('feed'); if (f && /^\d+$/.test(f)) setTimeout(() => showFeed(+f), 1200); } catch (e) {}
@@ -5021,13 +5163,15 @@ try { if (new URLSearchParams(location.search).get('jahr')) setTimeout(showJahr,
 /* ---------- 🏅 Spiel der Woche: eigene Rangliste nur mit Runden dieser Woche ---------- */
 let wocheD = null; try { wocheD = JSON.parse(localStorage.getItem('hossingen-woche')); } catch (e) {}
 function wocheRest(bis) { const m = Math.max(0, Math.round((bis - Date.now()) / 60000)), t = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return t ? `noch ${t} T ${h} Std` : h ? `noch ${h} Std ${m % 60} Min` : `noch ${m} Min`; }
-function wocheHtml() {
+function wocheHtml() { // Aufbau wie „Spiel da Woch“ in Loidl Park: Kopf mit Restzeit, Spiel mit ▶ Spielen, Top 3 als Zeilen, eigene Zeile hervorgehoben
   const d = wocheD; if (!d || !d.spiel || !(d.spiel === 'main' || INTRO[d.spiel]) || Date.now() > d.bis) return '';
-  const ich = geraetId().slice(-8), pl = d.liste.findIndex(x => x.g === ich), top = d.liste.slice(0, 3);
+  const ich = geraetId().slice(-8), pl = d.liste.findIndex(x => x.g === ich), top = d.liste.slice(0, 3), tage = Math.ceil((d.bis - Date.now()) / 864e5);
   const vorher = d.vorher && Date.now() - d.ab < 3 * 864e5 ? `<span class="wo-vor">Letzte Woche: 🏆 ${esc(d.vorher.name)} bei ${esc(spielName(d.vorher.spiel))}</span>` : '';
-  return `<button type="button" class="woche" data-id="${d.spiel}"><span class="wo-kopf"><small>🏅 Spiel der Woche · ${wocheRest(d.bis)}</small><b>${spielIcon(d.spiel)} ${esc(spielName(d.spiel))}</b></span>
-    <span class="wo-top">${top.length ? top.map((x, i) => `<span class="${x.g === ich ? 'ich' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <i>${esc(wertTxt(d.spiel, x.p))}</i></span>`).join('') : '<span>Noch koiner diese Woche. Hol dir Platz 1!</span>'}</span>
-    <span class="wo-ich">${pl >= 0 ? `Du bisch auf Platz ${pl + 1} von ${d.liste.length}${pl ? '. Do goht no was!' : '. Verteidig’s!'}` : 'Du bisch diese Woche no ned dabei. ▶ Mitspielen'}</span>${vorher}</button>`;
+  const zeile = (x, i) => `<span class="wo-z${x.g === ich ? ' ich' : ''}"><span class="wo-m">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><span class="wo-av">${esc(String(x.name || '?').slice(0, 1).toUpperCase())}</span><span class="wo-n">${x.g === ich ? 'Du' : esc(x.name)}</span><span class="wo-w">${esc(wertTxt(d.spiel, x.p))}</span></span>`;
+  return `<button type="button" class="woche" data-id="${d.spiel}"><span class="wo-kopf"><b>🏅 Spiel der Woche</b><span class="wo-rest" title="${wocheRest(d.bis)}">${tage > 1 ? `noch ${tage} Tag` : wocheRest(d.bis)}</span></span>
+    <span class="wo-spiel"><span class="wo-ic">${spielIcon(d.spiel)}</span><b>${esc(spielName(d.spiel))}</b><span class="wo-los">▶ Spielen</span></span>
+    <span class="wo-top">${top.length ? top.map(zeile).join('') + (pl > 2 ? zeile(d.liste[pl], pl) : '') : '<span class="wo-leer">Noch koiner diese Woche. Hol dir Platz 1!</span>'}</span>
+    ${pl < 0 && top.length ? '<span class="wo-ich">Du bisch diese Woche no ned dabei.</span>' : ''}${vorher}</button>`;
 }
 function wocheZeigen() { const box = $('wocheSlot'); if (!box) return; box.innerHTML = wocheHtml(); const b = box.firstElementChild; if (b) b.onclick = () => { initAudio(); spielOeffnen(b.dataset.id); }; }
 async function wocheLaden() { const d = await api('woche'); if (!d) return; wocheD = d; try { localStorage.setItem('hossingen-woche', JSON.stringify(d)); } catch (e) {} wocheZeigen(); }
@@ -5066,11 +5210,11 @@ function showSuche(zurueck = menu) { sheetWunsch = Date.now();
     const ln = Object.entries(leute).slice(0, 8);
     if (ln.length) h += `<h3>👤 Leute</h3>${ln.map(([n, l]) => `<div class="such-p"><b>${esc(n)}</b><span>${l.filter(x => x[1] === 0).length ? '👑 führt bei ' + l.filter(x => x[1] === 0).map(x => esc(spielName(x[0]))).slice(0, 4).join(', ') : l.length ? 'auf dem Treppchen bei ' + l.map(x => esc(spielName(x[0]))).slice(0, 4).join(', ') : 'spielt mit'}</span></div>`).join('')}`;
     if (nw.length) h += `<h3>📰 Neuigkeiten</h3>${nw.map(n => `<button type="button" class="such-z" data-n="${n.id}">${esc(n.titel)}</button>`).join('')}`;
-    if (ev.length) h += `<h3>🔔 Wos isch passiert</h3>${ev.map(e => `<button type="button" class="such-z" data-e="${e.id}">${sozEintragText(e)}</button>`).join('')}`;
+    if (ev.length) h += `<h3>📣 Wos isch los</h3>${ev.map(e => `<button type="button" class="such-z" data-e="${e.id}">${sozEintragText(e)}</button>`).join('')}`;
     box.innerHTML = h || '<p class="small">Nix gfunde.</p>';
   };
-  inp.addEventListener('input', zeig); setTimeout(() => inp.focus(), 100); zeig();
-  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); if (b.dataset.s) spielOeffnen(b.dataset.s); else if (b.dataset.n) showNews(+b.dataset.n); else if (b.dataset.e) showFeed(+b.dataset.e); };
+  inp.addEventListener('input', zeig); inp.focus({preventScroll: true}); zeig();
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); if (b.dataset.s) spielOeffnen(b.dataset.s); else if (b.dataset.n) showFeed(null, 'neu', +b.dataset.n); else if (b.dataset.e) showFeed(+b.dataset.e); };
 }
 
 /* ---------- ✕ oben rechts und Runterziehen zum Schließen in jedem Fenster mit Zurück-Knopf ---------- */
@@ -5115,255 +5259,27 @@ function showWechsel(zurueck = menu) {
     tone(880, .1, 'triangle'); pop(`📱 Willkommen zurück${r.name ? ', ' + r.name : ''}!`); await meineHolen(true); menu();
   };
 }
-/* ---------- 📸 Gschichtn (Stories) wie in Loidl Park: Leiste oben, Vollbild, Hochwischen = Reaktionen, Editor mit Text, Stickern und Umfrage ----------
-   Jede Gschicht ist ein fertiges Bild 900×1600 (das Handy setzt alles zusammen und speichert neu als JPEG, dabei fallen GPS und Metadaten weg).
-   Die Umfrage liegt als Knöpfe drüber. 7 Tage sichtbar, für alle sofort. */
-const GS_FARBEN = [['#f58529', '#dd2a7b'], ['#2b5876', '#4e4376'], ['#11998e', '#38ef7d'], ['#ee0979', '#ff6a00'], ['#1f4a32', '#7fb069'], ['#232526', '#5a5d60'], ['#8e2de2', '#4a00e0'], ['#f7b733', '#fc4a1a']];
-const GS_REAKT = ['👏', '😂', '🔥', '😮', '❤️'], GS_W = 900, GS_H = 1600, GS_DAUER = 6000;
-const GS_STICKER = ['😂', '😍', '🔥', '👏', '🥳', '😎', '🙈', '😮', '❤️', '👍', '🍻', '🍺', '🥨', '⚽', '🐄', '🐑', '🐓', '🚜', '🌲', '⛪', '🏰', '🐉', '🧙', '🎉', '☀️', '❄️', '🌧️', '⭐', '👑', '🏆', '💪', '🤘'];
-let gsD = null; try { gsD = JSON.parse(localStorage.getItem('hossingen-gs')); } catch (e) {}
-const gsIch = () => geraetId().slice(-8);
-function gsGsehn() { try { return new Set(JSON.parse(localStorage.getItem('hossingen-gs-gsehn')) || []); } catch (e) { return new Set(); } }
-function gsMerk(id) { const s = gsGsehn(); if (s.has(id)) return; s.add(id); try { localStorage.setItem('hossingen-gs-gsehn', JSON.stringify([...s].slice(-600))); } catch (e) {} gsPost({gsehn: id}); }
-async function gsPost(d) { // eigener Aufruf, damit Fehlermeldungen vom Server ankommen
-  if (!apiOk()) return {fehler: 'Grad ned erreichbar.'};
-  try { const r = await fetch('/api/gschicht', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...d, geraet: geraetId(), name: playerName})}); return await r.json(); } catch (e) { return {fehler: 'Grad ned erreichbar. Glei nomal probiera!'}; }
+/* ---------- 📸 Gschichtn: js/lag.js, js/storyedit.js, js/foto.js, js/frag.js und js/zieh.js kommen 1:1 aus Loidl Park.
+   Hier nur die Anschlüsse an Hossingen: Name, Toast, „bin auf der Startseite“, Melden, Hinweis vor der ersten Gschicht. Server: gschichtn.js ---------- */
+window.hsIch = () => playerName;
+window.Rueck = {toast: t => pop(t)};
+window.LagAufStart = () => mode === 'menu' && !$('ov').classList.contains('hide') && !!document.querySelector('#ov > .card.startseite');
+function gsDialog(html, an) { // kleine Karte über allem (auch über Gschicht und Editor), Stil wie Frag aus Loidl Park
+  const hg = document.createElement('div'); hg.className = 'fr-hg da'; hg.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px';
+  hg.innerHTML = `<div class="fr-k" role="dialog" aria-modal="true" style="width:100%;max-width:330px;background:#fff8ea;border:3px solid #2b1d12;border-radius:22px;padding:20px 18px 16px;color:#2b1d12;font-family:Nunito,sans-serif">${html}</div>`;
+  document.body.appendChild(hg); const zu = () => hg.remove(); hg.addEventListener('click', e => { if (e.target === hg) { zu(); an(null); } }); return {hg, zu};
 }
-function gsAktuell() { return (gsD?.liste || []).filter(x => x.bis > Date.now()); }
-function gsPersonen() { // andere Leute: ungesehene zuerst, dann die neueste Gschicht zuerst
-  const ich = gsIch(), gs = gsGsehn(), by = {};
-  gsAktuell().forEach(x => { if (x.g === ich) return; (by[x.g] ||= {g: x.g, name: x.name, l: []}).l.push(x); by[x.g].name = x.name; });
-  return Object.values(by).map(p => ({...p, neu: p.l.some(x => !gs.has(x.id)), zuletzt: Math.max(...p.l.map(x => x.zeit))})).sort((a, b) => b.neu - a.neu || b.zuletzt - a.zuletzt);
-}
-const gsMeine = () => gsAktuell().filter(x => x.g === gsIch());
-function gsWann(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 2 ? 'grad eben' : m < 60 ? `vor ${m} Min` : m < 1440 ? `vor ${Math.round(m / 60)} Std` : `vor ${Math.round(m / 1440)} Tg`; }
-const gsKopf = n => esc(String(n || '?').trim().slice(0, 1).toUpperCase() || '?');
-function gsLeisteHtml() {
-  const mein = gsMeine(), gs = gsGsehn();
-  return `<button type="button" class="gsk" data-g="ich"><span class="gsr ${mein.length ? (mein.every(x => gs.has(x.id)) ? 'alt' : '') : 'leer'}"><b>${playerName ? gsKopf(playerName) : '👤'}</b></span><i class="gsplus" data-neu="1">+</i><small>Dei Gschicht</small></button>`
-    + gsPersonen().map(p => `<button type="button" class="gsk" data-g="${esc(p.g)}"><span class="gsr ${p.neu ? '' : 'alt'}"><b>${gsKopf(p.name)}</b></span><small>${esc(p.name)}</small></button>`).join('');
-}
-function gsLeisteZeigen() {
-  const el = $('gsLeiste'); if (!el) return; const x = el.scrollLeft; el.innerHTML = gsLeisteHtml(); el.scrollLeft = x;
-  el.onclick = e => { const b = e.target.closest('.gsk'); if (!b) return; initAudio(); tone(660, .05, 'triangle');
-    if (b.dataset.g === 'ich') { if (e.target.closest('.gsplus') || !gsMeine().length) return gsNeu(); return gsZeigen('ich'); } gsZeigen(b.dataset.g); };
-}
-async function gsLaden() {
-  const d = await api(`gschicht?st=${gsD?.st || 0}`); if (!d) return;
-  if (d.liste) { gsD = d; try { localStorage.setItem('hossingen-gs', JSON.stringify(d)); } catch (e) {} gsLeisteZeigen(); gsVorladen(); }
-}
-function gsVorladen() { gsPersonen().slice(0, 4).forEach(p => p.l.slice(0, 2).forEach(x => { const i = new Image(); i.src = `/api/gschicht?bild=${x.id}`; })); }
-setInterval(() => { if (!document.hidden && mode === 'menu' && !gsV) gsLaden(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'menu') gsLaden(); });
-
-/* ----- Vollbild ----- */
-let gsV = null, gsEl = null;
-function gsZeigen(g, abId) {
-  const pers = g === 'ich' ? [{g: gsIch(), name: playerName, l: gsMeine(), ich: true}] : gsPersonen();
-  let pi = g === 'ich' ? 0 : Math.max(0, pers.findIndex(p => p.g === g)); if (!pers[pi] || !pers[pi].l.length) return;
-  const gs = gsGsehn(), l = pers[pi].l; let ii = abId ? Math.max(0, l.findIndex(x => x.id === abId)) : Math.max(0, l.findIndex(x => !gs.has(x.id)));
-  if (!gsEl) gsBauen();
-  gsV = {pers, pi, ii, t: 0, start: 0, pause: false, raf: 0}; gsEl.hidden = false; document.body.classList.add('gsoffen'); gsMal();
-}
-function gsBauen() {
-  gsEl = document.createElement('div'); gsEl.className = 'gsv'; gsEl.hidden = true;
-  gsEl.innerHTML = `<div class="gsv-box"><img class="gsv-bild" alt="" draggable="false"><div class="gsv-um"></div></div><div class="gsv-balken"></div>
-    <div class="gsv-kopf"><span class="gsv-av"></span><b class="gsv-name"></b><small class="gsv-zeit"></small><button type="button" class="gsv-mehr" aria-label="Mehr">⋯</button><button type="button" class="gsv-zu" aria-label="Schließen">✕</button></div>
-    <div class="gsv-fuss"></div><div class="gsv-blatt" hidden></div><div class="gsv-flug"></div>`;
-  document.body.append(gsEl);
-  let x0 = 0, y0 = 0, t0 = 0, zieh = false, an = false;
-  gsEl.addEventListener('pointerdown', e => { if (e.target.closest('button, .gsv-blatt, input')) return; x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); zieh = true; an = false; gsPause(true); });
-  gsEl.addEventListener('pointermove', e => { if (!zieh) return; const dy = e.clientY - y0; if (Math.abs(dy) > 10) an = true; if (dy > 0) gsEl.querySelector('.gsv-box').style.transform = `translate(-50%,calc(-50% + ${dy}px)) scale(${1 - Math.min(.15, dy / 2000)})`; });
-  const los = e => { if (!zieh) return; zieh = false; const dx = e.clientX - x0, dy = e.clientY - y0, kurz = Date.now() - t0 < 260; gsEl.querySelector('.gsv-box').style.transform = '';
-    if (dy > 110) return gsZu(); if (dy < -80 && !gsJetzt().ich) { gsReaktBlatt(); return; } gsPause(false);
-    if (kurz && Math.abs(dx) < 12 && Math.abs(dy) < 12) gsGeh(e.clientX < innerWidth * .33 ? -1 : 1); };
-  gsEl.addEventListener('pointerup', los); gsEl.addEventListener('pointercancel', los);
-  gsEl.querySelector('.gsv-zu').onclick = gsZu; gsEl.querySelector('.gsv-mehr').onclick = gsMehr;
-  document.addEventListener('keydown', e => { if (!gsV || gsEl.hidden || gsEl.querySelector('.gsv-blatt:not([hidden])')) return; if (e.key === 'Escape') gsZu(); if (e.key === 'ArrowRight') gsGeh(1); if (e.key === 'ArrowLeft') gsGeh(-1); });
-}
-const gsJetzt = () => { const p = gsV.pers[gsV.pi]; return {p, x: p.l[gsV.ii], ich: p.g === gsIch()}; };
-function gsMal() {
-  const {p, x, ich} = gsJetzt(); if (!x) return gsZu();
-  gsEl.querySelector('.gsv-balken').innerHTML = p.l.map((_, j) => `<i><b style="width:${j < gsV.ii ? 100 : 0}%"></b></i>`).join('');
-  const img = gsEl.querySelector('.gsv-bild'); img.src = `/api/gschicht?bild=${x.id}`; img.onerror = () => { img.removeAttribute('src'); };
-  gsEl.querySelector('.gsv-av').textContent = gsKopf(p.name); gsEl.querySelector('.gsv-name').textContent = ich ? 'Dei Gschicht' : p.name; gsEl.querySelector('.gsv-zeit').textContent = gsWann(x.zeit);
-  gsUmfrage(x); gsFuss(x, ich); gsMerk(x.id);
-  const n = p.l[gsV.ii + 1] || gsV.pers[gsV.pi + 1]?.l[0]; if (n) { const i = new Image(); i.src = `/api/gschicht?bild=${n.id}`; }
-  gsV.t = 0; gsV.start = performance.now(); gsV.pause = false; cancelAnimationFrame(gsV.raf); gsTick();
-}
-function gsTick() {
-  if (!gsV) return; const b = gsEl.querySelectorAll('.gsv-balken b')[gsV.ii]; const now = performance.now();
-  if (!gsV.pause) { gsV.t += now - gsV.start; } gsV.start = now;
-  if (b) b.style.width = Math.min(100, gsV.t / GS_DAUER * 100) + '%';
-  if (gsV.t >= GS_DAUER) return gsGeh(1); gsV.raf = requestAnimationFrame(gsTick);
-}
-function gsPause(an) { if (gsV) gsV.pause = an; }
-function gsGeh(r) {
-  if (!gsV) return; const p = gsV.pers[gsV.pi]; let ii = gsV.ii + r;
-  if (ii >= p.l.length) { if (gsV.pi + 1 >= gsV.pers.length || p.g === gsIch()) return gsZu(); gsV.pi++; const gs = gsGsehn(), l = gsV.pers[gsV.pi].l; ii = Math.max(0, l.findIndex(x => !gs.has(x.id))); }
-  else if (ii < 0) { if (gsV.pi === 0 || p.g === gsIch()) ii = 0; else { gsV.pi--; ii = 0; } }
-  gsV.ii = ii; tone(560, .03, 'triangle'); gsMal();
-}
-function gsZu() { if (!gsEl) return; cancelAnimationFrame(gsV?.raf); gsV = null; gsEl.hidden = true; gsEl.querySelector('.gsv-blatt').hidden = true; document.body.classList.remove('gsoffen'); gsLeisteZeigen(); }
-function gsStimmen() { try { return JSON.parse(localStorage.getItem('hossingen-gs-stimme')) || {}; } catch (e) { return {}; } }
-function gsUmfrage(x) {
-  const el = gsEl.querySelector('.gsv-um'); if (!x.frage || !x.opt) { el.innerHTML = ''; return; }
-  const meine = gsStimmen()[x.id], s = x.s || x.opt.map(() => 0), sum = s.reduce((a, b) => a + b, 0);
-  el.innerHTML = `<div class="gs-umfrage"><b>${esc(x.frage)}</b>${x.opt.map((o, i) => meine !== undefined
-    ? `<button type="button" class="gsu-o erg ${meine === i ? 'mein' : ''}" data-w="${i}"><i style="width:${sum ? Math.round(s[i] / sum * 100) : 0}%"></i><span>${esc(o)}</span><em>${sum ? Math.round(s[i] / sum * 100) : 0} %</em></button>`
-    : `<button type="button" class="gsu-o" data-w="${i}"><span>${esc(o)}</span></button>`).join('')}${meine !== undefined ? `<small>${sum} ${sum === 1 ? 'Stimme' : 'Stimmen'}</small>` : ''}</div>`;
-  el.querySelectorAll('.gsu-o').forEach(b => b.onclick = ev => { ev.stopPropagation(); const w = +b.dataset.w, alt = gsStimmen()[x.id]; if (alt === w) return;
-    const st = gsStimmen(); st[x.id] = w; try { localStorage.setItem('hossingen-gs-stimme', JSON.stringify(st)); } catch (e) {}
-    x.s = x.s || x.opt.map(() => 0); if (alt !== undefined && x.s[alt] > 0) x.s[alt]--; x.s[w]++; tone(880, .06, 'triangle'); gsPost({stimme: x.id, wahl: w}); gsUmfrage(x); });
-}
-function gsFuss(x, ich) {
-  const f = gsEl.querySelector('.gsv-fuss'), r = x.r || {}, n = Object.values(r).reduce((a, b) => a + b, 0);
-  if (ich) { f.innerHTML = `<button type="button" class="gsv-gsehn">👁 Gsehn vo …${n ? ` · ${n} Reaktion${n === 1 ? '' : 'en'}` : ''}</button>`; f.querySelector('.gsv-gsehn').onclick = () => gsGsehnBlatt(x); return; }
-  f.innerHTML = `<div class="gsv-schnell">${GS_REAKT.map(e => `<button type="button" data-r="${e}">${e}</button>`).join('')}<button type="button" class="gsv-auf">⬆︎ Spruch</button></div>`;
-  f.querySelectorAll('[data-r]').forEach(b => b.onclick = () => gsReakt(x, b.dataset.r)); f.querySelector('.gsv-auf').onclick = gsReaktBlatt;
-}
-function gsFlug(t) { const el = gsEl.querySelector('.gsv-flug'); for (let i = 0; i < 6; i++) { const s = document.createElement('span'); s.textContent = t; s.style.left = (20 + Math.random() * 60) + '%'; s.style.animationDelay = (i * 70) + 'ms'; el.append(s); setTimeout(() => s.remove(), 1600); } }
-function gsReakt(x, was) { x.r = x.r || {}; x.r[was] = (x.r[was] || 0) + 1; gsFlug(was.startsWith('s') ? '💬' : was); tone(990, .06, 'triangle'); gsPost({reakt: x.id, was}); pop(was.startsWith('s') ? `💬 „${SOZ_SPRUECHE[+was.slice(1)]}“ gschickt` : `${was} gschickt`); }
-function gsBlatt(html) { gsPause(true); const b = gsEl.querySelector('.gsv-blatt'); b.innerHTML = `<i class="gsv-griff"></i>${html}<button type="button" class="gsv-bzu">Schließen</button>`; b.hidden = false;
-  b.querySelector('.gsv-bzu').onclick = gsBlattZu; let y0 = null; b.ontouchstart = e => { y0 = b.scrollTop > 0 ? null : e.touches[0].clientY; }; b.ontouchend = e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) gsBlattZu(); y0 = null; }; return b; }
-function gsBlattZu() { gsEl.querySelector('.gsv-blatt').hidden = true; gsPause(false); }
-function gsReaktBlatt() {
-  const {x} = gsJetzt(); const b = gsBlatt(`<div class="gsv-gross">${GS_REAKT.map(e => `<button type="button" data-r="${e}">${e}</button>`).join('')}</div><div class="gsv-sprueche">${SOZ_SPRUECHE.map((s, i) => `<button type="button" data-r="s${i}">${esc(s)}</button>`).join('')}</div>`);
-  b.querySelectorAll('[data-r]').forEach(k => k.onclick = () => { gsReakt(x, k.dataset.r); gsBlattZu(); });
-}
-async function gsGsehnBlatt(x) {
-  const b = gsBlatt('<h3>👁 Gsehn vo</h3><p class="small">Lädt …</p>'); const d = await api(`gschicht?gsehn=${x.id}&geraet=${geraetId()}`); if (b.hidden) return;
-  const r = {}; (d?.r || []).forEach(([w, n]) => { (r[n] ||= []).push(w.startsWith('s') ? `„${SOZ_SPRUECHE[+w.slice(1)]}“` : w); });
-  const l = d?.liste || [], namen = new Set(l.map(y => y.name)); Object.keys(r).forEach(n => namen.add(n));
-  b.querySelector('p').outerHTML = namen.size ? `<ul class="gsv-liste">${[...namen].map(n => `<li><span class="gsv-av klein">${gsKopf(n)}</span><b>${esc(n)}</b><span>${esc((r[n] || []).join(' '))}</span></li>`).join('')}</ul>` : '<p class="small">No koiner. Wart a bissle!</p>';
-}
-function gsMehr() {
-  const {x, ich} = gsJetzt();
-  if (ich) { const b = gsBlatt('<h3>Gschicht löschen?</h3><p class="small">Dann isch se für alle weg.</p><button type="button" class="gsv-rot">🗑️ Ja, weg damit</button>');
-    b.querySelector('.gsv-rot').onclick = async () => { const r = await gsPost({weg: x.id}); if (r.ok) { gsD.liste = gsD.liste.filter(y => y.id !== x.id); try { localStorage.setItem('hossingen-gs', JSON.stringify(gsD)); } catch (e) {} pop('🗑️ Gschicht gelöscht'); gsZu(); gsLaden(); } else pop(r.fehler || 'Hat ned klappt.'); }; return; }
-  const b = gsBlatt(`<h3>⚠️ Gschicht melden</h3><p class="small">Der Betreiber schaut’s an und löscht, was ned passt.</p>${['Anstößig oder eklig', 'Foto von mir ohne Erlaubnis', 'Beleidigend', 'Sonstiges'].map(g => `<button type="button" class="gsv-grund">${g}</button>`).join('')}`);
-  b.querySelectorAll('.gsv-grund').forEach(k => k.onclick = async () => { await gsPost({melden: x.id, grund: k.textContent}); pop('⚠️ Danke, isch gmeldet.'); gsBlattZu(); });
-}
-
-/* ----- Neue Gschicht: Auswahl, Editor, Teilen ----- */
-function gsNeu() {
-  if (!nameDa(true)) return; sheetWunsch = Date.now(); mode = 'menu';
-  overlay(`<h2>📸 Dei Gschicht</h2><p>Für alle in Hossingen sichtbar, 7 Tage lang.</p>
-    <div class="gsw"><button type="button" class="gsw-b" data-a="foto"><b>📷</b>Foto</button><button type="button" class="gsw-b" data-a="text"><b>Aa</b>Text</button><button type="button" class="gsw-b" data-a="umfrage"><b>🗳️</b>Umfrage</button></div>
-    <input type="file" id="gsDatei" accept="image/*" multiple hidden><p class="small">Bis zu 10 Fotos auf oimol, jedes wird a eigene Gschicht. Keine Fotos von anderen ohne deren Erlaubnis, nix Anstößiges.</p><!--btns-->`, [{t: 'Zurück', alt: 1, f: menu}]);
-  const card = $('card'), inp = $('gsDatei');
-  card.querySelectorAll('.gsw-b').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'foto') inp.click(); else gsEditor({typ: 'farbe', i: Math.floor(Math.random() * GS_FARBEN.length)}, [], a === 'umfrage'); });
-  inp.onchange = async () => { const f = [...inp.files].slice(0, 10); if (!f.length) return; pop('Moment …');
-    const bilder = []; for (const d of f) { const c = await gsFotoLaden(d); if (c) bilder.push(c); }
-    if (!bilder.length) { pop('Des Foto ko i ned lesa.'); return; } gsEditor({typ: 'foto', c: bilder[0]}, bilder.slice(1), false); };
-}
-async function gsFotoLaden(datei) { // auf höchstens 1600 px verkleinert in ein Canvas, Drehung aus der Kamera übernimmt der Browser
-  try { const url = URL.createObjectURL(datei), img = new Image(); img.src = url; await img.decode(); const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c; } catch (e) { return null; }
-}
-function gsHintergrund(x, bg) {
-  if (bg.typ === 'farbe') { const [a, b] = GS_FARBEN[bg.i % GS_FARBEN.length], g = x.createLinearGradient(0, 0, GS_W * .4, GS_H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, GS_W, GS_H); return; }
-  const c = bg.c, kc = Math.max(GS_W / c.width, GS_H / c.height), kf = Math.min(GS_W / c.width, GS_H / c.height);
-  x.save(); x.filter = 'blur(28px) brightness(.55)'; x.drawImage(c, (GS_W - c.width * kc) / 2 - 40, (GS_H - c.height * kc) / 2 - 40, c.width * kc + 80, c.height * kc + 80); x.restore();
-  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 0, GS_W, GS_H); x.drawImage(c, (GS_W - c.width * kf) / 2, (GS_H - c.height * kf) / 2, c.width * kf, c.height * kf);
-}
-function gsZeilen(x, t, max) { const out = []; String(t).split('\n').forEach(abs => { let z = ''; abs.split(' ').forEach(w => { const p = z ? z + ' ' + w : w; if (x.measureText(p).width > max && z) { out.push(z); z = w; } else z = p; }); out.push(z); }); return out; }
-const GS_TFARBEN = ['#ffffff', '#111111', '#f2c14e', '#e63946', '#2f8a3a', '#4f86c6', '#ff7eb6'];
-function gsElement(x, it, sel) {
-  x.save(); x.translate(it.x, it.y); x.rotate(it.r); x.scale(it.s, it.s); x.textAlign = 'center'; x.textBaseline = 'middle';
-  if (it.typ === 'emoji') { x.font = '130px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif'; x.fillText(it.t, 0, 6); it._w = 150; it._h = 150; }
-  else { x.font = '800 62px Nunito, sans-serif'; const z = gsZeilen(x, it.t, 720), w = Math.max(...z.map(l => x.measureText(l).width)), lh = 76, h = z.length * lh; it._w = w + 56; it._h = h + 36;
-    const farbe = GS_TFARBEN[it.f || 0];
-    if (it.stil === 1 || it.stil === 2) { x.fillStyle = it.stil === 1 ? 'rgba(255,255,255,.95)' : farbe; x.beginPath(); x.roundRect ? x.roundRect(-it._w / 2, -it._h / 2, it._w, it._h, 26) : x.rect(-it._w / 2, -it._h / 2, it._w, it._h); x.fill(); }
-    x.fillStyle = it.stil === 1 ? (farbe === '#ffffff' ? '#111' : farbe) : it.stil === 2 ? (farbe === '#ffffff' || farbe === '#f2c14e' ? '#111' : '#fff') : farbe;
-    if (!it.stil) { x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14; x.shadowOffsetY = 3; }
-    z.forEach((l, i) => x.fillText(l, 0, -h / 2 + lh / 2 + i * lh + 2)); }
-  if (sel) { x.shadowColor = 'transparent'; x.setLineDash([14, 10]); x.lineWidth = 4 / it.s; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeRect(-it._w / 2 - 6, -it._h / 2 - 6, it._w + 12, it._h + 12); }
-  x.restore();
-}
-let gsE = null;
-function gsEditor(bg, extra, umfrage) {
-  const el = document.createElement('div'); el.className = 'gse'; document.body.append(el); document.body.classList.add('gsoffen');
-  el.innerHTML = `<div class="gsv-box"><canvas width="${GS_W}" height="${GS_H}"></canvas><div class="gsv-um"></div></div>
-    <div class="gse-werkz"><button type="button" data-w="text" aria-label="Text">Aa</button><button type="button" data-w="sticker" aria-label="Sticker">😀</button>${bg.typ === 'farbe' ? '<button type="button" data-w="farbe" aria-label="Farbe">🎨</button>' : ''}<button type="button" data-w="umfrage" aria-label="Umfrage">🗳️</button></div>
-    <button type="button" class="gse-zu" aria-label="Abbrechen">✕</button><button type="button" class="gse-weg" hidden aria-label="Löschen">🗑️</button>
-    <button type="button" class="gse-teil">${extra.length ? `Teilen (${extra.length + 1}) ➤` : 'Teilen ➤'}</button><div class="gse-panel" hidden></div><div class="gse-stand" hidden></div>`;
-  const cv = el.querySelector('canvas'), x = cv.getContext('2d');
-  gsE = {el, bg, extra, items: [], sel: null, umfrage: null};
-  const mal = (ohneAuswahl) => { gsHintergrund(x, gsE.bg); gsE.items.forEach(it => gsElement(x, it, !ohneAuswahl && it === gsE.sel)); el.querySelector('.gse-weg').hidden = !gsE.sel; };
-  gsE.mal = mal;
-  const umMal = () => { const u = gsE.umfrage, b = el.querySelector('.gsv-um'); b.innerHTML = u ? `<div class="gs-umfrage"><b>${esc(u.frage)}</b>${u.opt.map(o => `<button type="button" class="gsu-o"><span>${esc(o)}</span></button>`).join('')}</div>` : ''; b.firstElementChild?.addEventListener('click', () => gsUmfragePanel(umMal)); };
-  gsE.umMal = umMal;
-  const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * GS_W / r.width, y: (e.clientY - r.top) * GS_H / r.height}; };
-  const treffer = p => { for (let i = gsE.items.length - 1; i >= 0; i--) { const it = gsE.items[i], dx = p.x - it.x, dy = p.y - it.y, c = Math.cos(-it.r), s = Math.sin(-it.r), lx = (dx * c - dy * s) / it.s, ly = (dx * s + dy * c) / it.s;
-    if (Math.abs(lx) < it._w / 2 + 30 && Math.abs(ly) < it._h / 2 + 30) return it; } return null; };
-  const pts = new Map(); let g = null; const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), wink = (a, b) => Math.atan2(b.y - a.y, b.x - a.x), mitte = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = pos(e); pts.set(e.pointerId, p);
-    if (pts.size === 1) { const it = treffer(p); if (it) { gsE.sel = it; gsE.items.splice(gsE.items.indexOf(it), 1); gsE.items.push(it); } g = {typ: 'zieh', it, p0: p, x0: it?.x, y0: it?.y, t0: Date.now(), weg: false, warSel: it && it === gsE.sel}; }
-    else if (pts.size === 2 && gsE.sel) { const [a, b] = [...pts.values()], it = gsE.sel; g = {typ: 'zwei', it, d0: dist(a, b), w0: wink(a, b), s0: it.s, r0: it.r, m0: mitte(a, b), x0: it.x, y0: it.y}; }
-    mal(); });
-  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pos(e); pts.set(e.pointerId, p); if (!g) return;
-    if (g.typ === 'zieh' && g.it && pts.size === 1) { if (dist(p, g.p0) > 8) g.weg = true; g.it.x = g.x0 + p.x - g.p0.x; g.it.y = g.y0 + p.y - g.p0.y; mal(); }
-    else if (g.typ === 'zwei' && pts.size === 2) { const [a, b] = [...pts.values()], m = mitte(a, b); g.it.s = Math.max(.3, Math.min(5, g.s0 * dist(a, b) / g.d0)); let r = g.r0 + wink(a, b) - g.w0; r = Math.atan2(Math.sin(r), Math.cos(r)); g.it.r = r; g.it.x = g.x0 + m.x - g.m0.x; g.it.y = g.y0 + m.y - g.m0.y; mal(); } });
-  const hoch = e => { pts.delete(e.pointerId); if (!g) return;
-    if (g.typ === 'zieh' && !g.weg && Date.now() - g.t0 < 350) { if (g.it && g.it.typ === 'text') gsTextPanel(g.it); else if (!g.it) { gsE.sel = null; if (!gsE.items.length && gsE.bg.typ === 'farbe') gsTextPanel(); } }
-    if (!pts.size) g = null; mal(); };
-  cv.addEventListener('pointerup', hoch); cv.addEventListener('pointercancel', hoch);
-  cv.addEventListener('wheel', e => { if (!gsE.sel) return; e.preventDefault(); gsE.sel.s = Math.max(.3, Math.min(5, gsE.sel.s * (e.deltaY < 0 ? 1.08 : .93))); mal(); }, {passive: false});
-  el.querySelector('.gse-weg').onclick = () => { gsE.items = gsE.items.filter(i => i !== gsE.sel); gsE.sel = null; mal(); };
-  el.querySelector('.gse-zu').onclick = gsEditorZu;
-  el.querySelectorAll('.gse-werkz button').forEach(b => b.onclick = () => { const w = b.dataset.w; if (w === 'text') gsTextPanel(); if (w === 'sticker') gsStickerPanel(); if (w === 'farbe') { gsE.bg.i = (gsE.bg.i + 1) % GS_FARBEN.length; mal(); } if (w === 'umfrage') gsUmfragePanel(umMal); });
-  el.querySelector('.gse-teil').onclick = gsTeilen;
-  mal(); if (umfrage) gsUmfragePanel(umMal); else if (bg.typ === 'farbe') gsTextPanel();
-}
-function gsEditorZu() { if (!gsE) return; gsE.el.remove(); gsE = null; document.body.classList.remove('gsoffen'); }
-function gsPanel(html) { const p = gsE.el.querySelector('.gse-panel'); p.innerHTML = html; p.hidden = false; return p; }
-function gsTextPanel(it) {
-  const neu = !it; it = it || {typ: 'text', t: '', x: GS_W / 2, y: GS_H * .4, s: 1, r: 0, f: 0, stil: 0};
-  const p = gsPanel(`<textarea maxlength="200" rows="3" placeholder="Schreib was …">${esc(it.t)}</textarea><div class="gse-farben">${GS_TFARBEN.map((f, i) => `<button type="button" data-f="${i}" style="background:${f}" class="${(it.f || 0) === i ? 'an' : ''}" aria-label="Farbe"></button>`).join('')}<button type="button" class="gse-stil">A̲ Stil</button></div><button type="button" class="gse-ok">Fertig</button>`);
-  const ta = p.querySelector('textarea'); setTimeout(() => ta.focus(), 50);
-  p.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { it.f = +b.dataset.f; p.querySelectorAll('[data-f]').forEach(k => k.classList.toggle('an', k === b)); });
-  p.querySelector('.gse-stil').onclick = () => { it.stil = ((it.stil || 0) + 1) % 3; pop(['Stil: Schatten', 'Stil: weiße Box', 'Stil: Farbbox'][it.stil]); };
-  p.querySelector('.gse-ok').onclick = () => { it.t = ta.value.trim(); p.hidden = true; ta.blur();
-    if (!it.t) { gsE.items = gsE.items.filter(i => i !== it); gsE.sel = null; } else { if (neu) gsE.items.push(it); gsE.sel = it; } gsE.mal(); };
-}
-function gsStickerPanel() {
-  const p = gsPanel(`<div class="gse-sticker">${GS_STICKER.map(s => `<button type="button">${s}</button>`).join('')}</div><button type="button" class="gse-ok">Fertig</button>`);
-  p.querySelectorAll('.gse-sticker button').forEach(b => b.onclick = () => { const it = {typ: 'emoji', t: b.textContent, x: GS_W / 2 + (Math.random() - .5) * 200, y: GS_H * .3 + (Math.random() - .5) * 200, s: 1, r: (Math.random() - .5) * .4}; gsE.items.push(it); gsE.sel = it; p.hidden = true; gsE.mal(); });
-  p.querySelector('.gse-ok').onclick = () => { p.hidden = true; };
-}
-function gsUmfragePanel(umMal) {
-  const u = gsE.umfrage || {frage: '', opt: ['Jo', 'Noi']};
-  const p = gsPanel(`<h3>🗳️ Umfrage</h3><input class="gse-in" maxlength="80" placeholder="Frage, z. B. Wer gwinnt am Samstag?" value="${esc(u.frage)}">${[0, 1, 2, 3].map(i => `<input class="gse-in o" maxlength="30" placeholder="${i < 2 ? 'Antwort ' + (i + 1) : 'Antwort ' + (i + 1) + ' (freiwillig)'}" value="${esc(u.opt[i] || '')}">`).join('')}
-    <div class="gse-zeile">${gsE.umfrage ? '<button type="button" class="gse-raus">Umfrage weg</button>' : ''}<button type="button" class="gse-ok">Fertig</button></div>`);
-  setTimeout(() => p.querySelector('.gse-in').focus(), 50);
-  p.querySelector('.gse-raus')?.addEventListener('click', () => { gsE.umfrage = null; p.hidden = true; umMal(); });
-  p.querySelector('.gse-ok').onclick = () => { const frage = p.querySelector('.gse-in').value.trim(), opt = [...p.querySelectorAll('.gse-in.o')].map(i => i.value.trim()).filter(Boolean);
-    if (!frage && !gsE.umfrage) { p.hidden = true; return; } if (!frage || opt.length < 2) { pop('Frage und mindestens 2 Antworten'); return; }
-    gsE.umfrage = {frage, opt}; p.hidden = true; document.activeElement?.blur?.(); umMal(); };
-}
-function gsJpeg(c, max) { // Qualität runter, bis es passt
-  for (const q of [.86, .8, .72, .62, .5, .4]) { const b = c.toDataURL('image/jpeg', q).split(',')[1]; if (b.length <= max) return b; } return null;
-}
-function gsKlein(c) { const k = document.createElement('canvas'); k.width = 180; k.height = 320; k.getContext('2d').drawImage(c, 0, 0, 180, 320); return gsJpeg(k, 58000); }
-async function gsTeilen() {
-  if (!gsE) return;
-  let ok = false; try { ok = !!localStorage.getItem('hossingen-gs-regel'); } catch (e) {}
-  if (!ok) { const p = gsPanel(`<h3>Kurz vorab</h3><p>Deine Gschicht sieht ganz Hossingen, 7 Tage lang.</p><p><b>Keine Fotos von anderen ohne deren Erlaubnis, nix Anstößiges. Wird gelöscht.</b></p><button type="button" class="gse-ok">Verstanden, teilen</button>`);
-    p.querySelector('.gse-ok').onclick = () => { try { localStorage.setItem('hossingen-gs-regel', '1'); } catch (e) {} p.hidden = true; gsTeilen(); }; return; }
-  const btn = gsE.el.querySelector('.gse-teil'), stand = gsE.el.querySelector('.gse-stand'); btn.disabled = true;
-  const cv = gsE.el.querySelector('canvas'); gsE.sel = null; gsE.mal(true);
-  const liste = [{daten: gsJpeg(cv, 940000), klein: gsKlein(cv), frage: gsE.umfrage?.frage, opt: gsE.umfrage?.opt}];
-  for (const c of gsE.extra) { const t = document.createElement('canvas'); t.width = GS_W; t.height = GS_H; gsHintergrund(t.getContext('2d'), {typ: 'foto', c}); liste.push({daten: gsJpeg(t, 940000), klein: gsKlein(t)}); }
-  let fertig = 0, fehler = '';
-  for (const n of liste) { stand.hidden = false; stand.textContent = liste.length > 1 ? `Lädt hoch … ${fertig + 1} von ${liste.length}` : 'Lädt hoch …';
-    if (!n.daten) { fehler = 'Bild zu groß.'; break; } const r = await gsPost({neu: n}); if (!r.ok) { fehler = r.fehler || 'Hat ned klappt.'; break; } fertig++; }
-  stand.hidden = true; btn.disabled = false;
-  if (!fertig) { pop(fehler || 'Hat ned klappt.'); return; }
-  tone(880, .1, 'triangle'); pop(fertig > 1 ? `📸 ${fertig} Gschichtn teilt!` : '📸 Gschicht teilt!'); if (fehler) setTimeout(() => pop(fehler), 2500);
-  gsEditorZu(); gsD = {...(gsD || {}), st: 0}; await gsLaden(); menu();
-}
-try { const q = new URLSearchParams(location.search).get('gs'); if (q) setTimeout(async () => { await gsLaden(); const x = gsAktuell().find(y => y.id === +q); if (x) gsZeigen(x.g === gsIch() ? 'ich' : x.g, x.id); }, 1800); } catch (e) {}
+window.LagMelden = (id, fertig) => {
+  const d = gsDialog(`<p class="gsm-h">⚠️ Gschicht melde</p><p class="small" style="text-align:center;margin:0 0 6px">Der Betreiber schaut’s a und löscht, was ned passt.</p>${['Anstößig oder eklig', 'Foto von mir ohne Erlaubnis', 'Beleidigend', 'Sonstiges'].map(g => `<button type="button" class="gsm-g" data-g="${g}">${g}</button>`).join('')}<button type="button" class="gsm-g" data-g="" style="background:none;border-color:#b7a57a">Abbrecha</button>`, () => fertig());
+  d.hg.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { d.zu(); fertig(); const g = b.dataset.g; if (!g) return;
+    try { await fetch('/api/foto', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({melden: id, grund: g, name: playerName || 'Jemand', dev: geraetId()})}); pop('⚠️ Danke, isch gmeldet.'); } catch (e) { pop('Koi Netz.'); } });
+};
+window.LagVorNeu = weiter => { // Hinweis vor der ersten Gschicht (Fotos sind sofort für alle sichtbar)
+  try { if (localStorage.getItem('hossingen-gs-regel')) return true; } catch (e) { return true; }
+  const d = gsDialog(`<p class="gsm-h">📸 Kurz vorab</p><p style="margin:0 0 8px;text-align:center">Dei Gschicht sieht ganz Hossingen, 7 Tag lang.</p><p style="margin:0 0 4px;text-align:center"><b>Koine Fotos von andere ohne deren Erlaubnis, nix Anstößigs. Des wird glöscht.</b></p><button type="button" class="gsm-g" data-ok="1" style="background:#ffd23c">Verstanda, weiter</button><button type="button" class="gsm-g" data-ok="">Abbrecha</button>`, () => {});
+  d.hg.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { d.zu(); if (!b.dataset.ok) return; try { localStorage.setItem('hossingen-gs-regel', '1'); } catch (e) {} weiter(); });
+  return false;
+};
 function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
@@ -5375,8 +5291,8 @@ function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impress
     <p class="small"><b>Besucherzählung und „gerade online“:</b> Solange das Spiel offen ist, meldet es etwa jede Minute die zufällige Geräte-Nummer und welches Spiel gerade läuft an unsere Datenbank bei Cloudflare. Daraus zählen wir, wie viele gerade spielen, wie viele Geräte pro Tag kommen und wie oft welches Spiel gespielt wird. Name, IP-Adresse oder Standort werden dafür nicht gespeichert (Art. 6 Abs. 1 lit. f DSGVO, Verbesserung des Spiels).</p>
     <p class="small"><b>Bestenliste:</b> Spielst du online, werden dein Spitzname, deine Punkte, Sterne und die zufällige Geräte-Nummer in einer Datenbank bei Cloudflare gespeichert und anderen Spielern angezeigt. Gegen Missbrauch wird deine IP-Adresse nur als verschlüsselter Tageswert (Hash) gespeichert und nach 24 Stunden gelöscht.</p>
     <p class="small"><b>Feedback, Ideen und Sagen:</b> Was du einschickst (Bewertung, Text, freiwilliger Name, Punkte und ein freiwilliger Screenshot), wird in der Datenbank gespeichert und per E-Mail über STRATO (Berlin) an feedback@hossingen.com geschickt. Rechtsgrundlage ist deine Einwilligung durch das Abschicken (Art. 6 Abs. 1 lit. a DSGVO).</p>
-    <p class="small"><b>„Wos isch passiert“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
-    <p class="small"><b>Gschichtn (Stories):</b> Teilst du eine Gschicht, speichern wir das Bild (dein Foto mit Text, Stickern und einer möglichen Umfrage), deinen Spitznamen und die zufällige Geräte-Nummer in der Datenbank bei Cloudflare. Dein Handy speichert jedes Foto vor dem Hochladen neu und verkleinert es, dabei fallen Standort (GPS), Kameradaten und alle anderen Metadaten weg. Die Gschicht ist für alle Spieler 7 Tage sichtbar und wird danach gelöscht, ebenso wer sie angeschaut hat, Reaktionen und Stimmen. Du kannst sie jederzeit selbst löschen (⋯ in der Gschicht). Wer eine Gschicht meldet, schickt uns den Hinweis per E-Mail, wir löschen, was nicht passt. Lade keine Fotos von anderen ohne deren Erlaubnis hoch (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
+    <p class="small"><b>„Wos isch los“, „Für di“, Reaktionen und Sprüche:</b> Holst du einen Rekord, überholst jemanden oder schaffst erstmals 3 Sterne, erscheint das mit deinem Spitznamen, dem Spiel und deinem Ergebnis für alle im Feed. Reaktionen und Sprüche, die du vergibst, werden mit deinem Spitznamen und der zufälligen Geräte-Nummer gespeichert und dem Empfänger als Meldung angezeigt. Es gibt nur feste Sprüche, keinen freien Text. Reaktionen, Sprüche und Meldungen werden nach 60 Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO, Spielspaß im Dorf).</p>
+    <p class="small"><b>Gschichtn (Stories):</b> Teilst du eine Gschicht, speichern wir das Bild (dein Foto mit Text, Stickern und einer möglichen Umfrage), deinen Spitznamen und die zufällige Geräte-Nummer in der Datenbank bei Cloudflare. Dein Handy speichert jedes Foto vor dem Hochladen neu und verkleinert es, dabei fallen Standort (GPS), Kameradaten und alle anderen Metadaten weg. Die Gschicht ist für alle Spieler 7 Tage sichtbar und wird danach gelöscht, ebenso wer sie angeschaut hat, Reaktionen, Kommentare und Stimmen. Behältst du sie als Highlight (☆ in der Gschicht), bleibt sie stehen, bis du sie löschst. Du kannst sie jederzeit selbst löschen (⋯ in der Gschicht). Wer eine Gschicht meldet, schickt uns den Hinweis per E-Mail, wir löschen, was nicht passt. Lade keine Fotos von anderen ohne deren Erlaubnis hoch (Art. 6 Abs. 1 lit. a und f DSGVO).</p>
     <p class="small"><b>Bot-Schutz:</b> Beim Feedback prüft Cloudflare Turnstile, ob ein Mensch schreibt. Dabei verarbeitet Cloudflare Geräte- und Browserdaten (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Spam).</p>
     <p class="small"><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung oder Löschung deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Eine Mail an feedback@hossingen.com genügt, am besten mit deinem Spitznamen.</p><!--btns-->`,
     [{t: 'Zurück', alt: 1, f: zurueck}]);
@@ -5400,7 +5316,7 @@ function showApp(zurueck = menu) { sheetWunsch = Date.now();
   overlay(`<h2>📲 Hossingen als App</h2>${html}<p class="small">Danach startest du das Spiel wie jede andere App: im Vollbild, ohne Adresszeile.</p><!--btns-->`, [{t: 'Zurück', alt: 1, f: zurueck}]);
   const b = $('appinst'); if (b) b.onclick = async () => { const ev = appEvt; appEvt = null; ev.prompt(); try { const r = await ev.userChoice; if (r.outcome === 'accepted') { pop('Merci! Hossingen isch jetzt uf deim Handy.'); zurueck(); } } catch (e) {} };
 }
-function showIdee(zurueck = showMap) { sheetWunsch = Date.now(); // Spielideen, Sagen und Legenden aus Hossingen einschicken
+function showIdee(zurueck = showMap, vorwahl = '') { sheetWunsch = Date.now(); // Spielideen, Sagen und Legenden aus Hossingen einschicken
   overlay(`<h2>💡 Idee, Sage oder Spitzname</h2>
     ${rueckListe.length ? '<p><button type="button" class="linkbtn rlink">📬 Deine Rückmeldungen ansehen</button></p>' : ''}<p>Du hast eine Idee für ein neues Dorfspiel? Kennst du eine Sage oder alte Geschichte aus Hossingen? Oder einen Spitznamen aus dem Dorf, der ins Spiel gehört? Erzähl’s uns!</p>
     <div class="fb"><div class="chips"><button type="button" data-k="idee" class="on">🎮 Spielidee</button><button type="button" data-k="sage">📜 Sage oder Legende</button><button type="button" data-k="spitz">🏷️ Spitznamen mitteilen</button><button type="button" data-k="sonst">💬 Sonstiges</button></div>
@@ -5415,6 +5331,7 @@ function showIdee(zurueck = showMap) { sheetWunsch = Date.now(); // Spielideen, 
   card.querySelector('.rlink')?.addEventListener('click', () => showRueck(() => showIdee(zurueck)));
   card.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; card.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
     $('idtext').placeholder = art === 'sage' ? 'Wie geht die Sage? Wo spielt sie, wer hat sie dir erzählt?' : art === 'spitz' ? 'Welcher Spitzname? Wer heißt so, und woher kommt er? Nur was der Betroffene auch lustig findet.' : art === 'idee' ? 'Was macht man in dem Spiel? Wo im Dorf spielt es?' : 'Erzähl mal …'; });
+  if (vorwahl) card.querySelector(`.chips [data-k="${vorwahl}"]`)?.click();
   $('idname').value = playerName || ''; const tsToken = turnstile($('idts')), shot = shotWahl(card);
   $('idsend').onclick = async () => {
     const name = $('idname').value.trim().slice(0, 40), text = $('idtext').value.trim() + (name ? `\n\nName: ${name}` : ''), msg = $('idmsg');
@@ -10171,5 +10088,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=1"></script><script src="js/storyedit.js?v=1"></script><script src="js/lag.js?v=1"></script><script src="js/zieh.js?v=1"></script>
 </body>
 </html>

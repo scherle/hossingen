@@ -62,6 +62,10 @@ const ART_TXT = {rekord: 'Rekord', ueberholt: 'Rekord', drei: '3 Sterne', gesamt
 
 export async function social(request, env, ctx, weg, url, h) { // h = {antwort, geraetOk, nameSauber, pushAn}
   const db = env.DB; await socialTabellen(db);
+  if (request.method === 'GET' && weg === '/api/neu' && url.searchParams.get('liste')) { // 🔔 Für di: die letzten 40 eigenen Meldungen, nur beim Öffnen des Blatts
+    const g = url.searchParams.get('geraet') || ''; if (!h.geraetOk(g)) return h.antwort({meldungen: []});
+    return h.antwort({meldungen: (await db.prepare('SELECT id, text, ereignis, zeit FROM meldung WHERE an = ? ORDER BY id DESC LIMIT 40').bind(g).all()).results});
+  }
   if (request.method === 'GET' && weg === '/api/neu') {
     const st = await stand(db), alt = +url.searchParams.get('st') || 0, g = url.searchParams.get('geraet') || '', ab = +url.searchParams.get('ab') || 0;
     if (st === alt) return h.antwort({st});
@@ -99,7 +103,7 @@ export async function social(request, env, ctx, weg, url, h) { // h = {antwort, 
           db.prepare('INSERT INTO meldung (an, text, ereignis, von, zeit) VALUES (?, ?, ?, ?, ?)').bind(e.geraet, text, id, d.geraet + 's', Date.now()), standHoch(db)]); }
     }
     // Push an den Besitzer, höchstens eine in 10 Minuten
-    if (text) { const job = (async () => { if (await grenze(db, 'sozpush:' + e.geraet, 1, 600000)) await h.pushAn(db, env, 'geraet', e.geraet, {titel: '🔔 Wos isch passiert', text, url: '/?feed=' + id, tag: 'feed'}); })().catch(() => {});
+    if (text) { const job = (async () => { if (await grenze(db, 'sozpush:' + e.geraet, 1, 600000)) await h.pushAn(db, env, 'geraet', e.geraet, {titel: '🔔 Wos isch passiert', text, url: '/?fuerdi=1', tag: 'feed'}); })().catch(() => {});
       if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job; }
     // ab und zu aufräumen: Reaktionen, Sprüche und Meldungen älter als 60 Tage
     if (Math.random() < .02) { const alt = Date.now() - 60 * 86400000; await db.batch(['reaktion', 'spruch', 'meldung'].map(t => db.prepare(`DELETE FROM ${t} WHERE zeit < ?`).bind(alt))); }

@@ -115,7 +115,7 @@ export async function zaehler(request, env, weg, ctx) {
     const id = +d.id || 0, f = await db.prepare('SELECT geraet, erledigt_zeit, spiel FROM feedback WHERE id = ?').bind(id).first();
     await db.prepare('UPDATE feedback SET erledigt = ?, erledigt_zeit = COALESCE(erledigt_zeit, ?) WHERE id = ?').bind(d.erledigt ? 1 : 0, d.erledigt ? Date.now() : null, id).run();
     // Wer die Rückmeldung geschickt hat, erfährt einmal, dass sie umgesetzt ist
-    if (d.erledigt && f && f.geraet && !f.erledigt_zeit) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '✅ Deine Rückmeldung ist umgesetzt', text: 'Danke! Schau in Hossingen unter „📬 Deine Rückmeldungen“.', url: '/?rueck=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
+    if (d.erledigt && f && f.geraet && !f.erledigt_zeit) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '✅ Deine Rückmeldung ist umgesetzt', text: 'Danke! Schau in Hossingen unter „📬 Deine Rückmeldungen“.', url: '/?fuerdi=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
     return json({ok: true});
   }
   if (request.method === 'POST' && a === 'antwort') { // Antwort an den Spieler, der die Rückmeldung geschickt hat
@@ -123,7 +123,7 @@ export async function zaehler(request, env, weg, ctx) {
     const id = +d.id || 0, text = String(d.text || '').replace(/[<>]/g, '').trim().slice(0, 600), f = await db.prepare('SELECT geraet, antwort FROM feedback WHERE id = ?').bind(id).first();
     if (!f) return json({fehler: 'Unbekannt'}, 404);
     await db.prepare('UPDATE feedback SET antwort = ?, antwort_zeit = ? WHERE id = ?').bind(text || null, text ? Date.now() : null, id).run();
-    if (text && f.geraet && text !== f.antwort) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '📬 Antwort auf deine Rückmeldung', text: text.slice(0, 120), url: '/?rueck=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
+    if (text && f.geraet && text !== f.antwort) { const job = pushAn(db, env, 'geraet', f.geraet, {titel: '📬 Antwort auf deine Rückmeldung', text: text.slice(0, 120), url: '/?fuerdi=1', tag: 'rueck'}).catch(() => {}); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
     return json({ok: true});
   }
   if (request.method === 'GET' && a === 'statistik') {
