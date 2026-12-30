@@ -117,8 +117,8 @@ var Soundboard = (function () {
     zurueck = zurueckF || (typeof menu === 'function' ? menu : null);
     if (window.Stimme && Stimme.holFrei) { var p = Stimme.holFrei(); if (p && p.then) p.then(function () { if (document.querySelector('.sb-wrap')) inhalt(); }); }
     sheetWunsch = Date.now();
-    overlay('<div class="sb-wrap"><h2>🔊 Soundboard</h2>' + schalter() + '<div class="sb-inhalt"></div></div>',
-      [{ t: '🎲 Zufall', alt: 1, f: zufall }, { t: 'Zruck', f: zua }]);
+    overlay('<div class="sb-wrap"><h2>🔊 Soundboard</h2><button type="button" class="sb-zuf" data-sb="zuf">🎲 Zufall abspiela</button>' + schalter() + '<div class="sb-inhalt"></div></div>',
+      [{ t: 'Zruck', f: zua }]);
     still(true); inhalt(); wachen();
     document.querySelector('.sb-wrap').addEventListener('click', function (e) {
       var f = e.target.closest('[data-f]'); if (f) { filter = f.getAttribute('data-f'); inhalt(); return; }
@@ -127,11 +127,12 @@ var Soundboard = (function () {
         var k = s.getAttribute('data-sb');
         if (k === 'ton') { if (typeof initAudio === 'function') initAudio(); setSound(!T().an); still(true); schalterNeu(); return; }
         if (k === 'musi') { if (typeof initAudio === 'function') initAudio(); setMusik(!T().musik); still(true); schalterNeu(); return; }
+        if (k === 'zuf') { zufall(); return; }
         if (k === 'auf') { clearInterval(wach); stopp(); zufStopp(); still(false); var z = zurueck; Stimme.oeffnen(function () { oeffnen(z); }); return; }
       }
       var b = e.target.closest('[data-q]'); if (b) spui(b.getAttribute('data-q'));
     });
   }
-  if (!document.querySelector('link[href*="css/soundboard.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/soundboard.css?v=1'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href*="css/soundboard.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/soundboard.css?v=2'; document.head.appendChild(l); }
   return { oeffnen: oeffnen, zua: zua, test: { spieler: spieler, tobi: tobi, graeusch: function () { return GRAEUSCH; } } };
 })();

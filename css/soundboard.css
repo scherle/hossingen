@@ -29,3 +29,6 @@
 .sb-knopf.sb-blitz{animation:sbBlitz .9s ease-out}
 @keyframes sbBlitz{0%{background:#ffe27a;transform:scale(1.04)}100%{transform:none}}
 @media (max-width:380px){.sb-knopf{font-size:13.5px;min-height:48px;padding:6px 7px}}
+
+.sb-zuf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;padding:10px 16px;border:2px solid #2a1a10;border-radius:14px;background:#ffd23f;color:#2a1a10;font:inherit;font-weight:800;font-size:17px;box-shadow:0 3px 0 #2a1a10;cursor:pointer}
+.sb-zuf:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1a10}
