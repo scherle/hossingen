@@ -162,7 +162,7 @@ body.pick3 #mpick button[data-st=gold]{background:#ffd23a;border-color:#3a9a4a;b
 #bpanel.pommes .kunden span{display:block}#bpanel.pommes .kunden em{display:block;font-style:normal;font-size:16px;min-height:22px}#bpanel.pommes .kunden b{display:block;height:6px;border-radius:3px;background:#0002;overflow:hidden}#bpanel.pommes .kunden u{display:block;height:100%;background:#3a9a4a}
 #bpanel.pommes .kunden .leer{max-width:none;color:#0007}
 #bpanel.loben .pegel{height:14px;border-radius:7px;background:#0002;overflow:hidden;border:2px solid #fff}#bpanel.loben .pegel span{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d2332f)}#bpanel.loben u{display:block;height:4px;margin-top:6px;border-radius:2px;background:#3a8a4a;text-decoration:none}#bpanel.loben em{display:block;margin-top:4px;font-style:normal}
-.einl{display:block;margin:10px auto 0;border:0;background:none;color:#2f6b3a;font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}.einl:disabled{color:#7a8a70;text-decoration:none}.lg-jahr .lg-ring{background:linear-gradient(135deg,#5a2a6e,#2b4c7e)}.lg-jahr.lg-neu .lg-ring{background:conic-gradient(#ffb300,#ff4d55,#c02ab5,#ffb300)}.iab{position:relative;background:#fff4d6;border:1.5px solid #e0b860;border-radius:14px;padding:10px 34px 10px 12px;margin:0 0 12px;color:#4a3410;font-size:14px;line-height:1.35;text-align:left}.iab p{margin:0}.iab-zu{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;background:none;font-size:16px;color:#8a6a30;cursor:pointer}.iab-kn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.iab-kn button,.iab-kn a{border:0;border-radius:10px;background:#3d6b35;color:#fff;font:700 14px Nunito,sans-serif;padding:8px 12px;text-decoration:none;cursor:pointer}#svCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}body.silv #pop{top:auto;bottom:calc(120px + env(safe-area-inset-bottom))}body.loben #mpick{rotate:var(--cbw,0deg)}body.loben #pop{top:auto;bottom:calc(250px + env(safe-area-inset-bottom))}
+.pn-klein{font-size:.8em;font-weight:600}.einl{display:block;margin:10px auto 0;border:0;background:none;color:#2f6b3a;font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}.einl:disabled{color:#7a8a70;text-decoration:none}.lg-jahr .lg-ring{background:linear-gradient(135deg,#5a2a6e,#2b4c7e)}.lg-jahr.lg-neu .lg-ring{background:conic-gradient(#ffb300,#ff4d55,#c02ab5,#ffb300)}.iab{position:relative;background:#fff4d6;border:1.5px solid #e0b860;border-radius:14px;padding:10px 34px 10px 12px;margin:0 0 12px;color:#4a3410;font-size:14px;line-height:1.35;text-align:left}.iab p{margin:0}.iab-zu{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;background:none;font-size:16px;color:#8a6a30;cursor:pointer}.iab-kn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.iab-kn button,.iab-kn a{border:0;border-radius:10px;background:#3d6b35;color:#fff;font:700 14px Nunito,sans-serif;padding:8px 12px;text-decoration:none;cursor:pointer}#svCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}body.silv #pop{top:auto;bottom:calc(120px + env(safe-area-inset-bottom))}body.loben #mpick{rotate:var(--cbw,0deg)}body.loben #pop{top:auto;bottom:calc(250px + env(safe-area-inset-bottom))}
 #hxkugel{pointer-events:auto;position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;text-align:center}#hxkugel .glas{position:relative;width:min(300px,40vh,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #e8d8ff;box-shadow:0 0 34px #9a6aff,inset 0 0 30px #fff8;background:#2a1a40;touch-action:none}
 #hxkugel img,#hxkugel canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hxkugel canvas{cursor:grab}#hxkugel p{position:relative;margin:8px auto 0;display:inline-block;min-width:150px;padding:5px 14px;border-radius:14px;background:#1a1028d0;color:#f0e8ff;font:800 15px Nunito,sans-serif;overflow:hidden}#hxkugel p:empty{display:none}#hxkugel p i{position:absolute;left:0;bottom:0;height:3px;background:#ffc040}
 body.hexe #mpick,body.loben #mpick{grid-template-columns:1fr;gap:8px}body.hexe #mpick button,body.loben #mpick button{grid-column:auto!important;height:auto;min-height:50px;padding:6px 14px 6px 28px;font-size:16px;line-height:1.2}body.hexe #mpick button.ok,body.loben #mpick button.ok{background:#4aa85a;color:#fff}body.hexe #mpick button.falsch,body.loben #mpick button.falsch{background:#d2332f;color:#fff}body.hexe #mpick button:disabled,body.loben #mpick button:disabled{opacity:1}
@@ -1307,7 +1307,7 @@ function menu(ziel) {
   if (apiOk()) {
     wocheLaden(); if (window.Lag) Lag.laden();
     Promise.all([api('uebersicht'), api('feed')]).then(([u, f]) => { if (u) { uebDaten = u; try { localStorage.setItem('hossingen-ueb', JSON.stringify(u)); } catch (e) {} }
-      if (f && f.ereignisse) { feedVorMerken(f); feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
+      if (f && f.ereignisse) { sozDaten = sozDaten || f; dgMerk(f); feedVorMerken(f); feedKurz = f.ereignisse.filter(e => e.art === 'ueberholt').map(e => [e.spiel, e.ueber_geraet, e.name]); try { localStorage.setItem('hossingen-feedkurz', JSON.stringify(feedKurz)); } catch (e) {} }
       if (mode === 'menu' && $('spListe')) { spListe(); tippZeigen(); spKopfNeu(); if ($('fdVorschau')) $('fdVorschau').innerHTML = feedVorschau(); } });
   }
   if (ziel === 'karte') setTimeout(() => $('abKarte')?.scrollIntoView({block: 'start'}), 50);
@@ -9962,6 +9962,20 @@ function doneLoben() {
     text: `${gcb.haus} Häuser besucht, ${gcb.schnaps} Schnäps getrunken${gcb.pegel >= 100 ? ', und am Ende gings wankend hoim' : ''}.<br>Im Dorf sagt mr: „${stars === 3 ? 'Der hot an jedem Baum was Schöns gfunda!' : stars === 2 ? 'Nägschts Johr kommt er wieder, hoffentlich.' : 'Der lobt ja Sacha, wo gar net dran hänget, der Schmalzkopf!'}“`});
 }
 new MutationObserver(() => { const an = mini.on && mini.id === 'loben' && !$('mhud').hidden; if (!an) { document.body.classList.remove('loben'); document.body.style.removeProperty('--cbw'); } }).observe(document.getElementById('mhud'), {attributes: true, attributeFilter: ['hidden']});
+/* ---------- 🗣️ Dorfgschwätz: Kreis in der Gschichtn-Leiste (wie Park-News in Loidl Park), Karten aus dem Feed der letzten 7 Tage ---------- */
+let dgDaten = null; try { dgDaten = JSON.parse(localStorage.getItem('hossingen-dg')); } catch (e) {}
+function dgMerk(f) { dgDaten = {ereignisse: (f.ereignisse || []).filter(e => e.art !== 'drei').slice(0, 30), news: (f.news || []).slice(0, 10)}; try { localStorage.setItem('hossingen-dg', JSON.stringify(dgDaten)); } catch (e) {} }
+window.ParkMap = {get SPOTS() { return GAMES.filter(g => g.ready).map(g => ({id: g.id, name: g.name, e: g.icon, img: `bild/${g.id}-k.jpg`})).concat([{id: 'main', name: 'Hauptspiel: Bis zum Adler', e: '🏃'}]); }};
+window.Woche = {vorher: () => { const d = wocheD; if (!d || !d.vorher || !d.vorher.name) return null; return {id: d.ab, name: d.vorher.name, game: d.vorher.spiel, points: wertTxt(d.vorher.spiel, d.vorher.p), bis: d.ab}; }};
+window.Chronik = {
+  daten() { const d = dgDaten || {}; return (d.ereignisse || []).map(e => ({id: e.zeit, at: e.zeit, name: e.name, game: e.spiel === 'gesamt' ? null : e.spiel, points: e.wert, e}))
+    .concat((d.news || []).map(n => ({id: n.zeit, at: n.zeit, name: 'Hossingen', game: n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? n.spiel : null, n}))); },
+  zeit: at => new Date(at),
+  art(r) { if (r.n) return {wichtig: true, e: '📣', t: `<b>${esc(r.n.titel)}</b>${r.n.text ? `<br><span class="pn-klein">${esc(r.n.text).replace(/\n/g, '<br>')}</span>` : ''}`};
+    const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },
+  feed(id) { const r = Chronik.daten().find(x => x.id === id); if (r && r.n) showFeed(null, 'neu', r.n.id); else showFeed(r && r.e ? r.e.id : null); },
+  oeffneSpiel: id => spielOeffnen(id)
+};
 /* ---------- „Lad’s Dorf ei“: im Intro eines Spiels alle Hossinger per Push zum Mitspielen einladen, Link /?spiel=ID ---------- */
 function einladKnopf(id) {
   const c = $('card'); if (!c || !apiOk() || !playerName || mode === 'mini' || c.querySelector('.einl')) return; const bt = c.querySelector('.btns'); if (!bt || !c.querySelector('.cover.szene')) return;
@@ -10333,6 +10347,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=1"></script><script src="js/storyedit.js?v=1"></script><script src="js/lag.js?v=2"></script><script src="js/zieh.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=2"></script><script src="js/storyedit.js?v=1"></script><script src="js/lag.js?v=3"></script><script src="js/zieh.js?v=1"></script>
 </body>
 </html>

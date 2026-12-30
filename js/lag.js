@@ -78,7 +78,7 @@ var Lag = (function () {
     var hlNeu = hlDaten.lag.some(function (x) { return gsehn().indexOf(x.id) < 0; });
     if (hlDaten.lag.length) eintr.push({ neu: hlNeu, t: Math.max.apply(null, hlDaten.lag.map(function (x) { return x.zeit || 0; })), h: '<button type="button" class="lg-p lg-hl' + (hlNeu ? ' lg-neu' : ' lg-gsehn') + '" data-lg="*hl"><span class="lg-ring"' + ring({ l: hlDaten.lag }) + '><span class="lg-k lg-leer">⭐</span></span><span class="lg-n">Highlights</span></button>' });
     var pn = pnListe(), pnG = +(localStorage.getItem(K_PN) || 0);
-    if (pn.length) eintr.push({ neu: pnNeu(pn), t: Math.max.apply(null, pn.map(function (x) { return x.d ? x.d.getTime() / 1000 : 0; })), h: '<button type="button" class="lg-p lg-pn' + (pnNeu(pn) ? ' lg-neu' : ' lg-gsehn') + '" data-lg="*pn"><span class="lg-ring"' + ring({ l: pn }, function (x) { return x.id <= pnG; }) + '><span class="lg-k lg-leer">🏆</span></span><span class="lg-n">Park-News</span></button>' });
+    if (pn.length) eintr.push({ neu: pnNeu(pn), t: Math.max.apply(null, pn.map(function (x) { return x.d ? x.d.getTime() / 1000 : 0; })), h: '<button type="button" class="lg-p lg-pn' + (pnNeu(pn) ? ' lg-neu' : ' lg-gsehn') + '" data-lg="*pn"><span class="lg-ring"' + ring({ l: pn }, function (x) { return x.id <= pnG; }) + '><span class="lg-k lg-leer">🏆</span></span><span class="lg-n">Dorfgschwätz</span></button>' });
     try { (window.LagExtra ? window.LagExtra() : []).forEach(function (x) { eintr.push(x); }); } catch (e) {}
     // Ring in Stückl: oans pro Story, bunt = no ned gsehn, grau = gsehn, Lückn dazwischn (Steffen, 28.12.2026: „wia Instagram“)
     // Aa bei Highlights und Park-News (Steffen, 28.12.2026: „wia vui ungelesn san“)
@@ -1166,7 +1166,7 @@ var Lag = (function () {
     if (w && w.id && Date.now() - w.bis < 7 * 864e5 && !l.some(function (x) { return x.id === w.id; })) {
       var sp = (window.ParkMap && ParkMap.SPOTS || []).filter(function (s) { return s.id === w.game; })[0];
       l.push({ id: w.id, name: w.name, game: w.game, punkte: w.points, e: '🏅', d: new Date(w.bis),
-        t: '<b>' + esc(w.name) + '</b> hod as Spiel da Woch gwunna: <b>' + esc(sp ? sp.name : w.game) + '</b> mit ' + w.points + ' Punkt!' });
+        t: '<b>' + esc(w.name) + '</b> hot ’s Spiel der Woche gwonna: <b>' + esc(sp ? sp.name : w.game) + '</b> mit ' + w.points + '!' });
     }
     return l.sort(function (a, b) { return a.id - b.id; }).slice(-15);   // ältaste zerst, wia bei Storys
   }
@@ -1181,6 +1181,7 @@ var Lag = (function () {
         var t = e.target;
         if (Date.now() - pnGwischt < 400) return;   // nach'm Haltn oder Wischn ned weidablättern
         if (t.closest('.pn-zu')) { pnZua(); return; }
+        if (t.closest('[data-pnfeed]')) { var fid = +t.closest('[data-pnfeed]').getAttribute('data-pnfeed'); pnZua(); Chronik.feed(fid); return; }
         if (t.closest('[data-pnhoch]')) { pnPause = true; rkOffn(rkPn(pnF[pnI])); return; }
         var sp = t.closest('[data-pnsp]');
         if (sp) { var id = sp.getAttribute('data-pnsp'); pnZua(); if (window.Chronik && Chronik.oeffneSpiel) Chronik.oeffneSpiel(id); return; }
@@ -1195,6 +1196,7 @@ var Lag = (function () {
       });
       pnEl.addEventListener('pointermove', function (e) {
         if (y0 == null) return;
+        if (e.clientY - y0 < -8 && !wd && window.Chronik && Chronik.feed) return;
         if (e.clientY - y0 < -8 && !wd) {
           clearTimeout(hT); pnEl.classList.remove('pn-halt');
           if (!wh && pnF[pnI]) { pnPause = true; rkOffn(rkPn(pnF[pnI]), true); }
@@ -1246,15 +1248,16 @@ var Lag = (function () {
     var zr = x.ueber && norm(x.ueber) === me && norm(x.name) !== me;
     var ic = s && s.img ? '<img src="' + esc(s.img) + '" alt="">' : '<span>' + esc((s && s.e) || '🎮') + '</span>';
     pnEl.innerHTML = '<div class="pn-bars">' + pnF.map(function (y, i) { return '<i><b style="width:' + (i < pnI ? 100 : 0) + '%"></b></i>'; }).join('') + '</div>' +
-      '<div class="pn-top"><b>🏆 Park-News</b><small>' + vor(Math.floor(x.d.getTime() / 1000)) + '</small><button type="button" class="pn-zu" aria-label="Zu">✕</button></div>' +
+      '<div class="pn-top"><b>🗣️ Dorfgschwätz</b><small>' + vor(Math.floor(x.d.getTime() / 1000)) + '</small><button type="button" class="pn-zu" aria-label="Zu">✕</button></div>' +
       '<div class="pn-karte"><div class="pn-kopf">' + kopf(x.name, 'pn-k') + '<i>' + x.e + '</i></div>' +
       '<p class="pn-t">' + x.t + '</p>' +
-      '<div class="pn-sp"><span class="pn-ic">' + ic + '</span><span>' + esc(s ? s.name : x.game) + '</span></div>' +
-      (s && s.active !== false ? '<button type="button" class="btn pn-los" data-pnsp="' + esc(x.game) + '">' + (zr ? '⚔️ Zruckholn!' : '▶ Spuin') + '</button>' : '') +
+      (x.game ? '<div class="pn-sp"><span class="pn-ic">' + ic + '</span><span>' + esc(s ? s.name : x.game) + '</span></div>' : '') +
+      (s && s.active !== false ? '<button type="button" class="btn pn-los" data-pnsp="' + esc(x.game) + '">' + (zr ? '⚔️ Zruckhola!' : '▶ Spiela') + '</button>' : '') +
       '</div>' + pnGriff(x);
     leiste();
   }
   function pnGriff(x) {
+    if (window.Chronik && Chronik.feed) return '<button type="button" class="lg-hoch pn-hoch" data-pnfeed="' + x.id + '">︿ Im Feed reagiera</button>';
     var d = window.Chronik && Chronik.rx ? Chronik.rx(x.id) : { r: [], k: [] }, n = d.r.length + d.k.length, meins = norm(x.name) === norm(ich());
     return '<button type="button" class="lg-hoch pn-hoch" data-pnhoch="1">︿ ' + (meins ? (n ? n + ' Reaktion' + (n === 1 ? '' : 'en') : 'Wer hot reagiert') : 'Reagiera' + (n ? ' · ' + n : '')) + '</button>';
   }
@@ -1281,5 +1284,5 @@ var Lag = (function () {
     var alterNam = ich(); setInterval(function () { var n = ich(); if (n !== alterNam) { alterNam = n; leiste(); } }, 3000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  return { leiste: leiste, laden: laden, zeig: zeig, neu: neu, highlights: zeigHL, wo: zeigWo, ladenWo: ladenWo, _daten: function () { return daten; }, _hl: function () { return hlDaten; }, _wo: function () { return woDaten; } };
+  return { leiste: leiste, laden: laden, zeig: zeig, neu: neu, highlights: zeigHL, wo: zeigWo, ladenWo: ladenWo, _daten: function () { return daten; }, _hl: function () { return hlDaten; }, _wo: function () { return woDaten; }, _pn: function () { return pnListe(); } };
 })();
