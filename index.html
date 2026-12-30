@@ -395,6 +395,35 @@ body.desk #abtn::after,body.desk #jump::after,body.desk #fire::after,body.desk #
 body.desk #abtn::after,body.desk #jump::after{content:'Leertaste'}body.desk #fire::after{content:'Taste F'}
 body.desk #rl::after{content:'← oder →'}body.desk #rj::after{content:'↑ / Leertaste'}body.desk #rd::after{content:'↓'}body.desk #rc::after{content:'Enter'}
 body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}body.desk #mpick button::before{counter-increment:taste;content:counter(taste);position:absolute;left:6px;top:4px;font:800 11px/16px Nunito,sans-serif;min-width:16px;border-radius:4px;background:#fff;color:#241a10;box-shadow:0 1px 0 #999}
+/* Startseite luftiger wie Loidl Park (30.12.2026): dunkler Rand, weniger und kleinerer Text, einheitliche Karten .hk für Tipp, Jahr und Zufall */
+.startseite .home{padding:10px 10px 16px;border:3px solid #2c2418;border-radius:28px;box-shadow:0 6px 0 #0004;gap:8px}
+@media (max-width:440px){.startseite .home{width:calc(100% - 12px);padding:8px 8px 14px;border-radius:24px}}
+.card.startseite .btns{gap:6px}
+.card.startseite .btn.kachel{min-height:0;justify-content:flex-start;gap:5px;padding:9px 3px;border:2.5px solid #2c2418;border-radius:16px;background:#fff;box-shadow:0 3px 0 #2c2418;font:900 12.5px/1.15 Nunito,sans-serif;color:#2c2418;white-space:nowrap}
+.card.startseite .btn.kachel b{width:42px;height:42px;margin:0;font-size:23px;background:#fff0c8}
+.card.startseite .btn.kachel small{display:block;font:900 12px/1.1 Nunito,sans-serif;color:#7a5a3a}
+@media (max-width:380px){.card.startseite .btn.kachel{font-size:11px;padding:8px 2px}.card.startseite .btn.kachel b{width:36px;height:36px;font-size:20px}.card.startseite .btn.kachel small{font-size:11px}}
+.startseite .fdv{gap:3px;padding:7px 12px;border-width:2.5px;border-radius:14px;background:#fffaf0}
+.startseite .fdv-z{gap:7px}.startseite .fdv-i{width:18px;font-size:13px}.startseite .fdv-t{font-size:13px}.startseite .fdv-u{font-size:11.5px;color:#8a7050}
+.hk{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 12px;border:2.5px solid #2c2418;border-radius:16px;background:#fff;box-shadow:0 3px 0 #2c2418;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
+.hk:active{transform:translateY(2px);box-shadow:0 1px 0 #2c2418}
+.hk-ic{flex:none;width:42px;height:42px;border-radius:50%;background:#fff6e2;display:grid;place-items:center;font-size:23px;line-height:1;overflow:hidden}.hk-ic img{width:100%;height:100%;object-fit:cover}
+.hk-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.hk-t b{font:400 22px/1.15 'Grenze Gotisch',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-t small{margin-top:2px;font:700 12.5px/1.25 Nunito,sans-serif;color:#5a4a20;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hk-go{flex:none;font:900 28px/1 Nunito,sans-serif;color:#8a5a00}
+.hk-tipp{background:linear-gradient(135deg,#e6f7d9,#c6ecb0)}.hk-tipp .hk-t b{color:#1f4a2a}
+.hk-zuf{background:linear-gradient(160deg,#f1f8ff,#a9d4ff);border-color:#2d5f8a;box-shadow:0 3px 0 #2d5f8a}.hk-zuf .hk-ic{background:#eaf4ff}.hk-zuf .hk-t b{color:#1d3f5e}.hk-zuf .hk-t small{color:#2d4f6a}.hk-zuf .hk-go{color:#2d5f8a}
+.hk-zuf.wuerfelt .hk-ic{animation:hkw .18s linear infinite}@keyframes hkw{0%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}100%{transform:rotate(-14deg)}}
+.hk-jahr{background:linear-gradient(135deg,#4a2a6e,#2b4c7e);color:#fff;box-shadow:0 3px 0 #1c2e4c}.hk-jahr .hk-t b{color:#ffd23c}.hk-jahr .hk-t small{color:#ffe9a8}.hk-jahr .hk-go{color:#ffd23c;font-size:22px}.hk-jahr .hk-ic{background:#ffffff22}
+.startseite .woche{gap:4px;padding:10px 12px;border:2.5px solid #2c2418;border-radius:16px;box-shadow:0 3px 0 #2c2418;background:linear-gradient(135deg,#fff4cf,#ffe39a)}
+.startseite .wo-kopf b{font:900 15px Nunito,sans-serif}.startseite .wo-rest{font:800 12px Nunito,sans-serif;padding:2px 8px}
+.startseite .wo-spiel{gap:8px;margin:2px 0}.startseite .wo-ic{font-size:24px}.startseite .wo-spiel b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.startseite .wo-los{font:800 13px Nunito,sans-serif;padding:5px 11px;border-radius:14px}
+.startseite .wo-top{gap:3px}.startseite .wo-z{gap:7px;padding:2px 6px;border-radius:10px;font-size:14px}.startseite .wo-z.ich{background:#fff8e4}
+.startseite .wo-m{width:20px}.startseite .wo-av{width:26px;height:26px;font-size:12px}.startseite .wo-n,.startseite .wo-w{font-size:14px;font-weight:800}.startseite .wo-w{font-variant-numeric:tabular-nums}
+.startseite .wo-leer,.startseite .wo-ich,.startseite .wo-vor{font-size:13px}
+.mapwrap .osm{position:absolute;right:4px;bottom:2px;font:600 8.5px/1 Nunito,sans-serif;color:#3a2a10;opacity:.55;pointer-events:none;z-index:1}.mapwrap .mapzoom{bottom:16px}
 </style>
 </head>
 <body>
@@ -1328,7 +1357,8 @@ function menu(ziel) { pbLaden();
     <!--btns-->
     ${apiOk() ? `<div id="fdVorschau">${feedVorschau()}</div>` : ''}
     <div id="tippSlot"></div>${apiOk() ? `<div id="wocheSlot">${wocheHtml()}</div>` : ''}
-    ${jahrZeit() && apiOk() ? '<button type="button" class="naechst jahrk"><span class="nicon">🎆</span><span class="ntxt"><small>Jahresrückblick</small><b>Dein Jahr 2026</b><em>Runden, Lieblingsspiel, Rekorde …</em></span><span class="nlos">▶</span></button>' : ''}
+    ${jahrZeit() && apiOk() ? '<button type="button" class="hk hk-jahr jahrk"><span class="hk-ic">🎆</span><span class="hk-t"><b>Dein Jahr 2026</b><small>Runden, Lieblingsspiel, Rekorde …</small></span><span class="hk-go">▶</span></button>' : ''}
+    ${dorfFrei() ? '<button type="button" class="hk hk-zuf" id="zufallK"><span class="hk-ic">🎲</span><span class="hk-t"><b>Zufallsspiel</b><small>Lass di überrascha</small></span><span class="hk-go">›</span></button>' : ''}
     <div class="kartebox" id="abKarte">${mapSvg()}</div><p class="small" id="mapinfo" aria-live="polite"></p>
     <button type="button" class="suchknopf"><span>🔍</span> Such: Spiel, Name, Spruch …</button>
     ${spKopf()}
@@ -1337,7 +1367,6 @@ function menu(ziel) { pbLaden();
     ${soon.length ? `<details class="unten"><summary>Was im Dorf noch kommt (${soon.length})</summary><ul>${soon.map(g => `<li>${g.icon} ${esc(g.name)}</li>`).join('')}</ul></details>` : ''}
     <div class="aktionen">${AKTIONEN().map((x, i) => `<button type="button" class="akt" data-akt="${i}"><span class="akt-ic">${x[0]}</span><span class="akt-tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="akt-pf">›</span></button>`).join('')}</div>
     <div class="aktionen unten-akt"><button type="button" class="akt" data-text="story"><span class="akt-ic">📜</span><span class="akt-tx"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="akt-pf">›</span></button></div>
-    <div class="unten"><p class="small" style="opacity:.7">Rote Spur auf der Karte: dein Weg von Lautlingen übers Wasserfall-Leiterle zum Adler. Kartendaten © OpenStreetMap-Mitwirkende</p></div>
     </div>`,
     KACHELN(menu));
   const card = $('card'), q = s => card.querySelector(s); card.classList.add('startseite'); $('ov').classList.add('ovstart'); if (card.contains(document.activeElement)) document.activeElement.blur();
@@ -1350,6 +1379,7 @@ function menu(ziel) { pbLaden();
     if (q('.kl-wechsel')) q('.kl-wechsel').onclick = () => showWechsel();
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
   if (q('.jahrk')) q('.jahrk').onclick = showJahr;
+  if (q('#zufallK')) q('#zufallK').onclick = () => { initAudio(); zufallsSpiel(q('#zufallK')); };
   card.querySelectorAll('.akt[data-akt]').forEach(b => b.onclick = () => { initAudio(); AKTIONEN()[+b.dataset.akt][3](); });
   card.querySelectorAll('[data-text]').forEach(b => b.onclick = () => { initAudio(); showText(b.dataset.text); });
   if (q('.rausf')) q('.rausf').onclick = () => { initAudio(); if (nameDa()) showRausfordern(); };
@@ -1394,7 +1424,7 @@ function nameDa(leise) {
   return false;
 }
 function takeName() { return nameDa(); }
-function spielOeffnen(id) { if (sheetOffen) sheetZu(); if (!nameDa()) return; if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
+function spielOeffnen(id) { if (sheetOffen) sheetZu(); if (!nameDa()) return; try { localStorage.setItem('hossingen-zletzt', id); } catch (e) {} if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
 // je Spiel: was weiß man darüber (eigene Sterne, wer führt, wie oft gespielt, Thron weg?)
 function spielInfo(id) {
   const ms = meister()[id], u = uebDaten?.spiele?.[id] || {n: 0, top: []}, ich = geraetId().slice(-8), erster = u.top[0];
@@ -1477,9 +1507,19 @@ function tippWahl() {
   for (const r of reihe) { const l = info.filter(r); if (l.length) { const x = l[Math.floor(Math.random() * l.length)]; try { localStorage.setItem('hossingen-tipp', x.id); } catch (e) {} return {id: x.id, txt: grund(x)}; } }
   return null;
 }
+/* 🎲 Zufallsspiel wie in Loidl Park: kurz würfeln, dann ein Dorfspiel; nie gespielt oder wenig Sterne kommen öfter dran, das zuletzt gespielte und die Hossinger Leiter nie */
+function zufallsWahl() { let letzt = null; try { letzt = localStorage.getItem('hossingen-zletzt'); } catch (e) {}
+  const ids = ORDER.filter(id => id !== 'main' && id !== letzt && GAMES.find(g => g.id === id)?.ready && INTRO[id]); if (!ids.length) return null;
+  const gew = ids.map(id => { const x = spielInfo(id); return !x.gespielt ? 5 : [7, 4, 2, .4][Math.min(3, x.st || 0)]; });
+  let r = Math.random() * gew.reduce((a, b) => a + b, 0); for (let i = 0; i < ids.length; i++) { r -= gew[i]; if (r <= 0) return ids[i]; } return ids[ids.length - 1]; }
+function zufallsSpiel(btn) { if (!nameDa()) return; const id = zufallsWahl(); if (!id) return; if (btn?.classList.contains('wuerfelt')) return;
+  const ic = btn?.querySelector('.hk-ic'), b = btn?.querySelector('.hk-t b'); if (!ic) return spielOeffnen(id);
+  btn.classList.add('wuerfelt'); const pool = ORDER.filter(x => x !== 'main' && INTRO[x]); let n = 0; try { pop(); } catch (e) {}
+  const t = setInterval(() => { n++; const x = n < 9 ? pool[Math.floor(Math.random() * pool.length)] : id; ic.innerHTML = spielIcon(x); b.textContent = spielName(x);
+    if (n >= 9) { clearInterval(t); setTimeout(() => { btn.classList.remove('wuerfelt'); if (mode === 'menu') spielOeffnen(id); }, 450); } }, 90); }
 function tippZeigen() {
   const box = $('tippSlot'); if (!box) return; const t = tippWahl(); if (!t) { box.innerHTML = ''; return; }
-  box.innerHTML = `<button type="button" class="naechst tipp"><span class="nicon">${spielIcon(t.id)}</span><span class="ntxt"><small>💡 Tipp für di</small><b>${esc(spielName(t.id))}</b><em>${t.txt}</em></span><span class="nlos">›</span></button>`;
+  box.innerHTML = `<button type="button" class="hk hk-tipp"><span class="hk-ic">${spielIcon(t.id)}</span><span class="hk-t"><b>Tipp: ${esc(spielName(t.id))}</b><small>${t.txt}</small></span><span class="hk-go">›</span></button>`;
   box.firstChild.onclick = () => { initAudio(); spielOeffnen(t.id); };
 }
 function showMehr() { sheetWunsch = Date.now(); // 👤-Menü wie in Loidl Park: Kopf, Profil, Gruppen mit Zeilen und Schaltern
@@ -2373,7 +2413,7 @@ function mapSvg() {
       <circle r="15" fill="#d2332f" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" fill="#fff">▶</text></g>
     <g transform="translate(357 330)" opacity=".8"><circle r="6" fill="#f2e6c4" stroke="#9c8a5a" stroke-width="1"/><text y="2.5" text-anchor="middle" font-size="7">🦅</text></g>
     <text x="357" y="345" font-size="8" font-style="italic" text-anchor="middle" fill="#6a5a40">Adler</text>
-    ${pins}</svg><div class="mapzoom"><button data-z="1.6" aria-label="Hineinzoomen">+</button><button data-z=".625" aria-label="Herauszoomen">−</button><button data-z="0" aria-label="Ganze Karte mit Lautlingen">⤢</button></div></div>`;
+    ${pins}</svg><span class="osm">© OpenStreetMap</span><div class="mapzoom"><button data-z="1.6" aria-label="Hineinzoomen">+</button><button data-z=".625" aria-label="Herauszoomen">−</button><button data-z="0" aria-label="Ganze Karte mit Lautlingen">⤢</button></div></div>`;
 }
 // Beschriftungen der Orte so legen, dass sich keine Texte überlappen: erst direkt am Pin, sonst etwas weiter weg mit Strich, sonst ausblenden (beim Reinzoomen kommen sie wieder)
 const LBL_POS = [[0, 27, 'middle'], [0, -23, 'middle'], [19, 4, 'start'], [-19, 4, 'end'], [9, 29, 'start'], [-9, 29, 'end'], [9, -21, 'start'], [-9, -21, 'end']];
@@ -5497,7 +5537,7 @@ function wocheHtml() { // Aufbau wie „Spiel da Woch“ in Loidl Park: Kopf mit
   const d = wocheD; if (!d || !d.spiel || !(d.spiel === 'main' || INTRO[d.spiel]) || Date.now() > d.bis) return '';
   const ich = geraetId().slice(-8), pl = d.liste.findIndex(x => x.g === ich), top = d.liste.slice(0, 3), tage = Math.ceil((d.bis - Date.now()) / 864e5);
   const vorher = d.vorher && Date.now() - d.ab < 3 * 864e5 ? `<span class="wo-vor">Letzte Woche: 🏆 ${esc(d.vorher.name)} bei ${esc(spielName(d.vorher.spiel))}</span>` : '';
-  const zeile = (x, i) => `<span class="wo-z${x.g === ich ? ' ich' : ''}"><span class="wo-m">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><span class="wo-av">${pbKopf(x.name || '?', x.g)}</span><span class="wo-n">${x.g === ich ? 'Du' : esc(x.name)}</span><span class="wo-w">${esc(wertTxt(d.spiel, x.p))}</span></span>`;
+  const zeile = (x, i) => `<span class="wo-z${x.g === ich ? ' ich' : ''}"><span class="wo-m">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><span class="wo-av">${pbKopf(x.name || '?', x.g)}</span><span class="wo-n">${x.g === ich ? 'Du' : esc(x.name)}</span><span class="wo-w">${esc(wertTxt(d.spiel, x.p).replace(/ Punkte?$/, ''))}</span></span>`;
   return `<button type="button" class="woche" data-id="${d.spiel}"><span class="wo-kopf"><b>🏅 Spiel der Woche</b><span class="wo-rest" title="${wocheRest(d.bis)}">${tage > 1 ? `noch ${tage} Tag` : wocheRest(d.bis)}</span></span>
     <span class="wo-spiel"><span class="wo-ic">${spielIcon(d.spiel)}</span><b>${esc(spielName(d.spiel))}</b><span class="wo-los">▶ Spielen</span></span>
     <span class="wo-top">${top.length ? top.map(zeile).join('') + (pl > 2 ? zeile(d.liste[pl], pl) : '') : '<span class="wo-leer">Noch koiner diese Woche. Hol dir Platz 1!</span>'}</span>
@@ -5638,6 +5678,7 @@ window.LagVorNeu = weiter => { // Hinweis vor der ersten Gschicht (Fotos sind so
 function showImpressum(zurueck = showMap) { sheetWunsch = Date.now(); // Impressum und Datenschutz
   overlay(`<h2>Impressum</h2>
     <p><b>Angaben nach § 5 DDG</b><br>Steffen Scherle<br>Schulstraße 16<br>72469 Meßstetten<br>E-Mail: feedback@hossingen.com</p>
+    <p class="small">Landkarte nach Kartendaten © OpenStreetMap-Mitwirkende (openstreetmap.org/copyright).</p>
     <p class="small">„Es war einmal in Hossingen“ ist ein privates, kostenloses Hobbyprojekt ohne Werbung. Verantwortlich für den Inhalt: Steffen Scherle, Anschrift wie oben.</p>
     <h3>Datenschutz</h3>
     <p class="small"><b>Verantwortlich:</b> Steffen Scherle, Anschrift und E-Mail wie oben.</p>
