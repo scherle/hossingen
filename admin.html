@@ -13,6 +13,7 @@ input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;
 .err{color:var(--rot);font-weight:600}.mut{color:var(--mut);font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mut);font-size:14px}
 svg text{font:12px system-ui,sans-serif;fill:var(--mut)}
+.vtag{border:1px solid #e3d3a8;border-radius:12px;margin:8px 0;padding:6px 10px;background:#fffaf0}.vtag summary{cursor:pointer;padding:6px 0;font-size:16px}.vtag table{margin-top:4px}
 .tip{position:fixed;pointer-events:none;background:#221a12;color:#fff;padding:6px 9px;border-radius:8px;font-size:13px;display:none;z-index:9}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .fb{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}.fb.done{opacity:.5}.fb img{max-width:220px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
@@ -163,11 +164,12 @@ async function zeigDetail(g) {
 $('tbSpieler').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) zeigDetail(b.dataset.g); });
 let verlaufMax = null;
 const tagName = t => { const d = new Date(t), h = new Date(); return d.toDateString() === h.toDateString() ? 'Heute' : d.toDateString() === new Date(h - 86400000).toDateString() ? 'Gestern' : d.toLocaleDateString('de-DE', {weekday: 'long', day: '2-digit', month: '2-digit'}); };
-async function zeigVerlauf() {
-  const d = await get('verlauf'); if (!d) return; const l = d.liste; verlaufMax = l[0]?.id ?? 0; let alt = '';
-  $('verlauf').innerHTML = l.length ? `<table>${l.map(x => { const t = tagName(x.zeit), kopf = t !== alt ? `<tr><th colspan="4" style="padding-top:12px">${esc(t)}</th></tr>` : ''; alt = t;
-    return kopf + `<tr><td class="mut">${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button></td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte} <span style="color:#c9a227">${sterneTxt(x.sterne)}</span></td></tr>`; }).join('')}</table>` : '<p class="mut">Noch keine Runden.</p>';
+async function zeigVerlauf() { // pro Tag zuklappbar, anfangs alle zu; geöffnete Tage bleiben beim Live-Neuladen offen
+  const d = await get('verlauf'); if (!d) return; const l = d.liste; verlaufMax = l[0]?.id ?? 0; const tage = [];
+  l.forEach(x => { const t = tagName(x.zeit); let g = tage[tage.length - 1]; if (!g || g.t !== t) tage.push(g = {t, l: []}); g.l.push(x); });
+  $('verlauf').innerHTML = l.length ? tage.map(g => `<details class="vtag" data-t="${esc(g.t)}"${verlaufOffen.has(g.t) ? ' open' : ''}><summary><b>${esc(g.t)}</b> <span class="mut">${g.l.length} Runden · ${new Set(g.l.map(x => x.g)).size} Spieler</span></summary><table>${g.l.map(x => `<tr><td class="mut">${new Date(x.zeit).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</td><td><button class="lnk" data-g="${esc(x.g)}"><b>${esc(x.name)}</b></button></td><td>${esc(nm(x.spiel))}</td><td class="n">${x.punkte} <span style="color:#c9a227">${sterneTxt(x.sterne)}</span></td></tr>`).join('')}</table></details>`).join('') : '<p class="mut">Noch keine Runden.</p>';
 }
+const verlaufOffen = new Set(); $('verlauf').addEventListener('toggle', e => { const t = e.target.dataset?.t; if (!t) return; if (e.target.open) verlaufOffen.add(t); else verlaufOffen.delete(t); }, true);
 $('verlauf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) zeigDetail(b.dataset.g); });
 function zeigSpieler() {
   const l = (stat.spieler || []).slice().sort((a, b) => spSort === 'erst' ? b.erst - a.erst : b[spSort] - a[spSort]);
