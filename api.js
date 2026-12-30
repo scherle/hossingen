@@ -1,5 +1,6 @@
 // Bestenliste für "Es war einmal in Hossingen" (Cloudflare, D1-Datenbank mit Bindung "DB"). Genutzt vom Worker (worker.js) und von Pages (functions/).
 // GET  /api/top?spiel=ID&geraet=…[&wert=N]   beste 10 je Gerät für ein Spiel (+ eigener Platz; mit wert: Platz dieses Ergebnisses über alle)
+// GET  /api/profil?name=…           Bestwerte je Spiel für die Profilseite (alle Handys mit diesem Namen)
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // POST /api/score                   {spiel, geraet, name, punkte, sterne, info}
 // POST /api/feedback                {spiel, art, text, name, geraet, punkte}
@@ -15,7 +16,7 @@ import {pushSenden} from './push.js';
 import {social, ereignisse} from './social.js';
 import {gschicht} from './gschichtn.js';
 const SPIELE_FB = ['allgemein'];
-let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
+const profilMerk = new Map(); let uebMerk = null, jahrMerk = null, jahrPush = false, wocheMerk = null, wochePush = {};
 // Spiel der Woche: feste Reihenfolge, Woche 0 beginnt Montag 28.12.2026, 0 Uhr deutscher Zeit. Neue Spiele hinten anhängen, sonst verschiebt sich alles
 const WOCHE = ['7m', 'maibaum', 'kegeln', 'stock', 'drachen', 'krone', 'schanze', 'feuer', 'kirche', 'bauernhof', 'grenz', 'sack', 'brunnen', 'hammel', 'kutsche', 'schuh', 'burtel', 'weckle', 'reiter', 'maus', 'rat', 'ski', 'loben', 'lamm', 'kisten', 'fass', 'hockete', 'goela', 'kelten', 'hexe', 'grombira', 'bagger', 'feuerwehr', 'gaertnerei', 'laterne', 'holz', 'schlitten', 'neubau', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'voelkerball', 'pommes', 'party', 'schaefer', 'silvester'];
 const WOCHE0 = Date.UTC(2026, 11, 27, 23), WOCHE_MS = 7 * 864e5;
@@ -274,6 +275,14 @@ export async function bestenliste(request, env, ctx) {
       return antwort({geraet: r.geraet, name: nm || ''});
     }
     if (request.method === 'GET' && weg === '/api/woche') { await wochePushPruefen(db, env, ctx).catch(() => {}); return antwort(await wocheDaten(db)); }
+    if (request.method === 'GET' && weg === '/api/profil') { // Profilseite: Bestwerte je Spiel aller Handys, deren letzter Name so heißt (gemerkt 60 s je Name)
+      const name = nameSauber(url.searchParams.get('name')); if (!name) return antwort({spiele: {}});
+      const k = name.toLowerCase(), m = profilMerk.get(k); if (m && Date.now() - m.t < 60000) return antwort(m.d);
+      const {results} = await db.prepare(`WITH n AS (SELECT geraet, name FROM punkte WHERE id IN (SELECT MAX(id) FROM punkte GROUP BY geraet))
+        SELECT spiel, MAX(sterne) AS st, MAX(punkte) AS mx, MIN(punkte) AS mn, COUNT(*) AS n, MAX(zeit) AS z FROM punkte WHERE geraet IN (SELECT geraet FROM n WHERE name = ? COLLATE NOCASE) GROUP BY spiel`).bind(name).all();
+      const d = {spiele: Object.fromEntries(results.map(r => [r.spiel, {st: r.st, p: WENIGER.includes(r.spiel) ? r.mn : r.mx, n: r.n, z: r.z}]))};
+      if (profilMerk.size > 300) profilMerk.clear(); profilMerk.set(k, {t: Date.now(), d}); return antwort(d);
+    }
     if (request.method === 'GET' && weg === '/api/meine') { // eigene Bestwerte je Spiel (nach Neuinstallation oder Handywechsel), über den Index punkte_geraet
       const g = url.searchParams.get('geraet') || ''; if (!geraetOk(g)) return antwort({spiele: {}});
       const {results} = await db.prepare('SELECT spiel, MAX(sterne) AS st, MAX(punkte) AS mx, MIN(punkte) AS mn, COUNT(*) AS n FROM punkte WHERE geraet = ? GROUP BY spiel').bind(g).all();
