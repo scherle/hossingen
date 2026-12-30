@@ -4848,7 +4848,7 @@ function pbUrl(name, kurz) { // eigenes Gerät zuerst, dann Kurz-ID, dann eindeu
   return g && PB.k[g] ? `/api/profilbild?g=${g}&v=${PB.k[g]}` : ''; }
 window.pbUrl = pbUrl;
 function pbKopf(name, kurz, buchstabe) { const u = pbUrl(name, kurz); return u ? `<img class="pb" src="${u}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(String(name || '?').slice(0, 1).toUpperCase()).replace(/'/g, '')}'))">` : (buchstabe ?? esc(String(name || '?').slice(0, 1).toUpperCase())); }
-function pbNeuMalen() { const k = document.querySelector('.kl-ich'); if (k && playerName) { const b = k.querySelector('.kbadge'); k.innerHTML = pbKopf(playerName); if (b) k.append(b); } try { window.Lag?.neuMalen?.(); } catch (e) {} }
+function pbNeuMalen() { const k = document.querySelector('.kl-ich'); if (k && playerName) { const b = k.querySelector('.kbadge'); k.innerHTML = pbKopf(playerName); if (b) k.append(b); } try { window.Lag?.leiste?.(); } catch (e) {} }
 function showProfilbild(zurueck = showMehr) { sheetWunsch = Date.now();
   let regel = false; try { regel = !!localStorage.getItem('hossingen-pb-regel'); } catch (e) {}
   const hat = !!pbUrl(playerName);
