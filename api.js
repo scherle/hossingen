@@ -1,5 +1,5 @@
 // Bestenliste für "Es war einmal in Hossingen" (Cloudflare, D1-Datenbank mit Bindung "DB"). Genutzt vom Worker (worker.js) und von Pages (functions/).
-// GET  /api/top?spiel=ID&geraet=…[&wert=N]   beste 10 je Gerät für ein Spiel (+ eigener Platz; mit wert: Platz dieses Ergebnisses über alle)
+// GET  /api/top?spiel=ID&geraet=…[&wert=N][&zeitraum=woche|monat|ewig]   beste 10 je Gerät (+ eigener Platz, Runden, Sterne; mit wert: Platz dieses Ergebnisses)
 // GET  /api/profil?name=…           Bestwerte je Spiel für die Profilseite (alle Handys mit diesem Namen)
 // GET  /api/gesamt?geraet=…         Gesamtwertung "Bester Hossinger": Summe der besten Sterne je Spiel
 // GET  /api/profilbild?g=KURZ, /api/profilbilder, POST /api/profilbild  → profilbild.js
@@ -82,7 +82,15 @@ async function jahrPushPruefen(db, env, ctx) {
   if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
 }
 const ART_TEXT = {leicht: 'Zu leicht', passt: 'Passt', schwer: 'Zu schwer', unlogisch: 'Unlogisch', fehler: 'Fehler', idee: 'Spielidee', sage: 'Sage oder Legende', spitz: 'Spitzname', sonst: 'Sonstiges', komisch: 'Schaut komisch aus', ruckelt: 'Hängt oder ruckelt', wunsch: 'Wunsch'};
-const WENIGER = ['ski']; // kleiner ist besser (Zeit in Hundertstel)
+const WENIGER = ['ski'];
+let topIndex = false; const topMerk = new Map();
+function zrAb(zr) { // Beginn der Woche (Mo 0 Uhr) bzw. des Monats in Europe/Berlin, als ms
+  if (zr === 'ewig') return 0;
+  const jetzt = new Date(), t = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', hour12: false}).formatToParts(jetzt).map(x => [x.type, x.value]));
+  let d = new Date(Date.UTC(+t.year, +t.month - 1, +t.day)); if (zr === 'woche') d = new Date(+d - ((['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(t.weekday)) * 86400000)); else d = new Date(Date.UTC(+t.year, +t.month - 1, 1));
+  const off = (() => { const b = new Date(d.toLocaleString('en-US', {timeZone: 'Europe/Berlin'})), u = new Date(d.toLocaleString('en-US', {timeZone: 'UTC'})); return b - u; })();
+  return +d - off;
+} // kleiner ist besser (Zeit in Hundertstel)
 const SPIELE = ['main', '7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel', 'schuh', 'feuer', 'stock', 'reiter', 'weckle', 'hammel', 'brunnen', 'maibaum', 'kegeln', 'sack', 'kutsche', 'drachen', 'fass', 'grombira', 'maikaefer', 'schmuggler', 'most', 'tauchen', 'museum', 'raubritter', 'kirche', 'lamm', 'kelten', 'goela', 'bagger', 'gaertnerei', 'kisten', 'hockete', 'bauernhof', 'neubau', 'laterne', 'voelkerball', 'pommes', 'party', 'feuerwehr', 'schaefer', 'holz', 'schlitten', 'hexe', 'loben', 'silvester'];
 const MAX_PUNKTE = 100000;
 const ARTEN = ['leicht', 'passt', 'schwer', 'unlogisch', 'fehler', 'idee', 'sage', 'spitz', 'sonst', 'komisch', 'ruckelt', 'wunsch'];
@@ -139,20 +147,25 @@ export async function bestenliste(request, env, ctx) {
     if (weg === '/api/foto' || weg === '/api/reaktion' || weg === '/api/kommentar' || weg === '/api/giphy' || weg === '/api/ton') { const r = await gschicht(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
     if (weg === '/api/profilbild' || weg === '/api/profilbilder') { const r = await profilbild(request, env, ctx, url, weg, {antwort, geraetOk, nameSauber}); if (r) return r; }
     if (['/api/neu', '/api/feed', '/api/beliebt', '/api/reaktion', '/api/spruch', '/api/ekomm'].includes(weg)) { const r = await social(request, env, ctx, weg, url, {antwort, geraetOk, nameSauber, pushAn}); if (r) return r; }
-    if (request.method === 'GET' && weg === '/api/top') {
-      const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert');
+    if (request.method === 'GET' && weg === '/api/top') { // zeitraum=woche|monat|ewig; Rangliste je Spiel+Zeitraum gemerkt, solange keine neue Runde dazukommt
+      const spiel = url.searchParams.get('spiel'), ich = url.searchParams.get('geraet') || '', wert = url.searchParams.get('wert'), zr = ['woche', 'monat'].includes(url.searchParams.get('zeitraum')) ? url.searchParams.get('zeitraum') : 'ewig';
       if (!SPIELE.includes(spiel)) return antwort({fehler: 'Unbekanntes Spiel'}, 400);
-      const wenig = WENIGER.includes(spiel), agg = wenig ? 'MIN' : 'MAX', ord = wenig ? 'ASC' : 'DESC';
-      const {results} = await db.prepare(`WITH b AS (SELECT geraet, name, ${agg}(punkte) AS punkte, info, zeit FROM punkte WHERE spiel = ?1 GROUP BY geraet),
-        r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY punkte ${ord}, zeit ASC) AS platz FROM b)
-        SELECT platz, name, punkte, info, geraet = ?2 AS ich FROM r WHERE platz <= 10 OR geraet = ?2 ORDER BY platz`).bind(spiel, ich).all();
-      const aus = {spiel, liste: results.map(x => ({...x, ich: !!x.ich}))};
-      // Platz dieses einen Ergebnisses unter den Bestwerten aller anderen Geräte
-      if (wert !== null && wert !== '' && isFinite(+wert)) {
-        const w = Math.round(+wert), z = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN p ${wenig ? '<' : '>'} ?2 THEN 1 ELSE 0 END) AS besser
-          FROM (SELECT ${agg}(punkte) AS p FROM punkte WHERE spiel = ?1 AND geraet != ?3 GROUP BY geraet)`).bind(spiel, w, ich).first();
-        aus.rang = (z.besser || 0) + 1; aus.anzahl = (z.n || 0) + 1;
+      const wenig = WENIGER.includes(spiel), agg = wenig ? 'MIN' : 'MAX', ab = zrAb(zr);
+      if (!topIndex) { await db.prepare('CREATE INDEX IF NOT EXISTS punkte_spiel_zeit ON punkte (spiel, zeit)').run(); topIndex = true; }
+      const max = await db.prepare('SELECT MAX(id) AS m FROM punkte WHERE spiel = ?').bind(spiel).first('m'), k = spiel + '|' + zr + '|' + ab;
+      let rl = topMerk.get(k);
+      if (!rl || rl.max !== max) {
+        const {results} = await db.prepare(`SELECT geraet, ${agg}(punkte) AS punkte, MAX(sterne) AS sterne, COUNT(*) AS runden, MAX(zeit) AS zuletzt,
+          (SELECT name FROM punkte q WHERE q.geraet = p.geraet ORDER BY q.id DESC LIMIT 1) AS name, (SELECT info FROM punkte q WHERE q.geraet = p.geraet AND q.spiel = ?1 ORDER BY q.punkte ${wenig ? 'ASC' : 'DESC'}, q.zeit ASC LIMIT 1) AS info, MIN(zeit) AS zeit
+          FROM punkte p WHERE spiel = ?1 AND zeit >= ?2 GROUP BY geraet`).bind(spiel, ab).all();
+        results.sort((a, b) => (wenig ? a.punkte - b.punkte : b.punkte - a.punkte) || a.zeit - b.zeit);
+        rl = {max, l: results.map((x, i) => ({...x, platz: i + 1}))}; topMerk.set(k, rl); if (topMerk.size > 200) topMerk.delete(topMerk.keys().next().value);
       }
+      const zeig = x => ({platz: x.platz, name: x.name, punkte: x.punkte, info: x.info, sterne: x.sterne, runden: x.runden, zeit: x.zuletzt, g: x.geraet.slice(-8), ich: x.geraet === ich});
+      const aus = {spiel, zeitraum: zr, anzahl: rl.l.length, liste: rl.l.filter(x => x.platz <= 10 || x.geraet === ich).map(zeig)};
+      // Platz dieses einen Ergebnisses unter den Bestwerten aller anderen Geräte
+      if (wert !== null && wert !== '' && isFinite(+wert)) { const w = Math.round(+wert), andere = rl.l.filter(x => x.geraet !== ich);
+        aus.rang = andere.filter(x => wenig ? x.punkte < w : x.punkte > w).length + 1; aus.anzahl = andere.length + 1; }
       return antwort(aus);
     }
     if (request.method === 'GET' && weg === '/api/uebersicht') { // je Spiel: Top 3 und wie oft gespielt. Gemerkt, solange keine neue Runde dazukommt (höchstens 1× pro Minute neu)

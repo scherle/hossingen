@@ -290,6 +290,28 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .pbe-rund canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.pbe-leer{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 90px/1 Nunito,sans-serif;background:#2f8a3e}.pbe-leer img{width:100%;height:100%;object-fit:cover}
 .pbe-zoom{width:80%;margin:0 auto 4px;display:block}.pbe-regel{font-size:14px;background:#fff4d6;border:2px solid #e3c56a;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
 .pbe-wahl{display:block;border:2px dashed #b8860b;border-radius:14px;padding:11px;font:800 16px Nunito,sans-serif;cursor:pointer;margin:0 0 8px}.pbe-ok{display:block;width:100%;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer;margin:0 0 8px}
+.erg{text-align:center;position:relative;padding-top:30px}.erg-karte-an{padding-top:14px}.erg-x{position:absolute;right:-6px;top:-8px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;box-shadow:none;font:400 26px/1 Nunito,sans-serif;color:#5a4a30;opacity:.65;cursor:pointer;z-index:2}
+.erg-bild{margin:4px auto 10px;padding:6px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 #0002;max-width:420px}.erg-bild img{display:block;width:100%;border-radius:12px;margin:0}
+.erg .stars{font-size:44px;line-height:1;margin:4px 0 2px}.erg h1,.erg h2{margin:2px 0 6px}.erg-text p{margin:0 0 6px}.erg-text p.small{opacity:.85}
+.erg .naechst{margin:8px 0 4px}.erg-bl{margin:14px 0 6px;text-align:left}.erg-bl h3{margin:0 0 6px}
+.blb-tabs{display:flex;gap:4px;background:#eadfca;border-radius:99px;padding:3px;margin:0 0 10px}.blb-tabs button{flex:1;min-height:0;border:0;border-radius:99px;padding:6px 4px;background:none;box-shadow:none;font:800 13.5px Nunito,sans-serif;color:#6a5a40;cursor:pointer}.blb-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.blb-leer{text-align:center;font-weight:700;color:#6a5a40;padding:14px 6px}
+.blb-trepp{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}.blb-pod{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;font-family:Nunito,sans-serif;color:var(--ink)}
+.blb-kr{height:18px;font-size:18px;line-height:1}.blb-kopf{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);background:#2f8a3e;color:#fff;font:900 20px/1 Nunito,sans-serif;overflow:hidden;margin:2px 0 4px}.p1 .blb-kopf{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #d4a017}
+.blb-pn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.blb-pw{font:800 12.5px Nunito,sans-serif;color:#6a5a40;white-space:nowrap}
+.blb-saeule{display:flex;justify-content:center;align-items:flex-start;width:100%;margin-top:4px;border-radius:10px 10px 0 0;background:linear-gradient(#f3d77a,#d4a017);padding-top:4px;transform-origin:bottom;animation:blbAuf .6s ease-out both}.blb-saeule i{font-style:normal;font-size:20px}
+.p1 .blb-saeule{height:64px}.p2 .blb-saeule{height:46px;background:linear-gradient(#e6e6e6,#b4b4b4);animation-delay:.1s}.p3 .blb-saeule{height:34px;background:linear-gradient(#f0c9a0,#c98a4a);animation-delay:.2s}.blb-pod.ich .blb-pn{background:#ffe066;border-radius:6px;padding:0 4px}
+@keyframes blbAuf{from{transform:scaleY(0)}to{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.blb-saeule{animation:none}}
+.blb-liste,.blb-ich{border:2px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}.blb-ich{position:sticky;bottom:0;margin-top:8px;box-shadow:0 -4px 10px #0002;z-index:1}
+.blb-z{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:6px 10px;border:0;border-top:1.5px solid #eadfca;border-radius:0;background:none;box-shadow:none;text-align:left;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}.blb-liste .blb-z:first-child{border-top:0}.blb-z.ich{background:#ffe680}
+.blb-r{flex:none;width:22px;text-align:center;font:900 15px Nunito,sans-serif;color:#6a5a40}.blb-k{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2f8a3e;color:#fff;font:900 15px/1 Nunito,sans-serif;overflow:hidden}
+.blb-t{flex:1;min-width:0}.blb-t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blb-t small{display:block;font-weight:700;font-size:12px;color:#8a6a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blb-st{color:#d4a017;margin-left:4px}
+.blb-w{flex:none;font:900 15px Nunito,sans-serif;white-space:nowrap}.blb-noch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1.5px solid #eadfca;font:800 13.5px Nunito,sans-serif;background:#fff8dc}
+.blb-nomol{flex:none;min-height:0;border:0;border-radius:99px;background:#ffd23c;color:#2c2418;font:900 13px Nunito,sans-serif;padding:5px 12px;box-shadow:0 2px 0 #b8860b;cursor:pointer}
+.erg-teil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.erg-teil button{min-height:0;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:900 15px Nunito,sans-serif;padding:11px 6px;box-shadow:0 3px 0 #0003;cursor:pointer}
+.erg-stats{border:2px solid #d8c8a0;border-radius:14px;background:#fffaf0;padding:10px;margin:0 0 10px}.erg-rek{margin:0 0 6px;color:#c0262c;font:900 18px Nunito,sans-serif}.erg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;text-align:left}.erg-grid small{display:block;font-weight:700;font-size:12px;color:#8a6a4a}.erg-grid b{font-size:16px}
+.erg-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;padding-top:14px;border-top:2px dashed #c9b48a}.erg-nav button{min-height:0;border-radius:14px;font:900 16px Nunito,sans-serif;padding:13px 6px;cursor:pointer}.erg-karte{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 #0003}.erg-nomol{border:0;background:#ffd23c;color:#2c2418;box-shadow:0 4px 0 #b8860b}
+.erg-mehr{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.erg-mehr .btn{margin:0}.erg .fb{margin:14px 0 0;padding-top:14px;border-top:2px dashed #c9b48a;text-align:left}.erg .fb h3{margin:0 0 4px}.fbf-snap{display:flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;margin:4px 0 6px}
 .unten-akt{margin-top:10px}.fbseite{text-align:left}.fbf-lab{display:block;margin:0 0 10px}.fbf-spiel{display:block;width:100%;margin-top:4px;padding:9px;border-radius:12px;border:2px solid #d8c8a0;font:700 15px Nunito,sans-serif;background:#fff}.fbseite .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fbseite textarea{width:100%;box-sizing:border-box;min-height:80px;margin:6px 0}.fbf-send{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#ffd23c;color:#2c2418;font:900 17px Nunito,sans-serif;padding:12px;box-shadow:0 4px 0 #b8860b;cursor:pointer}.fbf-rueck{margin-top:10px;text-align:left}.textblatt{text-align:left;font-size:15px;line-height:1.5}.al-liste{list-style:none;padding:0;margin:0 0 6px;text-align:left}.al-liste li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}.al-e{flex:none;width:26px;font-size:20px;text-align:center}.al-glei{display:block;margin:0 auto 8px;border:0;border-radius:99px;background:#2f8a3e;color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;cursor:pointer}
 .akt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid #8a6414;border-radius:18px;background:linear-gradient(135deg,#fff6c8,#ffe27a);box-shadow:0 4px 0 #8a6414;text-align:left;font-family:Nunito,sans-serif;color:#2c2418;cursor:pointer}
 .akt-ic{flex:none;width:50px;height:50px;border-radius:50%;background:#fffbea;display:grid;place-items:center;font-size:26px}.akt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.akt-tx b{position:relative;font-size:17px}.akt-tx small{font-size:14px;font-weight:700;color:#6a5020}.akt-pf{flex:none;font-size:30px;font-weight:900;color:#2c2418}
@@ -1523,7 +1545,7 @@ function levelDone() {
       <p>Da kam der Ortsvorsteher um die Ecke. „Du hast Unschuldige verurteilt“, sagte Marcilus ruhig. Der Ortsvorsteher wurde ganz klein, legte seinen hohen Hut ab und zog fort, weit hinter Lautlingen. Die Schmalzköpf feierten im Adler ein Fest mit Träublesmost, Buabaspitzle, Zwiebelkuchen und noch einer Runde Hossinger. „Sodele“, sagte Marcilus, „jetzt isch gut.“</p>
       <p><i>Und wenn sie nicht gestorben sind, dann leben sie noch heute in Hossingen.</i></p></details>`,
       [{t: '🗺 Ins Dorf: Landkarte', f: showMap}, {t: '▶ Nochmal spielen', alt: 1, f: () => { newGame(); startLevel(); }}, {t: 'Zum Startbildschirm', alt: 1, f: menu}]);
-    feedbackBox('main', st.score); onlineZeigen('main', letzteSendung, st.score);
+    feedbackBox('main', st.score); onlineGezeigt = 'main';
     newGame();
   }
   snap();
@@ -4746,7 +4768,7 @@ function turnstile(ziel) { // Bot-Prüfung von Cloudflare; meist unsichtbar, sel
     window.turnstile.render(ziel, {sitekey: TS_KEY, appearance: 'interaction-only', language: 'de', callback: t => { token = t; fertig(t); }, 'error-callback': () => fertig('')}); });
   return () => token ? Promise.resolve(token) : Promise.race([warte, new Promise(r => setTimeout(() => r(''), 8000))]);
 }
-const FB_ARTEN = [['leicht', '😴 Zu leicht'], ['passt', '👍 Passt'], ['schwer', '😤 Zu schwer'], ['unlogisch', '🤔 Unlogisch'], ['fehler', '🐞 Fehler']];
+const FB_ARTEN = [['leicht', '😴 Z’leicht'], ['passt', '👍 Basst'], ['schwer', '😤 Z’schwer'], ['unlogisch', '🤔 Unlogisch'], ['komisch', '🎨 Schaut komisch aus'], ['fehler', '🐞 Fehler'], ['idee', '💡 Idee']];
 const SHOT_HTML = '<label class="shot">📷 Screenshot anhängen (freiwillig)<input type="file" accept="image/*" hidden></label><div class="shotv" hidden><img alt="Screenshot"><button type="button" class="weg" aria-label="Screenshot entfernen">✕</button></div>';
 function shotWahl(root) { // gibt eine Funktion zurück, die den verkleinerten Screenshot (Base64-JPEG) oder null liefert
   let bild = null; const inp = root.querySelector('.shot input'), lab = root.querySelector('.shot'), v = root.querySelector('.shotv');
@@ -4763,32 +4785,21 @@ function shotWahl(root) { // gibt eine Funktion zurück, die den verkleinerten S
   v.querySelector('.weg').onclick = () => { bild = null; inp.value = ''; v.hidden = true; lab.hidden = false; lab.firstChild.textContent = '📷 Screenshot anhängen (freiwillig)'; };
   return () => bild;
 }
-function feedbackBox(spiel, punkte) { // Feedback-Kasten in der Ergebnis-Karte, vor den Bestenlisten
-  if ($('card').querySelector('.fb')) return;
-  const card = $('card'), box = document.createElement('div'); box.className = 'fb';
-  box.innerHTML = `<p><b>Wie war das Spiel?</b></p><div class="chips">${FB_ARTEN.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="mehr" hidden><div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea maxlength="600" placeholder="Was genau? Freiwillig, bitte keine persönlichen Daten."></textarea>${SHOT_HTML}<button type="button" class="send">Abschicka</button></div>`;
-  const ref = [...card.querySelectorAll('h3')].find(h => !h.closest('.chronik, .nach, .fb')) || card.querySelector('.chronik'); if (ref) ref.before(box); else card.append(box); // nie in die Chronik-Seite hinein
-  let art = null; const mehr = box.querySelector('.mehr'), start = Date.now(), shot = shotWahl(box);
-  let tsToken = null; box.querySelectorAll('.chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); mehr.hidden = false; if (!tsToken) tsToken = turnstile(box.querySelector('.ts')); });
-  box.querySelector('.send').onclick = async () => {
-    if (!art) return; const hp = box.querySelector('.hp').value, text = box.querySelector('textarea').value.trim(), name = GAMES.find(g => g.id === spiel)?.name || 'Hossinger Leiter';
-    if (apiOk()) {
-      box.querySelector('.send').disabled = true; box.querySelector('.send').textContent = 'Wird geschickt …'; const ts = await tsToken();
-      box.innerHTML = '<p class="small">Wird geschickt …</p>';
-      const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, bild: shot(), dauer: Date.now() - start})});
-      box.innerHTML = r && r.ok ? '<p><b>Merci!</b> Dein Feedback isch aakomma.</p>' : '<p class="small">Hat grad net klappt. Probier’s später nochmal.</p>';
-    } else { // ohne Server: Mail-Programm öffnen
-      const art2 = FB_ARTEN.find(a => a[0] === art)[1].replace(/^\S+ /, '');
-      location.href = `mailto:feedback@hossingen.com?subject=${encodeURIComponent(`Feedback Hossingen: ${name} – ${art2}`)}&body=${encodeURIComponent(`Spiel: ${name}\nBewertung: ${art2}\nPunkte: ${punkte ?? ''}\n\n${text}`)}`;
-      box.innerHTML = '<p><b>Merci!</b> Dein Mail-Programm sollte jetzt aufgehen.</p>';
-    }
-  };
+function feedbackBox(spiel, punkte) { // „💬 Wos isch ned recht?“ auf der Ergebnisseite (gemeinsames Formular, siehe fbFormular)
+  const card = $('card'); if (card.querySelector('.fb')) return;
+  const box = document.createElement('div'); box.className = 'fb fbseite';
+  box.innerHTML = `<h3>💬 Wos isch ned recht?</h3><p class="small">Tipp a, wie’s war, und schreib was dazu, wenn d’ magsch. Des kommt direkt beim Steffen a.</p>`;
+  card.append(box);
+  fbFormular(box, {arten: FB_ARTEN, spiel, punkte});
+  const sh = document.createElement('label'); sh.className = 'fbf-snap'; sh.innerHTML = '<input type="checkbox"> Bildschirmfoto vom Spiel mitschicka'; box.querySelector('.shot')?.before(sh);
+  const snapBild = (() => { try { const c = document.querySelector('canvas#c, #game canvas, canvas'); return c && c.width ? c.toDataURL('image/jpeg', .6) : null; } catch (e) { return null; } })();
+  box.__snap = () => sh.querySelector('input').checked ? snapBild : null;
+  if (apiOk()) { const r = document.createElement('details'); r.className = 'fbf-rueck'; r.innerHTML = `<summary>📬 Deine Rückmeldungen (${rueckListe.length})</summary><button type="button" class="linkbtn">Alle aschaua</button>`; r.querySelector('button').onclick = () => { sheetWunsch = Date.now(); showRueck(() => sheetZu()); }; box.append(r); }
 }
 // gemeinsames Rückmelde-Formular (Blatt „Was isch ned recht?“ und Ergebnisseite): Chips, Text, Screenshot, Turnstile, Honeypot
 function fbFormular(box, {arten, spiel, punkte, knopf = 'Schicka', fertig}) {
   box.insertAdjacentHTML('beforeend', `<div class="chips fbf-chips">${arten.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
-    <div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea class="fbf-text" maxlength="600" placeholder="Was genau? Freiwillig, bitte koine persönlicha Daten."></textarea>${SHOT_HTML}
+    <div class="ts"></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea class="fbf-text" maxlength="600" placeholder="Was genau? Freiwillig, bitte koine persönlicha Daten."></textarea>${SHOT_HTML.replace('Screenshot anhängen (freiwillig)', 'Screenshot dazu')}
     <button type="button" class="fbf-send">${knopf}</button><p class="small fbf-st"></p>`);
   let art = null, tsToken = null; const start = Date.now(), shot = shotWahl(box), st = box.querySelector('.fbf-st'), send = box.querySelector('.fbf-send');
   box.querySelectorAll('.fbf-chips button').forEach(b => b.onclick = () => { art = b.dataset.k; box.querySelectorAll('.fbf-chips button').forEach(x => x.classList.toggle('on', x === b)); if (!tsToken && apiOk()) tsToken = turnstile(box.querySelector('.ts')); });
@@ -4797,7 +4808,7 @@ function fbFormular(box, {arten, spiel, punkte, knopf = 'Schicka', fertig}) {
     const sp = typeof spiel === 'function' ? spiel() : spiel, hp = box.querySelector('.hp').value, text = box.querySelector('.fbf-text').value.trim(), name = sp === 'allgemein' ? 'Allgemein' : spielName(sp);
     if (!apiOk()) { const a2 = arten.find(a => a[0] === art)[1].replace(/^\S+ /, ''); location.href = `mailto:feedback@hossingen.com?subject=${encodeURIComponent(`Feedback Hossingen: ${name} – ${a2}`)}&body=${encodeURIComponent(`Spiel: ${name}\nArt: ${a2}\n\n${text}`)}`; return; }
     send.disabled = true; send.textContent = 'Wird gschickt …'; const ts = await tsToken();
-    const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: sp, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, bild: shot(), dauer: Date.now() - start})});
+    const r = await api('feedback', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({spiel: sp, spielname: name, art, text, name: playerName, geraet: geraetId(), punkte, hp, ts, bild: shot() || box.__snap?.() || null, dauer: Date.now() - start})});
     if (r && r.ok) { box.innerHTML = '<p><b>Merci!</b> Des isch beim Steffen aakomma.</p>'; rueckLaden?.(); fertig?.(); } else { send.disabled = false; send.textContent = knopf; st.textContent = 'Hot grad ned klappt. Probier’s nomol.'; }
   };
 }
@@ -5042,6 +5053,70 @@ async function teilen(id, s, sterne, revanche) {
   $('card').querySelector('.teilen')?.after(box);
 }
 function nachAbz() { const neu = abzNeu(); if (neu.length) pop(`🏅 Neues Abzeichen: ${neu.map(a => a[2]).join(', ')}`); }
+/* ---------- 🏆 Bestenliste je Spiel: Treppchen, Zeilen mit Kopf, Zeiträume (Steffen, 30.12.2026) ---------- */
+const BL_ZR = [['woche', 'Die Woch'], ['monat', 'Der Monat'], ['ewig', 'Ewig']];
+function blVor(ms) { const d = Math.max(0, Date.now() - ms) / 1000; return d < 3600 ? 'grad eben' : d < 86400 ? `vor ${Math.floor(d / 3600)} Std.` : `vor ${Math.floor(d / 86400)} Tag`; }
+function bestenBox(spiel, {wert, nomol, zurueck} = {}) {
+  const box = document.createElement('div'); box.className = 'blb'; let zr = 'ewig';
+  const laden = async () => {
+    box.innerHTML = `<div class="blb-tabs" role="tablist">${BL_ZR.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === zr}" data-zr="${k}">${t}</button>`).join('')}</div><div class="blb-in"><p class="small">Lädt …</p></div>`;
+    const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}&zeitraum=${zr}${wert != null && zr === 'ewig' ? '&wert=' + onlinePunkte(spiel, wert) : ''}`), inn = box.querySelector('.blb-in'); if (!inn) return;
+    if (!d || !Array.isArray(d.liste)) { inn.innerHTML = '<p class="small">Grad koi Verbindung.</p>'; return; }
+    if (!d.liste.length) { inn.innerHTML = `<p class="blb-leer">${zr === 'woche' ? 'Die Woch hot no koiner gspielt, sei du dr Erste!' : zr === 'monat' ? 'Den Monat hot no koiner gspielt, sei du dr Erste!' : 'No koine Einträg. Sei du dr Erste!'}</p>`; return; }
+    if (d.rang && zr === 'ewig') box.dataset.rang = d.rang;
+    const l = d.liste, top = l.filter(x => x.platz <= 3), rest = l.filter(x => x.platz > 3 && x.platz <= 10), ich = l.find(x => x.ich);
+    const sterne = n => n ? `<span class="blb-st">${'★'.repeat(Math.min(3, n))}</span>` : '';
+    const pod = p => { const x = top.find(y => y.platz === p); if (!x) return '<div class="blb-pod blb-leerpod"></div>';
+      return `<button type="button" class="blb-pod p${p}${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-kr">${p === 1 ? '👑' : ''}</span><span class="blb-kopf">${pbKopf(x.name, x.g)}</span><b class="blb-pn">${esc(x.name)}</b><span class="blb-pw">${esc(wertTxt(spiel, x.punkte))}</span><span class="blb-saeule"><i>${['🥇', '🥈', '🥉'][p - 1]}</i></span></button>`; };
+    const zeile = x => `<button type="button" class="blb-z${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-r">${x.platz}</span><span class="blb-k">${pbKopf(x.name, x.g)}</span><span class="blb-t"><b>${esc(x.name)}${x.ich ? ' (du)' : ''}</b><small>${x.runden} ${x.runden === 1 ? 'Rund' : 'Runda'} · ${blVor(x.zeit)}${sterne(x.sterne)}</small></span><span class="blb-w">${esc(wertTxt(spiel, x.punkte))}</span></button>`;
+    let unten = '';
+    if (ich && ich.platz > 3) { const vor = l.find(x => x.platz === ich.platz - 1) || null, diff = vor ? Math.abs(vor.punkte - ich.punkte) : 0;
+      if (ich.platz > 10 || !rest.includes(ich)) unten = zeile(ich);
+      if (vor) unten += `<div class="blb-noch">Noch ${esc(wertTxt(spiel, spiel === 'ski' ? +diff.toFixed(2) : diff))} bis Platz ${ich.platz - 1} 💪${nomol ? '<button type="button" class="blb-nomol">Nomol!</button>' : ''}</div>`; }
+    inn.innerHTML = `<div class="blb-trepp">${pod(2)}${pod(1)}${pod(3)}</div>${rest.length ? `<div class="blb-liste">${rest.map(zeile).join('')}</div>` : ''}${unten ? `<div class="blb-ich">${unten}</div>` : ''}`;
+  };
+  box.addEventListener('click', e => { const t = e.target.closest('[data-zr]'); if (t) { zr = t.dataset.zr; initAudio(); laden(); return; }
+    if (e.target.closest('.blb-nomol')) { initAudio(); nomol?.(); return; }
+    const p = e.target.closest('[data-pn]'); if (p) { initAudio(); sheetWunsch = Date.now(); showProfil(p.dataset.pn, zurueck || (() => sheetZu())); } });
+  laden(); return box;
+}
+async function bildTeilen(id, s, sterne) { // nur das Ergebnisbild teilen
+  try { const b = await ergebnisBild(id, s, sterne), f = new File([b], 'hossingen.png', {type: 'image/png'});
+    if (navigator.canShare?.({files: [f]})) { await navigator.share({files: [f]}); hstatsPlus(x => { x.geteilt++; }); nachAbz(); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'hossingen.png'; a.click(); } catch (e) { if (e.name !== 'AbortError') pop('Teila goht grad ned.'); } }
+function ergebnisOrdnen(id) { // Ergebnisseite wie in Loidl Park: Bild, Sterne, Titel, Text, Nächstes Spiel, Bestenliste, Teilen, Zahlen, Navigation, Rückmeldung
+  const card = $('card'); if (!card || card.querySelector('.erg') || !card.querySelector('.stars')) return;
+  const e = letztesErg && letztesErg.id === id ? letztesErg : null, sterne = (card.querySelector('.stars')?.textContent.match(/★/g) || []).length;
+  const kids = [...card.children], btns = card.querySelector('.btns'), bl = [...btns?.querySelectorAll('.btn') || []];
+  const navBtn = bl.find(b => /Landkarte|Ins Dorf|Zur Karte/.test(b.textContent)), nomolBtn = bl.find(b => /Noch ?mal|Nomol|Nochmal/i.test(b.textContent)) || bl.find(b => b !== navBtn && !/Startbildschirm/.test(b.textContent));
+  const erg = document.createElement('div'); erg.className = 'erg'; const add = (el, wo = erg) => el && wo.append(el);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'erg-x'; x.setAttribute('aria-label', 'Schließen'); x.textContent = '✕'; x.onclick = () => navBtn ? navBtn.click() : showMap(); add(x);
+  const bild = card.querySelector('img.endbild, img.cover'); if (bild) { const r = document.createElement('div'); r.className = 'erg-bild'; r.append(bild); add(r); }
+  add(card.querySelector('.stars')); add(card.querySelector('h1, h2'));
+  const text = document.createElement('div'); text.className = 'erg-text'; kids.filter(k => k.tagName === 'P' && k.isConnected && k.parentNode === card && (btns ? k.compareDocumentPosition(btns) & 4 : true) && !k.closest('.nach')).forEach((p, i) => { if (i) p.classList.add('small'); text.append(p); }); add(text);
+  add(card.querySelector('.naechst')); add(card.querySelector('.duellerg'));
+  const blk = document.createElement('div'); blk.className = 'erg-bl'; blk.innerHTML = '<h3>🏆 Bestenliste</h3>';
+  if (apiOk()) blk.append(bestenBox(id, {wert: e ? e.s : null, nomol: nomolBtn ? () => nomolBtn.click() : null, zurueck: () => sheetZu()}));
+  else { const ol = card.querySelector('ol.board'); if (ol) { [...ol.children].slice(4).forEach(li => li.remove()); blk.append(ol); } else blk.innerHTML += '<p class="small">No koine Einträg.</p>'; }
+  add(blk);
+  if (e) { const t = document.createElement('div'); t.className = 'erg-teil'; t.innerHTML = '<button type="button" class="erg-duell">⚔️ Duell schicka</button><button type="button" class="erg-bildt">📸 Bild teila</button>';
+    t.querySelector('.erg-duell').onclick = () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), false); }; t.querySelector('.erg-bildt').onclick = () => { initAudio(); bildTeilen(id, e.s, Math.max(1, sterne)); }; add(t);
+    let bw = {}; try { bw = JSON.parse(localStorage.getItem('hossingen-bestw')) || {}; } catch (er) {} const alt = bw[id], besser = alt == null || (WENIGER_BESSER.includes(id) ? e.s < alt : e.s > alt);
+    if (besser) { bw[id] = e.s; try { localStorage.setItem('hossingen-bestw', JSON.stringify(bw)); } catch (er) {} }
+    const n = hstats().spiele[id] || 1, z = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+    const st = document.createElement('div'); st.className = 'erg-stats';
+    st.innerHTML = `${besser && alt != null ? '<p class="erg-rek">🎉 Neuer Rekord!</p>' : ''}<div class="erg-grid">${z('Ergebnis', esc(wertTxt(id, e.s)))}${z('Sterne', '★'.repeat(sterne) + '☆'.repeat(3 - sterne))}${z('Dei Bestes', esc(wertTxt(id, besser ? e.s : alt)))}${z('Gspielt', n + (n === 1 ? ' Mol' : ' Mol'))}${e.a !== '' && e.a != null && id !== 'main' ? z('Dazu', esc(String(e.a))) : ''}<div class="erg-platz" hidden><small>Platz im Dorf</small><b></b></div></div>`;
+    add(st); }
+  add(card.querySelector('.chronik')); card.querySelectorAll('.abzneu, .appein, .pushbox, .teilbox, details').forEach(el => { if (!el.closest('.fb')) add(el); });
+  card.querySelectorAll(':scope > .nach').forEach(n => { n.querySelector('.teilen')?.remove(); if (n.textContent.trim()) add(n); else n.remove(); });
+  const nav = document.createElement('div'); nav.className = 'erg-nav'; nav.innerHTML = `<button type="button" class="erg-karte">🗺️ Zur Landkarte</button><button type="button" class="erg-nomol">▶ Nomol!</button>`;
+  nav.querySelector('.erg-karte').onclick = () => { initAudio(); navBtn ? navBtn.click() : showMap(); }; nav.querySelector('.erg-nomol').onclick = () => { initAudio(); nomolBtn ? nomolBtn.click() : showMap(); }; add(nav);
+  const rest = bl.filter(b => b !== navBtn && b !== nomolBtn && !/Startbildschirm/.test(b.textContent)); if (rest.length) { const r = document.createElement('div'); r.className = 'erg-mehr'; rest.forEach(b => r.append(b)); add(r); }
+  const fb = card.querySelector('.fb'); if (fb) add(fb);
+  // Rest (lokale Listen, Überschriften) weg, nur die neue Ordnung bleibt
+  [...card.children].forEach(k => { if (k !== btns) k.remove(); }); if (btns) btns.hidden = true; card.prepend(erg); card.classList.add('erg-karte-an');
+  const pl = setInterval(() => { const r = erg.querySelector('.blb')?.dataset.rang, f = erg.querySelector('.erg-platz'); if (r && f) { f.hidden = false; f.querySelector('b').textContent = r + '.'; clearInterval(pl); } if (!erg.isConnected) clearInterval(pl); }, 400); setTimeout(() => clearInterval(pl), 15000);
+}
 function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Duell und Teilen ein
   const card = $('card'); if (card.querySelector('.nach')) return;
   const e = letztesErg && letztesErg.id === id ? letztesErg : null, sterne = (card.querySelector('.stars')?.textContent.match(/★/g) || []).length;
@@ -5061,8 +5136,8 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   box.querySelector('.wazurueck')?.addEventListener('click', () => { hstatsPlus(x => { x.duelle++; x.geteilt++; }); nachAbz(); tone(880, .08, 'triangle'); });
   appEinladungAn(box); pushKnopfAn(box); box.querySelector('.teilen')?.addEventListener('click', () => { initAudio(); teilen(id, e.s, Math.max(1, sterne), duell && duell.g === id); });
   if (duell && duell.g === id) duell = null;
-  if (e && onlineGezeigt !== id) onlineZeigen(id, onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a), e.s);
-  onlineGezeigt = null;
+  if (e && onlineGezeigt !== id) onlineSenden(id, onlinePunkte(id, e.s), sterne, e.a);
+  onlineGezeigt = null; ergebnisOrdnen(id);
 }
 /* ---------- Neuigkeiten, „Wos isch passiert“ (Rekorde, Überholt, 3 Sterne) mit Reaktionen und Sprüchen, Meldungen ---------- */
 const SOZ_REAKT = ['👏', '😂', '🔥', '😮', '❤️', '😍', '🥳', '🙈', '😢', '🍻'], SOZ_TON = {'👏': [660, 880], '😂': [520, 780], '🔥': [300, 900], '😮': [700, 420], '❤️': [620, 930], '😍': [700, 1050], '🥳': [520, 1040], '🙈': [480, 360], '😢': [440, 330], '🍻': [390, 590]};
@@ -5515,7 +5590,8 @@ function showBestenliste(sel = 'gesamt') { sheetWunsch = Date.now();
   const s = $('blsel'), box = $('blbox'); s.value = sel; pushKnopfAn($('card'));
   const laden = async v => { box.innerHTML = '<p class="small">Lädt …</p>';
     if (!apiOk()) { box.innerHTML = '<p class="small">Die gemeinsame Bestenliste gibt es nur, wenn das Spiel online bei Cloudflare läuft.</p>'; return; }
-    const d = await api(v === 'gesamt' ? `gesamt?geraet=${geraetId()}` : `top?spiel=${v}&geraet=${geraetId()}`); if (s.value !== v) return;
+    if (v !== 'gesamt') { box.innerHTML = ''; box.append(bestenBox(v, {zurueck: () => showBestenliste(v)})); blSpielKnoepfe(v, null); return; }
+    const d = await api(`gesamt?geraet=${geraetId()}`); if (s.value !== v) return;
     box.innerHTML = !d ? '<p class="small">Gerade keine Verbindung. Probier’s später nochmal.</p>' : !d.liste.length ? '<p class="small">Noch keine Einträge. Sei der Erste!</p>'
       : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt');
     blSpielKnoepfe(v, d && d.liste.find(x => x.platz === 1)); };
@@ -5543,7 +5619,7 @@ function miniEnde({key, s, a, stars, h2, text, again, icon, titel}) {
     <p><b>${s} Punkte</b>${rank >= 0 ? `, <b>Platz ${rank + 1}</b> auf diesem Handy` : ''}.</p><p>${text}</p><!--btns-->
     <h3>${titel}</h3><ol class="board">${top.map((x, i) => `<li class="${i === rank ? 'me' : ''}"><span>${i + 1}.</span><b>${esc(x.n)}</b><em>${esc(x.a || '')}</em><strong>${esc(x.s)}</strong></li>`).join('')}</ol>`,
     [{t: `${icon} Nochmal`, f: again}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
-  const spiel = key.replace('hossingen-', ''); feedbackBox(spiel, s); onlineZeigen(spiel, onlineSenden(spiel, s, stars, a), s);
+  const spiel = key.replace('hossingen-', ''); feedbackBox(spiel, s); onlineSenden(spiel, s, stars, a); onlineGezeigt = spiel;
 }
 function nameSprite(txt, h = .3) {
   const c = textCanvas([txt], {bg: '#fff', fg: '#222', size: 34, pad: 12, radius: 12, alpha: .85}), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
