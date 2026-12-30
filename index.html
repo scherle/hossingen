@@ -41,6 +41,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pop .blase::before,#pop .blase::after{content:'';position:absolute;border-style:solid;border-color:transparent;border-bottom:0}#pop .blase::before{left:50%;margin-left:-13px;bottom:-15px;border-width:15px 13px 0;border-top-color:#221a12}#pop .blase::after{left:50%;margin-left:-10px;bottom:-10px;border-width:12px 10px 0;border-top-color:#fffaf0}
 #pop .blase i{display:block;font-style:normal;font-size:.7em;font-weight:900;color:#2f6b4a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
 #pop.gut,#pop.schlecht{top:25%;width:auto;max-width:min(92vw,560px);padding:8px 16px;border-radius:14px;text-shadow:0 2px 3px #0008}#pop.gut{background:#2f8a3ae6}#pop.schlecht{background:#c62828e6}
+.pfl{position:fixed;z-index:31;pointer-events:none;font:900 22px/1 Nunito,sans-serif;color:#fff6c8;text-shadow:0 2px 0 #1f4a32,0 3px 8px #000a;white-space:nowrap;transform:translate(-50%,-50%);animation:pfl .85s ease-out forwards}.pfl.minus{color:#ffc2b4;text-shadow:0 2px 0 #7a1f12,0 3px 8px #000a}@keyframes pfl{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}@media (prefers-reduced-motion:reduce){.pfl{animation-duration:.6s}}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:800 clamp(19px,5.4vw,26px) Nunito,sans-serif;text-shadow:0 3px 0 var(--green),0 4px 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s;width:min(92vw,560px);text-align:center;line-height:1.15;white-space:pre-line}
 /* Rückmeldungen auch über dem Dorf-News-Vollbild und dem Reaktions-Blatt sichtbar (sonst liegt #pop darunter) */
 body:has(.pn-voll:not([hidden])) #pop,body:has(.rk-blatt:not([hidden])) #pop{z-index:9700}
@@ -1291,6 +1292,11 @@ function pop(t, art = '') { // Gesprochenes („…“ oder art 'rede:Name') ers
   p.className = art + (q ? ' mitblase' : '');
   p.innerHTML = q ? (rest ? `<span class="pn">${esc(rest)}</span>` : '') + `<span class="blase">${wer ? `<i>${esc(wer)}</i>` : ''}${esc(q)}</span>` : esc(t);
   p.style.opacity = 1; popT = q ? 1.6 : 1.1; } // art: 'gut' = grün hinterlegt, 'schlecht' = rot
+function ptsFlieg(x, y, t, minus) { // kleine Punktezahl, die an der Trefferstelle aufsteigt, dazu ein kurzes Rütteln
+  if (x == null || !isFinite(x) || !isFinite(y)) return; const e = document.createElement('div'); e.className = 'pfl' + (minus ? ' minus' : ''); e.textContent = t;
+  e.style.left = Math.max(30, Math.min(innerWidth - 30, x)) + 'px'; e.style.top = Math.max(60, Math.min(innerHeight - 60, y)) + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 900);
+  if (navigator.vibrate) try { navigator.vibrate(minus ? 40 : 12); } catch (er) {} }
+function ptsFlieg3(pos, cam, t, minus) { const v = (pos.isVector3 ? pos.clone() : pos.getWorldPosition(new THREE.Vector3())).project(cam); if (v.z > 1) return; ptsFlieg((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, t, minus); }
 function showPlayUI(on) { $('hud').hidden = $('jump').hidden = $('fire').hidden = !on; $('hint').hidden = !on || st.level > 0; }
 // Beste Sterne je Spiel; 3 Sterne = gemeistert. Die Hossinger Leiter bis zum Adler schaltet die Dorfspiele frei.
 function meister() { try { return JSON.parse(localStorage.getItem('hossingen-meister')) || {}; } catch (e) { return {}; } }
@@ -4817,10 +4823,10 @@ function buildHammel() {
 }
 function introHammel() {
   overlay(`<h2>Hammellauf</h2>
-    <p>Kirbe in Hossingen. Die Kapelle spielt, alle laufen im Kreis. Sie laufen um den roten Sportplatz, auf der Tribüne schauen die Leute zu. In der Mitte läuft eine große Sanduhr.</p>
-    <ul><li>Wenn die Sanduhr leer ist, hört die Musik auf. <b>Wer dann auf dem gelben Brett steht, kriegt den Hammel.</b> Wer genau gegenüber steht, kriegt eine Flasche Wein.</li>
-    <li>Halte <b>🐢 Langsam</b> oder <b>Schnell 🐇</b>. Überholen geht nicht, aber du kannst Lücken machen oder aufschließen.</li>
-    <li>Schau auf die Sanduhr: Der Sand rinnt mal schneller, mal langsamer. ${HA_RUNDEN} Runden.</li></ul><!--btns-->`,
+    <p>Kirbe in Hossingen: Alle laufen im Kreis, bis die Sanduhr in der Mitte leer ist.</p>
+    <ul><li><b>Ziel:</b> Wenn die Musik aufhört, auf dem <b>gelben Brett</b> stehen. Dann kriegsch du den Hammel (100 P). Genau gegenüber gibt’s a Flasche Wein (60 P).</li>
+    <li>Halte <b>🐢 Langsam</b> oder <b>Schnell 🐇</b>. Überholen geht nicht.</li>
+    <li>Kurz vor Schluss zeigt dir ein Pfeil, wo das Brett ist. ${HA_RUNDEN} Runden.</li></ul><!--btns-->`,
     [{t: '🐑 Auf zum Hammellauf', f: startHammel}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startHammel() {
@@ -4835,7 +4841,7 @@ function startHammel() {
   hammelRunde();
 }
 function hammelRunde() {
-  const b = mha; gha.phase = 'lauf'; gha.t = 0; gha.dauer = 13 + Math.random() * 9; gha.brenn = 0; gha.beat = 0; gha.wob = Math.random() * 6;
+  const b = mha; gha.phase = 'lauf'; gha.t = 0; gha.dauer = 10 + Math.random() * 6; gha.brenn = 0; gha.beat = 0; gha.wob = Math.random() * 6;
   const off = Math.random() * Math.PI * 2; b.lauf.forEach((l, i) => { l.a = off + i / HA_N * Math.PI * 2; l.v = 0; });
   gha.dreh = 0; hudHammel(); pop(`Runde ${gha.runde + 1}: Musik! 🎺`);
 }
@@ -4857,6 +4863,8 @@ function updHammel(dt) {
     // Sanduhr rinnt
     const rate = (1 + Math.sin(gha.t * .9 + gha.wob) * .28) / gha.dauer; gha.brenn += rate * dt; // Sand rinnt ungleichmäßig
     gha.beat += dt; if (gha.beat > .42) { gha.beat = 0; gha.bn = ((gha.bn || 0) + 1) % 4; tone([196, 262, 330, 262][gha.bn], .12, 'triangle', null, .05); }
+    if (gha.brenn > .62) { const vor = haNorm(HA_BRETT - L[0].a), d = haDist(L[0].a, HA_BRETT), tr = Math.max(.3, (1 - gha.brenn) * gha.dauer), need = vor / tr, h = d < .2 ? '🟡 Du bisch am Brett! 🐢 Langsam!' : need > .5 ? '🟡 Brett isch weit vorn: Schnell 🐇!' : need < .25 ? '🟡 Brett kommt glei: Langsam 🐢!' : '🟡 Grad recht, so weiter!';
+      if ($('mhint').textContent !== h) $('mhint').textContent = h; }
     if (gha.brenn >= 1) hammelReiss();
   } else if (gha.phase === 'fall') {
     if (gha.t > 2.8) { gha.runde++; hudHammel(); if (gha.runde >= HA_RUNDEN) doneHammel(); else hammelRunde(); }
@@ -4882,7 +4890,8 @@ function hammelReiss() {
   if (hb === 0) { p = 100; txt = 'Dr Hammel isch dei! 🐑 +100'; (sfx('maeh'), tone)(660, .15, 'square', 990, .06); }
   else if (wb === 0) { p = 60; txt = `Gegenüber! A Flasche Wein 🍷 +60\n${L[hb].name} kriegt dr Hammel.`; (sfx('klirren'), tone)(520, .15, 'triangle', 780, .06); }
   else { p = Math.max(0, Math.round(35 * (1 - d / 1.6))); txt = `${L[hb].name} kriegt dr Hammel.\n${L[wb].name} dr Wein. Du: +${p}`; (sfx('maeh', .6, .8), tone)(180, .2, 'sawtooth', 120, .05); }
-  gha.pts += p; gha.res.push(p); pop(txt); hudHammel();
+  gha.pts += p; gha.res.push(p); pop(txt); hudHammel(); $('mhint').textContent = 'Aufs gelbe Brett, wenn d’Sanduhr leer isch!';
+  ptsFlieg3(L[0].p.g, mha.cam, p ? (p === 100 ? '🐑 +100' : p === 60 ? '🍷 +60' : '+' + p) : '0', !p);
 }
 function doneHammel() {
   mode = 'minidone'; gha.phase = 'done'; $('mhud').hidden = $('mhint').hidden = $('mpick').hidden = true;
@@ -7137,7 +7146,7 @@ function buildMost() {
 }
 function introMost() {
   overlay(`<h2>Träublesmost pressen</h2>
-    <p>Die Träuble von der Hossinger Leiter sind reif. Erst wird gelesen, dann kommt alles in die Kelter.</p>
+    <p>Die Träuble von der Hossinger Leiter sind reif. <b>Ziel:</b> so viel Most wie möglich, in zwei kurzen Teilen.</p>
     <ul><li><b>Lesen (${MO_LESE} s):</b> Tipp die <b>faulen, braunen</b> Träuble auf dem Band an, die fliegen in den Eimer. Die guten laufen in die Bütte.</li>
     <li><b>Keltern (${MO_PRESS} s):</b> Dreh den <b>Finger im Kreis</b> um die Kelter oder tippe auf <b>🔄 Dreh!</b>. Halt den Druck im <b style="color:#2e7d32">grünen Bereich</b>, dann läuft am meisten Most.</li>
     <li>Zu viel Druck, und der Korb kracht: Most auf dem Boden!</li></ul><!--btns-->`,
@@ -7145,7 +7154,7 @@ function introMost() {
 }
 function startMost() {
   if (!mmo) mmo = buildMost();
-  Object.assign(gmo, {phase: 'count', t: 0, lastN: 4, next: .3, gut: 0, faulRein: 0, faulRaus: 0, falsch: 0, druck: 0, liter: 0, verlust: 0, max: 0, kracht: 0, ang: null, rot: 0, rotZ: 0, pts: 0, ende: 0});
+  Object.assign(gmo, {phase: 'count', t: 0, lastN: 4, lastL: 0, next: .3, gut: 0, faulRein: 0, faulRaus: 0, falsch: 0, druck: 0, liter: 0, verlust: 0, max: 0, kracht: 0, ang: null, rot: 0, rotZ: 0, pts: 0, ende: 0});
   const b = mmo; b.trauben.forEach(t => { t.on = false; t.g.visible = false; }); b.maische.scale.y = .01; b.brett.position.y = 1.6; b.most.scale.y = .001; b.lache.visible = false; b.lache.scale.setScalar(.3);
   mini.on = true; mini.id = 'most'; mini.sc = b.sc; mini.cam = b.cam; mini.upd = updMost; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('mpick').hidden = true; $('abtn').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Faule, braune Träuble antippen!'; moBar(false); hudMost();
@@ -7169,6 +7178,7 @@ function tapMost(x, y) {
   let best = null, bd = Math.max(50, innerWidth * .1);
   for (const t of mmo.trauben) { if (!t.on || t.weg) continue; _sp.copy(t.g.position).project(mmo.cam); const d = Math.hypot((_sp.x + 1) / 2 * innerWidth - x, (1 - _sp.y) / 2 * innerHeight - y); if (d < bd) { bd = d; best = t; } }
   if (!best) return; best.weg = true; best.vy = 3.5; best.vx = 0; best.vz = 1.5;
+  ptsFlieg3(best.g, mmo.cam, best.faul ? '+10' : '−5', !best.faul);
   if (best.faul) { gmo.faulRaus++; gmo.pts += 10; pop(pick(['Faul, weg damit! +10', 'Pfui, en Eimer! +10', 'Des isch Essig! +10'])); (sfx('klick'), tone)(800, .06, 'triangle', 1000, .05); }
   else { gmo.falsch++; gmo.pts = Math.max(0, gmo.pts - 5); pop(pick(['Halt, die war guat! −5', 'Schad um die schöne Träuble! −5'])); tone(160, .12, 'sawtooth', 110, .05); }
   hudMost();
@@ -7196,7 +7206,8 @@ function updMost(dt) {
     gmo.pts = Math.round(gmo.faulRaus * 10 - gmo.falsch * 5 + gmo.liter * 12); if (gmo.pts < 0) gmo.pts = 0;
     b.strahl.visible = flow > .001 && gmo.kracht <= .8; b.most.scale.y = Math.max(.001, Math.min(.48, gmo.liter / Math.max(8, gmo.max) * .48)); b.most.position.y = b.most.scale.y / 2;
     const left = Math.max(0, 1 - gmo.liter / Math.max(.1, gmo.max)); b.maische.scale.y = Math.max(.08, (.2 + gmo.gut * .04) * (.35 + .65 * left)); b.maische.position.y = .5 + b.maische.scale.y / 2; b.brett.position.y = .5 + b.maische.scale.y + .05;
-    const el = moBar(true).querySelector('i'); el.style.left = Math.min(100, d / 1.0 * 100) + '%';
+    const el = moBar(true).querySelector('i'); el.style.left = Math.min(100, d / 1.0 * 100) + '%'; const gr = d >= .45 && d <= .75; if (el.dataset.g !== String(gr)) { el.dataset.g = gr; el.style.background = gr ? '#7dff8a' : '#fff'; el.style.width = gr ? '9px' : '5px'; }
+    if (Math.floor(gmo.liter) > (gmo.lastL || 0)) { gmo.lastL = Math.floor(gmo.liter); const r = moBar(true).getBoundingClientRect(); ptsFlieg(r.left + r.width / 2, r.bottom + 34, `🍷 ${gmo.lastL} l`); }
     if (Math.floor(gmo.t * 4) !== gmo.ht) { gmo.ht = Math.floor(gmo.t * 4); hudMost(); }
     if (gmo.t >= MO_PRESS) { gmo.phase = 'ende2'; gmo.ende = 0; $('abtn').hidden = true; $('mhint').hidden = true; moBar(false); pop(`${gmo.liter.toFixed(1)} Liter Träublesmost!`); } }
   else if (gmo.phase === 'ende2') { gmo.ende += dt; b.strahl.visible = false; if (gmo.ende > 2) { doneMost(); return; } }
@@ -8229,17 +8240,17 @@ function buildGaertnerei() {
 }
 function introGaertnerei() {
   overlay(`<h2>Pflanzen gießen in der alten Gärtnerei</h2>
-    <p>D’Gärtnere isch fort, und du passt auf ihre Pflanzen auf.</p>
-    <ul><li><b>Pflanze antippen</b> gießt sie. Der blaue Balken zeigt, wie viel Wasser sie hat. Rechts vom weißen Strich ist gut.</li>
-    <li>Nicht zu viel gießen, sonst <b>ersäuft</b> sie! Pflanzen, die lang gut stehen, fangen an zu blühen.</li>
-    <li>Die Kanne hat ${GA_KANNE} Güsse. Mit <b>🚰 Fülla</b> am Hahn wieder auffüllen.</li>
-    <li><b>Schnecken</b> antippen, bevor sie an die Blätter gehen. ${GA_ZEIT} Sekunden.</li></ul><!--btns-->`,
+    <p>D’Gärtnere isch fort. Halt ihre Pflanzen ${GA_ZEIT} Sekunden lang am Leben, dann blühen sie.</p>
+    <ul><li><b>Pflanze antippen</b> gießt sie. Balken <b style="color:#c0392b">rot</b> = durschtig, <b style="color:#2a6ad0">blau</b> = gut.</li>
+    <li>Nicht zu oft gießen, sonst <b>ersäuft</b> sie.</li>
+    <li>Kanne leer? <b>🚰 Fülla</b> tippen.</li>
+    <li><b>Schnecken</b> antippen, bevor sie an die Blätter gehen.</li></ul><!--btns-->`,
     [{t: '🪴 Ab in d’Gärtnerei', f: startGaertnerei}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startGaertnerei() {
   if (!mga) mga = buildGaertnerei();
   Object.assign(gga, {phase: 'count', t: 0, lastN: 4, pts: 0, kanne: GA_KANNE, fuell: 0, giess: null, nextS: 5, schneck: 0, tot: 0, ersoff: 0, blueten: 0, ende: 0, ht: -1, gutT: 0});
-  mga.pflanzen.forEach(p => Object.assign(p, {w: .45 + Math.random() * .4, rate: .035 + Math.random() * .04, gut: 0, bluehT: 0, tot: false, nass: 0}));
+  mga.pflanzen.forEach(p => Object.assign(p, {w: .5 + Math.random() * .4, rate: .028 + Math.random() * .03, gut: 0, bluehT: 0, tot: false, nass: 0}));
   mga.pflanzen.forEach(p => { p.bluete.visible = false; p.stM.color.set(0x3a8a2a); p.blM.color.set(0x4aa83a); });
   mga.schnecken.forEach(s => { s.on = false; s.g.visible = false; });
   mini.on = true; mini.id = 'gaertnerei'; mini.sc = mga.sc; mini.cam = mga.cam; mini.upd = updGaertnerei; mode = 'mini';
@@ -8251,12 +8262,12 @@ function gaFuellen() { if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.ph
 function gaTap(x, y) {
   if (mode !== 'mini' || mini.id !== 'gaertnerei' || gga.phase !== 'spiel') return; initAudio();
   const v = new THREE.Vector3(), scr = o => { o.getWorldPosition(v); v.project(mga.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
-  for (const s of mga.schnecken) { if (!s.on) continue; const [sx, sy] = scr(s.g); if (Math.hypot(sx - x, sy - y) < Math.max(40, innerWidth * .08)) { s.on = false; s.g.visible = false; gga.schneck++; gga.pts += 10; pop(pick(['Weg mit dr Schneck! +10', 'Schneck verjagt! +10'])); (sfx('klick', .5), tone)(900, .06, 'triangle', 1200, .04); hudGaertnerei(); return; } }
+  for (const s of mga.schnecken) { if (!s.on) continue; const [sx, sy] = scr(s.g); if (Math.hypot(sx - x, sy - y) < Math.max(40, innerWidth * .08)) { s.on = false; s.g.visible = false; gga.schneck++; gga.pts += 10; ptsFlieg(sx, sy, '+10'); pop(pick(['Weg mit dr Schneck! +10', 'Schneck verjagt! +10'])); (sfx('klick', .5), tone)(900, .06, 'triangle', 1200, .04); hudGaertnerei(); return; } }
   let best = null, bd = Math.max(60, innerWidth * .13);
   for (const p of mga.pflanzen) { const [px, py] = scr(p.kraut); const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = p; } }
   if (!best) return; if (best.tot) { pop('Die isch hee.'); return; }
   if (gga.fuell > 0) return; if (gga.kanne <= 0) { pop('D’Kanne isch leer! Fülla!'); tone(160, .1, 'sawtooth', null, .04); return; }
-  gga.kanne--; best.w += .4; gga.giess = {p: best, t: .55}; (sfx('spruehen', .8), tone)(500, .25, 'sine', 300, .03);
+  gga.kanne--; best.w += .4; gga.giess = {p: best, t: .55}; ptsFlieg3(best.kraut, mga.cam, best.w > 1.25 ? '−15' : '💧', best.w > 1.25); (sfx('spruehen', .8), tone)(500, .25, 'sine', 300, .03);
   if (best.w > 1.25) { best.nass = 1.5; gga.ersoff++; gga.pts = Math.max(0, gga.pts - 15); best.w = 1.1; pop(pick(['Z’viel! Die ersäuft jo! −15', 'Des isch koi Pflanz, des isch a Weiher! −15'])); }
   hudGaertnerei();
 }
@@ -8266,7 +8277,7 @@ function updGaertnerei(dt) {
   if (p === 'count') { gga.t += dt; const n = 3 - Math.floor(gga.t); if (n !== gga.lastN) { gga.lastN = n; if (n > 0) { pop(String(n)); tone(660, .12, 'square', null, .05); } else { pop('Gieß!'); tone(1320, .25, 'square', null, .06); gga.phase = 'spiel'; gga.t = 0; } } }
   else if (p === 'spiel') { gga.t += dt;
     for (const pf of b.pflanzen) { if (pf.tot) continue; pf.w -= pf.rate * (1 + gga.t / GA_ZEIT * .6) * dt; pf.nass = Math.max(0, pf.nass - dt);
-      const gut = pf.w >= .35 && pf.w <= 1.05; if (gut) { gga.pts += dt * 1.2; pf.bluehT += dt; if (pf.bluehT > 10 && !pf.bluete.visible) { pf.bluete.visible = true; gga.blueten++; gga.pts += 20; pop('Sie blüht! +20'); (sfx('zauber', .5), tone)(1046, .15, 'triangle'); } }
+      const gut = pf.w >= .35 && pf.w <= 1.05; if (gut) { gga.pts += dt * 1.2; pf.bluehT += dt; if (pf.bluehT > 10 && !pf.bluete.visible) { pf.bluete.visible = true; gga.blueten++; gga.pts += 20; ptsFlieg3(pf.kraut, b.cam, '🌸 +20'); pop('Sie blüht! +20'); (sfx('zauber', .5), tone)(1046, .15, 'triangle'); } }
       if (pf.w <= 0) { pf.tot = true; pf.w = 0; gga.tot++; pf.bluete.visible = false; pf.stM.color.set(0x7a5a2a); pf.blM.color.set(0x8a6a3a); pop('Vertrocknet! Schad.'); tone(120, .4, 'sawtooth', 80, .06); } }
     // Schnecken
     gga.nextS -= dt; if (gga.nextS <= 0) { gga.nextS = 4.5 + Math.random() * 3 - gga.t / GA_ZEIT * 2; const s = b.schnecken.find(s => !s.on), ziele = b.pflanzen.filter(q => !q.tot);
@@ -8293,7 +8304,7 @@ function updGaertnerei(dt) {
   b.han.armR.rotation.x = .4 + Math.sin(T * 2) * .1;
 }
 function doneGaertnerei() {
-  gga.phase = 'done'; const s = Math.round(gga.pts), stars = s >= 700 ? 3 : s >= 430 ? 2 : 1;
+  gga.phase = 'done'; const s = Math.round(gga.pts), stars = s >= 560 ? 3 : s >= 320 ? 2 : 1;
   miniEnde({key: 'hossingen-gaertnerei', s, a: `${gga.blueten} Blüten, ${gga.tot} vertrocknet`, stars, icon: '🪴', again: startGaertnerei, titel: 'Die besten Gärtner auf diesem Handy',
     h2: stars === 3 ? 'Alles blüht in dr Gärtnerei!' : stars === 2 ? 'D’Pflanza send zfrieda' : 'Do hängt manches Blättle',
     text: `${gga.blueten} Pflanzen blühen, ${gga.tot} sind vertrocknet, ${gga.ersoff}× zu viel gegossen, ${gga.schneck} Schnecken verjagt.<br>D’Gärtnere: „${stars === 3 ? 'Du hosch en grüna Daume!' : stars === 2 ? 'Des hosch ordentlich gmacht.' : 'Nächstes Mol gieß i selber.'}“`});
@@ -8835,7 +8846,7 @@ addEventListener('keyup', e => { if (e.code === 'ArrowLeft') nbIn.l = 0; if (e.c
 
 /* ---------- Laternenumzug vom Kindergarten ---------- */
 // Die Kinder laufen mit ihren Laternen durchs dunkle Dorf. Der Wind bläst die Kerzen aus: flackert eine, schnell die Hand davor; ist sie aus, schnell wieder anzünden.
-const LT_FARBEN = [0xff7a2a, 0xffd23a, 0xff4a6a, 0x6ad04a, 0x4ab8ff, 0xc070ff], LT_ABST = 1.05;
+const LT_FARBEN = [0xff7a2a, 0xffd23a, 0xff4a6a, 0x6ad04a, 0x4ab8ff, 0xc070ff], LT_ABST = 1.05, LT_ZIEL = 120;
 let mlt = null; const glt = {};
 function ltGlanz() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -8885,25 +8896,24 @@ function introLaterne() {
     <p>Es isch dunkel, die Kinder vom Kindergarten ziehen mit ihren Laternen durchs Dorf. Aber dr Wind bläst!</p>
     <ul><li>Flackert eine Laterne (💨), schnell aufs Kind <b>tippen</b>: Hand davor, gerettet.</li>
     <li>Ist sie aus, schnell <b>tippen</b> und wieder anzünden. Je schneller, desto mehr Punkte.</li>
-    <li>Bleibt sie zu lang aus, fängt das Kind an zu heulen. Nach <b>3 heulenden Kindern</b> isch dr Umzug vorbei.</li>
-    <li>Es kommen immer mehr Kinder dazu, und dr Wind wird stärker.</li></ul><!--btns-->`,
+    <li><b>Ziel:</b> ${LT_ZIEL} m bis zum Kindergarten. Nach <b>3 heulenden Kindern</b> isch dr Umzug vorher vorbei.</li></ul><!--btns-->`,
     [{t: '🏮 Umzug starten', f: startLaterne}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function startLaterne() {
   if (!mlt) mlt = buildLaterne();
-  Object.assign(glt, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, x: 0, zeit: 0, anzahl: 3, gerettet: 0, angez: 0, boe: 0, boeT: 6, ende: 0});
+  Object.assign(glt, {phase: 'count', t: 0, lastN: 4, pts: 0, fehler: 0, x: 0, ziel: false, zeit: 0, anzahl: 3, gerettet: 0, angez: 0, boe: 0, boeT: 6, ende: 0});
   mlt.kinder.forEach((k, i) => { k.zust = 'an'; k.t = 0; k.heul = 0; k.p.g.visible = i < glt.anzahl; });
   mini.on = true; mini.id = 'laterne'; mini.sc = mlt.sc; mini.cam = mlt.cam; mini.upd = updLaterne; mode = 'mini';
   hideOv(); $('mhud').hidden = false; $('mrun').hidden = true; $('abtn').hidden = true; $('mpick').hidden = true; $('mhint').hidden = false; $('mhint').textContent = 'Flackert’s oder isch’s aus: aufs Kind tippen';
   hudLaterne();
 }
-function hudLaterne() { $('mthrows').textContent = `${'❤️'.repeat(3 - glt.fehler)}${'🖤'.repeat(glt.fehler)} · ${Math.floor(glt.x)} m`; $('mscore').textContent = `${glt.pts} P`; }
+function hudLaterne() { $('mthrows').textContent = `${'❤️'.repeat(3 - glt.fehler)}${'🖤'.repeat(glt.fehler)} · ${Math.min(LT_ZIEL, Math.floor(glt.x))}/${LT_ZIEL} m`; $('mscore').textContent = `${glt.pts} P`; }
 function ltKindX(i) { return glt.x - i * LT_ABST; }
 function ltTap(i) {
   if (mode !== 'mini' || mini.id !== 'laterne' || glt.phase !== 'spiel') return; initAudio();
   const k = mlt.kinder[i]; if (!k || i >= glt.anzahl) return;
-  if (k.zust === 'flacker') { k.zust = 'an'; k.t = 0; k.schutz = .6; glt.gerettet++; glt.pts += 15; pop('Grad no gschützt! +15'); tone(880, .08, 'triangle', 990, .05); }
-  else if (k.zust === 'aus') { const pl = 10 + Math.max(0, Math.round((glt.ausZeit - k.t) * 6)); k.zust = 'an'; k.t = 0; glt.angez++; glt.pts += pl; pop(`Brennt wieder! +${pl}`); (sfx('zauber', .4), tone)(660, .1, 'sine', 1100, .05); }
+  if (k.zust === 'flacker') { k.zust = 'an'; k.t = 0; k.schutz = .6; glt.gerettet++; glt.pts += 15; ptsFlieg3(k.lat, mlt.cam, '✋ +15'); pop('Grad no gschützt! +15'); tone(880, .08, 'triangle', 990, .05); }
+  else if (k.zust === 'aus') { const pl = 10 + Math.max(0, Math.round((glt.ausZeit - k.t) * 6)); k.zust = 'an'; k.t = 0; glt.angez++; glt.pts += pl; ptsFlieg3(k.lat, mlt.cam, '🔥 +' + pl); pop(`Brennt wieder! +${pl}`); (sfx('zauber', .4), tone)(660, .1, 'sine', 1100, .05); }
   else return; hudLaterne();
 }
 function ltAus(k) { k.zust = 'aus'; k.t = 0; tone(220, .25, 'sine', 120, .04); if (Math.random() < .5) pop(pick(['„Mei Laterne isch aus!“', '„Hilfe, ’s isch dunkel!“', '„Wäh, aus!“'])); }
@@ -8913,13 +8923,14 @@ function updLaterne(dt) {
   else if (p === 'ende') { glt.ende += dt; if (glt.ende > 2.6) { doneLaterne(); return; } }
   const laeuft = p === 'spiel' || p === 'count';
   if (p === 'spiel') {
-    glt.zeit += dt; const v = 1.4; glt.x += v * dt;
+    glt.zeit += dt; const v = 1.9; glt.x += v * dt;
+    if (glt.x >= LT_ZIEL) { glt.ziel = true; const bon = (3 - glt.fehler) * 30; glt.pts += bon; glt.phase = 'ende'; glt.ende = 0; $('mhint').hidden = true; pop(`Am Kindergarten! Alle Laternen hoim brocht. +${bon}`); (sfx('jubel', .6), tone)(784, .4, 'triangle', 1046, .07); hudLaterne(); }
     if (glt.anzahl < 6 && glt.zeit > glt.anzahl * 16 - 32) { const k = b.kinder[glt.anzahl]; k.zust = 'an'; k.t = 0; k.p.g.visible = true; k.p.g.position.x = ltKindX(glt.anzahl) - 6; glt.anzahl++; pop('A neis Kind lauft mit!'); }
     glt.flackT = .8 + glt.zeit * .25 / 60; glt.ausZeit = Math.max(2, 4 - glt.zeit / 50); const warnZeit = Math.max(.75, 1.5 - glt.zeit / 120);
     // Windböe: mehrere Laternen auf einmal
     glt.boeT -= dt; if (glt.boeT <= 0) { glt.boeT = Math.max(4, 10 - glt.zeit / 20) + Math.random() * 4; glt.boe = 1.2; pop('Windstoß!'); (sfx('fluegel', .5, .7), tone)(120, .6, 'sawtooth', 300, .02);
       const n = Math.min(glt.anzahl, 1 + Math.floor(glt.zeit / 40) + (Math.random() < .5 ? 1 : 0)); const frei = b.kinder.slice(0, glt.anzahl).filter(k => k.zust === 'an'); for (let j = 0; j < n && frei.length; j++) { const k = frei.splice(Math.floor(Math.random() * frei.length), 1)[0]; k.zust = 'flacker'; k.t = 0; } }
-    b.kinder.slice(0, glt.anzahl).forEach(k => {
+    b.kinder.slice(0, glt.anzahl).forEach(k => { if (glt.phase !== 'spiel') return;
       k.t += dt; if (k.schutz > 0) k.schutz -= dt;
       if (k.zust === 'an' && !(k.schutz > 0) && Math.random() < dt * glt.flackT / glt.anzahl * .9) { k.zust = 'flacker'; k.t = 0; }
       else if (k.zust === 'flacker' && k.t > warnZeit) ltAus(k);
@@ -8950,7 +8961,7 @@ function updLaterne(dt) {
   else { const ab = Math.max(4.5, breite * .5 / tf); cam.position.set(mitte + 1.5, 2, ab); cam.lookAt(mitte, .7, 0); }
 }
 function doneLaterne() {
-  glt.phase = 'done'; const s = glt.pts, m = Math.floor(glt.x), stars = m >= 250 ? 3 : m >= 120 ? 2 : 1;
+  glt.phase = 'done'; const s = glt.pts, m = Math.min(LT_ZIEL, Math.floor(glt.x)), stars = glt.ziel && !glt.fehler ? 3 : glt.ziel || m >= 80 ? 2 : 1;
   miniEnde({key: 'hossingen-laterne', s, a: `${m} m, ${glt.gerettet}× gschützt, ${glt.angez}× angezündet`, stars, icon: '🏮', again: startLaterne, titel: 'Die besten Laternenträger auf diesem Handy',
     h2: stars === 3 ? 'Dr schönste Umzug seit Johr!' : stars === 2 ? 'Schee war’s' : 'Arg windig heit',
     text: `${m} Meter durchs dunkle Dorf, ${glt.gerettet} Laternen vor dem Wind geschützt und ${glt.angez} wieder angezündet.<br>D’Kindergärtnerin: „${stars === 3 ? 'Kommsch nägschts Johr wieder mit?' : stars === 2 ? 'Do hend d’Kinder gstrahlt.' : 'Des nägschte Mol nemmet mir Taschenlampa, du Schmalzkopf.'}“`});
@@ -10268,8 +10279,7 @@ function introHexe() {
     <p>Unten in der Höhle unter der Doline sitzt Hermeline. In ihrer Glaskugel zeigt sich ein Ort aus Hossingen, aber der Nebel ist dick.</p>
     <ul><li><b>Wisch mit dem Finger</b> über die Kugel, dann lichtet sich der Nebel.</li>
     <li>Erkennst du, was du siehst? Tipp auf die <b>richtige Antwort</b>. Je weniger du gewischt hast, desto mehr Punkte.</li>
-    <li>Der Nebel kommt langsam zurück, und die Kerze brennt nicht ewig.</li>
-    <li>Falsch geraten oder zu lange gebraucht ist ein Fehler. Nach <b>3 Fehlern</b> jagt dich Hermeline mit dem Besen raus.</li></ul><!--btns-->`,
+    <li><b>${HX_MAX} Kugeln</b>, jede mit eigener Kerze. Falsch oder zu langsam ist ein Fehler, nach <b>3 Fehlern</b> fliegst du raus.</li></ul><!--btns-->`,
     [{t: '🔮 Ab in d’Höhle', f: startHexe}, {t: 'Zur Landkarte', alt: 1, f: showMap}]);
 }
 function hxKugel() { let k = $('hxkugel'); if (!k) { k = document.createElement('div'); k.id = 'hxkugel'; k.innerHTML = '<div class="glas"><img alt=""><canvas width="200" height="200"></canvas></div><p></p>'; $('mhud').appendChild(k);
@@ -10287,6 +10297,7 @@ function hxFrei() { const c = hxKugel().querySelector('canvas'), d = c.getContex
   for (let y = 4; y < 200; y += 8) for (let x = 4; x < 200; x += 8) { if ((x - 100) ** 2 + (y - 100) ** 2 > 98 * 98) continue; n++; if (d[(y * 200 + x) * 4 + 3] < 110) f++; } return n ? f / n : 0; }
 function hxPool() { if (ghx.pool && ghx.pool.length) return ghx.pool; ghx.pool = GAMES.filter(g => g.ready && g.id !== 'hexe' && !ghx.kaputt.has(g.id)).map(g => g.id).sort(() => Math.random() - .5); return ghx.pool; }
 function hxName(id) { const g = GAMES.find(q => q.id === id); return g ? g.name : id; }
+const HX_MAX = 10;
 function hxFrage() {
   const pool = hxPool(), id = pool.pop(), k = hxKugel(), img = k.querySelector('img');
   ghx.id = id; ghx.n++; ghx.gewischt = 0; ghx.uhr = Math.max(9, 16 - ghx.n * .4); ghx.uhrMax = ghx.uhr; ghx.phase = 'laden';
@@ -10302,6 +10313,7 @@ function hxAntwort(id, bt) {
   mp.querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.id === ghx.id) b.classList.add('ok'); });
   const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200);
   if (id === ghx.id) { const pl = 20 + Math.round((1 - Math.min(1, frei)) * 80) + Math.round(ghx.uhr / ghx.uhrMax * 20); ghx.pts += pl; ghx.richtig++; ghx.wenig += frei < .3 ? 1 : 0;
+    { const r = hxKugel().querySelector('.glas').getBoundingClientRect(); ptsFlieg(r.left + r.width / 2, r.top + r.height / 2, '+' + pl); }
     pop(pick([`„Richtig, mei Kind!“ +${pl}`, `„Du hosch’s Zweite Gsicht!“ +${pl}`, `„Hihihi, stimmt!“ +${pl}`])); (sfx('kichern', .7), tone)(880, .15, 'triangle', 1320, .06); }
   else { if (bt) bt.classList.add('falsch'); hxFehler(pick(['„Falsch, du Schmalzkopf!“', '„Heilandsack, des isch’s net!“', '„Do muss i di glatt verhexa!“'])); }
   hudHexe();
@@ -10319,11 +10331,11 @@ function hudHexe() { $('mthrows').textContent = `${'❤️'.repeat(Math.max(0, 3
 function updHexe(dt) {
   const b = mhx, cam = b.cam, T = performance.now() / 1000, p = ghx.phase, hoch = camera.aspect < .85; cam.aspect = camera.aspect; cam.fov = hoch ? 62 : 46; cam.updateProjectionMatrix();
   if (hoch) { cam.position.set(0, 2.4, 5.6); cam.lookAt(0, 1.6, -.2); } else { cam.position.set(1.4, 2.3, 5); cam.lookAt(-.3, 2.2, 0); }
-  const k = $('hxkugel'); if (k) { k.classList.toggle('hoch', hoch); const pp = k.querySelector('p'); if (p === 'frage' || p === 'zeig') { const n = Math.max(0, Math.ceil(ghx.uhr)); if (pp.dataset.v !== `${ghx.n}-${n}`) { pp.dataset.v = `${ghx.n}-${n}`; pp.innerHTML = `Kugel ${ghx.n} · 🕯️ ${n} s<i style="width:${Math.max(0, ghx.uhr / ghx.uhrMax * 100)}%"></i>`; } } else pp.textContent = ''; }
+  const k = $('hxkugel'); if (k) { k.classList.toggle('hoch', hoch); const pp = k.querySelector('p'); if (p === 'frage' || p === 'zeig') { const n = Math.max(0, Math.ceil(ghx.uhr)); if (pp.dataset.v !== `${ghx.n}-${n}`) { pp.dataset.v = `${ghx.n}-${n}`; pp.innerHTML = `Kugel ${ghx.n}/${HX_MAX} · 🕯️ ${n} s<i style="width:${Math.max(0, ghx.uhr / ghx.uhrMax * 100)}%"></i>`; } } else pp.textContent = ''; }
   if (p === 'count') { ghx.t += dt; const n = 3 - Math.floor(ghx.t); if (n !== ghx.lastN) { ghx.lastN = n; if (n > 0) { pop(String(n)); tone(520, .2, 'sine', 780, .05); } else { pop('„Hihihi! Was siehsch du?“'); (sfx('kichern'), tone)(1040, .4, 'sine', 520, .05); hxFrage(); } } }
   else if (p === 'frage') { ghx.uhr -= dt; hxNebel(dt * .05);
     if (ghx.uhr <= 0) { ghx.phase = 'zeig'; ghx.zt = 0; const c = hxKugel().querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 200, 200); $('mpick').querySelectorAll('button').forEach(bt => { bt.disabled = true; if (bt.dataset.id === ghx.id) bt.classList.add('ok'); }); hxFehler('„Kerze aus! Zu langsam!“'); hudHexe(); } }
-  else if (p === 'zeig') { ghx.zt += dt; if (ghx.zt > 1.8) { if (ghx.endeNach) { ghx.phase = 'ende'; ghx.ende = 0; $('mpick').hidden = true; pop('„Naus mit dir!“'); } else { $('mpick').hidden = true; hxFrage(); } } }
+  else if (p === 'zeig') { ghx.zt += dt; if (ghx.zt > 1.8) { if (ghx.endeNach || ghx.n >= HX_MAX) { ghx.phase = 'ende'; ghx.ende = 0; $('mpick').hidden = true; pop(ghx.endeNach ? '„Naus mit dir!“' : '„D’Kerza send abbrennt. Gnua für heit!“'); } else { $('mpick').hidden = true; hxFrage(); } } }
   else if (p === 'ende') { ghx.ende += dt; if (ghx.ende > 2) { doneHexe(); return; } }
   // Kerze, Kugel glimmen, Funken, Hermeline wiegt sich
   const fl = 1 + Math.sin(T * 17) * .1 + Math.sin(T * 7) * .08; b.flamme.scale.set(1, fl, 1); b.kerze.intensity = 1.2 * fl;
@@ -10334,10 +10346,10 @@ function updHexe(dt) {
 }
 function doneHexe() {
   ghx.phase = 'done'; document.body.classList.remove('hexe'); const k = $('hxkugel'); if (k) k.hidden = true; $('mpick').hidden = true;
-  const s = ghx.pts, stars = ghx.richtig >= 12 ? 3 : ghx.richtig >= 6 ? 2 : 1;
+  const s = ghx.pts, stars = ghx.richtig >= 8 ? 3 : ghx.richtig >= 5 ? 2 : 1;
   miniEnde({key: 'hossingen-hexe', s, a: `${ghx.richtig} Kugeln richtig gedeutet`, stars, icon: '🔮', again: startHexe, titel: 'Die besten Hellseher auf diesem Handy',
     h2: stars === 3 ? 'Du hosch’s Zweite Gsicht!' : stars === 2 ? 'A bissle Hexerei kannsch scho' : 'D’Kugel bleibt dir a Rätsel',
-    text: `${ghx.richtig} Bilder aus Hossingen erkannt, ${ghx.wenig}× fast ohne Wischen.<br>Hermeline: „${stars === 3 ? 'Bleib do, du wirsch mei Lehrling!' : stars === 2 ? 'Komm wieder, wenn dr Mond voll isch.' : 'Hihihi, gang hoim, du Schmalzkopf!'}“`});
+    text: `${ghx.richtig} von ${ghx.n} Bildern aus Hossingen erkannt, ${ghx.wenig}× fast ohne Wischen.<br>Hermeline: „${stars === 3 ? 'Bleib do, du wirsch mei Lehrling!' : stars === 2 ? 'Komm wieder, wenn dr Mond voll isch.' : 'Hihihi, gang hoim, du Schmalzkopf!'}“`});
 }
 new MutationObserver(() => { const an = mini.on && mini.id === 'hexe' && !$('mhud').hidden; document.body.classList.toggle('hexe', an); const k = $('hxkugel'); if (k && !an) k.hidden = true; }).observe(document.getElementById('mhud'), {attributes: true, attributeFilter: ['hidden']});
 /* ---------- Christbaumloben ---------- */
