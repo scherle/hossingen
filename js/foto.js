@@ -3,7 +3,7 @@
    - Foto.waehl(mehrere) → Promise<File[]>     Dateiauswahl (am Handy: Kamera oder Fotos)
    - Foto.klein(file)    → Promise<{ daten, klein, breit, hoch }>  max. 1280 px (Briefkasten 1600), JPEG neu kodiert: GPS und Metadaten san weg
    - Foto.schick(art, bild, extra) → Promise<{ ok, id } | { error }>
-   - Foto.briefkasten()  Blatt „📷 Foto-Briefkasten“ (Kachel auf da Startseitn)
+   - Foto.briefkasten()  Blatt „📷 Foto-Briefkasten“ (Kachel auf dr Startseit)
    - Foto.echt(spiel)    Blatt „Echts Foto dazua“ (Knopf nach'm Spui, siehe echt.js) */
 var Foto = (function () {
   var V = (function () { try { return (document.currentScript.src.split('?v=')[1] || '').split('&')[0]; } catch (e) { return ''; } })();
@@ -118,22 +118,22 @@ var Foto = (function () {
   }
   function zua(sh) { sh.hidden = true; }
   function koaNam(sh) {
-    sh.querySelector('.fo-inhalt').innerHTML = '<p class="fo-txt">Fotos schicka geht nur mit am Familiennam. Tipp auf da Startseitn auf „Ned du?“ und such di aus.</p><div class="row"><button type="button" class="btn fo-zu">Zruck</button></div>';
+    sh.querySelector('.fo-inhalt').innerHTML = '<p class="fo-txt">Fotos schicka goht nur mit am Familiennam. Tipp auf dr Startseit auf „Ned du?“ und such di aus.</p><div class="row"><button type="button" class="btn fo-zu">Zruck</button></div>';
     sh.querySelector('.fo-zu').onclick = function () { zua(sh); };
   }
 
-  // ---- Foto-Briefkasten: Vorlagen, damit da Park echter werd (kimmt nia selba ins Spui)
+  // ---- Foto-Briefkasten: Vorlagen, damit da Park echter werd (kimmt nia selber ins Spui)
   var WAS = [['ort', '🏡', 'Ort'], ['leit', '🧑', 'Leit'], ['viech', '🐾', 'Viech'], ['sach', '🧺', 'Sach']];
   function spieleOpt() {
     var l = (window.ParkMap ? ParkMap.SPOTS : []).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-    return '<option value="">– zu koam bestimmtn Spui –</option>' + l.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+    return '<option value="">– zu koim bestimmta Spiel –</option>' + l.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
   }
   function briefkasten() {
     var sh = blatt('foBrief', '📷 Foto-Briefkasten'); document.body.appendChild(sh); sh.hidden = false;
     if (!ich()) { koaNam(sh); return; }
     var was = 'ort';
     sh.querySelector('.fo-inhalt').innerHTML =
-      '<p class="fo-txt">Schick echte Fotos vom Hof, vo de Leit und Viecher. Dann werd da Park nachgmalt und schaut echter aus. <b>D\'Fotos selba siagt neamd im Spui.</b></p>' +
+      '<p class="fo-txt">Schick echte Fotos vom Hof, von de Leut und Viecher. Dann wird ’s Dorf nachgmalt und schaut echter aus. <b>D\'Fotos selber sieht koiner im Spiel.</b></p>' +
       '<div class="fo-was">' + WAS.map(function (w) { return '<button type="button" class="chip fo-w' + (w[0] === was ? ' an' : '') + '" data-w="' + w[0] + '">' + w[1] + ' ' + w[2] + '</button>'; }).join('') + '</div>' +
       '<input type="text" class="fo-feld" id="foBriefTxt" maxlength="200" placeholder="Wos is drauf? Z. B. „Da Saunaofen vo vorn“" enterkeyhint="done">' +
       '<select class="fo-feld" id="foBriefSp">' + spieleOpt() + '</select>' +
@@ -152,19 +152,19 @@ var Foto = (function () {
         (function nxt(i) {
           if (i >= files.length) {
             knopf.disabled = false;
-            st.textContent = fehl ? fehl : (n === 1 ? '✓ Foto is do. Vergelt\'s Gott!' : '✓ ' + n + ' Fotos san do. Vergelt\'s Gott!');
+            st.textContent = fehl ? fehl : (n === 1 ? '✓ Foto isch do. Vergelt\'s Gott!' : '✓ ' + n + ' Fotos send do. Vergelt\'s Gott!');
             meine('foBriefMeine', 'brief'); return;
           }
           st.textContent = 'Schick Foto ' + (i + 1) + ' vo ' + files.length + ' …';
           klein(files[i], true).then(function (b) { return schick('brief', b, { was: was, text: text, spiel: spiel }); })
-            .then(function (r) { if (r && r.ok) n++; else fehl = (r && r.error) || 'Hod ned highaut.'; nxt(i + 1); })
+            .then(function (r) { if (r && r.ok) n++; else fehl = (r && r.error) || 'Hot ned klappt.'; nxt(i + 1); })
             .catch(function (e) { fehl = e.message || 'Des Foto kann i ned lesa.'; nxt(i + 1); });
         })(0);
       });
     };
     meine('foBriefMeine', 'brief');
   }
-  var STATUS = { neu: '⏳ wart auf Steffen', ok: '✓ is drin', nein: '✗ passt ned' };
+  var STATUS = { neu: '⏳ wart auf Steffen', ok: '✓ isch drin', nein: '✗ passt ned' };
   function meine(ziel, art) {
     fetch('/api/foto?meine=' + encodeURIComponent(ich()) + '&dev=' + encodeURIComponent(geraet()), { cache: 'no-store' })
       .then(function (r) { return r.json(); }).then(function (j) {
@@ -174,7 +174,7 @@ var Foto = (function () {
           return '<div class="fo-m"><img src="/api/foto?bild=' + f.id + '&klein=1" alt="" loading="lazy">' +
             (art === 'echt' ? '<span class="fo-ms fo-' + esc(f.status) + '">' + (STATUS[f.status] || '') + '</span>' : '') +
             '<button type="button" class="fo-mweg" data-weg="' + f.id + '" aria-label="Löschn">×</button></div>';
-        }).join('') : '<p class="fo-mut">No koane.</p>';
+        }).join('') : '<p class="fo-mut">No koine.</p>';
         el.onclick = function (e) {
           var b = e.target.closest('[data-weg]'); if (!b) return;
           Frag.ja('Des Foto wieder löschn?', { ja: 'Löschn', rot: true }).then(function (ok) {
@@ -182,19 +182,19 @@ var Foto = (function () {
             weg(+b.getAttribute('data-weg')).then(function () { meine(ziel, art); });
           });
         };
-      }).catch(function () { var el = $(ziel); if (el) el.innerHTML = '<p class="fo-mut">Grad koa Netz.</p>'; });
+      }).catch(function () { var el = $(ziel); if (el) el.innerHTML = '<p class="fo-mut">Grad koi Netz.</p>'; });
   }
 
   // ---- „Des is echt passiert“: Foto zu am Spui einschicka, Steffen gibt's frei
   function echt(spiel, name) {
-    var sh = blatt('foEcht', '📷 Echts Foto dazua'); document.body.appendChild(sh); sh.hidden = false;
+    var sh = blatt('foEcht', '📷 Echts Foto dazu'); document.body.appendChild(sh); sh.hidden = false;
     if (!ich()) { koaNam(sh); return; }
     var bild = null;
     sh.querySelector('.fo-inhalt').innerHTML =
-      '<p class="fo-txt">Host a echts Foto, des zu <b>' + esc(name || spiel) + '</b> passt? Steffen schaut\'s o, dann siagt\'s jeder nach\'m Spui unter „📷 Des is echt passiert“.</p>' +
+      '<p class="fo-txt">Hosch a echts Foto, des zu <b>' + esc(name || spiel) + '</b> passt? Steffen guckt\'s a, dann sieht\'s jeder nach\'m Spiel unter „📷 Des isch echt passiert“.</p>' +
       '<div class="fo-vor" id="foEchtVor"><button type="button" class="btn ghost" id="foEchtWahl">📷 Foto aussuacha</button></div>' +
       '<input type="text" class="fo-feld" id="foEchtTxt" maxlength="200" placeholder="Wos is do passiert?" enterkeyhint="done">' +
-      '<p class="fo-hinweis">Bitte koane fremden Leit, koa Autokennzeichen und koa Hausnummer drauf.</p>' +
+      '<p class="fo-hinweis">Bitte koine fremden Leut, koi Autokennzeichen und koi Hausnummer drauf.</p>' +
       '<p class="fo-stat" id="foEchtStat" aria-live="polite"></p>' +
       '<div class="row"><button type="button" class="btn ghost fo-zu">Zruck</button><button type="button" class="btn" id="foEchtLos" disabled>Schicka</button></div>' +
       '<h3 class="fo-h3">Deine eingschicktn</h3><div class="fo-meine" id="foEchtMeine"></div>';
@@ -217,10 +217,10 @@ var Foto = (function () {
       var b = $('foEchtLos'); b.disabled = true; $('foEchtStat').textContent = 'Schickt …';
       schick('echt', bild, { spiel: spiel, text: $('foEchtTxt').value }).then(function (r) {
         if (r && r.ok) {
-          $('foEchtStat').textContent = '✓ Is do! Sobald\'s da Steffen freigibt, is\'s im Spui.';
-          bild = null; $('foEchtVor').innerHTML = '<button type="button" class="btn ghost" id="foEchtWahl">📷 No oans</button>'; $('foEchtWahl').onclick = wahl;
+          $('foEchtStat').textContent = '✓ Is do! Sobald\'s dr Steffen freigibt, isch\'s im Spiel.';
+          bild = null; $('foEchtVor').innerHTML = '<button type="button" class="btn ghost" id="foEchtWahl">📷 No ois</button>'; $('foEchtWahl').onclick = wahl;
           $('foEchtTxt').value = ''; meine('foEchtMeine', 'echt');
-        } else { b.disabled = false; $('foEchtStat').textContent = (r && r.error) || 'Hod ned highaut.'; }
+        } else { b.disabled = false; $('foEchtStat').textContent = (r && r.error) || 'Hot ned klappt.'; }
       });
     };
     meine('foEchtMeine', 'echt');
@@ -232,7 +232,7 @@ var Foto = (function () {
     if (!box && (!nach || !nach.parentNode)) return;
     if (!t) {
       t = document.createElement('button'); t.type = 'button'; t.id = 'tileBrief'; t.className = 'tile tile-party tile-brief';
-      t.innerHTML = '<span class="tile-ic">📷</span><span class="tile-t">Foto-Briefkasten<small>Schick echte Fotos, dann werd da Park echter</small></span><span class="tile-go" aria-hidden="true">›</span>';
+      t.innerHTML = '<span class="tile-ic">📷</span><span class="tile-t">Foto-Briefkasten<small>Schick echte Fotos, dann wird ’s Dorf echter</small></span><span class="tile-go" aria-hidden="true">›</span>';
       t.addEventListener('click', function () { tap(); briefkasten(); });
     }
     if (box) { var fb = $('btnFb'); if (fb && fb.parentNode === box) { if (t.nextElementSibling !== fb) box.insertBefore(t, fb); } else if (t.parentNode !== box || t.nextElementSibling) box.appendChild(t); }

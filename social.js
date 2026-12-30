@@ -8,8 +8,10 @@
 // POST /api/spruch   {ereignis, nr, geraet, name}    fester Spruch (nr = Index in SPRUECHE), nr = -1 nimmt ihn zurück
 // Betreiber (mit Sitzung, Aufruf aus zaehler.js): newsAdmin()
 
-export const REAKTIONEN = ['👏', '😂', '🔥', '😮'];
-export const SPRUECHE = ['Sauber!', 'Respekt, Kerle!', 'Des hol i mir zrück!', 'Revanche, du Seckel!', 'Glück ghet, sonst nix!', 'Heilandsack, wie hosch des gmacht?', 'Do kannsch dir a Scheible abschneida', 'Wart no, i komm!'];
+export const REAKTIONEN = ['👏', '😂', '🔥', '😮', '❤️', '😍', '🥳', '🙈', '😢', '🍻'];   // wie im Reaktions-Blatt der Gschichtn (ohne 👎)
+export const SPRUECHE = ['Sauber!', 'Respekt, Kerle!', 'Des hol i mir zrück!', 'Revanche, du Seckel!', 'Glück ghet, sonst nix!', 'Heilandsack, wie hosch des gmacht?', 'Do kannsch dir a Scheible abschneida', 'Wart no, i komm!',
+  // ab hier die Sprüche aus dem Reaktions-Blatt (js/lag.js, SPR), damit sie auch bei den Dorf-News-Karten gespeichert werden
+  'Des kann i au!', 'Glück ghet!', 'Revanche!', 'Heilandsack!', 'Wart no, i krieg di!', 'Subber!', 'Isch des schee!', 'Des glaub i ned!', 'Hammer!', 'Freit mi!', 'Do wär i gern dabei!', 'Pass uff di uff!'];
 
 let bereit = false, merk = null, beliebt = null; // merk = {st, daten}
 export async function socialTabellen(db) {
@@ -24,6 +26,8 @@ export async function socialTabellen(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS meldung (id INTEGER PRIMARY KEY AUTOINCREMENT, an TEXT NOT NULL, text TEXT NOT NULL, ereignis INTEGER, von TEXT, zeit INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS meldung_an ON meldung (an, id)'),
     db.prepare('CREATE TABLE IF NOT EXISTS news (id INTEGER PRIMARY KEY AUTOINCREMENT, titel TEXT NOT NULL, text TEXT, spiel TEXT, zeit INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ekomm (id INTEGER PRIMARY KEY AUTOINCREMENT, ereignis INTEGER NOT NULL, name TEXT NOT NULL, geraet TEXT NOT NULL, text TEXT NOT NULL, herz TEXT, zeit INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ekomm_er ON ekomm (ereignis, id)'),
     db.prepare("INSERT OR IGNORE INTO stand (k, v) VALUES ('feed', 1)"),
   ]);
   bereit = true;
@@ -42,15 +46,17 @@ async function feedDaten(db) {
   const st = await stand(db); if (merk && merk.st === st) return merk.daten;
   const er = await db.prepare('SELECT id, art, spiel, titel, name, geraet, ueber, ueber_geraet, wert, zeit FROM ereignis ORDER BY id DESC LIMIT 60').all();
   const min = er.results.length ? er.results[er.results.length - 1].id : 0;
-  const [re, sp, nw] = await db.batch([
+  const [re, sp, nw, ko] = await db.batch([
     db.prepare('SELECT ereignis, was, geraet, name FROM reaktion WHERE ereignis >= ?').bind(min),
     db.prepare('SELECT ereignis, nr, geraet, name FROM spruch WHERE ereignis >= ? ORDER BY id').bind(min),
     db.prepare('SELECT id, titel, text, spiel, zeit FROM news ORDER BY id DESC LIMIT 30'),
+    db.prepare('SELECT id, ereignis, name, geraet, text, herz, zeit FROM ekomm WHERE ereignis >= ? ORDER BY id').bind(min),
   ]);
   // Geräte-Nummern werden nicht verschickt, nur ein kurzer Hash, damit der Client "meins" erkennt
   const kurz = g => g ? g.slice(-8) : null;
   const daten = {st, ereignisse: er.results.map(e => ({...e, geraet: kurz(e.geraet), ueber_geraet: kurz(e.ueber_geraet)})),
-    reaktionen: re.results.map(r => [r.ereignis, r.was, kurz(r.geraet), r.name]), sprueche: sp.results.map(s => [s.ereignis, s.nr, kurz(s.geraet), s.name]), news: nw.results};
+    reaktionen: re.results.map(r => [r.ereignis, r.was, kurz(r.geraet), r.name]), sprueche: sp.results.map(s => [s.ereignis, s.nr, kurz(s.geraet), s.name]), news: nw.results,
+    kommentare: ko.results.map(k => [k.id, k.ereignis, k.name, k.text, k.zeit, herzL(k.herz), kurz(k.geraet)])};
   merk = {st, daten}; return daten;
 }
 
@@ -58,6 +64,7 @@ async function grenze(db, wer, n, ms) { // einfache Spam-Grenze über die vorhan
   const jetzt = Date.now(), z = await db.prepare('SELECT COUNT(*) AS n FROM anfragen WHERE wer = ? AND zeit > ?').bind(wer, jetzt - ms).first('n');
   if (z >= n) return false; await db.prepare('INSERT INTO anfragen (wer, zeit) VALUES (?, ?)').bind(wer, jetzt).run(); return true;
 }
+const herzL = x => { try { const l = JSON.parse(x || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
 const ART_TXT = {rekord: 'Rekord', ueberholt: 'Rekord', drei: '3 Sterne', gesamt: 'Bester Hossinger'};
 
 export async function social(request, env, ctx, weg, url, h) { // h = {antwort, geraetOk, nameSauber, pushAn}
@@ -78,6 +85,31 @@ export async function social(request, env, ctx, weg, url, h) { // h = {antwort, 
     if (!beliebt || Date.now() - beliebt.t > 600000) { const ab = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
       beliebt = {t: Date.now(), d: Object.fromEntries((await db.prepare('SELECT spiel, SUM(n) AS n FROM gespielt WHERE tag >= ? GROUP BY spiel').bind(ab).all()).results.map(r => [r.spiel, r.n]))}; }
     return h.antwort(beliebt.d);
+  }
+  if (request.method === 'POST' && weg === '/api/ekomm') { // Kommentar zu einem Eintrag (Dorf-News-Karte und Feed): {ereignis, text} | {weg} | {herz, an}
+    let d; try { d = await request.json(); } catch (e) { return h.antwort({fehler: 'Kein JSON'}, 400); }
+    const name = h.nameSauber(d.name); if (!h.geraetOk(d.geraet) || !name) return h.antwort({fehler: 'Ungültig'}, 400);
+    if (d.weg || d.herz) {
+      const k = await db.prepare('SELECT id, ereignis, geraet, text, herz FROM ekomm WHERE id = ?').bind(+(d.weg || d.herz) || 0).first(); if (!k) return h.antwort({ok: true});
+      if (d.weg) { if (k.geraet !== d.geraet) return h.antwort({fehler: 'Ned deiner'}, 403); await db.batch([db.prepare('DELETE FROM ekomm WHERE id = ?').bind(k.id), standHoch(db)]); return h.antwort({ok: true}); }
+      let l = herzL(k.herz); const an = d.an !== false && d.an !== 0, drin = l.includes(name);
+      if (an !== drin) { l = an ? l.concat([name]).slice(-50) : l.filter(n => n !== name); const q = [db.prepare('UPDATE ekomm SET herz = ? WHERE id = ?').bind(JSON.stringify(l), k.id), standHoch(db)];
+        if (an && k.geraet !== d.geraet) q.push(db.prepare('INSERT INTO meldung (an, text, ereignis, von, zeit) VALUES (?, ?, ?, ?, ?)').bind(k.geraet, `${name} ❤️ gfällt dein Kommentar: ${k.text}`, k.ereignis, d.geraet, Date.now()));
+        await db.batch(q); }
+      return h.antwort({ok: true});
+    }
+    const id = Math.round(+d.ereignis), text = String(d.text || '').replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!(id > 0) || !text) return h.antwort({fehler: 'Ungültig'}, 400);
+    const e = await db.prepare('SELECT id, art, spiel, titel, geraet FROM ereignis WHERE id = ?').bind(id).first(); if (!e) return h.antwort({fehler: 'Unbekannt'}, 404);
+    if (!(await grenze(db, 'ekomm:' + d.geraet, 12, 600000))) return h.antwort({fehler: 'Langsam, langsam!'}, 429);
+    const vorher = (await db.prepare('SELECT DISTINCT geraet FROM ekomm WHERE ereignis = ? LIMIT 20').bind(id).all()).results.map(x => x.geraet);
+    const q = [db.prepare('INSERT INTO ekomm (ereignis, name, geraet, text, zeit) VALUES (?, ?, ?, ?, ?)').bind(id, name, d.geraet, text, Date.now()), standHoch(db)], an = new Set();
+    if (e.geraet !== d.geraet) an.add(e.geraet); for (const g of vorher) if (g !== d.geraet) an.add(g);
+    for (const g of an) q.push(db.prepare('INSERT INTO meldung (an, text, ereignis, von, zeit) VALUES (?, ?, ?, ?, ?)').bind(g, `${name} 💬 ${g === e.geraet ? 'zu deinem ' + (ART_TXT[e.art] || 'Eintrag') : 'hot au gschrieba'} bei „${e.titel || e.spiel}“: ${text}`, id, d.geraet, Date.now()));
+    await db.batch(q);
+    if (e.geraet !== d.geraet) { const job = (async () => { if (await grenze(db, 'sozpush:' + e.geraet, 1, 600000)) await h.pushAn(db, env, 'geraet', e.geraet, {titel: '🔔 Wos isch passiert', text: `${name}: ${text}`, url: '/?fuerdi=1', tag: 'feed'}); })().catch(() => {});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job; }
+    return h.antwort({ok: true});
   }
   if (request.method === 'POST' && (weg === '/api/reaktion' || weg === '/api/spruch')) {
     let d; try { d = await request.json(); } catch (e) { return h.antwort({fehler: 'Kein JSON'}, 400); }

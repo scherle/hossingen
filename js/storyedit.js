@@ -11,7 +11,8 @@ var StoryEdit = (function () {
   var EMOJI = ['❤️', '😂', '🔥', '🎉', '👏', '😍', '🥳', '😴', '🍺', '🥨', '🍰', '☕', '🎄', '☀️', '❄️', '🌧️', '🐶', '🐔', '🐱', '🐟', '🚜', '⭐', '👑', '🏆', '💪', '🙈'];
   var SPRUCH = ['Griaß di!', 'Prost!', 'I ben do!', 'Ade!', 'Sauber!', 'Mahlzeit!', 'Guat Nacht!', 'Hossingen'];
   // Markiern (Steffen, 29.12.2026): „@Kaddl“-Sticker, de Gschicht taucht dann aa in Kaddls Kreis auf und sie kriagt Bescheid
-  var MARK = [];   // Hossingen: Markieren aus (freie Namen, keine feste Liste), der @-Knopf ist per CSS versteckt
+  // Hossingen: Markieren mit den Namen, die im Dorf grad vorkommen (Bestenlisten, Feed, Gschichtn), dazu Name eintippen
+  function marks() { try { return window.hsLeute ? hsLeute() : []; } catch (e) { return []; } }
   function ichNam() { return window.hsIch ? String(hsIch() || '').trim() : ''; }   // Hossingen: Spielername aus index.html
   // Chip-Stil (Tags und Sprüch): antippn wechselt durch (Steffen, 29.12.2026: „Tag antippen damit sich die Farbe und das Styling ändert“)
   // [Hintergrund, Schrift, Rand] – null = koa Hintergrund bzw. koa Rand (dann mit Schattn)
@@ -296,7 +297,7 @@ var StoryEdit = (function () {
   }
   function stickPanel() {
     var h = '<div class="se-pkopf"><b>Sticker</b><button type="button" class="se-fertig" data-a="pzua">Zu</button></div><div class="se-sgrid">' +
-      (KOEPFE.length ? '<p>Leit</p><div class="se-sreihe">' : '<div hidden>') + KOEPFE.map(function (k) { return '<button type="button" data-a="st" data-typ="kopf" data-t="' + k + '"><img src="img/kopf/' + k + '.png" alt="' + k + '"></button>'; }).join('') + '</div>' +
+      (KOEPFE.length ? '<p>Leut</p><div class="se-sreihe">' : '<div hidden>') + KOEPFE.map(function (k) { return '<button type="button" data-a="st" data-typ="kopf" data-t="' + k + '"><img src="img/kopf/' + k + '.png" alt="' + k + '"></button>'; }).join('') + '</div>' +
       '<p>Sprüch</p><div class="se-sreihe se-schips"><button type="button" data-a="st" data-typ="chip" data-t="zeit">🕑 ' + uhr() + '</button>' +
       SPRUCH.map(function (s) { return '<button type="button" data-a="st" data-typ="chip" data-t="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
       (window.Stick ? '<p>Zum Antippa</p>' : '') + '<div class="se-sreihe se-sia"' + (window.Stick ? '' : ' hidden') + '>' +
@@ -309,10 +310,13 @@ var StoryEdit = (function () {
   }
   function markPanel() {
     var p = seite(), hab = markiert(p), me = ichNam().toLowerCase();
+    var l = marks().filter(function (n) { return n.toLowerCase() !== me; });
+    hab.forEach(function (n) { if (l.indexOf(n) < 0) l.unshift(n); });
     var h = '<div class="se-pkopf"><b>Wer isch dabei?</b><button type="button" class="se-fertig" data-a="pzua">Fertig</button></div>' +
-      '<p class="se-uhin">De Gschicht taucht dann aa in eanam Kreis auf und sie kriagn Bescheid.</p><div class="se-mgrid">' +
-      MARK.filter(function (m) { return m[0].toLowerCase() !== me; }).map(function (m) {
-        return '<button type="button" data-a="mk" data-t="' + esc(m[0]) + '" class="' + (hab.indexOf(m[0]) >= 0 ? 'an' : '') + '"><img src="img/kopf/' + m[1] + '.png" alt=""><span>' + esc(m[0].split(' ').pop()) + '</span></button>';
+      '<p class="se-uhin">D’ Gschicht taucht dann au in ihrem Kreis auf und sie kriagat Bscheid.</p>' +
+      '<div class="se-mneu"><input type="text" class="fo-feld se-mfeld" maxlength="24" placeholder="Name eitippa …" enterkeyhint="done"><button type="button" class="se-fertig" data-a="mkneu">＋</button></div><div class="se-mgrid">' +
+      l.slice(0, 40).map(function (n) {
+        return '<button type="button" data-a="mk" data-t="' + esc(n) + '" class="' + (hab.indexOf(n) >= 0 ? 'an' : '') + '"><span class="se-mini">' + esc(n.charAt(0).toUpperCase()) + '</span><span>' + esc(n) + '</span></button>';
       }).join('') + '</div>';
     panel(h, 'se-pmark');
   }
@@ -320,7 +324,7 @@ var StoryEdit = (function () {
     var p = seite(), i = -1;
     p.deko.forEach(function (d, k) { if (d.mk === name) i = k; });
     if (i >= 0) { p.deko = p.deko.filter(function (d) { return d.mk !== name; }); b.classList.remove('an'); }
-    else { var n = p.deko.length; p.deko.push({ typ: 'chip', mk: name, t: '@' + name.split(' ').pop(), x: .5 + ((n % 3) - 1) * .16, y: .13 + (n % 4) * .075, s: 1, r: -.04 }); b.classList.add('an'); }
+    else { var n = p.deko.length; p.deko.push({ typ: 'chip', mk: name, t: '@' + name, x: .5 + ((n % 3) - 1) * .16, y: .13 + (n % 4) * .075, s: 1, r: -.04 }); b.classList.add('an'); }
     male(); daumen(); tap();
   }
   function uhr() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -384,6 +388,7 @@ var StoryEdit = (function () {
     if (a === 'stick') { tap(); stickPanel(); return; }
     if (a === 'mark') { tap(); markPanel(); return; }
     if (a === 'mk') { markUm(b.getAttribute('data-t'), b); return; }
+    if (a === 'mkneu') { var mf = root.querySelector('.se-mfeld'), mn = mf ? mf.value.replace(/[<>"]/g, '').trim().slice(0, 24) : ''; if (!mn || mn.toLowerCase() === ichNam().toLowerCase()) return; if (markiert(seite()).indexOf(mn) < 0) markUm(mn, b); markPanel(); return; }   // Hossingen: freier Name
     if (a === 'umfk') { tap(); umfPanel(); return; }
     if (a === 'seite') { tap(); cur = +b.getAttribute('data-i'); zeigSeite(); return; }
     if (a === 'pzua') { panelZua(); return; }
@@ -465,14 +470,13 @@ var StoryEdit = (function () {
     });
   }
   // ---- Sticker zum Antippn (stick.js)
-  var MUSI = [['musik/parklied', '🎵 Park-Liad'], ['blasmusik', '🎺 Blasmusi'], ['musik/polka', 'Polka'], ['musik/wirtshaus', 'Wirtshaus'], ['musik/stube', 'Stubn'],
-    ['musik/hof', 'Am Hof'], ['musik/weihnacht', 'Weihnacht'], ['musik/western', 'Western'], ['musik/wasser', 'Am Wasser'], ['musik/geheim', 'Geheimnisvoll'],
-    ['musik/schweiz_laendler', 'Ländler'], ['musik/schweiz_stubete', 'Stubete'], ['musik/schweiz_see', 'Am See']];
+  var MUSI = [['musik/fest', '🎪 Festplatz'], ['musik/wirtshaus', '🍺 Wirtshaus'], ['musik/stube', '🏠 Stube'], ['musik/wiese', '🌼 Wiese'], ['musik/wald', '🌲 Wald'],
+    ['musik/winter', '❄️ Winter'], ['musik/nacht', '🌙 Nacht'], ['musik/wasser', '💧 Bach'], ['musik/stall', '🐄 Stall'], ['musik/halle', '🏟️ Halle']];
   function leitTon() { try { return window.Soundboard && Soundboard.test && Soundboard.test.leute ? Soundboard.test.leute() : []; } catch (e) { return []; } }
   function tiereTon() { try { return window.Soundboard && Soundboard.test && Soundboard.test.tiere ? Soundboard.test.tiere() : []; } catch (e) { return []; } }
   // Mehrere Tön nachanand (Steffen, 29.12.2026): p.ton = "a|b|c", höchstens 6, dazua oa Musi, de leis drunter lafft
   var TON_MAX = 6;
-  function istMusi(t) { return /^(musik\/|blasmusik$)/.test(t); }
+  function istMusi(t) { return /^musik\//.test(t); }
   function tonListe(p) { return p && p.ton ? String(p.ton).split('|').filter(Boolean) : []; }
   function tonNr(p, k) {
     var l = tonListe(p); if (l.indexOf(k) < 0) return '';
@@ -493,14 +497,14 @@ var StoryEdit = (function () {
     return n || 'Ton';
   }
   function tonPanel() {
-    var p = seite(), h = '<div class="se-pkopf"><b>🎵 Ton dazua</b><button type="button" class="se-fertig" data-a="pzua">Fertig</button></div>' +
-      '<p class="se-uhin">Antippn = dazua und Probehörn, nomoi = weg. Bis zu ' + TON_MAX + ' Sätz, Gräusch oder Aufnahmen spuin nachanand (Nummer = Reihnfolg). Oa Musi lafft leis drunter.</p><div class="se-tgrid">';
-    if (window.TonAuf && TonAuf.kann()) h += '<button type="button" class="se-rec" data-a="rec" data-ziel="ton"><b>●</b><span>Selba was aufnehma</span></button><p class="se-recst"></p>';
+    var p = seite(), h = '<div class="se-pkopf"><b>🎵 Ton dazu</b><button type="button" class="se-fertig" data-a="pzua">Fertig</button></div>' +
+      '<p class="se-uhin">Antippa = dazu und probehöra, nomol = weg. Bis zu ' + TON_MAX + ' Gräusch oder Aufnahma spielat nacheinander (Nummer = Reihafolg). Oi Stimmung lauft leis drunter.</p><div class="se-tgrid">';
+    if (window.TonAuf && TonAuf.kann()) h += '<button type="button" class="se-rec" data-a="rec" data-ziel="ton"><b>●</b><span>Selber ebbes aufnehma</span></button><p class="se-recst"></p>';
     var lt = leitTon();
-    if (lt.length) h += '<p>🗣️ Stimmen aus\'m Park</p>' + lt.map(function (q) {
+    if (lt.length) h += '<p>🗣️ Stimmen aus\'m Dorf</p>' + lt.map(function (q) {
       return '<div class="se-tp"><img src="' + q.kopf + '" alt=""><div>' + q.saetze.map(function (z) { var k = z.q.replace(/^audio\//, '').replace(/\.mp3$/, ''); return '<button type="button" data-a="tw" data-t="' + esc(k) + '"' + (tonNr(p, k) ? ' class="an"' : '') + '>' + tonNr(p, k) + esc(z.t) + '</button>'; }).join('') + '</div></div>';
     }).join('');
-    h += '<p>🎶 Musi</p><div class="se-sreihe se-tw">' + MUSI.map(function (q) { return '<button type="button" data-a="tw" data-t="' + q[0] + '"' + (tonNr(p, q[0]) ? ' class="an"' : '') + '>' + tonNr(p, q[0]) + esc(q[1]) + '</button>'; }).join('') + '</div>';
+    h += '<p>🎶 Stimmung</p><div class="se-sreihe se-tw">' + MUSI.map(function (q) { return '<button type="button" data-a="tw" data-t="' + q[0] + '"' + (tonNr(p, q[0]) ? ' class="an"' : '') + '>' + tonNr(p, q[0]) + esc(q[1]) + '</button>'; }).join('') + '</div>';
     var ti = tiereTon();
     if (ti.length) h += '<p>🐄 Gräusch</p><div class="se-sreihe se-tw">' + ti.map(function (q) { var k = 'sfx/' + q[0]; return '<button type="button" data-a="tw" data-t="' + k + '"' + (tonNr(p, k) ? ' class="an"' : '') + '>' + tonNr(p, k) + q[1] + ' ' + esc(q[2]) + '</button>'; }).join('') + '</div>';
     h += '</div>' + (p.ton ? '<button type="button" class="se-uweg" data-a="tonweg">✕ Ohne Ton</button>' : '');
@@ -518,7 +522,7 @@ var StoryEdit = (function () {
       l.splice(i, 1); p.ton = l.length ? l.join('|') : null;
       if (window.TonAuf && TonAuf.spielt() === t) TonAuf.stopp();
     } else {
-      if (l.filter(function (q) { return !istMusi(q); }).length >= TON_MAX) { var st = pn.querySelector('.se-uhin'); if (st) st.textContent = 'Mehr wia ' + TON_MAX + ' gehn ned. Nimm erst oans weg (nomoi antippn).'; return; }
+      if (l.filter(function (q) { return !istMusi(q); }).length >= TON_MAX) { var st = pn.querySelector('.se-uhin'); if (st) st.textContent = 'Mehr wie ' + TON_MAX + ' ganget ned. Nimm erst ois weg (nomol antippa).'; return; }
       l.push(t); p.ton = l.join('|');
       if (window.TonAuf) { TonAuf.frei(); TonAuf.spui(t, { vol: .9 }); }
     }
@@ -556,7 +560,7 @@ var StoryEdit = (function () {
         else { try { tonBlob[id] = URL.createObjectURL(aufn.blob); } catch (e) {} p.deko.push({ typ: 'ia', k: 'sprach', ton: id, d: Math.round(aufn.dauer), x: .5, y: .72, s: 1, r: 0 }); }
         tap(); panelZua(); male(); daumen();
       });
-    }).catch(function (e) { b.disabled = false; b.querySelector('span').textContent = 'Nomoi aufnehma'; st.textContent = e.message; });
+    }).catch(function (e) { b.disabled = false; b.querySelector('span').textContent = 'Nomol aufnehma'; st.textContent = e.message; });
   }
   var RG_EMO = ['😍', '🔥', '😂', '🍺', '❤️', '🥵', '😋', '👀', '🎉', '😱'];
   function z2(n) { return ('0' + n).slice(-2); }
@@ -564,7 +568,7 @@ var StoryEdit = (function () {
   function reglerPanel(i) {
     var p = seite(), d = i != null ? p.deko[i] : { typ: 'ia', k: 'regler', frage: '', emo: '😍', x: .5, y: .62, s: 1, r: 0 };
     var pn = panel('<div class="se-pkopf"><b>🎚️ Schieberegler</b><button type="button" class="se-fertig" data-a="rgfertig">Fertig</button></div>' +
-      '<input type="text" class="se-uf fo-feld" maxlength="50" placeholder="z. B. Wia guad schaut des aus?">' +
+      '<input type="text" class="se-uf fo-feld" maxlength="50" placeholder="z. B. Wie guat sieht des aus?">' +
       '<div class="se-sreihe se-semo">' + RG_EMO.map(function (q) { return '<button type="button" data-a="rgemo" data-t="' + q + '"' + (q === d.emo ? ' class="an"' : '') + '>' + q + '</button>'; }).join('') + '</div>' +
       (i != null ? '<button type="button" class="se-uweg" data-a="iaweg">✕ Regler weg</button>' : ''), 'se-pia');
     pn._d = d; pn._i = i; pn.querySelector('.se-uf').value = d.frage || '';
@@ -576,7 +580,7 @@ var StoryEdit = (function () {
     var pn = panel('<div class="se-pkopf"><b>⏳ Countdown</b><button type="button" class="se-fertig" data-a="ctfertig">Fertig</button></div>' +
       '<input type="text" class="se-uf fo-feld" maxlength="30" placeholder="z. B. Silvester! 🎆">' +
       '<label class="se-ctl">Wann?<input type="datetime-local" class="se-ct fo-feld"></label>' +
-      '<p class="se-uhin">Wer „🔔 Erinner mi“ drückt, kriagt a Nachricht, wenn\'s so weit is.</p>' +
+      '<p class="se-uhin">Wer „🔔 Erinner mi“ drückt, kriagt a Nachricht, wenn\'s so weit isch.</p>' +
       (i != null ? '<button type="button" class="se-uweg" data-a="iaweg">✕ Countdown weg</button>' : ''), 'se-pia');
     pn._d = d; pn._i = i; pn.querySelector('.se-uf').value = d.titel || ''; pn.querySelector('.se-ct').value = lokal(d.ziel);
   }
@@ -599,7 +603,7 @@ var StoryEdit = (function () {
     if (k === 'sprach') {
       tap();
       panel('<div class="se-pkopf"><b>🎙️ Sprachnachricht</b><button type="button" class="se-fertig" data-a="pzua">Zu</button></div>' +
-        '<p class="se-uhin">Antippn, redn, nomoi antippn. Höchstens 30 Sekundn. Wer\'s anschaut, tippt drauf und hört\'s.</p>' +
+        '<p class="se-uhin">Antippa, schwätza, nomol antippa. Höchstens 30 Sekunda. Wer\'s aschaut, tippt drauf und hört\'s.</p>' +
         '<button type="button" class="se-rec" data-a="rec" data-ziel="stick"><b>●</b><span>Aufnehma</span></button><p class="se-recst"></p>', 'se-pia');
       return;
     }

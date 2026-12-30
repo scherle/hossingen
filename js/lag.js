@@ -1,6 +1,6 @@
 /* „Aktuelle Lag“ (Steffen, 26.12.2026): Fotos wia Storys, 7 Tag lang (seit 28.12.2026, vorher 24 Stund) für olle sichtbar, sofort (Steffen ko auf da
-   Admin-Seitn löschn). Leistn mit runde Köpf auf da Startseitn unter da Karte, bunter Ring = no ned angschaut.
-   Antippen: Vollbild, tippn rechts = weida, links = zruck, alle 7 s vo selba weida (Pause, solang ma schreibt).
+   Admin-Seitn löschn). Leistn mit runde Köpf auf dr Startseit unter da Karte, bunter Ring = no ned angschaut.
+   Antippen: Vollbild, tippn rechts = weida, links = zruck, alle 7 s vo selber weida (Pause, solang ma schreibt).
    Reaktionen (👏 😂 🔥 😮 ❤️) und Kommentare über reaktion.js/kommentar.js mit eintrag = -id; da Besitzer kriagt
    a Meldung (Kartl + Push, meldung.js). Server: functions/api/foto.js (GET ?lag=1 is gmerkt, liest 2 Zeiln).
    Gsehne Storys merkt si des Handy in lp-lag-gsehn. */
@@ -33,7 +33,7 @@ var Lag = (function () {
     return 'vor ' + Math.floor(d / 86400) + ' Tag';
   }
 
-  // ---- Leistn auf da Startseitn
+  // ---- Leistn auf dr Startseit
   function leute() {
     var g = {}, ord = [];
     // Markierte (Steffen, 29.12.2026: „dass es in ihrer Story auch auftaucht“): a Kopie mit grp = Markierte kimmt in eanan Kreis
@@ -53,7 +53,7 @@ var Lag = (function () {
   function leiste() {
     var el = $('lagLeiste');
     if (!el) {
-      // ganz obn auf da Startseitn (Steffen, 28.12.2026: über da Landkartn)
+      // ganz obn auf dr Startseit (Steffen, 28.12.2026: über da Landkartn)
       var slot = $('lagSlot'), nach = $('neisBtn'); if (!slot && (!nach || !nach.parentNode)) return;
       el = document.createElement('div'); el.id = 'lagLeiste'; el.className = 'lg-leiste';
       if (slot) slot.appendChild(el); else nach.parentNode.insertBefore(el, nach.nextSibling);
@@ -181,7 +181,7 @@ var Lag = (function () {
           if (sx.vid && window.Filmen) {
             status('Lädt as Video hoch …');
             Filmen.hoch(sx.vid, sx.ueber).then(function (vid) { extra.video = vid; status('Fast fertig …'); schick(); },
-              function (e) { fehl = (e && e.message) || 'Des Video is ned highaut.'; hoch(i + 1); });
+              function (e) { fehl = (e && e.message) || 'Des Video hot ned klappt.'; hoch(i + 1); });
           } else schick();
         })(0);
       });
@@ -203,7 +203,7 @@ var Lag = (function () {
     var l = leute(), i = 0;
     l.forEach(function (p, k) { if (p.name === name) i = k; });
     // Wia bei Instagram (Steffen, 28.12.2026): nach da Person glei mit da nächstn in da Leistn weida, aa wenn's scho gsehn is,
-    // jede ab ihra erstn ungsehnen Story; de eigne kimmt bloß, wenn ma's selba otippt hod; am End is Schluss (koa Kreisl).
+    // jede ab ihra erstn ungsehnen Story; de eigne kimmt bloß, wenn ma's selber otippt hod; am End is Schluss (koa Kreisl).
     var f = [], gs = gsehn();
     l.slice(i).forEach(function (p) {
       if (p.name !== name && p.mei) return;
@@ -237,7 +237,7 @@ var Lag = (function () {
   function offn(mitPanel) {
     if (!voll) {
       voll = document.createElement('div'); voll.className = 'lg-voll';
-      voll.innerHTML = '<div class="lg-bars"></div><div class="lg-top"><span class="lg-wer"></span><span class="lg-topk"><button type="button" class="lg-ton" aria-label="Ton" hidden>🔊</button><button type="button" class="lg-dots" aria-label="Mehr">⋯</button><button type="button" class="lg-zu" aria-label="Zu">✕</button><span class="lg-menue" hidden><button type="button" class="lg-mi lg-mi-dl" data-dl="1">⬇️ Bild speichern</button><button type="button" class="lg-mi" data-weg="1">🗑 Gschicht lösche</button><button type="button" class="lg-mi" data-meld="1">⚠️ Gschicht melde</button></span></span></div>' +
+      voll.innerHTML = '<div class="lg-bars"></div><div class="lg-top"><span class="lg-wer"></span><span class="lg-topk"><button type="button" class="lg-ton" aria-label="Ton" hidden>🔊</button><button type="button" class="lg-dots" aria-label="Mehr">⋯</button><button type="button" class="lg-zu" aria-label="Zu">✕</button><span class="lg-menue" hidden><button type="button" class="lg-mi lg-mi-dl" data-dl="1">⬇️ Bild speichern</button><button type="button" class="lg-mi" data-edit="1">✏️ Bearbeita</button><button type="button" class="lg-mi" data-weg="1">🗑 Gschicht lösche</button><button type="button" class="lg-mi" data-meld="1">⚠️ Gschicht melde</button></span></span></div>' +
         '<div class="lg-hg"></div><div class="lg-bild"><img alt=""><video class="lg-vid" playsinline preload="auto" hidden></video><img class="lg-vo" alt="" hidden><div class="lg-umf" hidden></div><div class="lg-stk"></div><button type="button" class="lg-auf" hidden></button><div class="lg-tl" data-nav="-1"></div><div class="lg-tr" data-nav="1"></div></div>' +
         '<p class="lg-cap"></p><div class="lg-unten"></div>';
       document.body.appendChild(voll);
@@ -413,10 +413,10 @@ var Lag = (function () {
       merk(x.id);
       var vonIhm = D === hlDaten ? folge : folge.filter(function (y) { return gn(y) === gn(x); }), k = vonIhm.indexOf(x);
       voll.querySelector('.lg-bars').innerHTML = vonIhm.map(function (y, i) { return '<i><b style="width:' + (i < k ? 100 : 0) + '%"></b></i>'; }).join('');
-      voll.querySelector('.lg-menue').hidden = true; voll.querySelector('[data-weg]').hidden = !meins; voll.querySelector('[data-meld]').hidden = meins || !window.LagMelden;   // ⋯ für olle (Bild speichern), Löschn nur bei da eignen
+      voll.querySelector('.lg-menue').hidden = true; voll.querySelector('[data-weg]').hidden = !meins; voll.querySelector('[data-edit]').hidden = !meins || !window.LagBearbeiten; voll.querySelector('[data-meld]').hidden = meins || !window.LagMelden;   // ⋯ für olle (Bild speichern), Löschn nur bei da eignen
       var mitT = (x.mit || []).map(function (m) { return norm(m) === norm(ich()) ? 'dir' : vorn(m); });
       voll.querySelector('.lg-wer').setAttribute('data-wer', x.name);
-      voll.querySelector('.lg-wer').innerHTML = kopf(x.name, 'lg-wk') + '<b>' + esc(meins ? 'Du' : x.name) + '</b>' + (mitT.length ? '<em class="lg-mit">mit ' + esc(mitT.join(', ')) + '</em>' : '') + '<small>' + (D === hlDaten ? '⭐ ' + datum(x.zeit) : vor(x.zeit)) + '</small>';
+      voll.querySelector('.lg-wer').innerHTML = kopf(x.name, 'lg-wk') + '<b>' + esc(meins ? 'Du' : x.name) + '</b>' + (mitT.length ? '<em class="lg-mit">mit ' + esc(mitT.join(', ')) + '</em>' : '') + '<small>' + (D === hlDaten ? '⭐ ' + datum(x.zeit) : vor(x.zeit)) + (x.bearb ? ' · bearbeitet' : '') + '</small>';
       voll.querySelector('.lg-auf').innerHTML = x.antwort ? '↩️ Antwort auf ' + esc(aufWen(x.antwort)) + ' ›' : '';
       voll.querySelector('.lg-auf').setAttribute('data-auf', x.antwort || '');
       voll.querySelector('.lg-auf').hidden = !x.antwort;
@@ -453,7 +453,7 @@ var Lag = (function () {
       Object.keys(r.m).forEach(function (w) { var e = EMO_ALLE.filter(function (q) { return q[0] === w; })[0]; if (e) wer.push(e[1] + ' ' + r.m[w].map(vorn).join(', ')); });
       var gv = gsehnVo[x.id] && gsehnVo[x.id].l || [];
       h += '<div class="lg-mein"><span>' + (wer.length ? esc(wer.join(' · ')) : 'No koi Reaktion') +
-        '<small class="lg-gsehn-vo">👀 ' + (gv.length ? 'Gsehe von ' + esc(gv.map(function (g) { return vorn(g[0]); }).join(', ')) : 'No hot\'s neamd gsehn') + '</small></span>' +
+        '<small class="lg-gsehn-vo">👀 ' + (gv.length ? 'Gseha von ' + esc(gv.map(function (g) { return vorn(g[0]); }).join(', ')) : 'No hot\'s koiner gseha') + '</small></span>' +
         '<span class="lg-mein-kn"><button type="button" class="lg-weg lg-hlk' + (x.hl == 1 ? ' an' : '') + '" data-hl="' + x.id + '">' + (x.hl == 1 ? '⭐ Highlight' : '☆ Highlight') + '</button>' + '</span></div>';   // Löschn steht im ⋯-Menü obn (Steffen, 28.12.2026)
     } else {
       h += '<div class="lg-emo">' + EMO.map(function (e) {
@@ -465,10 +465,10 @@ var Lag = (function () {
       return '<p><b>' + esc(vorn(c[2])) + '</b> ' + (c[6] ? tonKnopf(c[6]) : c[7] && window.Antwort ? Antwort.html(c[7], c[3]) : esc(c[3])) + (norm(c[2]) === norm(ich()) ? ' <button type="button" class="lg-kweg" data-kweg="' + c[0] + '" aria-label="Löschn">×</button>' : '') + '</p>';
     }).join('') + (komm.length > 3 ? '<p class="lg-mehr">+ ' + (komm.length - 3) + ' weitere</p>' : '') + '</div>';
     // ➕ Zu meiner Gschicht dazua (Steffen, 29.12.2026): wer markiert is, ko de Gschicht in sei eigne übernehma
-    if (!meins && ich() && (x.mit || []).some(function (m) { return norm(m) === norm(ich()); })) h += '<button type="button" class="lg-repost" data-repost="' + x.id + '">➕ Zu meiner Gschicht dazua</button>';
-    if (ich()) h += '<form class="lg-form">' + (meins ? '' : '<button type="button" class="lg-fotoantw" data-fa="' + x.id + '" aria-label="Mit am Foto antwortn">📷</button>') +
+    if (!meins && ich() && (x.mit || []).some(function (m) { return norm(m) === norm(ich()); })) h += '<button type="button" class="lg-repost" data-repost="' + x.id + '">➕ Zu meiner Gschicht dazu</button>';
+    if (ich()) h += '<form class="lg-form">' + (meins ? '' : '<button type="button" class="lg-fotoantw" data-fa="' + x.id + '" aria-label="Mit am Foto antworta">📷</button>') +
       (window.TonAuf && TonAuf.kann() ? '<button type="button" class="lg-mik" data-sp="lg" aria-label="Sprachnachricht">🎙️</button>' : '') +
-      (window.Antwort ? '<button type="button" class="lg-mik lg-aw" data-aw="lg" aria-label="Mit Spruch oder GIF antwortn">＋</button>' : '') +
+      (window.Antwort ? '<button type="button" class="lg-mik lg-aw" data-aw="lg" aria-label="Mit Spruch oder GIF antworta">＋</button>' : '') +
       '<input type="text" maxlength="120" placeholder="' + (meins ? 'Antwort schreiba …' : 'Schreib ebbes an ' + esc(vorn(x.name)) + ' …') + '" enterkeyhint="send"><button type="submit" aria-label="Schicka">➤</button></form>';
     var nR = r ? Object.keys(r.m).reduce(function (s2, w) { return s2 + (/^(u[0-3]|s\d+)$/.test(w) ? 0 : r.m[w].length); }, 0) : 0;
     h = '<button type="button" class="lg-hoch" data-hoch="1">︿ ' + (meins ? 'Wer hot\'s gsehn' + (nR + komm.length ? ' · ' + (nR + komm.length) + ' Reaktion' + (nR + komm.length === 1 ? '' : 'en') : '') : 'Reagiera') + '</button>' + h;
@@ -570,7 +570,7 @@ var Lag = (function () {
       Foto.klein(files[0]).then(function (b) { return Foto.schick('lag', b, { text: text, antwort: x.id }); }).then(function (r) {
         if (r && r.ok) { if (i) i.value = ''; merk(r.id); if (window.Rueck && Rueck.toast) Rueck.toast('📷 Antwort isch drin, ' + vorn(x.name) + ' kriegt Bescheid!'); st = null; laden(); }
         else if (window.Rueck && Rueck.toast) Rueck.toast((r && r.error) || 'Hot ned klappt.');
-      }).catch(function () { if (window.Rueck && Rueck.toast) Rueck.toast('Des Foto ko i ned lesn.'); });
+      }).catch(function () { if (window.Rueck && Rueck.toast) Rueck.toast('Des Foto kann i ned lesa.'); });
     });
   }
   // ---- 🎵 Ton, Sticker zum Antippn, Sprachnachrichtn, Weiterteiln (Steffen, 29.12.2026)
@@ -656,7 +656,7 @@ var Lag = (function () {
     if (!spRec) {
       if (b._los) return; b._los = 1; TonAuf.stopp(); musiAus(); tonIs = ''; b.textContent = '…';
       // Wachhund (Steffen, 29.12.2026: „Tonaufnahme geht nicht“): antwort's Mikro ned, gibt da Knopf nach 8 s wieder frei
-      var wh = setTimeout(function () { if (b._los) { b._los = 0; b.textContent = '🎙️'; if (window.Rueck && Rueck.toast) Rueck.toast('As Mikrofon antwort ned. Schau, ob\'s in de Einstellungen erlaubt is, und probier\'s nomoi.'); } }, 8000);
+      var wh = setTimeout(function () { if (b._los) { b._los = 0; b.textContent = '🎙️'; if (window.Rueck && Rueck.toast) Rueck.toast('S Mikrofon antwort ned. Schau, ob\'s in de Einstellungen erlaubt isch, und probier\'s nomol.'); } }, 8000);
       TonAuf.start({ tick: function (s2) { if (spRec && spRec.b) spRec.b.textContent = '■ ' + Math.floor(s2) + ' s'; } }).then(function (c) {
         clearTimeout(wh); if (!b._los) { c.weg(); return; }
         b._los = 0; spRec = { c: c, b: b, t0: Date.now() }; b.classList.add('an'); b.textContent = '■ 0 s'; tap();
@@ -693,7 +693,7 @@ var Lag = (function () {
     b._pu = Date.now();
     var lang = b._pd && Date.now() - b._pd > 700;
     if (spRec && spRec.b === b && !lang && spRec.t0 && Date.now() - spRec.t0 < 700) return;   // grad erst gstartet
-    try { sprachAntwort(b, fertig); } catch (er) { b._los = 0; b.textContent = '🎙️'; if (window.Rueck && Rueck.toast) Rueck.toast('🎙️ ' + (er && er.message || 'geht ned')); }
+    try { sprachAntwort(b, fertig); } catch (er) { b._los = 0; b.textContent = '🎙️'; if (window.Rueck && Rueck.toast) Rueck.toast('🎙️ ' + (er && er.message || 'goht ned')); }
   }
   function erinnert(id) { try { return (JSON.parse(localStorage.getItem('lp-erinner') || '[]') || []).indexOf(id) >= 0; } catch (e) { return false; } }
   function stickInfo(d, x) {
@@ -749,7 +749,7 @@ var Lag = (function () {
       try { localStorage.setItem('lp-erinner', JSON.stringify(l.slice(-100))); } catch (e) {}
       stickMalen(x);
       post('/api/foto', { erinner: x.id, an: an ? 1 : 0 }).then(function (r) { if (r && r.error && window.Rueck && Rueck.toast) Rueck.toast(r.error); });
-      if (an && window.Rueck && Rueck.toast) Rueck.toast('🔔 I sag da Bescheid, wenn\'s so weit is' + (window.Notification && Notification.permission !== 'granted' ? ' (schoit d\'Nachrichtn ei: dei Kopf obn rechts)' : '') + '.');
+      if (an && window.Rueck && Rueck.toast) Rueck.toast('🔔 I sag dr Bscheid, wenn\'s so weit isch' + (window.Notification && Notification.permission !== 'granted' ? ' (schalt d\'Nachrichta ei: dei Kopf oba rechts)' : '') + '.');
     }
   }
   function weiterteiln(id) {
@@ -861,6 +861,12 @@ var Lag = (function () {
     }
     // Hossingen: fremde Gschicht an den Betreiber melden (Mail, Löschen auf der Admin-Seite)
     if (t.closest('[data-meld]')) { mn.hidden = true; pause = true; window.LagMelden(x.id, function () { pause = mAlt; }); return; }
+    if (t.closest('[data-edit]')) {   // Hossingen: eigene Gschicht nachträglich korrigieren (Bildunterschrift, Umfrage, Sticker-Texte)
+      mn.hidden = true; pause = true;
+      var nst = (D.reaktionen || []).filter(function (q) { return q[1] === -x.id && /^u[0-3]$/.test(q[2]); }).length;
+      window.LagBearbeiten(x, nst, function (neu) { pause = mAlt; if (neu) { for (var k in neu) x[k] = neu[k]; x.bearb = 1; st = null; hlSt = null; malen(); laden(); } });
+      return;
+    }
     var wg = t.closest('[data-weg]');
     if (wg) {
       pause = true; mn.hidden = true;
@@ -891,7 +897,7 @@ var Lag = (function () {
   // ---- Hochwischn = Reaktions-Blatt wia bei Instagram (Steffen, 28.12.2026, „A“): bei fremde Storys und Park-News
   // große Emojis, Sprüch und Antwortfeld, bei de eignen d'Liste, wer's gsehn und wia reagiert oder wos gschriebn hod.
   var SPR = [['sauber', 'Sauber!'], ['respekt', 'Respekt, Kerle!'], ['kannaa', 'Des kann i au!'], ['glueck', 'Glück ghet!'], ['revanche', 'Revanche!'], ['wahnsinn', 'Heilandsack!'], ['wart', 'Wart no, i krieg di!'], ['pfundig', 'Subber!'], ['schee', 'Isch des schee!'], ['glaab', 'Des glaub i ned!'], ['hammer', 'Hammer!'], ['gfreit', 'Freit mi!'], ['neid', 'Do wär i gern dabei!'], ['aufpassn', 'Pass uff di uff!']];   // Hossingen: schwäbisch, gleiche Schlüssel wie der Server (gschichtn.js)
-  var EMO5 = [['applaus', '👏'], ['buh', '👎'], ['lach', '😂'], ['feuer', '🔥'], ['staun', '😮']];
+  var EMO5 = [['applaus', '👏'], ['lach', '😂'], ['feuer', '🔥'], ['staun', '😮']];
   // 6 neie Emojis (Steffen, 29.12.2026, „C“): im Reaktions-Blatt olle, unten im Vollbild bleibn de 4
   var EMO_NEU = [['liab', '❤️'], ['verliebt', '😍'], ['party', '🥳'], ['affe', '🙈'], ['traurig', '😢'], ['prost', '🍻']], EMO_ALLE = EMO.concat(EMO_NEU), EMO5_ALLE = EMO5.concat(EMO_NEU);
   var rkEl = null, rkQ = null;
@@ -1070,17 +1076,17 @@ var Lag = (function () {
       if (q.spr) h += '<div class="rk-spr">' + SPR.map(function (s) { return '<button type="button" class="rk-s' + (mein[s[0]] ? ' an' : '') + '" data-rk="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>';
     }
     var form = !ich() ? '' : '<form class="rk-form">' + (q.ton && window.TonAuf && TonAuf.kann() ? '<button type="button" class="rk-mik lg-mik" data-sp="rk" aria-label="Sprachnachricht">🎙️</button>' : '') +
-      (q.anh && window.Antwort ? '<button type="button" class="rk-mik lg-mik lg-aw" data-aw="rk" aria-label="Mit Spruch oder GIF antwortn">＋</button>' : '') + '<input type="text" maxlength="120" placeholder="' + (meins ? 'Antwort schreiba …' : 'Schreib wos an ' + esc(vorn(q.name)) + ' …') + '" enterkeyhint="send"><button type="submit" aria-label="Schicka">➤</button></form>';
+      (q.anh && window.Antwort ? '<button type="button" class="rk-mik lg-mik lg-aw" data-aw="rk" aria-label="Mit Spruch oder GIF antworta">＋</button>' : '') + '<input type="text" maxlength="120" placeholder="' + (meins ? 'Antwort schreiba …' : 'Schreib was an ' + esc(vorn(q.name)) + ' …') + '" enterkeyhint="send"><button type="submit" aria-label="Schicka">➤</button></form>';
     if (!meins) h += form;   // bei de eignen steht's Feld ganz unten
     // Reaktionen: bei da eignen olle, de's gsehn oder reagiert ham; bei fremde nur de mit Reaktion
     var rx = reih.filter(function (k) { var o = leit[k]; return k !== me && (o.e.length || o.s || (meins && o.g)); });
-    if (meins && d.g) h += '<p class="rk-tit rk-tit2">👀 Gsehe von ' + rx.length + '</p>';
+    if (meins && d.g) h += '<p class="rk-tit rk-tit2">👀 Gseha von ' + rx.length + '</p>';
     else if (rx.length) h += '<p class="rk-tit rk-tit2">Reaktionen</p>';
     if (rx.length) h += '<div class="rk-rx">' + rx.map(function (k) {
       var o = leit[k];
       return '<span class="rk-chip">' + kopf(o.n, 'rk-k2') + '<b>' + esc(vorn(o.n)) + '</b>' + (o.e.length ? '<i>' + o.e.join('') + '</i>' : '') + (o.s ? '<em>„' + esc(o.s) + '“</em>' : '') + (o.t ? '<small class="rk-zt">' + vor(o.t) + '</small>' : '') + '</span>';
     }).join('') + '</div>';
-    else if (meins) h += '<p class="rk-leer">' + (d.g ? 'No hot\'s neamd gsehn.' : 'No hot neamed reagiert.') + '</p>';
+    else if (meins) h += '<p class="rk-leer">' + (d.g ? 'No hot\'s koiner gseha.' : 'No hot koiner reagiert.') + '</p>';
     var ks = d.k.slice().sort(function (a, b) { return (a[3] || 9e12) - (b[3] || 9e12) || ((a[0] > 0 ? a[0] : 9e12) - (b[0] > 0 ? b[0] : 9e12)); });
     if (ks.length) {
       h += '<p class="rk-tit rk-tit2">💬 Kommentare</p><ul class="rk-liste">' + ks.map(function (c) {
@@ -1196,7 +1202,6 @@ var Lag = (function () {
       });
       pnEl.addEventListener('pointermove', function (e) {
         if (y0 == null) return;
-        if (e.clientY - y0 < -8 && !wd && window.Chronik && Chronik.feed) return;
         if (e.clientY - y0 < -8 && !wd) {
           clearTimeout(hT); pnEl.classList.remove('pn-halt');
           if (!wh && pnF[pnI]) { pnPause = true; rkOffn(rkPn(pnF[pnI]), true); }
@@ -1248,7 +1253,7 @@ var Lag = (function () {
     var zr = x.ueber && norm(x.ueber) === me && norm(x.name) !== me;
     var ic = s && s.img ? '<img src="' + esc(s.img) + '" alt="">' : '<span>' + esc((s && s.e) || '🎮') + '</span>';
     pnEl.innerHTML = '<div class="pn-bars">' + pnF.map(function (y, i) { return '<i><b style="width:' + (i < pnI ? 100 : 0) + '%"></b></i>'; }).join('') + '</div>' +
-      '<div class="pn-top"><b>🗣️ Dorfgschwätz</b><small>' + vor(Math.floor(x.d.getTime() / 1000)) + '</small><button type="button" class="pn-zu" aria-label="Zu">✕</button></div>' +
+      '<div class="pn-top"><b>🏆 Dorf-News</b><small>' + vor(Math.floor(x.d.getTime() / 1000)) + '</small><button type="button" class="pn-zu" aria-label="Zu">✕</button></div>' +
       '<div class="pn-karte"><div class="pn-kopf">' + kopf(x.name, 'pn-k') + '<i>' + x.e + '</i></div>' +
       '<p class="pn-t">' + x.t + '</p>' +
       (x.game ? '<div class="pn-sp"><span class="pn-ic">' + ic + '</span><span>' + esc(s ? s.name : x.game) + '</span></div>' : '') +
@@ -1257,7 +1262,6 @@ var Lag = (function () {
     leiste();
   }
   function pnGriff(x) {
-    if (window.Chronik && Chronik.feed) return '<button type="button" class="lg-hoch pn-hoch" data-pnfeed="' + x.id + '">︿ Im Feed reagiera</button>';
     var d = window.Chronik && Chronik.rx ? Chronik.rx(x.id) : { r: [], k: [] }, n = d.r.length + d.k.length, meins = norm(x.name) === norm(ich());
     return '<button type="button" class="lg-hoch pn-hoch" data-pnhoch="1">︿ ' + (meins ? (n ? n + ' Reaktion' + (n === 1 ? '' : 'en') : 'Wer hot reagiert') : 'Reagiera' + (n ? ' · ' + n : '')) + '</button>';
   }
@@ -1269,7 +1273,7 @@ var Lag = (function () {
     if (k !== pnStand) { pnStand = k; leiste(); }
   }, 5000);
 
-  // ---- Start: Leistn baun, regelmäßig nachschaun (nur auf da Startseitn)
+  // ---- Start: Leistn baun, regelmäßig nachschaun (nur auf dr Startseit)
   function aufStart() { return (window.LagAufStart ? LagAufStart() : false) && !document.hidden; }   // Hossingen: Startseite = Menü (index.html)
   function start() {
     leiste(); laden(); ladenHL(); ladenWo();
