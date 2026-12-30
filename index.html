@@ -451,6 +451,11 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .card .al-gs summary{cursor:pointer;min-height:0;padding:9px 12px;font:900 15px Nunito,sans-serif;color:#5a2e0e}
 .card .al-gs summary{display:flex;align-items:center;gap:6px;list-style:none}.al-gs summary::-webkit-details-marker{display:none}.al-gs summary small{flex:1;white-space:nowrap;font:700 12.5px Nunito,sans-serif;color:#8a6a40}.al-gs summary::after{content:'▾';font-size:16px;color:#7a4e1c;transition:transform .15s}.al-gs:not([open]) summary::after{transform:rotate(-90deg)}
 .al-gs .textblatt{padding:0 12px 10px;font-size:14.5px}.al-gs .vorlesen{margin:0 0 6px}
+/* Ergebnisseite: „Zur Landkarte“ und „Nomol!“ kleben unten im Fenster, der Rest bleibt scrollbar (wie Loidl Park .card>.row, 30.12.2026) */
+.card>.erg-nav{position:sticky;bottom:-18px;z-index:3;margin:14px -18px -18px;padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:2px dashed #2c24182e;border-radius:0 0 20px 20px}
+.card>.erg-nav button{min-height:48px;padding:8px 6px;line-height:1.15}
+@media (max-width:380px){.card>.erg-nav{gap:6px;padding-left:14px;padding-right:14px}.card>.erg-nav button{font-size:14.5px;padding:8px 3px;white-space:nowrap}}
+@media (min-width: 900px) and (min-height: 520px){.card>.erg-nav{bottom:-26px;margin:16px -40px -26px;padding:12px 40px 22px}}
 .eknopf .eneis{background:var(--green);color:#fff;border-color:var(--green)}
 .jr-gs{display:block;margin:12px auto 0;background:#fff6e2;color:#2c2418;border:0;border-radius:16px;padding:12px 20px;font:800 17px Nunito,sans-serif;box-shadow:0 4px 0 #a8801c}.jr-gs:disabled{opacity:.9}
 .ort-blatt{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
@@ -5337,11 +5342,12 @@ function ergebnisOrdnen(id) { // Ergebnisseite wie in Loidl Park: Bild, Sterne, 
   add(card.querySelector('.chronik')); card.querySelectorAll('.abzneu, .appein, .pushbox, .teilbox, details').forEach(el => { if (!el.closest('.fb')) add(el); });
   card.querySelectorAll(':scope > .nach').forEach(n => { n.querySelector('.teilen')?.remove(); if (n.textContent.trim()) add(n); else n.remove(); });
   const nav = document.createElement('div'); nav.className = 'erg-nav'; nav.innerHTML = `<button type="button" class="erg-karte">🗺️ Zur Landkarte</button><button type="button" class="erg-nomol">▶ Nomol!</button>`;
-  nav.querySelector('.erg-karte').onclick = () => { initAudio(); navBtn ? navBtn.click() : showMap(); }; nav.querySelector('.erg-nomol').onclick = () => { initAudio(); nomolBtn ? nomolBtn.click() : showMap(); }; add(nav);
+  nav.querySelector('.erg-karte').onclick = () => { initAudio(); navBtn ? navBtn.click() : showMap(); }; nav.querySelector('.erg-nomol').onclick = () => { initAudio(); nomolBtn ? nomolBtn.click() : showMap(); };
   const rest = bl.filter(b => b !== navBtn && b !== nomolBtn && !/Startbildschirm/.test(b.textContent)); if (rest.length) { const r = document.createElement('div'); r.className = 'erg-mehr'; rest.forEach(b => r.append(b)); add(r); }
   const fb = card.querySelector('.fb'); if (fb) add(fb);
   // Rest (lokale Listen, Überschriften) weg, nur die neue Ordnung bleibt
   [...card.children].forEach(k => { if (k !== btns) k.remove(); }); if (btns) btns.hidden = true; card.prepend(erg); card.classList.add('erg-karte-an');
+  card.append(nav); const mo = new MutationObserver(() => { if (!nav.isConnected) mo.disconnect(); else if (card.lastElementChild !== nav) card.append(nav); }); mo.observe(card, {childList: true}); // Navigation klebt unten im Fenster (wie Loidl Park .card>.row) und bleibt ganz unten
   const pl = setInterval(() => { const r = erg.querySelector('.blb')?.dataset.rang, f = erg.querySelector('.erg-platz'); if (r && f) { f.hidden = false; f.querySelector('b').textContent = r + '.'; handyPlatzWeg(erg); clearInterval(pl); } if (!erg.isConnected) clearInterval(pl); }, 400); setTimeout(() => clearInterval(pl), 15000);
 }
 function handyPlatzWeg(erg) { // „, das ist Platz N auf diesem Handy“ aus dem Text, wenn oben der Platz im Dorf steht
