@@ -1,5 +1,5 @@
 // Offline-Speicher: Die Seite lädt alle Dateien aus offline.json in den Cache "hossingen", dieser Service Worker liefert sie von dort aus.
-const V = 'ca810a6e9a'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
+const V = '851ca30947'; // wird von .werkzeug/offline.py gesetzt, damit neue Versionen ankommen
 const C = 'hossingen';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
       return new Response(b.slice(von, bis + 1), {status: 206, headers: {'content-type': a.headers.get('content-type') || 'audio/wav', 'content-range': `bytes ${von}-${bis}/${n}`, 'accept-ranges': 'bytes'}}); })); return; }
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.endsWith('.mp4') || u.pathname === '/offline.json') return;
   const pfad = u.pathname === '/' ? '/index.html' : u.pathname;
+  if (u.searchParams.has('frisch')) { e.respondWith(fetch(r)); return; } // Nachladen fürs Offline-Spielen: immer vom Netz, nie aus dem alten Speicher
   if (r.mode === 'navigate' && pfad !== '/index.html') return; // andere Seiten (z. B. /admin) nie als Spielseite speichern
   if (pfad === '/index.html') { // Seite selbst: erst Netz (neue Version), sonst gespeicherte
     e.respondWith(Promise.race([fetch(r).then(a => { if (a.ok) { const k = a.clone(); caches.open(C).then(c => c.put('/index.html', k)); } return a; }), new Promise((_, nein) => setTimeout(nein, 4000))])

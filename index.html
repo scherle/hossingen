@@ -2213,12 +2213,13 @@ async function offlineLaden() {
     await navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.().catch(() => {});
     const r = await fetch('offline.json', {cache: 'no-store'}); if (!r.ok) return; const {dateien} = await r.json(); if (!offline.seite) offline.seite = dateien['index.html'];
     const c = await caches.open('hossingen'), meta = await c.match('/__offline-meta').then(a => a ? a.json() : {}).catch(() => ({}));
+    if (!meta.__v2) { for (const p of Object.keys(meta)) if (!/\.(jpg|png|mp3|wav|woff2?)$/.test(p)) delete meta[p]; meta.__v2 = 1; } // früher kamen Skripte beim Nachladen aus dem alten Speicher statt vom Netz: einmal frisch holen
     const offen = Object.keys(dateien).filter(p => meta[p] !== dateien[p]);
-    for (const p of Object.keys(meta)) if (!dateien[p]) { c.delete('/' + p); delete meta[p]; }
+    for (const p of Object.keys(meta)) if (!dateien[p] && !p.startsWith('__')) { c.delete('/' + p); delete meta[p]; }
     offline.gesamt = Object.keys(dateien).length; offline.fertig = offline.gesamt - offen.length; offline.an = offen.length > 0; offlineAnzeige();
     let i = 0, seitMeta = 0; const sichern = () => c.put('/__offline-meta', new Response(JSON.stringify(meta), {headers: {'Content-Type': 'application/json'}}));
     const arbeiter = async () => { while (i < offen.length) { const p = offen[i++];
-      for (let v = 0; v < 3; v++) { try { const a = await fetch(p, {cache: 'reload'}); if (a.ok) { await c.put('/' + p, a); meta[p] = dateien[p]; break; } } catch (e) {} await new Promise(ok => setTimeout(ok, 800 * (v + 1))); }
+      for (let v = 0; v < 3; v++) { try { const a = await fetch(p + (p.includes('?') ? '&' : '?') + 'frisch=' + dateien[p], {cache: 'reload'}); if (a.ok) { await c.put('/' + p, a); meta[p] = dateien[p]; break; } } catch (e) {} await new Promise(ok => setTimeout(ok, 800 * (v + 1))); }
       offline.fertig++; if (++seitMeta >= 15) { seitMeta = 0; await sichern(); } offlineAnzeige(); } };
     await Promise.all([1, 2, 3, 4, 5].map(arbeiter)); await sichern();
     if (!offline.erstGeprueft && offen.some(p => /^(js|css)\//.test(p) || p === 'three.min.js')) neuBereit = true; offline.erstGeprueft = true; // Skripte waren noch alt im Speicher: einmal neu starten, sobald kein Spiel läuft
