@@ -424,6 +424,11 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .startseite .wo-m{width:20px}.startseite .wo-av{width:26px;height:26px;font-size:12px}.startseite .wo-n,.startseite .wo-w{font-size:14px;font-weight:800}.startseite .wo-w{font-variant-numeric:tabular-nums}
 .startseite .wo-leer,.startseite .wo-ich,.startseite .wo-vor{font-size:13px}
 .mapwrap .osm{position:absolute;right:4px;bottom:2px;font:600 8.5px/1 Nunito,sans-serif;color:#3a2a10;opacity:.55;pointer-events:none;z-index:1}.mapwrap .mapzoom{bottom:16px}
+.ereakt .emehr{min-width:44px;font-weight:900;letter-spacing:1px}.ereakt .emehr[aria-expanded="true"]{background:#2c4a38;color:#fff;border-color:#2c4a38}
+.epop{position:relative;margin-top:8px;padding:8px;background:#fff;border:1.5px solid #e3d3a8;border-radius:16px;box-shadow:0 6px 18px #5a4a2026}.epop[hidden]{display:none}
+.ereakt:empty{display:none}.epop::before{content:'';position:absolute;top:-7px;left:var(--px,70%);width:12px;height:12px;background:#fff;border-left:1.5px solid #e3d3a8;border-top:1.5px solid #e3d3a8;transform:rotate(45deg)}
+.epop-e{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.epop-e button{border:1.5px solid #e3d3a8;background:#fffdf6;border-radius:14px;padding:4px 2px;font:700 18px Nunito,sans-serif;min-height:40px}.epop-e button b{font-size:12px}.epop-e button.an{background:#f2c14e;border-color:#d4a32a}
+.epop .ewahl{margin-top:8px;gap:5px}.epop .ewahl button{font-size:13px;padding:4px 9px;min-height:30px}
 </style>
 </head>
 <body>
@@ -5299,6 +5304,7 @@ function nachSpiel(id) { // fügt nach der Ergebnis-Karte Chronik, Abzeichen, Du
   onlineGezeigt = null; ergebnisOrdnen(id);
 }
 /* ---------- Neuigkeiten, „Wos isch passiert“ (Rekorde, Überholt, 3 Sterne) mit Reaktionen und Sprüchen, Meldungen ---------- */
+const SOZ_KURZ = ['👏', '😂', '🔥', '❤️']; // im Feed sichtbar, der Rest (und die Sprüch) hinter ⋯
 const SOZ_REAKT = ['👏', '😂', '🔥', '😮', '❤️', '😍', '🥳', '🙈', '😢', '🍻'], SOZ_TON = {'👏': [660, 880], '😂': [520, 780], '🔥': [300, 900], '😮': [700, 420], '❤️': [620, 930], '😍': [700, 1050], '🥳': [520, 1040], '🙈': [480, 360], '😢': [440, 330], '🍻': [390, 590]};
 const SOZ_SPRUECHE = ['Sauber!', 'Respekt, Kerle!', 'Des hol i mir zrück!', 'Revanche, du Seckel!', 'Glück ghet, sonst nix!', 'Heilandsack, wie hosch des gmacht?', 'Do kannsch dir a Scheible abschneida', 'Wart no, i komm!'];
 // alle Sprüche, die der Server kennt (social.js): die ersten 8 zum Auswählen im Feed, der Rest kommt aus dem Reaktions-Blatt der Dorf-News
@@ -5370,16 +5376,17 @@ async function showNews(markId, karte) { if (!karte) return showFeed(null, 'neu'
 let sozDaten = null;
 function sozEintragText(e) {
   const t = `„${esc(e.titel || spielName(e.spiel))}“`, w = e.spiel !== 'gesamt' && e.wert !== '' ? ` <span class="wert">${esc(wertTxt(e.spiel, e.wert))}</span>` : '';
-  return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hat den ersten Rekord bei ${t} aufgestellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hat <b>${esc(e.ueber)}</b> bei ${t} überholt und ist jetzt Erster.${w}`
-    : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> ist neuer <b>Bester Hossinger</b> und hat <b>${esc(e.ueber)}</b> abgelöst.` : `<b>${esc(e.name)}</b> hat bei ${t} zum ersten Mal ⭐⭐⭐ geholt.${w}`;
+  return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hot den erschta Rekord bei ${t} aufgstellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hot <b>${esc(e.ueber)}</b> bei ${t} überholt und isch jetzt Erschter.${w}`
+    : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> isch neuer <b>Bester Hossinger</b> und hot <b>${esc(e.ueber)}</b> abglöst.` : `<b>${esc(e.name)}</b> hot bei ${t} zum erschta Mol ⭐⭐⭐ gholt.${w}`;
 }
 function sozListe(markId) { const d = sozDaten; return d.ereignisse.length ? d.ereignisse.map(e => sozEv(e, markId)).join('') : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>'; }
 function sozEv(e, markId) { const d = sozDaten, ich = sozIch(), s = soz(); { const mein = e.geraet === ich, rs = (d.reaktionen || []).filter(r => r[0] === e.id), sp = (d.sprueche || []).filter(x => x[0] === e.id), meinSp = sp.find(x => x[2] === ich);
+    const knopf = r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; };
     return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
       <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
-      <div class="ereakt">${SOZ_REAKT.map(r => { const l = rs.filter(x => x[1] === r), m = l.some(x => x[2] === ich); return `<button class="${m ? 'an' : ''}" data-r="${r}" ${mein ? 'disabled' : ''} title="${esc(l.map(x => x[3]).join(', '))}">${r}${l.length ? ` <b>${l.length}</b>` : ''}</button>`; }).join('')}${mein ? '' : `<button class="espruch${meinSp ? ' an' : ''}">💬 Spruch</button>`}</div>
+      <div class="ereakt">${SOZ_REAKT.filter(r => SOZ_KURZ.includes(r) && !mein || rs.some(x => x[1] === r)).map(knopf).join('')}${mein ? '' : `<button class="emehr" aria-label="Alle Emojis und Sprüch" aria-expanded="false">⋯</button>`}</div>
       ${sp.length ? `<div class="esprueche">${sp.map(x => `<p><b>${esc(x[3])}:</b> „${esc(SOZ_SPR_ALLE[x[1]] || '')}“</p>`).join('')}</div>` : ''}${(sozDaten.kommentare || []).some(k => k[1] === e.id) ? `<div class="esprueche ekomm">${sozDaten.kommentare.filter(k => k[1] === e.id).map(k => `<p>💬 <b>${esc(k[2])}:</b> ${esc(k[3])}</p>`).join('')}</div>` : ''}
-      <div class="ewahl" hidden>${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }
+      <div class="epop" hidden><div class="epop-e">${SOZ_REAKT.map(knopf).join('')}</div><div class="ewahl">${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div></div>`; }
 }
 /* ---------- 📣 Wos isch los: Spiele, Neuigkeiten und Gschichtn in einem Strom (wie „Wos is los“ in Loidl Park) ---------- */
 const FD_FILTER = [['alle', 'Alle'], ['rekord', '🏆 Rekorde'], ['neu', '📣 Neues'], ['gs', '📸 Gschichtn']];
@@ -5418,9 +5425,9 @@ async function showFeed(markId, filter = 'alle', newsMark) { sheetWunsch = Date.
   const senden = async (pfad, body) => { if (!playerName) { pop('Erst einen Namen eingeben, dann kannsch mitmacha'); return; }
     const r = await api(pfad, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({...body, geraet: geraetId(), name: playerName})});
     if (!r) { pop('Hat ned klappt. Später nomol probiera.'); return; } const n = await api('feed'); if (n) { sozDaten = n; zeichnen(); } };
-  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
+  $('sozliste').onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.closest('.epop')) $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); if (!b || b.disabled) return; if (b.dataset.lag) { if (window.Lag) Lag.zeig(+b.dataset.lag); return; } const ei = b.closest('.ereig'), id = +ei.dataset.id, ev = sozDaten.ereignisse.find(x => x.id === id); initAudio();
     if (b.dataset.r) { const [a, z] = SOZ_TON[b.dataset.r]; tone(a, .09, 'triangle', z, .06); b.classList.toggle('an'); senden('reaktion', {ereignis: id, was: b.dataset.r}); }
-    else if (b.classList.contains('espruch')) { const w = ei.querySelector('.ewahl'); w.hidden = !w.hidden; }
+    else if (b.classList.contains('emehr')) { const w = ei.querySelector('.epop'), auf = w.hidden; $('sozliste').querySelectorAll('.epop').forEach(x => x.hidden = true); $('sozliste').querySelectorAll('.emehr').forEach(x => x.setAttribute('aria-expanded', 'false')); w.hidden = !auf; b.setAttribute('aria-expanded', auf); if (auf) { b.closest('.ereakt').after(w); w.style.setProperty('--px', Math.max(14, b.getBoundingClientRect().left + b.offsetWidth / 2 - w.getBoundingClientRect().left - 6) + 'px'); } if (auf) w.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
     else if (b.dataset.nr !== undefined) { tone(740, .08, 'triangle', 990, .05); senden('spruch', {ereignis: id, nr: +b.dataset.nr}); }
     else if (b.classList.contains('ezurueck') && ev) sozSpielen(ev.spiel, {g: ev.spiel, p: +ev.wert, n: String(ev.name).slice(0, 16), h: null});
     else if (b.dataset.spiel) sozSpielen(b.dataset.spiel); };
