@@ -188,14 +188,23 @@ export async function bestenliste(request, env, ctx) {
         uebMerk.t = jetzt; }
       return antwort(uebMerk.d);
     }
-    if (request.method === 'GET' && weg === '/api/gesamt') {
-      const ich = url.searchParams.get('geraet') || '';
-      const {results} = await db.prepare(`WITH s AS (SELECT geraet, spiel, MAX(sterne) AS st FROM punkte GROUP BY geraet, spiel),
-        g AS (SELECT geraet, SUM(st) AS sterne, COUNT(*) AS spiele FROM s GROUP BY geraet),
-        n AS (SELECT geraet, name, MAX(zeit) AS z FROM punkte GROUP BY geraet),
-        r AS (SELECT g.geraet, n.name, g.sterne, g.spiele, ROW_NUMBER() OVER (ORDER BY g.sterne DESC, g.spiele DESC, n.z ASC) AS platz FROM g JOIN n ON n.geraet = g.geraet)
-        SELECT platz, name, sterne, spiele, geraet = ?1 AS ich FROM r WHERE platz <= 20 OR geraet = ?1 ORDER BY platz`).bind(ich).all();
-      return antwort({maxSterne: SPIELE.length * 3, liste: results.map(x => ({...x, ich: !!x.ich}))});
+    if (request.method === 'GET' && weg === '/api/gesamt') { // Bester Hossinger: Sterne (bestes je Spiel), Spiele, Throne, zuletzt; zeitraum=woche|monat|ewig; gemerkt, solange keine neue Runde dazukommt
+      const ich = url.searchParams.get('geraet') || '', zr = ['woche', 'monat'].includes(url.searchParams.get('zeitraum')) ? url.searchParams.get('zeitraum') : 'ewig', ab = zrAb(zr);
+      const max = await db.prepare('SELECT MAX(id) AS m FROM punkte').first('m'), k = 'gesamt|' + zr + '|' + ab;
+      let rl = topMerk.get(k);
+      if (!rl || rl.max !== max) {
+        const wl = WENIGER.map(w => `'${w}'`).join(',') || "''";
+        const {results} = await db.prepare(`WITH s AS (SELECT geraet, spiel, MAX(sterne) AS st, CASE WHEN spiel IN (${wl}) THEN MIN(punkte) ELSE MAX(punkte) END AS best, MIN(zeit) AS z0, MAX(zeit) AS z1 FROM punkte WHERE zeit >= ?1 GROUP BY geraet, spiel),
+          t AS (SELECT geraet, ROW_NUMBER() OVER (PARTITION BY spiel ORDER BY CASE WHEN spiel IN (${wl}) THEN best ELSE -best END, z0) AS rg FROM s),
+          g AS (SELECT geraet, SUM(st) AS sterne, COUNT(*) AS spiele, MAX(z1) AS zuletzt FROM s GROUP BY geraet),
+          th AS (SELECT geraet, COUNT(*) AS throne FROM t WHERE rg = 1 GROUP BY geraet),
+          n AS (SELECT geraet, name, MAX(zeit) AS z FROM punkte GROUP BY geraet)
+          SELECT g.geraet, n.name, g.sterne, g.spiele, g.zuletzt, COALESCE(th.throne, 0) AS throne, (SELECT COUNT(*) FROM punkte q WHERE q.geraet = g.geraet AND q.zeit >= ?1) AS runden
+          FROM g JOIN n ON n.geraet = g.geraet LEFT JOIN th ON th.geraet = g.geraet ORDER BY g.sterne DESC, g.spiele DESC, n.z ASC`).bind(ab).all();
+        rl = {max, l: results.map((x, i) => ({...x, platz: i + 1}))}; topMerk.set(k, rl); if (topMerk.size > 200) topMerk.delete(topMerk.keys().next().value);
+      }
+      const zeig = x => ({platz: x.platz, name: x.name, sterne: x.sterne, punkte: x.sterne, spiele: x.spiele, throne: x.throne, runden: x.runden, zeit: x.zuletzt, g: x.geraet.slice(-8), ich: x.geraet === ich});
+      return antwort({maxSterne: SPIELE.length * 3, zeitraum: zr, anzahl: rl.l.length, liste: rl.l.filter(x => x.platz <= 20 || x.geraet === ich).map(zeig)});
     }
     if (weg === '/api/push/key') return antwort({key: env.VAPID_PUBLIC || null});
     if (request.method === 'POST' && weg === '/api/push/abo') {

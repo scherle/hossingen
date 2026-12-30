@@ -297,7 +297,7 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .erg .stars{font-size:44px;line-height:1;margin:4px 0 2px}.erg h1,.erg h2{margin:2px 0 6px}.erg-text p{margin:0 0 6px}.erg-text p.small{opacity:.85}
 .erg .naechst{margin:8px 0 4px}.erg-bl{margin:14px 0 6px;text-align:left}.erg-bl h3{margin:0 0 6px}
 .blb-tabs{display:flex;gap:4px;background:#eadfca;border-radius:99px;padding:3px;margin:0 0 10px}.blb-tabs button{flex:1;min-height:0;border:0;border-radius:99px;padding:6px 4px;background:none;box-shadow:none;font:800 13.5px Nunito,sans-serif;color:#6a5a40;cursor:pointer}.blb-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
-.blb-leer{text-align:center;font-weight:700;color:#6a5a40;padding:14px 6px}
+.blb-leer{text-align:center;font-weight:700;color:#6a5a40;padding:14px 6px}.blb-info{margin:0 0 8px;font:700 12.5px/1.3 Nunito,sans-serif;color:#7a5a3a;text-align:center}
 .blb-trepp{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}.blb-pod{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;font-family:Nunito,sans-serif;color:var(--ink)}
 .blb-kr{height:18px;font-size:18px;line-height:1}.blb-kopf{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);background:#2f8a3e;color:#fff;font:900 20px/1 Nunito,sans-serif;overflow:hidden;margin:2px 0 4px}.p1 .blb-kopf{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px #d4a017}
 .blb-pn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.blb-pw{font:800 12.5px Nunito,sans-serif;color:#6a5a40;white-space:nowrap}
@@ -5170,25 +5170,25 @@ function nachAbz() { const neu = abzNeu(); if (neu.length) pop(`🏅 Neues Abzei
 /* ---------- 🏆 Bestenliste je Spiel: Treppchen, Zeilen mit Kopf, Zeiträume (Steffen, 30.12.2026) ---------- */
 const BL_ZR = [['woche', 'Die Woch'], ['monat', 'Der Monat'], ['ewig', 'Ewig']];
 function blVor(ms) { const d = Math.max(0, Date.now() - ms) / 1000; return d < 3600 ? 'grad eben' : d < 86400 ? `vor ${Math.floor(d / 3600)} Std.` : `vor ${Math.floor(d / 86400)} Tag`; }
-function bestenBox(spiel, {wert, nomol, zurueck} = {}) {
-  const box = document.createElement('div'); box.className = 'blb'; let zr = 'ewig';
+function bestenBox(spiel, {wert, nomol, zurueck} = {}) { // spiel 'gesamt' = Bester Hossinger (Sterne über alle Spiele)
+  const box = document.createElement('div'); box.className = 'blb'; let zr = 'ewig'; const ges = spiel === 'gesamt', wt = v => ges ? `${v} ★` : wertTxt(spiel, v);
   const laden = async () => {
     try { await sendungAbwarten(); } catch (e) {}
     box.innerHTML = `<div class="blb-tabs" role="tablist">${BL_ZR.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === zr}" data-zr="${k}">${t}</button>`).join('')}</div><div class="blb-in"><p class="small">Lädt …</p></div>`;
-    const d = await api(`top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}&zeitraum=${zr}${wert != null && zr === 'ewig' ? '&wert=' + onlinePunkte(spiel, wert) : ''}`), inn = box.querySelector('.blb-in'); if (!inn) return;
+    const d = await api(ges ? `gesamt?geraet=${geraetId()}&zeitraum=${zr}` : `top?spiel=${encodeURIComponent(spiel)}&geraet=${geraetId()}&zeitraum=${zr}${wert != null && zr === 'ewig' ? '&wert=' + onlinePunkte(spiel, wert) : ''}`), inn = box.querySelector('.blb-in'); if (!inn) return;
     if (!d || !Array.isArray(d.liste)) { inn.innerHTML = '<p class="small">Grad koi Verbindung.</p>'; return; }
     if (!d.liste.length) { inn.innerHTML = `<p class="blb-leer">${zr === 'woche' ? 'Die Woch hot no koiner gspielt, sei du dr Erste!' : zr === 'monat' ? 'Den Monat hot no koiner gspielt, sei du dr Erste!' : 'No koine Einträg. Sei du dr Erste!'}</p>`; return; }
     if (d.rang && zr === 'ewig') box.dataset.rang = d.rang;
     const l = d.liste, top = l.filter(x => x.platz <= 3), rest = l.filter(x => x.platz > 3 && x.platz <= 10), ich = l.find(x => x.ich);
     const sterne = n => n ? `<span class="blb-st">${'★'.repeat(Math.min(3, n))}</span>` : '';
     const pod = p => { const x = top.find(y => y.platz === p); if (!x) return '<div class="blb-pod blb-leerpod"></div>';
-      return `<button type="button" class="blb-pod p${p}${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-kr">${p === 1 ? '👑' : ''}</span><span class="blb-kopf">${pbKopf(x.name, x.g)}</span><b class="blb-pn">${esc(x.name)}</b><span class="blb-pw">${esc(wertTxt(spiel, x.punkte))}</span><span class="blb-saeule"><i>${['🥇', '🥈', '🥉'][p - 1]}</i></span></button>`; };
-    const zeile = x => `<button type="button" class="blb-z${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-r">${x.platz}</span><span class="blb-k">${pbKopf(x.name, x.g)}</span><span class="blb-t"><b>${esc(x.name)}${x.ich ? ' (du)' : ''}</b><small>${x.runden} ${x.runden === 1 ? 'Rund' : 'Runda'} · ${blVor(x.zeit)}${sterne(x.sterne)}</small></span><span class="blb-w">${esc(wertTxt(spiel, x.punkte))}</span></button>`;
+      return `<button type="button" class="blb-pod p${p}${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-kr">${p === 1 ? '👑' : ''}</span><span class="blb-kopf">${pbKopf(x.name, x.g)}</span><b class="blb-pn">${esc(x.name)}</b><span class="blb-pw">${esc(wt(x.punkte))}</span><span class="blb-saeule"><i>${['🥇', '🥈', '🥉'][p - 1]}</i></span></button>`; };
+    const zeile = x => `<button type="button" class="blb-z${x.ich ? ' ich' : ''}" data-pn="${esc(x.name)}"><span class="blb-r">${x.platz}</span><span class="blb-k">${pbKopf(x.name, x.g)}</span><span class="blb-t"><b>${esc(x.name)}${x.ich ? ' (du)' : ''}</b><small>${ges ? `${x.spiele} ${x.spiele === 1 ? 'Spiel' : 'Spiel'} · ${x.throne ? `${x.throne} 👑 · ` : ''}${blVor(x.zeit)}` : `${x.runden} ${x.runden === 1 ? 'Rund' : 'Runda'} · ${blVor(x.zeit)}${sterne(x.sterne)}`}</small></span><span class="blb-w">${esc(wt(x.punkte))}</span></button>`;
     let unten = '';
     if (ich && ich.platz > 3) { const vor = l.find(x => x.platz === ich.platz - 1) || null, diff = vor ? Math.abs(vor.punkte - ich.punkte) : 0;
       if (ich.platz > 10 || !rest.includes(ich)) unten = zeile(ich);
-      if (vor) unten += `<div class="blb-noch">Noch ${esc(wertTxt(spiel, spiel === 'ski' ? +diff.toFixed(2) : diff))} bis Platz ${ich.platz - 1} 💪${nomol ? '<button type="button" class="blb-nomol">Nomol!</button>' : ''}</div>`; }
-    inn.innerHTML = `<div class="blb-trepp">${pod(2)}${pod(1)}${pod(3)}</div>${rest.length ? `<div class="blb-liste">${rest.map(zeile).join('')}</div>` : ''}${unten ? `<div class="blb-ich">${unten}</div>` : ''}`;
+      if (vor) unten += `<div class="blb-noch">Noch ${esc(ges ? wt(diff) : wertTxt(spiel, spiel === 'ski' ? +diff.toFixed(2) : diff))} bis Platz ${ich.platz - 1} 💪${nomol ? '<button type="button" class="blb-nomol">Nomol!</button>' : ''}</div>`; }
+    inn.innerHTML = `${ges && d.maxSterne ? `<p class="blb-info">Zählt: dei beschte Sterne in jedem Spiel${zr === 'ewig' ? '' : zr === 'woche' ? ' vo dera Woch' : ' vo dem Monat'}, höchstens ${d.maxSterne} ★.</p>` : ''}<div class="blb-trepp">${pod(2)}${pod(1)}${pod(3)}</div>${rest.length ? `<div class="blb-liste">${rest.map(zeile).join('')}</div>` : ''}${unten ? `<div class="blb-ich">${unten}</div>` : ''}`;
   };
   box.addEventListener('click', e => { const t = e.target.closest('[data-zr]'); if (t) { zr = t.dataset.zr; initAudio(); laden(); return; }
     if (e.target.closest('.blb-nomol')) { initAudio(); nomol?.(); return; }
@@ -5703,7 +5703,7 @@ function showIdee(zurueck = showMap, vorwahl = '') { sheetWunsch = Date.now(); /
   };
 }
 function showBestenliste(sel = 'gesamt') { sheetWunsch = Date.now();
-  const opts = [['gesamt', '🏆 Bester Hossinger (alle Spiele)'], ['main', '🏃 Hossinger Leiter: Lautlingen → Adler']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
+  const opts = [['gesamt', '🏆 Bester Hossinger'], ['main', '🪜 Hossinger Leiter']].concat(ORDER.map((id, n) => [id, `${n + 1}. ${GAMES.find(g => g.id === id).icon} ${LISTE[id]}`]));
   overlay(`<h2>🏆 Bestenliste aller Hossinger</h2>
     <div class="blnav"><button type="button" id="blprev" aria-label="Vorheriges Spiel">‹</button><select id="blsel" style="flex:1;min-width:0;width:100%;font:700 16px Nunito,sans-serif;color:#221a12;-webkit-text-fill-color:#221a12;padding:10px 36px 10px 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1f4a32 50%),linear-gradient(135deg,#1f4a32 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;border-radius:12px;border:2px solid #c9b48a;background-color:#fffaf0;margin:4px 0 10px">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select><button type="button" id="blnext" aria-label="Nächstes Spiel">›</button></div>
     <div id="blbox"><p class="small">Lädt …</p></div><div id="blspiel" class="blspiel"></div>${apiOk() ? pushKnopf() : ''}<!--btns-->
@@ -5712,11 +5712,8 @@ function showBestenliste(sel = 'gesamt') { sheetWunsch = Date.now();
   const s = $('blsel'), box = $('blbox'); s.value = sel; pushKnopfAn($('card'));
   const laden = async v => { box.innerHTML = '<p class="small">Lädt …</p>';
     if (!apiOk()) { box.innerHTML = '<p class="small">Die gemeinsame Bestenliste gibt es nur, wenn das Spiel online bei Cloudflare läuft.</p>'; return; }
-    if (v !== 'gesamt') { box.innerHTML = ''; box.append(bestenBox(v, {zurueck: () => showBestenliste(v)})); blSpielKnoepfe(v, null); return; }
-    const d = await api(`gesamt?geraet=${geraetId()}`); if (s.value !== v) return;
-    box.innerHTML = !d ? '<p class="small">Gerade keine Verbindung. Probier’s später nochmal.</p>' : !d.liste.length ? '<p class="small">Noch keine Einträge. Sei der Erste!</p>'
-      : (v === 'gesamt' ? `<p class="small">Gezählt werden deine besten Sterne in jedem Spiel, höchstens ${d.maxSterne} ★.</p>` : '') + onlineListe(d.liste, v === 'gesamt');
-    blSpielKnoepfe(v, d && d.liste.find(x => x.platz === 1)); };
+    box.innerHTML = ''; box.append(bestenBox(v, {zurueck: () => showBestenliste(v)})); blSpielKnoepfe(v, null); return; // auch „Bester Hossinger“ mit Treppchen (bestenBox)
+  };
   const blSpielKnoepfe = (v, erster) => { const z = $('blspiel'); if (!z) return; if (v === 'gesamt') { z.innerHTML = ''; return; }
     const anderer = erster && !erster.ich;
     z.innerHTML = `<button type="button" class="btn blstart">▶ ${v === 'main' ? 'Hossinger Leiter' : 'Spiel'} starten</button>${anderer ? `<button type="button" class="btn alt blduell">⚔️ ${esc(erster.name)} herausfordern <small>(${esc(wertTxt(v, erster.punkte))})</small></button>` : ''}`;
