@@ -131,7 +131,7 @@ summary{font-weight:800;color:var(--green);cursor:pointer;min-height:44px;displa
 #rmid{position:absolute;left:50%;bottom:170px;transform:translateX(-50%)}
 #mrun #rmid button{flex:0 0 auto;width:118px;height:84px;border-radius:24px;background:var(--gold);color:var(--ink);font-size:19px;box-shadow:0 5px 0 #a57a12;animation:rcp .5s ease-in-out infinite alternate}
 @keyframes rcp{to{transform:scale(1.08)}}
-.blnav{display:flex;gap:8px;align-items:stretch;position:sticky;top:-2px;z-index:2;background:inherit;padding:2px 0}
+.blnav{display:flex;gap:8px;align-items:stretch;position:sticky;top:-2px;z-index:2;background:inherit;padding:2px 0}.blnav.fest::before{content:'';position:absolute;left:-24px;right:-24px;bottom:100%;height:40px;background:inherit;pointer-events:none}.blnav.fest{box-shadow:0 6px 0 var(--paper)}
 .blnav button{flex:0 0 46px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0;color:#1f4a32;font:800 26px/1 Nunito,sans-serif;padding:0 0 3px;cursor:pointer}
 .blnav button:active{background:#f3e3b8}
 #offl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:rgba(20,45,30,.88);color:#fff;font:700 12px Nunito,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
@@ -363,7 +363,7 @@ img.pb{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.
 .card .btn.klein{grid-column:span 6;min-height:56px;font:700 13.5px/1.2 Nunito,sans-serif;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 9px;box-shadow:0 3px 0 var(--deep)}
 .card .btn.klein .ki{font-size:22px;flex:none;width:28px;text-align:center}.card .btn.klein .mst{display:block;font-size:12px;margin-top:1px}
 .card .btn.lock.klein::after{font-size:18px;justify-content:flex-end;padding-right:10px}
-.card .btn.haupt{min-height:60px;font-size:18px}.card .btn.versteckt{display:none}
+.card .btn.haupt{min-height:60px;font-size:18px}.card .btn.versteckt{display:none}.gsp{text-align:center}.gsp-ic{font-size:44px;line-height:1;margin:4px 0 6px}.gsp h2{margin:0 0 10px}.gsp p{margin:0 0 8px}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:10px}.fuss .linkbtn{font-size:14px}
 .card details{border-top:1px solid #e3d3a8}.card details summary{padding:10px 0}
 @media (min-width: 900px) and (min-height: 520px) { .card .btns{grid-template-columns:repeat(24,1fr)} .card .btn{grid-column:span 12} .card .btn.kachel{grid-column:span 6;font-size:14px} .card .btn.kachel.k3{grid-column:span 8} .card .btn.klein{grid-column:span 6;font-size:14.5px} .card .btn.haupt{grid-column:1/-1} }
@@ -1506,7 +1506,7 @@ function nameDa(leise) {
   return false;
 }
 function takeName() { return nameDa(); }
-function spielOeffnen(id) { if (sheetOffen) sheetZu(); if ($('card')?.querySelector('#spListe')) startY = $('card').scrollTop; if (!nameDa()) return; try { localStorage.setItem('hossingen-zletzt', id); } catch (e) {} if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(); INTRO[id](); }
+function spielOeffnen(id) { if (sheetOffen) sheetZu(); if ($('card')?.querySelector('#spListe')) startY = $('card').scrollTop; if (!nameDa()) return; try { localStorage.setItem('hossingen-zletzt', id); } catch (e) {} if (id === 'main') return st.level > 0 ? startLevel() : anleitungKarte(); if (!dorfFrei()) return gesperrt(id); INTRO[id](); }
 // je Spiel: was weiß man darüber (eigene Sterne, wer führt, wie oft gespielt, Thron weg?)
 function spielInfo(id) {
   const ms = meister()[id], u = uebDaten?.spiele?.[id] || {n: 0, top: []}, ich = geraetId().slice(-8), erster = u.top[0];
@@ -2555,7 +2555,16 @@ const ORDER = ['7m', 'grenz', 'krone', 'maus', 'rat', 'ski', 'schanze', 'burtel'
 const LISTE = {'7m': '7m-Schießen auf dem Greut', grenz: 'Grenzwettlauf', krone: 'Wettrinken in der Krone', maus: 'Wo isch d’Maus? Mit Hugo', rat: 'Stadtratssitzung', ski: 'Ski Am Friedhof', schanze: 'Skischanze',
   burtel: 'Burtales-Bua', schuh: 'Schuhmacher', feuer: 'Sonnenwendfeuer', stock: 'Stockkampf', reiter: 'Schimmelreiter', weckle: 'Weckle backen', hammel: 'Hammellauf', brunnen: 'Brunnenpumpen am Dorfbrunnen', maibaum: 'Maibaum stellen', kegeln: 'Kegeln auf der Dorfstraße', sack: 'Sackhüpfen auf dem Bol', kutsche: 'Kutsche fahren die Burgsteige runter', drachen: 'Flugdrachen vom Gräbelesberg', fass: 'Fassrollen-Rennen zum Adler', grombira: 'Grombira-Ernte im Brial', maikaefer: 'Maikäfer fangen auf dem Scheibenbühl', schmuggler: 'Den Schmuggler verfolgen im Muisloch', most: 'Träublesmost pressen', tauchen: 'Tauchen durch den Burtelbach in den Dobelweiher', museum: 'Aufräumen im Heimatmuseum', raubritter: 'Die Raubritter vom Schlössle veräppeln', kirche: 'Dorfkirche: Ziegel, Haus und Glocke', lamm: 'Bier brauen im Lammbräu', kelten: 'Gold aus dem Keltengrab', goela: 'Textil färben bei Göla', bagger: 'Bagger fahren bei Graf Hoch- und Tiefbau', gaertnerei: 'Pflanzen gießen in der alten Gärtnerei', kisten: 'Getränkekisten klettern mit Arthur', hockete: 'Bewirtung bei der Hockete auf der Steige', bauernhof: 'Kühe füttern und melken auf dem Bauernhof', neubau: 'Häuser bauen im Neubaugebiet', laterne: 'Laternenumzug vom Kindergarten', voelkerball: 'Völkerball gegen Lautlingen in der Sporthalle', pommes: 'Pommes machen auf dem Festplatz', party: 'Übernachtungsparty im Gemeindehaus', feuerwehr: 'Die Feuerwehr löscht', schaefer: 'Der Schäfer auf der Alb', holz: 'Holz machen im Wald', schlitten: 'Schlittenfahren am Hang', hexe: 'Hexe Hermeline und die Glaskugel', loben: 'Christbaumloben von Haus zu Haus', silvester: 'Silvesterfeuerwerk auf dem Dorfplatz'};
 function sterneTxt(id) { const n = meister()[id] || 0; return n ? ` <span class="mst">${n >= 3 ? '🏆' : '★'.repeat(n) + '☆'.repeat(3 - n)}</span>` : ''; }
-function gesperrt() { $('mapinfo').innerHTML = '🔒 Erst die Hossinger Leiter bis zum Adler spielen, dann gehen die Dorfspiele auf!'; $('mapinfo').scrollIntoView({behavior: 'smooth', block: 'center'}); tone(330, .08, 'triangle'); }
+// Bestenliste: Auswahl oben klebt; sobald sie klebt, den Streifen darüber (Innenabstand des Blatts) abdecken, damit keine Zeilen durchscheinen
+addEventListener('scroll', e => { const c = e.target; if (!(c instanceof Element) || !c.classList.contains('card')) return; const n = c.querySelector('.blnav'); if (!n) return;
+  n.classList.toggle('fest', n.getBoundingClientRect().top - c.getBoundingClientRect().top <= parseFloat(getComputedStyle(c).paddingTop) + 1); }, {capture: true, passive: true});
+function gesperrt(id) { // gesperrtes Dorfspiel angetippt: Blatt mit Erklärung statt Hinweis unter der Karte
+  initAudio(); tone(330, .08, 'triangle'); const g = GAMES.find(x => x.id === id); sheetWunsch = Date.now();
+  overlay(`<div class="gsp"><div class="gsp-ic">🔒</div><h2>${g ? esc(g.name) : 'Des Spiel'} isch no zua</h2>
+    <p>Zerscht muesch nach Hossingen komma: Spiel d’ <b>Hossinger Leiter</b> von Lautlingen durchs Brunnental nauf bis zum Gasthaus Adler.</p>
+    <p class="small">Sobald du oba bisch, gehen alle ${ORDER.length} Dorfspiele auf.</p></div>`,
+    [{t: '🪜 Hossinger Leiter spiela', cls: 'haupt', f: () => spielOeffnen('main')}, {t: 'Zruck', alt: 1, f: menu}]);
+}
 function bestOf(id) { try { return (JSON.parse(localStorage.getItem('hossingen-' + id)) || [])[0]; } catch (e) { return null; } }
 /* ---------- Freunde einladen: Flyer-Bild oder Video per WhatsApp & Co. teilen ---------- */
 const EMPF_KNOPF = zur => ({t: '📣 Freunde einladen: Bild oder Video schicken', alt: 1, cls: 'werben', f: () => showEmpfehlen(zur)});
