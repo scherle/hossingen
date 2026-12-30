@@ -6,6 +6,7 @@
 // GET  /api/push/key                öffentlicher VAPID-Schlüssel
 // POST /api/push/abo                {geraet, pid, sub}   Push-Abo speichern (sub: PushSubscription als JSON)
 // POST /api/push/weg                {endpoint}
+// POST /api/einladen               {geraet, name, spiel, titel}   alle zum Mitspielen einladen (30 Min je Name+Spiel, höchstens 4 im Dorf)
 // POST /api/push/duell              {pid, name, titel, punkte, ziel}   Herausforderer benachrichtigen: im Duell geschlagen
 
 import {mailSenden} from './mail.js';
@@ -188,6 +189,20 @@ export async function bestenliste(request, env, ctx) {
       let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
       if (typeof d.endpoint === 'string') await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(d.endpoint).run();
       return antwort({ok: true});
+    }
+    if (request.method === 'POST' && weg === '/api/einladen') { // „Lad’s Dorf ei“: Push an alle außer dem eigenen Handy, Link /?spiel=ID
+      let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }
+      const name = nameSauber(d.name); if (!geraetOk(d.geraet) || !name || !SPIELE.includes(d.spiel)) return antwort({fehler: 'Ungültig'}, 400);
+      await db.prepare('CREATE TABLE IF NOT EXISTS push_einmal (id TEXT PRIMARY KEY, zeit INTEGER NOT NULL)').run();
+      const jetzt = Date.now(), ab = jetzt - 30 * 60000, pre = `ruaf|${d.spiel}|${name.toLowerCase()}|`;
+      if (await db.prepare('SELECT 1 FROM push_einmal WHERE id >= ? AND id < ? AND zeit > ? LIMIT 1').bind(pre, pre + '~', ab).first()) return antwort({gedrosselt: 'ich'});
+      if ((await db.prepare("SELECT COUNT(*) AS n FROM push_einmal WHERE id >= 'ruaf|' AND id < 'ruaf~' AND zeit > ?").bind(ab).first('n')) >= 4) return antwort({gedrosselt: 'dorf'});
+      await db.prepare('INSERT OR IGNORE INTO push_einmal (id, zeit) VALUES (?, ?)').bind(pre + jetzt, jetzt).run();
+      const titel = textSauber(d.titel, 60) || d.spiel, {results} = await db.prepare('SELECT endpoint, p256dh, auth FROM push_abo WHERE geraet IS NULL OR geraet != ?').bind(d.geraet).all();
+      const job = (async () => { for (const a of results) { const st = await pushSenden(a, {titel: `📣 ${name} lädt di ei`, text: `${name} spielt grad „${titel}“. Spielsch mit?`, url: `/?spiel=${encodeURIComponent(d.spiel)}`, tag: 'ruaf-' + d.spiel}, env).catch(() => 0);
+        if (st === 404 || st === 410) await db.prepare('DELETE FROM push_abo WHERE endpoint = ?').bind(a.endpoint).run(); } })().catch(() => {});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+      return antwort({ok: true, n: results.length});
     }
     if (request.method === 'POST' && weg === '/api/push/duell') {
       let d; try { d = await request.json(); } catch (e) { return antwort({fehler: 'Kein JSON'}, 400); }

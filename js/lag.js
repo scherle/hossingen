@@ -64,6 +64,7 @@ var Lag = (function () {
         if (n === '+') { neu(); return; }
         if (n === '*hl') { zeigHL(); return; }
         if (n === '*pn') { pnZeig(); return; }
+        if (n.indexOf('*x:') === 0) { try { if (window.LagExtraTap) window.LagExtraTap(n.slice(3)); } catch (er) {} return; }
         zeigPerson(n);
       });
     }
@@ -78,6 +79,7 @@ var Lag = (function () {
     if (hlDaten.lag.length) eintr.push({ neu: hlNeu, t: Math.max.apply(null, hlDaten.lag.map(function (x) { return x.zeit || 0; })), h: '<button type="button" class="lg-p lg-hl' + (hlNeu ? ' lg-neu' : ' lg-gsehn') + '" data-lg="*hl"><span class="lg-ring"' + ring({ l: hlDaten.lag }) + '><span class="lg-k lg-leer">⭐</span></span><span class="lg-n">Highlights</span></button>' });
     var pn = pnListe(), pnG = +(localStorage.getItem(K_PN) || 0);
     if (pn.length) eintr.push({ neu: pnNeu(pn), t: Math.max.apply(null, pn.map(function (x) { return x.d ? x.d.getTime() / 1000 : 0; })), h: '<button type="button" class="lg-p lg-pn' + (pnNeu(pn) ? ' lg-neu' : ' lg-gsehn') + '" data-lg="*pn"><span class="lg-ring"' + ring({ l: pn }, function (x) { return x.id <= pnG; }) + '><span class="lg-k lg-leer">🏆</span></span><span class="lg-n">Park-News</span></button>' });
+    try { (window.LagExtra ? window.LagExtra() : []).forEach(function (x) { eintr.push(x); }); } catch (e) {}
     // Ring in Stückl: oans pro Story, bunt = no ned gsehn, grau = gsehn, Lückn dazwischn (Steffen, 28.12.2026: „wia Instagram“)
     // Aa bei Highlights und Park-News (Steffen, 28.12.2026: „wia vui ungelesn san“)
     function ring(p, gsehnF) {
