@@ -8,7 +8,7 @@ Spielen: https://hossingen.com (die alte Adresse scherle.github.io/hossingen lei
 
 **Regel:** Zu jeder für Spieler sichtbaren Neuerung gehört ein Eintrag in `neis.json`, und zwar im selben Commit wie die Neuerung.
 
-Ein Eintrag hat `id` (eindeutig, z. B. `2026-12-30-zufall`), `zeit` (ISO-Zeit), `titel` (mit Emoji vorne), `text` (kurz, auf Schwäbisch) und optional `spiel` (Spiel-ID, ergibt „▶ Spielen“) oder `aktion` mit `knopf` (Beschriftung, Standard „Ausprobiera“). Aktionen stehen in `NEIS_AKT` in index.html: einstellungen, soundboard, bestenliste, saetze, profilbild, gschichtn, woche, wechsel, jahr, zufall, tipp. Neueste zuerst. Die Einträge erscheinen im Feed unter „Neues“, im Dorfgschwätz-Kreis, in der Feed-Vorschau und als Hinweis „Neu im Dorf“ auf der Startseite, gelesen/ungelesen pro Handy. Es geht keine Push raus.
+Ein Eintrag hat `id` (eindeutig, z. B. `2026-12-30-zufall`), `zeit` (ISO-Zeit), `titel` (mit Emoji vorne), `text` (kurz, auf Schwäbisch) und optional `spiel` (Spiel-ID, ergibt „▶ Spielen“) oder `aktion` mit `knopf` (Beschriftung, Standard „Ausprobiera“). Aktionen stehen in `NEIS_AKT` in index.html: stammtisch, einstellungen, soundboard, bestenliste, saetze, profilbild, gschichtn, woche, wechsel, jahr, zufall, tipp. Neueste zuerst. Die Einträge erscheinen im Feed unter „Neues“, im Dorfgschwätz-Kreis, in der Feed-Vorschau und als Hinweis „Neu im Dorf“ auf der Startseite, gelesen/ungelesen pro Handy. Es geht keine Push raus.
 
 ## Landkarte und Spiele im Dorf
 
@@ -50,6 +50,10 @@ Der Adler ist der Eingang zum Dorf. Über die Landkarte (Startbildschirm, Pause 
 - **Pflanzen gießen in der alten Gärtnerei** – Neun Pflanzen richtig gießen, nicht ersäufen, Kanne am Hahn füllen und Schnecken verjagen.
 
 Alle 34 Dorfspiele auf der Landkarte sind spielbar.
+
+## 🍺 Stammtisch
+
+Spiele zum Handy-Weitergeben, übernommen aus Loidl Park: Vier in a Reih, Schiffe versenka, Mäxle, Schocken, Wirtshaus-Würfla, Mühle und Käsekästchen (2 bis 8 Leute, bei Vier in a Reih, Schiffe versenka, Mühle und Käsekästchen auch gegen einen Bot). Einstieg über die Karte „🍺 Stammtisch“ auf der Startseite, auch ohne freigeschaltetes Dorf. Client: `js/stammtisch.js` (Rahmen), `js/st-*.js` (Spiele), `css/stammtisch.css`, Bilder `bild/st/`. Server: `stammtisch.js` (Tabelle `stammtisch` in D1, `GET/POST /api/stammtisch`), jede Partie kommt als Eintrag in „Wos isch los“. Partien gegen den Bot oder mit Gästen (Namen, die im Dorf noch unbekannt sind) zählen nicht. Nichts davon zählt für Bestenliste, Abzeichen, Thron oder Chronik.
 
 ## Online-Bestenliste (Cloudflare)
 

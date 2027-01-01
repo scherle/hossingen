@@ -417,6 +417,7 @@ body.desk #mpick{counter-reset:taste}body.desk #mpick button{position:relative}b
 .hk-go{flex:none;font:900 28px/1 Nunito,sans-serif;color:#8a5a00}
 .hk-tipp{background:linear-gradient(135deg,#e6f7d9,#c6ecb0)}.hk-tipp .hk-t b{color:#1f4a2a}
 .hk-zuf{background:linear-gradient(160deg,#f1f8ff,#a9d4ff);border-color:#2d5f8a;box-shadow:0 3px 0 #2d5f8a}.hk-zuf .hk-ic{background:#eaf4ff}.hk-zuf .hk-t b{color:#1d3f5e}.hk-zuf .hk-t small{color:#2d4f6a}.hk-zuf .hk-go{color:#2d5f8a}
+.hk-st{background:linear-gradient(160deg,#fff6dc,#f2c98a);border-color:#7a4e1c;box-shadow:0 3px 0 #7a4e1c}.hk-st .hk-ic{background:#fff3d6}.hk-st .hk-t b{color:#1f4a32}.hk-st .hk-t small{color:#6a4a20}.hk-st .hk-go{color:#7a4e1c}.hk-st:active{transform:translateY(2px)}
 .hk-zuf.wuerfelt .hk-ic{animation:hkw .18s linear infinite}@keyframes hkw{0%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}100%{transform:rotate(-14deg)}}
 .hk-jahr{background:linear-gradient(135deg,#4a2a6e,#2b4c7e);color:#fff;box-shadow:0 3px 0 #1c2e4c}.hk-jahr .hk-t b{color:#ffd23c}.hk-jahr .hk-t small{color:#ffe9a8}.hk-jahr .hk-go{color:#ffd23c;font-size:22px}.hk-jahr .hk-ic{background:#ffffff22}
 .startseite .woche{gap:4px;padding:10px 12px;border:2.5px solid #2c2418;border-radius:16px;box-shadow:0 3px 0 #2c2418;background:linear-gradient(135deg,#fff4cf,#ffe39a)}
@@ -1131,18 +1132,18 @@ function sfx(n, vol = .7, rate = 1) {
 const ATMO = {'7m': 'fest', krone: 'wirtshaus', rat: 'stube', ski: 'winter', burtel: 'wald', schuh: 'stube', feuer: 'feuer', reiter: 'wiese', stock: 'wald', weckle: 'stube', kegeln: 'fest', maibaum: 'fest', grombira: 'wiese',
   schmuggler: 'nacht', fass: 'fest', most: 'wiese', grenz: 'wiese', schanze: 'winter', tauchen: 'wasser', brunnen: 'wiese', museum: 'stube', raubritter: 'wald', kirche: 'wiese', lamm: 'wirtshaus', kelten: 'hoehle', drachen: 'winter',
   goela: 'baustelle', bagger: 'baustelle', kutsche: 'wald', hammel: 'fest', sack: 'fest', maikaefer: 'wiese', gaertnerei: 'wiese', kisten: 'fest', hockete: 'fest', bauernhof: 'stall', neubau: 'baustelle', laterne: 'nacht',
-  voelkerball: 'halle', pommes: 'fest', party: 'nacht', feuerwehr: 'feuer', schaefer: 'wiese', holz: 'wald', schlitten: 'winter', hexe: 'hoehle', loben: 'winter', silvester: 'nacht', maus: 'stube'};
+  voelkerball: 'halle', pommes: 'fest', party: 'nacht', feuerwehr: 'feuer', schaefer: 'wiese', holz: 'wald', schlitten: 'winter', hexe: 'hoehle', loben: 'winter', silvester: 'nacht', maus: 'stube', stammtisch: 'wirtshaus'};
 const SFX_SPIEL = {'7m': 'pfiff aufprall ball_tor ball_pfosten', grenz: 'autsch platsch huepf', krone: 'klirren trinken', maus: 'klick quieken lachen', rat: 'hammer', ski: 'ski crash_schnee', schanze: 'ski fluegel crash_schnee',
   burtel: 'schwert autsch', schuh: 'hammer', feuer: 'axt spalten stock', stock: 'stock autsch', reiter: 'pferd wiehern klick', weckle: 'teig klick', hammel: 'maeh klirren', brunnen: 'pumpe', maibaum: 'seil spalten',
   kegeln: 'rollen kegel', sack: 'huepf autsch', kutsche: 'kutsche autsch wiehern', drachen: 'fluegel kirchenglocke platsch', fass: 'fass autsch', grombira: 'klick erde', maikaefer: 'erde summen autsch', tauchen: 'autsch blubbern gold platsch',
   schmuggler: 'huepf autsch klick', most: 'klick quetschen platsch', museum: 'klick', raubritter: 'stein gold', kirche: 'erde ziegel hammer stein seil kirchenglocke', lamm: 'giessen blubbern', kelten: 'gold giessen kichern',
   goela: 'platsch giessen', bagger: 'bagger', gaertnerei: 'pumpe klick spruehen zauber', kisten: 'kiste', hockete: 'klick klirren', bauernhof: 'muh erde melken ball_pfosten', neubau: 'kran stein', laterne: 'zauber fluegel',
   voelkerball: 'kissen aufprall pfiff', pommes: 'frittieren gold', party: 'kissen pfiff lachen klopfen', feuerwehr: 'glocke spritzen', schaefer: 'maeh bellen', holz: 'axt spalten', schlitten: 'schlitten fluegel crash_schnee klick',
-  hexe: 'zauber kichern', loben: 'klirren klopfen', silvester: 'rakete_start feuerwerk_knall feuerwerk_gross quieken kirchenglocke'};
+  hexe: 'zauber kichern', loben: 'klirren klopfen', silvester: 'rakete_start feuerwerk_knall feuerwerk_gross quieken kirchenglocke', stammtisch: 'holzstoa klick platsch aufprall klirren glocke bleistift becher_knall becher_schuetteln bierdeckel wuerfel_rollen'};
 let atmoN = null, atmoS = null, atmoG = null, atmoSpiel = '';
 function atmoTick() {
   if (!ac) return;
-  const id = mini.on && (mode === 'mini' || mode === 'minidone') ? mini.id : '';
+  const id = mini.on && (mode === 'mini' || mode === 'minidone') ? mini.id : window.Stammtisch && Stammtisch.aktiv() ? 'stammtisch' : '';
   if (id !== atmoSpiel) { atmoSpiel = id; if (id) ['jubel', 'aww', 'klirren'].concat((SFX_SPIEL[id] || '').split(' ')).forEach(n => n && sfxLade(n)); }
   const want = id && soundOn && ATMO[id] ? 'amb_' + ATMO[id] : null;
   if (want !== atmoN) { if (atmoS) { const s = atmoS, g = atmoG, t = ac.currentTime; try { g.gain.setTargetAtTime(0, t, .25); s.stop(t + 1.2); } catch (e) {} } atmoS = atmoG = null; atmoN = want; }
@@ -1156,7 +1157,8 @@ try { soundOn = localStorage.getItem('hossingen-sound') !== '0'; } catch (e) {}
 // 🎺 Musik getrennt vom Ton, aber gekoppelt wie in Loidl Park: Ton aus → alles still (Musik zeigt aus), Musik ei → Ton ei
 let musikOn = true; try { musikOn = localStorage.getItem('hossingen-musik') !== '0'; } catch (e) {}
 const musikPegel = w => musikOn ? (w === 'still' ? .12 : .55) : 0;
-window.HsTon = {get an() { return soundOn; }, get musik() { return soundOn && musikOn; }, // still(an): Hintergrundmusik aus, solang das Soundboard offen ist
+window.HsTon = {get an() { return soundOn; }, get musik() { return soundOn && musikOn; }, hat: n => !!SFXB[n], // hat(n): Geräusch schon geladen (js/stammtisch.js)
+  // still(an): Hintergrundmusik aus, solang das Soundboard offen ist
   still(an) { if (musicG && ac) musicG.gain.setTargetAtTime(an || !musikOn ? 0 : musikPegel(stueck || welchesStueck()), ac.currentTime, .2); }};
 const out = () => master || ac.destination;
 // eigener Ländler im Dreivierteltakt: [Ton, Schläge]
@@ -1392,7 +1394,7 @@ function newGame() { st.level = 0; st.score = st.levelStartScore = 0; stats.tota
 /* ---------- 📣 Neis im Dorf (neis.json wie in Loidl Park): im Feed unter „Neues“, im Dorfgschwätz-Kreis und als Hinweis auf der Startseite; gelesen/ungelesen pro Handy, keine Push ---------- */
 let neisL = []; try { neisL = JSON.parse(localStorage.getItem('hossingen-neis')) || []; } catch (e) {}
 let neisT = 0;
-const NEIS_AKT = {einstellungen: () => showMehr(), soundboard: () => { initAudio(); window.Soundboard ? Soundboard.oeffnen(menu) : showMehr(); }, bestenliste: () => showBestenliste(),
+const NEIS_AKT = {stammtisch: () => { initAudio(); if (window.Stammtisch) Stammtisch.oeffnen(); else menu(); }, einstellungen: () => showMehr(), soundboard: () => { initAudio(); window.Soundboard ? Soundboard.oeffnen(menu) : showMehr(); }, bestenliste: () => showBestenliste(),
   saetze: () => { if (nameDa()) window.Stimme ? Stimme.oeffnen(menu) : pop('Kurz warta, des lädt no'); }, profilbild: () => { if (nameDa()) showProfilbild(menu); },
   gschichtn: () => { if (!nameDa()) return; if (sheetOffen) sheetZu(); menu(); setTimeout(() => window.Lag?.neu(), 300); }, woche: () => { if (wocheD?.spiel) spielOeffnen(wocheD.spiel); else menu(); },
   wechsel: () => showWechsel(), jahr: () => showJahr(), zufall: () => zufallsSpiel(), tipp: () => { const t = tippWahl(); spielOeffnen(t ? t.id : 'main'); }};
@@ -1438,6 +1440,7 @@ function menu(ziel) { pbLaden();
     <div id="tippSlot"></div>${apiOk() ? `<div id="wocheSlot">${wocheHtml()}</div>` : ''}
     ${jahrZeit() && apiOk() ? '<button type="button" class="hk hk-jahr jahrk"><span class="hk-ic">🎆</span><span class="hk-t"><b>Dein Jahr 2026</b><small>Runden, Lieblingsspiel, Rekorde …</small></span><span class="hk-go">▶</span></button>' : ''}
     ${dorfFrei() ? '<button type="button" class="hk hk-zuf" id="zufallK"><span class="hk-ic">🎲</span><span class="hk-t"><b>Zufallsspiel</b><small>Lass di überrascha</small></span><span class="hk-go">›</span></button>' : ''}
+    <button type="button" class="hk hk-st" id="stammK"><span class="hk-ic">🍺</span><span class="hk-t"><b>Stammtisch</b><small>Zsamma spiela, Handy weitergeba</small></span><span class="hk-go">›</span></button>
     <div class="kartebox" id="abKarte">${mapSvg()}</div><p class="small" id="mapinfo" aria-live="polite"></p>
     <button type="button" class="gs-karte gs-mitte" data-text="story"><span class="gs-ic">📜</span><span class="gs-t"><b>Die Geschichte</b><small>Wie alles in Hossingen agfanga hot</small></span><span class="hk-go">›</span></button>
     <button type="button" class="suchknopf"><span>🔍</span> Such: Spiel, Name, Spruch …</button>
@@ -1460,6 +1463,7 @@ function menu(ziel) { pbLaden();
     q('.nameok').onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }); }
   if (q('.jahrk')) q('.jahrk').onclick = showJahr;
   if (q('#zufallK')) q('#zufallK').onclick = () => { initAudio(); zufallsSpiel(q('#zufallK')); };
+  q('#stammK').onclick = () => { initAudio(); if (window.Stammtisch) Stammtisch.oeffnen(); }; // 🍺 Stammtisch: Spiele zum Handy-Weitergeben (js/stammtisch.js), auch ohne freigeschaltetes Dorf
   card.querySelectorAll('.mk[data-akt]').forEach(b => b.onclick = () => { initAudio(); AKTIONEN()[+b.dataset.akt][3](); });
   card.querySelectorAll('[data-text]').forEach(b => b.onclick = () => { initAudio(); showText(b.dataset.text); });
   if (q('.rausf')) q('.rausf').onclick = () => { initAudio(); if (nameDa()) showRausfordern(); };
@@ -1534,7 +1538,7 @@ function spKopf() { const z = spZahlen(), o = spOffen();
 function spKopfNeu() { const k = document.querySelector('#card .spkopf'); if (!k) return; const o = k.querySelector('.spauf').getAttribute('aria-expanded'); const t = document.createElement('div'); t.innerHTML = spKopf(); const n = t.firstElementChild; k.querySelector('.spauf small').textContent = n.querySelector('small').textContent;
   const p = k.querySelector('.wegpill'), pn = n.querySelector('.wegpill'); if (p && pn) p.textContent = pn.textContent; else if (p) p.remove(); else if (pn) { k.appendChild(pn); pn.onclick = () => { $('spBox').hidden = false; k.querySelector('.spauf').setAttribute('aria-expanded', true); document.querySelector('#card .sfilter [data-f="thronweg"]')?.click(); }; } k.querySelector('.spauf').setAttribute('aria-expanded', o); }
 /* Feed-Vorschau unter den Kacheln: die letzten 2 Einträge aus „Wos isch passiert“, antippen öffnet den Feed */
-function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
+function feedVorMerken(f) { const l = [...(f.ereignisse || []).slice(0, 2).map(e => ({i: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆', stammtisch: '🍺'}[e.art] || '🎉', t: sozEintragText(e).replace(/<[^>]*>/g, ''), z: e.zeit})),
     ...(f.news || []).slice(0, 2).map(n => ({i: '📣', t: n.titel, z: n.zeit}))].sort((a, b) => b.z - a.z).slice(0, 2);
   try { localStorage.setItem('hossingen-feedvor', JSON.stringify(l)); } catch (e) {} }
 function feedVorschau() { let l = []; try { l = JSON.parse(localStorage.getItem('hossingen-feedvor')) || []; } catch (e) {}
@@ -2464,7 +2468,7 @@ async function versionPruefen() {
     if (dateien['index.html'] === offline.seite) return; navigator.serviceWorker?.getRegistration().then(g => g && g.update()).catch(() => {});
     await offlineLaden(); neuBereit = true; neuStarten(); } catch (e) {}
 }
-function neuStarten() { if (neuBereit && (mode === 'menu' || mode === 'map') && !document.querySelector('input:focus, textarea:focus')) location.reload(); }
+function neuStarten() { if (neuBereit && (mode === 'menu' || mode === 'map') && !document.querySelector('input:focus, textarea:focus') && !(window.Stammtisch && Stammtisch.aktiv())) location.reload(); }
 setInterval(versionPruefen, 120000); setInterval(neuStarten, 3000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') versionPruefen(); }); // gemaltes Bild auf der Startkarte jedes Dorfspiels
 // Karte nach OpenStreetMap (© OpenStreetMap-Mitwirkende), zur Dorfmitte hin vergrößert
@@ -5471,8 +5475,9 @@ async function showNews(markId, karte) { if (!karte) return showFeed(null, 'neu'
 }
 let sozDaten = null;
 function sozEintragText(e) {
-  const t = `„${esc(e.titel || spielName(e.spiel))}“`, w = e.spiel !== 'gesamt' && e.wert !== '' ? ` <span class="wert">${esc(wertTxt(e.spiel, e.wert))}</span>` : '';
+  const t = `„${esc(e.titel || spielName(e.spiel))}“`, w = e.spiel !== 'gesamt' && e.spiel !== 'stammtisch' && e.wert !== '' ? ` <span class="wert">${esc(wertTxt(e.spiel, e.wert))}</span>` : '';
   return e.art === 'rekord' ? `<b>${esc(e.name)}</b> hot den erschta Rekord bei ${t} aufgstellt.${w}` : e.art === 'ueberholt' ? `<b>${esc(e.name)}</b> hot <b>${esc(e.ueber)}</b> bei ${t} überholt und isch jetzt Erschter.${w}`
+    : e.art === 'stammtisch' ? (e.wert === 'remis' ? `<b>${esc(e.name)}</b>${/ und /.test(e.ueber) ? ',' : ' und'} <b>${esc(e.ueber)}</b>: Unentschieda am Stammtisch bei ${t}.` : `<b>${esc(e.name)}</b> hot <b>${esc(e.ueber)}</b> am Stammtisch bei ${t} gschlaga.`)
     : e.art === 'gesamt' ? `<b>${esc(e.name)}</b> isch neuer <b>Bester Hossinger</b> und hot <b>${esc(e.ueber)}</b> abglöst.` : e.art === 'neujahr' ? `🎉 <b>${esc(e.name)}</b> isch dr Erschte im Johr 2027! (bei ${t})` : `<b>${esc(e.name)}</b> hot bei ${t} zum erschta Mol ⭐⭐⭐ gholt.${w}`;
 }
 // Schlüssel für Reaktionen/Sprüch/Kommentare (wie social.js): Ereignis id > 0, Neuigkeit aus D1 -id, neis.json-Eintrag -(1e9 + FNV-Hash der id)
@@ -5486,8 +5491,8 @@ function sozRx(key, mein) { const d = sozDaten || {}, ich = sozIch(), rs = (d.re
       <div class="epop" hidden><div class="epop-e">${SOZ_REAKT.map(knopf).join('')}</div><div class="ewahl">${SOZ_SPRUECHE.map((t, i) => `<button data-nr="${i}" class="${meinSp && meinSp[1] === i ? 'an' : ''}">${esc(t)}</button>`).join('')}${meinSp ? '<button data-nr="-1">✖ Spruch zurücknehmen</button>' : ''}</div></div>`; }
 function sozListe(markId) { const d = sozDaten; return d.ereignisse.length ? d.ereignisse.map(e => sozEv(e, markId)).join('') : '<p>Noch nix passiert. Hol dir den ersten Rekord!</p>'; }
 function sozEv(e, markId) { const ich = sozIch(), s = soz(), mein = e.geraet === ich;
-  return `<div class="ereig${e.art === 'drei' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
-      <div class="eknopf">${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
+  return `<div class="ereig${e.art === 'drei' || e.art === 'stammtisch' ? '' : ' gold'}${e.id > s.erG ? ' neu' : ''}${e.id === markId ? ' blink' : ''}" data-id="${e.id}" data-typ="${e.art === 'drei' || e.art === 'stammtisch' ? 'spiel' : 'rekord'}"><div class="ekopf"><span class="eicon">${{rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', drei: '⭐', neujahr: '🎆', stammtisch: '🍺'}[e.art] || '🎉'}</span><p>${sozEintragText(e)}</p><span class="ezeit">${fdUhr(e.zeit)}</span></div>
+      <div class="eknopf">${e.art === 'stammtisch' ? '<button data-aktion="stammtisch">🍺 Zum Stammtisch</button>' : ''}${e.spiel !== 'gesamt' && (e.spiel === 'main' || INTRO[e.spiel]) ? `<button class="espiel" data-spiel="${e.spiel}">▶ Spielen</button>` : ''}${e.ueber_geraet === ich && e.spiel !== 'gesamt' ? `<button class="ezurueck" data-spiel="${e.spiel}">⚔️ Zurückholen!</button>` : ''}</div>
       ${sozRx(e.id, mein)}</div>`;
 }
 /* ---------- 📣 Wos isch los: Spiele, Neuigkeiten und Gschichtn in einem Strom (wie „Wos is los“ in Loidl Park) ---------- */
@@ -10559,12 +10564,12 @@ function dgMerk(f) { dgDaten = {ereignisse: (f.ereignisse || []).filter(e => e.a
 window.ParkMap = {get SPOTS() { return GAMES.filter(g => g.ready).map(g => ({id: g.id, name: g.name, e: g.icon, img: `bild/${g.id}-k.jpg`})).concat([{id: 'main', name: 'Hossinger Leiter: Bis zum Adler', e: '🏃'}]); }};
 window.Woche = {vorher: () => { const d = wocheD; if (!d || !d.vorher || !d.vorher.name) return null; return {id: d.ab, name: d.vorher.name, game: d.vorher.spiel, points: wertTxt(d.vorher.spiel, d.vorher.p), bis: d.ab}; }};
 window.Chronik = {
-  daten() { const d = dgDaten || {}; return (d.ereignisse || []).map(e => ({id: e.zeit, at: e.zeit, name: e.name, game: e.spiel === 'gesamt' ? null : e.spiel, points: e.wert, e}))
+  daten() { const d = dgDaten || {}; return (d.ereignisse || []).map(e => ({id: e.zeit, at: e.zeit, name: e.name, game: e.spiel === 'gesamt' || e.spiel === 'stammtisch' ? null : e.spiel, points: e.wert, e}))
     .concat((d.news || []).map(n => ({id: n.zeit, at: n.zeit, name: 'Hossingen', game: n.spiel && (n.spiel === 'main' || INTRO[n.spiel]) ? n.spiel : null, n})))
     .concat(neisL.map(m => { const z = Date.parse(m.zeit) || 0; return {id: z, at: z, name: 'Hossingen', game: m.spiel && (m.spiel === 'main' || INTRO[m.spiel]) ? m.spiel : null, n: {id: 'neis:' + m.id, titel: m.titel, text: m.text}}; })); },
   zeit: at => new Date(at),
   art(r) { if (r.n) return {wichtig: true, e: '📣', t: `<b>${esc(r.n.titel)}</b>${r.n.text ? `<br><span class="pn-klein">${esc(r.n.text).replace(/\n/g, '<br>')}</span>` : ''}`};
-    const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt', 'neujahr'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', neujahr: '🎆'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },
+    const e = r.e; return {wichtig: ['rekord', 'ueberholt', 'gesamt', 'neujahr'].includes(e.art), e: {rekord: '🏆', ueberholt: '⚔️', gesamt: '👑', neujahr: '🎆', stammtisch: '🍺'}[e.art] || '⭐', t: sozEintragText(e), ueber: e.ueber}; },
   feed(id) { const r = Chronik.daten().find(x => x.id === id); if (r && r.n) showFeed(null, 'neu', r.n.id); else showFeed(r && r.e ? r.e.id : null); },
   oeffneSpiel: id => spielOeffnen(id),
   // Reaktionen, Sprüche und Kommentare der Dorf-News-Karten laufen über denselben Eintrag wie im Feed „Wos isch los“ (social.js)
@@ -10975,6 +10980,6 @@ const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : 
 (document.fonts?.ready || Promise.resolve()).then(boot, boot);
 }
 </script>
-<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=5"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=3"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script><script src="js/silvester.js?v=1"></script>
+<script src="js/frag.js?v=1"></script><script src="js/foto.js?v=5"></script><script src="js/stick.js?v=1"></script><script src="js/tonauf.js?v=2"></script><script src="js/antwort.js?v=1"></script><script src="js/storyedit.js?v=3"></script><script src="js/lag.js?v=7"></script><script src="js/zieh.js?v=1"></script><script src="js/stimmsaetze.js?v=1"></script><script src="js/stimme.js?v=3"></script><script src="js/soundboard.js?v=1"></script><script src="js/silvester.js?v=1"></script><script src="js/st-wuerfel.js?v=1"></script><script src="js/st-vier.js?v=1"></script><script src="js/st-schiffe.js?v=1"></script><script src="js/st-maexle.js?v=1"></script><script src="js/st-schocken.js?v=1"></script><script src="js/st-wuerfln.js?v=1"></script><script src="js/st-muehle.js?v=1"></script><script src="js/st-kaestchen.js?v=1"></script><script src="js/stammtisch.js?v=1"></script>
 </body>
 </html>
